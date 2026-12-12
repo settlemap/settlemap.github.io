@@ -1601,6 +1601,12 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .fd-chip.dark { color: #2b2300; }
 
 /* Nearest emergency departments on the area page */
+.sun-main { display: flex; gap: 28px; }
+.sun-main > div { display: grid; }
+.sun-main small { color: var(--muted); font-size: 12px; }
+.sun-main b { font-size: 30px; line-height: 1.1; color: var(--ink); }
+.sun-main span { font-size: 13px; color: var(--text); }
+.sun-win { margin: 8px 0 4px; padding: 6px 10px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 6px; font-weight: 600; }
 .vr summary { cursor: pointer; list-style: none; }
 .vr summary::-webkit-details-marker { display: none; }
 .vr summary h4 { display: inline; }

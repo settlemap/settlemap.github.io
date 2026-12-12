@@ -1129,6 +1129,7 @@ function renderArea() {
     ${zonesBox(s)}
     ${crashBox(s)}
     ${hazardBox(s)}
+    ${sunBox(s)}
     ${rightsBox(s)}
     ${edBox(s)}
     ${toiletBox(s)}
@@ -1243,6 +1244,30 @@ $('eatsafe').addEventListener('toggle', () => { if ($('eatsafe').open) { if (!lo
 $('esq').addEventListener('input', () => renderEatSafe());
 
 let hospitals = null, hospitalsLoading = null;
+// Today at the suburb: high temperature, peak UV and the sun protection window (UV 3 and above, as SunSmart uses).
+// Open-Meteo forecast (CC BY 4.0), one request per suburb, kept for the session.
+const sunCache = {};
+const UV_LV = (u) => (u < 3 ? 0 : u < 6 ? 1 : u < 8 ? 2 : u < 11 ? 3 : 4), UV_C = ['#3a9d23', '#d9b300', '#e87a00', '#d7263d', '#7b3fa0'];
+function sunBox(s) {
+  const c = areaCentre(s); if (!c || s.kind === 'region') return '';
+  const key = `${c[0].toFixed(2)},${c[1].toFixed(2)}`, d = sunCache[key];
+  if (d === undefined) {
+    sunCache[key] = null;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[0].toFixed(3)}&longitude=${c[1].toFixed(3)}&hourly=uv_index&daily=temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max&timezone=auto&forecast_days=1`)
+      .then((r) => (r.ok ? r.json() : null)).then((j) => { sunCache[key] = j?.daily ? j : false; if (areaName) renderArea(); }).catch(() => { sunCache[key] = false; });
+    return '';
+  }
+  if (!d) return '';
+  const W = t().sun, dl = d.daily, uv = Math.round(dl.uv_index_max[0]), lv = UV_LV(uv);
+  const hrs = d.hourly.time.filter((_, i) => d.hourly.uv_index[i] >= 3).map((x) => x.slice(11, 16));
+  const win = hrs.length ? W.protect.replace('{a}', hrs[0]).replace('{b}', `${String(+hrs[hrs.length - 1].slice(0, 2) + 1).padStart(2, '0')}:00`) : W.noNeed;
+  return `<div class="box sun"><h4>${W.title}</h4>
+    <div class="sun-main"><div><small>${W.temp}</small><b>${Math.round(dl.temperature_2m_max[0])}°</b><span>${W.low} ${Math.round(dl.temperature_2m_min[0])}° · ${W.rain} ${dl.precipitation_probability_max[0] ?? 0}%</span></div>
+      <div><small>${W.uv}</small><b style="color:${UV_C[lv]}">${Math.round(uv)}</b><span>${W.lv[lv]}</span></div></div>
+    <p class="sun-win" style="--c:${UV_C[lv]}">${win}</p>
+    <p class="note">${W.note} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a>, CC BY 4.0</p></div>`;
+}
+
 // Victoria only: what a rental provider must tell you before you sign (Residential Tenancies Act ss 30B–30E,
 // as listed by Consumer Affairs Victoria). Other states have no list we could confirm on an official page.
 const VIC_RIGHTS_URL = 'https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/knowing-your-rights-when-signing-an-agreement';

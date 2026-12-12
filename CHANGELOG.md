@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Area pages show today's high, peak UV and the sun protection times for the suburb (Open-Meteo).
+
 - Victorian area pages show what a rental provider must tell you before you sign a lease (Consumer Affairs Victoria).
 
 - Area pages list the nearest public toilets with opening hours and facilities (accessible, baby change, drinking water, RV dump point), from the National Public Toilet Map (CC BY 3.0 AU). Click one to see it on the map.
