@@ -3086,3 +3086,6 @@ document.addEventListener('click', (e) => {
 });
 // If the translation model still needs downloading, the first tap anywhere starts it.
 addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once); for (const k in translators) if (!translators[k]) delete translators[k]; primeTr(); if (trServer && trQueue.size && !trBusy) runTr(); });
+
+// Offline fallback (public/sw.js). Not on the dev server unless localStorage.sw is set, so local edits never come from a cache.
+if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || localStorage.getItem('sw'))) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

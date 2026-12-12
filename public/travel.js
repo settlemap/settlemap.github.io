@@ -130,3 +130,6 @@ document.getElementById('tvForm')?.addEventListener('submit', async (e) => {
   }
   out.hidden = false; btn.disabled = false;
 });
+
+// Offline fallback (public/sw.js). Not on the dev server unless localStorage.sw is set, so local edits never come from a cache.
+if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || localStorage.getItem('sw'))) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

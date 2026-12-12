@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Works offline as a fallback: pages and data you have opened, and the help page, still load without signal. The network is always tried first.
+
 - New page /help/: emergency and help lines for all of Australia, and first steps for newcomers (tax file number, Medicare, myGov, minimum wage), each linked to the official page.
 
 - Area pages show today's high, peak UV and the sun protection times for the suburb (Open-Meteo).
