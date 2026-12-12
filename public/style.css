@@ -1586,3 +1586,13 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .fd-ban { margin-left: 6px; font-style: normal; font-size: 11.5px; font-weight: 700; color: #b4161b; }
 .fd-ban.soon { color: #e8710a; }
 .fd-chip.dark { color: #2b2300; }
+
+/* Nearest emergency departments on the area page */
+.ed-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.ed-row:first-of-type { border-top: 0; padding-top: 2px; }
+.ed-row > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ed-row > div b { font-weight: 600; color: var(--ink); }
+.ed-row > div small { flex: none; color: var(--muted); }
+.ed-row dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; }
+.ed-row dt { font-size: 12px; color: var(--muted); }
+.ed-row dd { margin: 0; font-weight: 600; color: var(--ink); }

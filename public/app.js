@@ -1129,6 +1129,7 @@ function renderArea() {
     ${zonesBox(s)}
     ${crashBox(s)}
     ${hazardBox(s)}
+    ${edBox(s)}
     ${hazardHtml()}
     ${nearbyHtml(s)}`;
 }
@@ -1205,6 +1206,22 @@ function rentBox(s) {
     <div class="rt-main"><b>${dollars(m)}</b><small>${W.perWeek} · ${W.all}</small>${chTxt}</div>
     ${cells ? `<dl class="cp-facts">${cells}</dl>` : ''}
     <p class="note">${basis}${n ? ` ${W.bonds.replace('{n}', num(n))}` : ''} ${esc(rents.period[s.state] || '')}. <a href="${esc(src.link)}" target="_blank" rel="noopener">${esc(src.name)} ↗</a>, CC BY 4.0</p></div>`;
+}
+
+// Nearest public emergency departments, with how long people spent there over the last financial year (AIHW).
+let hospitals = null, hospitalsLoading = null;
+function edBox(s) {
+  const c = areaCentre(s); if (!c) return '';
+  if (!hospitals) { hospitalsLoading ??= getData('/hospitals.json', ['hospitals']).then((d) => { if (d) { hospitals = d; if (areaName) renderArea(); } else hospitalsLoading = null; }); return ''; }
+  const W = t().ed;
+  const near = hospitals.hospitals.map((h) => ({ h, d: km(c, h.at) })).filter((o) => o.d <= 60).sort((a, b) => a.d - b.d).slice(0, 3);
+  if (!near.length) return '';
+  const hm = (m) => (m >= 60 ? W.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', Math.round(m % 60)) : W.m.replace('{m}', Math.round(m)));
+  const yr = hospitals.period ? `${hospitals.period[0].slice(0, 4)}–${hospitals.period[1].slice(2, 4)}` : '';
+  return `<div class="box ed"><h4>${W.title}</h4>
+    ${near.map(({ h, d }) => `<div class="ed-row"><div><b>${esc(h.n)}</b><small>${t().km.replace('{d}', d < 10 ? d.toFixed(1) : Math.round(d))}</small></div>
+      <dl>${h.med ? `<div><dt>${W.med}</dt><dd>${hm(h.med)}</dd></div>` : ''}${h.in4 != null ? `<div><dt>${W.in4}</dt><dd>${h.in4}%</dd></div>` : ''}</dl></div>`).join('')}
+    <p class="note"><b>${W.call}</b> ${W.note.replace('{y}', yr)} <a href="${esc(hospitals.link)}" target="_blank" rel="noopener">AIHW MyHospitals ↗</a>, CC BY 4.0</p></div>`;
 }
 
 // Who lives here: Census 2021 for the suburb (ABS), loaded the first time a suburb is opened.
