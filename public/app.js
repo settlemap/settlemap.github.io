@@ -2443,10 +2443,20 @@ function sourceGroups() {
     ['SA Police via data.sa.gov.au', 'https://data.sa.gov.au'], ['ACT Policing', 'https://www.police.act.gov.au'], ['NT Police via data.nt.gov.au', 'https://data.nt.gov.au'], ['ABS (population)', 'https://www.abs.gov.au', W.pop]].map(([n, h, w]) => srcRow(n, w || W.crime, 'cc', null, h)).join('');
   spGroup = 'school';
   const school = [['NSW Department of Education', 'https://data.nsw.gov.au', W.school], ['Victorian Department of Education', 'https://www.education.vic.gov.au', W.school], ['Queensland Department of Education', 'https://www.data.qld.gov.au', W.school]].map(([n, h, w]) => srcRow(n, w, 'cc', null, h)).join('');
+  spGroup = 'living';
+  const living = [['NSW Rural Fire Service (fire danger ratings)', W.fd, 'cc', null, 'https://www.rfs.nsw.gov.au/fire-information/fdr-and-tobans'],
+    ['AIHW MyHospitals', W.ed, 'cc', null, 'https://www.aihw.gov.au/myhospitals'],
+    ['NSW Department of Communities and Justice', W.rent, 'cc', null, 'https://dcj.nsw.gov.au/about-us/families-and-communities-statistics/housing-rent-and-sales/rent-and-sales-report.html'],
+    ['Homes Victoria', W.rent, 'cc', null, 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town'],
+    ['SA Housing Trust', W.rent, 'cc', null, 'https://data.sa.gov.au/data/dataset/private-rent-report'],
+    ['ABS Census 2021', W.census, 'cc', null, 'https://www.abs.gov.au/census'],
+    ['National Public Toilet Map', W.wc, 'cc', null, 'https://toiletmap.gov.au/'],
+    ['Brisbane City Council (Eat Safe)', W.eat, 'cc', null, 'https://data.brisbane.qld.gov.au/explore/dataset/food-safety-permits/'],
+    ['Open-Meteo', W.wx, 'cc', null, 'https://open-meteo.com/']].map((r) => srcRow(...r)).join('');
   spGroup = 'map';
   const mapS = [['OpenStreetMap', W.map, 'odbl', null, 'https://www.openstreetmap.org/copyright'], ['OpenFreeMap', W.tiles, 'odbl', null, 'https://openfreemap.org'], ['Natural Earth', W.outline, 'gov', null, 'https://www.naturalearthdata.com']].map((r) => srcRow(...r)).join('');
   const groups = [['police', g.police, pol, t().srcPoliceNote], ['emergency', g.emergency, emg + natl], ['media', g.media, med, t().srcMediaNote], ['video', g.video, vid, t().srcVideoNote],
-    ['roads', g.roads, road, t().srcRoadsNote], ['env', g.env, env], ['crime', g.crime, crime], ['school', t().spSchools, school, t().schoolNote], ['map', g.map, mapS]].filter((x) => x[2]);
+    ['roads', g.roads, road, t().srcRoadsNote], ['env', g.env, env], ['crime', g.crime, crime], ['living', g.living, living], ['school', t().spSchools, school, t().schoolNote], ['map', g.map, mapS]].filter((x) => x[2]);
   return { groups, LIVE_SRC };
 }
 // Source history from scripts/health.mjs, loaded the first time the Sources page opens.
