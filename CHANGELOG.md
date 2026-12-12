@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Any town or suburb now opens a page on Area safety, even where the state has no crime figures per suburb (WA, QLD, TAS, NT): weather and UV, toilets, hospitals, schools, rent, bushfire land, and a link to the wider area's crime figures.
+
 - Followed places on the News tab show how many items within 10 km are new since your last visit.
 
 - Bushfire prone land now covers Western Australia too, on the map and on area pages (DFES OBRM-026 via SLIP, CC BY 4.0).

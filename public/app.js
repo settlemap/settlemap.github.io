@@ -1090,6 +1090,28 @@ function cmpHtml() {
       </tbody></table></div>
     <p class="note">${C.note}</p></div>`;
 }
+// A place with no crime figures of its own: the rest of the suburb page, and where its crime figures can be found.
+function placeHtml(p) {
+  const region = stats.suburbs.filter((x) => x.state === p.state && x.kind === 'region')
+    .map((x) => ({ x, c: areaCentre(x) })).filter((o) => o.c).sort((a, b) => km(p.c, a.c) - km(p.c, b.c))[0]?.x;
+  const lga = stats.suburbs.filter((x) => x.state === p.state && x.kind === 'lga').map((x) => ({ x, c: areaCentre(x) })).filter((o) => o.c && km(p.c, o.c) < 40).sort((a, b) => km(p.c, a.c) - km(p.c, b.c))[0]?.x;
+  const wider = lga || region;
+  return `
+    <div class="area-bar"><button class="ghost" data-back>← ${t().back}</button></div>
+    <h2 class="area-name">${esc(baseName(p.name))}</h2>
+    <div class="area-sub">${stName(p.state)}</div>
+    <div class="box"><h4>${t().pl.crimeT}</h4><p class="s2">${t().pl.noCrime.replace('{st}', stName(p.state))}</p>
+      ${wider ? `<button class="ghost pl-wide" data-area="${esc(wider.name)}|${esc(wider.state)}">${t().pl.see.replace('{n}', esc(wider.name))} →</button>` : ''}</div>
+    ${sunBox(p)}
+    ${rentBox(p)}
+    ${censusBox(p)}
+    ${zonesBox(p)}
+    ${hazardBox(p)}
+    ${rightsBox(p)}
+    ${edBox(p)}
+    ${toiletBox(p)}
+    ${nearbyHtml(p)}`;
+}
 function renderArea() {
   if (!stats || !areaName) {
     if (cmpOpen && stats) { $('area').innerHTML = cmpHtml(); return; }
@@ -1097,6 +1119,7 @@ function renderArea() {
     return;
   }
   const s = stats.suburbs.find((x) => x.name === areaName && x.state === areaState);
+  if (!s && placeOnly?.name === areaName && placeOnly.state === areaState) { $('area').innerHTML = placeHtml(placeOnly); return; }
   if (!s) { $('area').innerHTML = `<p class="pick">${t().noResults}</p>`; return; }
   const m = stats.states[s.state];
   const c = change(s);
@@ -2060,6 +2083,7 @@ function highlightArea() {
 const STATE_BOUNDS = { WA: [[112.9, -35.2], [129, -13.7]], TAS: [[143.8, -43.7], [148.5, -39.5]], NT: [[129, -26], [138, -10.9]], QLD: [[138, -29.2], [153.6, -10]], NSW: [[141, -37.6], [153.7, -28.1]], VIC: [[140.9, -39.2], [150, -34]], SA: [[129, -38.1], [141, -26]], ACT: [[148.7, -35.95], [149.4, -35.1]] };
 function fitState(st) { if (map && STATE_BOUNDS[st]) map.fitBounds(STATE_BOUNDS[st], { padding: 30 }); }
 
+let placeOnly = null; // { name, state, kind: 'place', c } while a place without crime figures is open
 async function openArea(name, state, fly = true, push = true) {
   if (zoneShown != null) { zoneShown = null; map?.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] }); }
   // push=false when restoring from a link or retrying after the map loads, so Back still leaves the page in one press.
@@ -2071,7 +2095,15 @@ async function openArea(name, state, fly = true, push = true) {
   if (push && !same) pushUrl(`${urlFor('safety')}?${new URLSearchParams({ area: name, ast: state || '' })}`); else if (!push) history.replaceState(null, '', urlFor('safety') + location.search);
   await Promise.all([loadStats(), ensureAreas()]);
   // A link to a suburb we have no figures for (typo, old link): show the area list instead of a dead end.
-  if (stats && !stats.suburbs.some((x) => x.name === name && x.state === state)) { // (stats missing = couldn't load, not "no such place")
+  // A town or suburb with no crime figures (WA, QLD, TAS, NT have none per suburb) still gets a page with everything
+  // else we know about the spot: weather, toilets, hospitals, schools, rent, bushfire land.
+  placeOnly = null;
+  if (stats && !stats.suburbs.some((x) => x.name === name && x.state === state)) {
+    await loadLocalities();
+    const r = findLocality(name, state);
+    if (r && r[1] === state) placeOnly = { name, state, kind: 'place', c: [r[2], r[3]] };
+  }
+  if (stats && !placeOnly && !stats.suburbs.some((x) => x.name === name && x.state === state)) { // (stats missing = couldn't load, not "no such place")
     areaName = areaState = null; history.replaceState(history.state, '', urlFor('safety')); render(); qHint(name); return;
   }
   render();
@@ -2081,7 +2113,7 @@ async function openArea(name, state, fly = true, push = true) {
     const f = areasGeo.features.find((x) => x.properties.n === name && x.properties.st === state);
     if (f) map.fitBounds(bbox(f), { padding: 80, maxZoom: 13 });
     else {
-      const s = stats.suburbs.find((x) => x.name === name && x.state === state);
+      const s = stats.suburbs.find((x) => x.name === name && x.state === state) || placeOnly;
       const c = s && areaCentre(s);
       if (c) map.flyTo({ center: [c[1], c[0]], zoom: 12 });
     }
@@ -2837,6 +2869,7 @@ async function pickPlace(name, state) {
   dropKeyboard();
   const s = stats?.suburbs.find((x) => x.name === name && x.state === state) || (await loadStats(), stats?.suburbs.find((x) => x.name === name && x.state === state));
   if (tab === 'safety' && s) return openArea(name, state);
+  if (tab === 'safety') { await loadLocalities(); const r = findLocality(name, state); if (r) return openArea(r[0], r[1]); } // no figures: a place page
   // A police region (Darwin covers half the Top End) is placed at its town, not the middle of its outline.
   let at = s && s.kind !== 'region' && areaCentre(s);
   if (!at) { await loadLocalities(); const r = findLocality(name, state); if (r) at = [r[2], r[3]]; }
