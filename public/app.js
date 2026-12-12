@@ -888,6 +888,7 @@ function schoolDetail(x, i) {
     <div class="box around"><h4>${t().sAround}</h4>
       ${band?.band ? `<p><span class="dot" style="--c:var(${BAND_VARS[band.band - 1]})"></span> ${t().sCrime.replace('{s}', esc(band.name)).replace('{b}', t().band[band.band])} <button class="link" data-area="${esc(band.name)}|${band.state}">${t().sSeeArea}</button></p>` : ''}
       <p>${tn('sNews', newsNear).replace('{n}', newsNear)}</p></div>
+    ${schoolZoneBox(x)}
     <p class="note">${t().schoolDataNote.replace('{y}', x.asOf || '')}</p>
     <div class="d-actions">${x.web ? `<a class="btn" href="${esc(x.web)}" target="_blank" rel="noopener">${t().sWeb} ↗</a>` : ''}${x.phone ? `<a class="btn ghost" href="tel:${esc(x.phone.replace(/[^\d+]/g, ''))}">${esc(x.phone)}</a>` : ''}</div>
   </div></div>`;
@@ -1090,9 +1091,24 @@ function renderArea() {
 }
 
 // Government school zones that cover the suburb's centre point (NSW, VIC, QLD, SA). Outlines load one at a time.
-let zones = null, zonesLoading = null, zoneShown = null;
+let zones = null, zonesLoading = null, zoneShown = null, zoneByName = null;
+const zoneKey = (st, n) => st + String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
+// Zones a government school takes students from, matched by its name (the zone files carry no school id we share).
+function zonesOfSchool(x) {
+  if (x.sector !== 'gov' || !['NSW', 'VIC', 'QLD', 'SA'].includes(x.st)) return [];
+  if (!zones) { loadZones(); return []; }
+  if (!zoneByName) { zoneByName = new Map(); zones.zones.forEach(([st, , n], i) => { const k = zoneKey(st, n); zoneByName.set(k, [...(zoneByName.get(k) || []), i]); }); }
+  return (zoneByName.get(zoneKey(x.st, x.name)) || []).map((i) => [i, ...zones.zones[i]]);
+}
+function schoolZoneBox(x) {
+  const hits = zonesOfSchool(x); if (!hits.length) return '';
+  const W = t().zn, src = zones.sources[x.st];
+  return `<div class="box zn"><h4>${W.schoolTitle}</h4>${hits.map(([i, , lv]) => `<div class="zn-row"><small>${lv === 'p' ? W.primary : W.high}</small><b>${W.zoneOf}</b>
+    <button class="chip ${zoneShown === i ? 'on' : ''}" data-zone="${i}">${zoneShown === i ? W.hide : W.show}</button></div>`).join('')}
+    <p class="note">${W.schoolNote} <a href="${esc(src.finder)}" target="_blank" rel="noopener">${W.finder} ↗</a></p></div>`;
+}
 function loadZones() {
-  zonesLoading ??= getData('/zones.json', []).then((d) => { if (!d?.at) { zonesLoading = null; return; } zones = d; if (areaName) renderArea(); });
+  zonesLoading ??= getData('/zones.json', []).then((d) => { if (!d?.at) { zonesLoading = null; return; } zones = d; zoneByName = null; if (areaName) renderArea(); if (selected?.kind === 'school') renderDetail(); });
   return zonesLoading;
 }
 function zonesBox(s) {
@@ -1108,7 +1124,7 @@ function zonesBox(s) {
 }
 async function showZone(i) {
   if (!map) return;
-  if (zoneShown === i) { zoneShown = null; map.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] }); renderArea(); return; }
+  if (zoneShown === i) { zoneShown = null; map.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] }); zoneRefresh(); return; }
   const rings = await getData(`/zones/${i}.json`, []);
   if (!Array.isArray(rings)) return;
   if (!map.getSource('zone')) {
@@ -1123,8 +1139,9 @@ async function showZone(i) {
   const sheet = narrow() ? document.querySelector('.panel')?.getBoundingClientRect() : null;
   const padding = sheet ? { top: 120, left: 30, right: 30, bottom: Math.max(30, innerHeight - sheet.top + 20) } : 60;
   map.fitBounds([[a, b], [c, d]], { padding, maxZoom: 15, duration: 800 });
-  zoneShown = i; renderArea();
+  zoneShown = i; zoneRefresh();
 }
+function zoneRefresh() { if (areaName) renderArea(); if (selected?.kind === 'school') renderDetail(); }
 
 // Who lives here: Census 2021 for the suburb (ABS), loaded the first time a suburb is opened.
 let census = null, censusLoading = null;
@@ -2462,13 +2479,18 @@ $('body').addEventListener('click', (e) => {
   }
 });
 $('detail').addEventListener('click', (e) => {
+  const zb = e.target.closest('[data-zone]');
+  if (zb) { showZone(+zb.dataset.zone); return; }
   const ar = e.target.closest('[data-area]');
   if (ar) { const [n, st] = ar.dataset.area.split('|'); selected = null; renderDetail(); openArea(n, st); return; }
   const io = e.target.closest('[data-inc-open]');
   if (io) { selected = null; select('inc', +io.dataset.incOpen, 'detail'); return; }
   const pl = e.target.closest('[data-play]');
   if (pl) { const v = pl.closest('[data-video]'); v.classList.add('playing'); v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.video)}?autoplay=1&rel=0" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; return; }
-  if (e.target.closest('[data-close]')) { select(selected.kind, selected.i); return; }
+  if (e.target.closest('[data-close]')) {
+    if (selected.kind === 'school' && zoneShown != null && !areaName) { zoneShown = null; map?.getSource('zone')?.setData({ type: 'FeatureCollection', features: [] }); }
+    select(selected.kind, selected.i); return;
+  }
   const st = e.target.closest('[data-step]');
   if (st) { const p = detailPos(), nx = p.list[p.at + +st.dataset.step]; if (nx) { selected = null; select(nx.kind, nx.i, 'step'); } return; }
 });
