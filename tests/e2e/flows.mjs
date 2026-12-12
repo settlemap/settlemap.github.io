@@ -91,7 +91,8 @@ console.log('Area safety: open and close a suburb');
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
   ok(!/Parramatta/.test(await area()), 'Escape closes the open suburb');
   await page.waitForFunction(() => !__map.isMoving()); // a click during the fly-back after Escape is ignored by the map
-  await page.mouse.click(...c); await page.waitForTimeout(1200);
+  // The suburb layer can still be redrawing after the fly-back, so a click may land before it is clickable: try again.
+  for (let i = 0; i < 3 && !/Parramatta/.test(await area()); i++) { await page.mouse.click(...c); await page.waitForTimeout(1500); }
   await page.click('[data-back]'); await page.waitForTimeout(800);
   ok(!/Parramatta/.test(await area()), '"All areas" closes the open suburb');
   // Zoomed into a city with no crime figures (Perth): the ranking says so instead of breaking.
