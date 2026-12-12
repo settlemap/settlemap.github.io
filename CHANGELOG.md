@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Victorian area pages show what a rental provider must tell you before you sign a lease (Consumer Affairs Victoria).
+
+- Area pages list the nearest public toilets with opening hours and facilities (accessible, baby change, drinking water, RV dump point), from the National Public Toilet Map (CC BY 3.0 AU). Click one to see it on the map.
+
 - Travel tab: search Brisbane food businesses for their Eat Safe hygiene star rating (Brisbane City Council, CC BY 4.0).
 - New page: Driving in Australia (/driving/), the rules newcomers get caught by in each state (overseas licences, phones, speed and school zones, emergency vehicles, tolls), each linked to the official page it was checked against. Linked from the Travel tab.
 - Area pages list the three nearest public hospital emergency departments with how long patients spent there in the last financial year (AIHW MyHospitals, CC BY 4.0).

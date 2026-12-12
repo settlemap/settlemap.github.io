@@ -1601,6 +1601,22 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .fd-chip.dark { color: #2b2300; }
 
 /* Nearest emergency departments on the area page */
+.vr summary { cursor: pointer; list-style: none; }
+.vr summary::-webkit-details-marker { display: none; }
+.vr summary h4 { display: inline; }
+.vr summary small { display: block; color: var(--muted); margin-top: 2px; }
+.vr summary::after { content: '▾'; float: right; margin-top: -30px; color: var(--muted); }
+.vr[open] summary::after { content: '▴'; }
+.vr ul { margin: 8px 0 4px; padding-left: 18px; display: grid; gap: 4px; }
+.wc-row { padding: 7px 4px; border-top: 1px solid var(--line); }
+.wc-row:first-of-type { border-top: 0; }
+.wc-row > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.wc-row > div b { font-weight: 600; color: var(--ink); }
+.wc-row > div small { flex: none; color: var(--muted); }
+.wc-row p { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; }
+.wc-h { color: var(--text); margin-right: 4px; }
+.wc-tag { padding: 1px 7px; border-radius: 999px; background: #e3f4f2; color: #0b5e5a; }
+.wc-tag.warn { background: #fdf0dc; color: #8a5300; }
 .ed-row { padding: 8px 0; border-top: 1px solid var(--line); }
 .ed-row:first-of-type { border-top: 0; padding-top: 2px; }
 .ed-row > div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }

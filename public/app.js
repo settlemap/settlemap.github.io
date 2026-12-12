@@ -1129,7 +1129,9 @@ function renderArea() {
     ${zonesBox(s)}
     ${crashBox(s)}
     ${hazardBox(s)}
+    ${rightsBox(s)}
     ${edBox(s)}
+    ${toiletBox(s)}
     ${hazardHtml()}
     ${nearbyHtml(s)}`;
 }
@@ -1241,6 +1243,33 @@ $('eatsafe').addEventListener('toggle', () => { if ($('eatsafe').open) { if (!lo
 $('esq').addEventListener('input', () => renderEatSafe());
 
 let hospitals = null, hospitalsLoading = null;
+// Victoria only: what a rental provider must tell you before you sign (Residential Tenancies Act ss 30B–30E,
+// as listed by Consumer Affairs Victoria). Other states have no list we could confirm on an official page.
+const VIC_RIGHTS_URL = 'https://www.consumer.vic.gov.au/housing/renting/starting-and-changing-rental-agreements/applying-signing-and-moving-in/knowing-your-rights-when-signing-an-agreement';
+function rightsBox(s) {
+  if (s.state !== 'VIC' || s.kind === 'lga' || s.kind === 'region') return '';
+  const W = t().vr;
+  return `<details class="box vr"><summary><h4>${W.title}</h4><small>${W.sub}</small></summary>
+    <ul>${W.items.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <p class="note">${W.note} <a href="${VIC_RIGHTS_URL}" target="_blank" rel="noopener">Consumer Affairs Victoria ↗</a></p></details>`;
+}
+
+// Nearest public toilets to the suburb's centre (National Public Toilet Map), one file per state, loaded on first use.
+const toilets = {}, toiletsLoading = {};
+function toiletBox(s) {
+  const c = areaCentre(s); if (!c || !s.state) return '';
+  const set = toilets[s.state];
+  if (!set) { toiletsLoading[s.state] ??= getData(`/toilets-${s.state}.json`, ['items']).then((d) => { if (d) { toilets[s.state] = d; if (areaName) renderArea(); } else delete toiletsLoading[s.state]; }); return ''; }
+  const W = t().wc;
+  const near = set.items.map((r) => ({ r, d: km(c, [r[0], r[1]]) })).filter((o) => o.d <= 3).sort((a, b) => a.d - b.d).slice(0, 5);
+  if (!near.length) return '';
+  const tags = (f) => W.tags.map((l, i) => (f & (1 << i) ? `<span class="wc-tag${i >= 5 ? ' warn' : ''}">${l}</span>` : '')).join('');
+  return `<div class="box wc"><h4>${W.title}</h4>
+    ${near.map(({ r, d }) => `<div class="wc-row" data-pin="${r[0]},${r[1]}" data-c="#0b7a75" tabindex="0"><div><b>${esc(r[2])}</b><small>${t().km.replace('{d}', d < 10 ? d.toFixed(1) : Math.round(d))}</small></div>
+      <p>${r[5] ? `<span class="wc-h">${r[5] === '24h' ? W.allDay : esc(r[5])}</span>` : ''}${tags(r[6])}${r[7] ? ` <a href="https://toiletmap.gov.au/facility/${r[7]}" target="_blank" rel="noopener">${W.more}</a>` : ''}</p></div>`).join('')}
+    <p class="note">${W.note} <a href="${esc(set.link)}" target="_blank" rel="noopener">National Public Toilet Map ↗</a>, CC BY 3.0 AU</p></div>`;
+}
+
 function edBox(s) {
   const c = areaCentre(s); if (!c) return '';
   if (!hospitals) { hospitalsLoading ??= getData('/hospitals.json', ['hospitals']).then((d) => { if (d) { hospitals = d; if (areaName) renderArea(); } else hospitalsLoading = null; }); return ''; }
