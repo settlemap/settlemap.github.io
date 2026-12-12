@@ -169,6 +169,11 @@ button { cursor: pointer; }
 
 #link { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; opacity: 0; transition: opacity .15s; }
 #link.on { opacity: 1; }
+.rowpin { width: 16px; height: 16px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.rowpin.approx { width: 34px; height: 34px; background: color-mix(in srgb, var(--c) 22%, transparent); border: 2px dashed var(--c); box-shadow: none; }
+[data-pin] { cursor: pointer; border-radius: 8px; }
+[data-pin].pinned { background: var(--brand-soft); }
+[data-pin]:focus-visible { outline: 2px solid var(--brand); }
 #link line { stroke: var(--c); stroke-width: 2; stroke-dasharray: 5 4; }
 #link circle { fill: var(--c); }
 
@@ -1503,6 +1508,14 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tv-strip i { height: 5px; border-radius: 2px; background: var(--v); opacity: .45; }
 .tv-strip i.on { opacity: 1; height: 7px; margin-top: -1px; }
 .tv-credits summary { cursor: pointer; }
+.es { margin: 14px 0 4px; padding: 10px 12px; border: 1px solid var(--glass-edge); border-radius: 14px; }
+.es summary { cursor: pointer; font-weight: 700; }
+.es input { width: 100%; box-sizing: border-box; margin: 10px 0 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--glass-edge); font: inherit; }
+.es-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.es-list li { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; }
+.es-list small { grid-column: 2; color: var(--muted, #666); }
+.es-st { color: #c98a00; letter-spacing: 1px; grid-row: span 2; }
+.es-st i { font-style: normal; opacity: .25; }
 .tv-credits ul { margin: 6px 0 0; padding-left: 16px; }
 .tv-credits li { margin: 2px 0; }
 

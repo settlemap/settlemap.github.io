@@ -1209,6 +1209,37 @@ function rentBox(s) {
 }
 
 // Nearest public emergency departments, with how long people spent there over the last financial year (AIHW).
+// Brisbane Eat Safe star ratings: loaded the first time the box is opened (about 330 KB).
+let eatsafe = null, eatsafeLoading = null;
+const esNorm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
+function renderEatSafe() {
+  const out = $('esout');
+  if (!eatsafe) {
+    out.innerHTML = skeleton(2);
+    eatsafeLoading ??= getData('/eatsafe.json', ['items']).then((d) => {
+      eatsafeLoading = null;
+      if (d) { for (const r of d.items) r.k = esNorm(`${r[0]} ${r[2]}`); eatsafe = d; renderEatSafe(); } else out.innerHTML = `<p class="meta">${t().esFail}</p>`;
+    });
+    return;
+  }
+  const words = esNorm($('esq').value).split(' ').filter(Boolean);
+  if (!words.length) { out.innerHTML = `<p class="meta">${t().esHint.replace('{n}', num(eatsafe.items.length))}</p>`; return; }
+  const hits = eatsafe.items.filter((r) => words.every((w) => r.k.includes(w)));
+  out.innerHTML = hits.length
+    ? `<ul class="es-list">${hits.slice(0, 30).map((r) => { const at = esAt(r[2]); return `<li${at ? ` data-pin="${at}" data-approx="1" data-c="#c98a00" tabindex="0"` : ''}><span class="es-st" aria-label="${r[3]} / 5">${'★'.repeat(r[3])}<i>${'★'.repeat(5 - r[3])}</i></span><b>${esc(r[0])}</b><small>${esc(r[1])}, ${esc(r[2])}${r[4] ? ` · ${esc(r[4])}` : ''}</small></li>`; }).join('')}</ul>`
+      + (hits.length > 30 ? `<p class="meta">${t().esMore.replace('{n}', num(hits.length - 30))}</p>` : '')
+    : `<p class="meta">${t().esNone}</p>`;
+}
+// Only the suburb is published, so the pin goes at the suburb's centre (QLD localities).
+// Names shared across QLD carry "(Brisbane)" etc.: the one closest to the Brisbane CBD wins.
+const esAt = (sub) => {
+  const q = sub.toLowerCase() === 'brisbane' ? 'brisbane city' : sub.toLowerCase(), all = (localities || []).filter((x) => x[1] === 'QLD' && (x[0].toLowerCase() === q || baseName(x[0]).toLowerCase() === q));
+  const l = all.sort((a, b) => Math.hypot(a[2] + 27.47, a[3] - 153.02) - Math.hypot(b[2] + 27.47, b[3] - 153.02))[0];
+  return l ? `${l[2]},${l[3]}` : '';
+};
+$('eatsafe').addEventListener('toggle', () => { if ($('eatsafe').open) { if (!localities) loadLocalities().then(renderEatSafe); renderEatSafe(); } else clearRowPin(); });
+$('esq').addEventListener('input', () => renderEatSafe());
+
 let hospitals = null, hospitalsLoading = null;
 function edBox(s) {
   const c = areaCentre(s); if (!c) return '';
@@ -1219,7 +1250,7 @@ function edBox(s) {
   const hm = (m) => (m >= 60 ? W.hm.replace('{h}', Math.floor(m / 60)).replace('{m}', Math.round(m % 60)) : W.m.replace('{m}', Math.round(m)));
   const yr = hospitals.period ? `${hospitals.period[0].slice(0, 4)}–${hospitals.period[1].slice(2, 4)}` : '';
   return `<div class="box ed"><h4>${W.title}</h4>
-    ${near.map(({ h, d }) => `<div class="ed-row"><div><b>${esc(h.n)}</b><small>${t().km.replace('{d}', d < 10 ? d.toFixed(1) : Math.round(d))}</small></div>
+    ${near.map(({ h, d }) => `<div class="ed-row" data-pin="${h.at[0]},${h.at[1]}" data-c="#d6336c" tabindex="0"><div><b>${esc(h.n)}</b><small>${t().km.replace('{d}', d < 10 ? d.toFixed(1) : Math.round(d))}</small></div>
       <dl>${h.med ? `<div><dt>${W.med}</dt><dd>${hm(h.med)}</dd></div>` : ''}${h.in4 != null ? `<div><dt>${W.in4}</dt><dd>${h.in4}%</dd></div>` : ''}</dl></div>`).join('')}
     <p class="note"><b>${W.call}</b> ${W.note.replace('{y}', yr)} <a href="${esc(hospitals.link)}" target="_blank" rel="noopener">AIHW MyHospitals ↗</a>, CC BY 4.0</p></div>`;
 }
@@ -1916,14 +1947,37 @@ function ringAround([la, lo], r) {
   for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI; ring.push([lo + r / (111 * Math.cos(la * Math.PI / 180)) * Math.cos(a), la + r / 111 * Math.sin(a)]); }
   return ring;
 }
+// A list row with data-pin="lat,lng" (an ED, a rated restaurant...) puts one pin on the map and the line joins them.
+// data-approx marks a place we only know to the suburb: its pin is hollow.
+let pinRow = null, pinMarker = null;
+function rowPin(el, fly) {
+  if (!map || !el?.dataset.pin) return;
+  const [lat, lng] = el.dataset.pin.split(',').map(Number);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  if (!pinMarker) { const p = document.createElement('div'); pinMarker = new maplibregl.Marker({ element: p }).setLngLat([lng, lat]).addTo(map); }
+  const pe = pinMarker.getElement();
+  pe.className = `rowpin${el.dataset.approx ? ' approx' : ''}`; pe.style.setProperty('--c', el.dataset.c || 'var(--brand)');
+  pinMarker.setLngLat([lng, lat]);
+  document.querySelectorAll('[data-pin].pinned').forEach((r) => r.classList.remove('pinned'));
+  el.classList.add('pinned'); pinRow = el;
+  if (fly && (!map.getBounds().contains([lng, lat]) || map.getZoom() < 10)) map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), el.dataset.approx ? 12 : 13), duration: 900 });
+  drawLink();
+}
+function clearRowPin() { if (pinMarker) { pinMarker.remove(); pinMarker = null; } pinRow = null; drawLink(); }
+document.addEventListener('click', (e) => { const r = e.target.closest('[data-pin]'); if (r && !e.target.closest('a,button')) rowPin(r, true); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-pin]')) rowPin(e.target, true); });
+document.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-pin]'); if (r && r !== pinRow && innerWidth > 900) rowPin(r, false); });
+
 function drawLink() {
   const svg = $('link'); if (!svg) return;
+  if (pinRow && !pinRow.isConnected) { const again = pinRow.dataset.pin && document.querySelector(`[data-pin="${pinRow.dataset.pin}"]`); if (again) { pinRow = again; again.classList.add('pinned'); } else { pinMarker?.remove(); pinMarker = null; pinRow = null; } }
   if (innerWidth <= 900) { svg.classList.remove('on'); return; } // the card-to-pin line is desktop only
-  const m = selected && markers.find((x) => x.smKey === `${selected.kind}:${selected.i}`);
-  const card = selected && $('detail').querySelector('.d-head');
+  const own = pinRow && pinMarker && !selected;
+  const m = own ? pinMarker : selected && markers.find((x) => x.smKey === `${selected.kind}:${selected.i}`);
+  const card = own ? pinRow : selected && $('detail').querySelector('.d-head');
   if (!m || !card || card.offsetParent === null || innerWidth <= 900) { svg.classList.remove('on'); return; }
   const p = m.getElement().getBoundingClientRect(), c = card.getBoundingClientRect();
-  const mapR = $('map').getBoundingClientRect(), bodyR = $('detail').getBoundingClientRect();
+  const mapR = $('map').getBoundingClientRect(), bodyR = (own ? $('body') : $('detail')).getBoundingClientRect();
   const x1 = p.left + p.width / 2, y1 = p.top + p.height / 2;
   const inMap = x1 >= mapR.left && x1 <= mapR.right && y1 >= mapR.top && y1 <= mapR.bottom;
   const inPanel = c.bottom > bodyR.top + 10 && c.top < bodyR.bottom - 10;
@@ -2233,6 +2287,8 @@ function renderAll() {
   root.style.setProperty('--brand-soft', sec.soft);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/';
+  $('esq').placeholder = t().esFind;
+  if ($('eatsafe').open) renderEatSafe();
   // The box's real width decides: the tabs beside it squeeze it on laptop screens too.
   const qw = $('q').clientWidth || innerWidth / 6;
   $('q').placeholder = qw < 130 ? t().searchTiny : qw < 230 ? t().searchShort : t().search;

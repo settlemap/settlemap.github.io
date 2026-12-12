@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- Travel tab: search Brisbane food businesses for their Eat Safe hygiene star rating (Brisbane City Council, CC BY 4.0).
 - New page: Driving in Australia (/driving/), the rules newcomers get caught by in each state (overseas licences, phones, speed and school zones, emergency vehicles, tolls), each linked to the official page it was checked against. Linked from the Travel tab.
 - Area pages list the three nearest public hospital emergency departments with how long patients spent there in the last financial year (AIHW MyHospitals, CC BY 4.0).
 - Holiday calendars to subscribe to: public and school holidays for each state, in English and Chinese (calendar/NSW.ics, calendar/zh-NSW.ics …). The Today tab shows the next public holiday and school holidays for the state in view.
