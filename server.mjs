@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path';
 
 const PORT = Number(process.env.PORT) || 4400;
 const root = new URL('.', import.meta.url).pathname;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/geo+json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/geo+json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json', '.ics': 'text/calendar; charset=utf-8' };
 
 // Data refresh uses the same schedule as the hosted site (scripts/update.mjs). Off by default so a local
 // server doesn't spend the providers' quotas; REFRESH=1 npm start runs it every 15 minutes.
@@ -30,6 +30,15 @@ createServer(async (req, res) => {
   }
   // Travel pages are rendered from content/travel/ on each request (build.mjs writes them as files).
   // /travel/ itself is a section of the map (index.html); travel.json is its list, made the same way as in build.mjs.
+  // Holiday calendars, made the same way as in build.mjs, and the holiday list behind them.
+  if (url === '/holidays.json') { res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-cache' }); return res.end(await readFile(join(process.cwd(), 'content/travel/holidays.json'))); }
+  const cm = url.match(/^\/calendar\/(zh-)?([A-Z]+)\.ics$/);
+  if (cm) {
+    const { holidaysIcs, STATE_EN } = await import(`./scripts/lib/ics.mjs?t=${Date.now()}`);
+    const hol = JSON.parse(await readFile(join(process.cwd(), 'content/travel/holidays.json'), 'utf8'))[cm[2]];
+    const { T } = await import('./public/i18n.js');
+    if (hol) { res.writeHead(200, { 'Content-Type': TYPES['.ics'] }); return res.end(holidaysIcs(cm[2], hol, cm[1] ? { zh: true, stateName: T['zh-Hans'].states[cm[2]] } : { stateName: STATE_EN[cm[2]] })); }
+  }
   // One school zone outline, the same file build.mjs writes as zones/<i>.json.
   const zm = url.match(/^\/zones\/(\d+)\.json$/);
   if (zm) {

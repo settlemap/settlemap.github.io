@@ -649,7 +649,30 @@ function airCard() {
   </details>`;
 }
 // Hotspot and air cards start folded to one line each, so live incidents stay at the top of the list.
-const glanceOpen = { hot: false, air: false, beach: false, levels: false, alerts: false, fire: false };
+const glanceOpen = { hot: false, air: false, beach: false, levels: false, alerts: false, fire: false, hol: false };
+// Today: the next public holiday and school holidays for the state in view, with a calendar to subscribe to.
+let hols = null, holsLoading = null;
+function holidayCard() {
+  if (!hols) { holsLoading ??= getData('/holidays.json', []).then((d) => { if (d?.NSW) { hols = d; if (tab === 'live') renderLive(); } else holsLoading = null; }); return ''; }
+  const st = $('state').value || rankState || 'NSW', h = hols[st]; if (!h) return '';
+  const W = t().hd, today = dayKey(new Date());
+  const days = (d) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+  const md = (d) => fmt(`${d}T12:00:00`, { day: 'numeric', month: 'short' });
+  const pub = h.public.filter(([d, , , only]) => d >= today && !only).slice(0, 3);
+  const school = h.school.find(([, e]) => e >= today);
+  const inSchool = school && school[0] <= today;
+  const name = (p) => esc(lang === 'zh-Hans' ? p[2] || p[1] : p[1]);
+  const first = pub[0];
+  const sum = inSchool ? W.schoolNow.replace('{d}', md(school[1])) : first ? `${name(first)} · ${days(first[0]) === 0 ? W.todayIs : W.inDays.replace('{n}', days(first[0]))}` : '';
+  const cal = `${location.host}/calendar/${lang === 'zh-Hans' ? 'zh-' : ''}${st}.ics`;
+  return `<details class="aircard glance" data-g="hol"${glanceOpen.hol ? ' open' : ''}>
+    <summary class="g-sum"><i class="g-dot" style="background:#7048e8"></i><span class="g-lab">${W.title.replace('{st}', stName(st))}</span><b>${sum}</b></summary>
+    <div class="al-list">${pub.map((p) => `<div class="al"><span class="dot" style="--c:#7048e8"></span><span>${name(p)}<small>${md(p[0])} · ${days(p[0]) === 0 ? W.todayIs : W.inDays.replace('{n}', days(p[0]))}</small></span></div>`).join('')}
+      ${school ? `<div class="al"><span class="dot" style="--c:#0f8a6c"></span><span>${W.school}<small>${md(school[0])} – ${md(school[1])}${inSchool ? ` · ${W.now}` : ''}</small></span></div>` : ''}</div>
+    <p class="hot-note"><a href="webcal://${cal}">${W.subscribe}</a> · <a href="https://${cal}" download>${W.download}</a><br>${W.note}</p>
+  </details>`;
+}
+
 // Today: NSW fire danger ratings and Total Fire Bans by district (NSW RFS), shown for all of Australia or NSW.
 const FDR_C = ['#8a94a6', '#4f9d3a', '#e2b800', '#e8710a', '#b4161b']; // AFDRS colours: none, moderate, high, extreme, catastrophic
 let fdr = null, fdrLoading = null;
@@ -730,7 +753,7 @@ function renderLive() {
     <div class="pills">${pill('ltype', liveType, ['', ...types].map((k) => [k, k ? t().liveTypes[k] : t().allTypes]), '', t().pType)}</div>`;
   const items = liveSorted();
   $('livef').innerHTML += `<p class="meta">${tn('count', items.length).replace('{n}', items.length)}${applied([liveLevel && ['lv', t().level[liveLevel]], liveType && ['lt', t().liveTypes[liveType]], kw && ['q', `“${kw}”`]], 'live')}</p>`;
-  $('live').innerHTML = gapNote('live') + `<div class="glances">${levelCard()}${fireCard()}${alertsCard()}${summer() ? beachCard() + hotCard() : hotCard()}${airCard()}${summer() ? '' : beachCard()}</div>` + (items.map((x, n) => (n === 0 || items[n - 1].level !== x.level) && !liveLevel
+  $('live').innerHTML = gapNote('live') + `<div class="glances">${levelCard()}${fireCard()}${alertsCard()}${holidayCard()}${summer() ? beachCard() + hotCard() : hotCard()}${airCard()}${summer() ? '' : beachCard()}</div>` + (items.map((x, n) => (n === 0 || items[n - 1].level !== x.level) && !liveLevel
       ? `<h4 class="day">${t().level[x.level]} · ${items.filter((y) => y.level === x.level).length}</h4>${liveCard(x)}` : liveCard(x)).join('') || emptyMsg(t().liveNone, () => liveSorted().length))
     + (() => { // the folded routine incidents, or a way to fold them again
       if (liveLevel || kw) return '';

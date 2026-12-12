@@ -6,6 +6,7 @@ import { T } from '../public/i18n.js';
 import { travelPage, travelList, travelSlugs } from './travel.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
+import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -119,6 +120,16 @@ writeFileSync(new URL('index.html', dist), withMeta(''));
 for (const s of SECTIONS) { mkdirSync(new URL(`${s}/`, dist), { recursive: true }); writeFileSync(new URL(`${s}/index.html`, dist), withMeta(s)); }
 mkdirSync(new URL('zh/', dist), { recursive: true }); writeFileSync(new URL('zh/index.html', dist), withMeta('', true));
 for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: true }); writeFileSync(new URL(`zh/${s}/index.html`, dist), withMeta(s, true)); }
+// Holiday calendars to subscribe to: public and school holidays per state, English and Chinese (calendar/NSW.ics, calendar/zh-NSW.ics).
+{
+  const hol = JSON.parse(readFileSync(new URL('../content/travel/holidays.json', import.meta.url), 'utf8'));
+  mkdirSync(new URL('calendar/', dist), { recursive: true });
+  writeFileSync(new URL('holidays.json', dist), JSON.stringify(hol)); // the Today tab's holiday card
+  for (const [st, h] of Object.entries(hol)) {
+    writeFileSync(new URL(`calendar/${st}.ics`, dist), holidaysIcs(st, h, { stateName: STATE_EN[st] || st }));
+    writeFileSync(new URL(`calendar/zh-${st}.ics`, dist), holidaysIcs(st, h, { zh: true, stateName: Z.states[st] || st }));
+  }
+}
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
 const TRAVEL = travelSlugs();
 for (const slug of TRAVEL) for (const zh of [false, true]) {
