@@ -1337,7 +1337,7 @@ function censusBox(s) {
 function hazardBox(s) {
   const c = areaCentre(s);
   if (!c) return '';
-  if (s.state !== 'NSW' && s.state !== 'VIC') return `<div class="box"><h4>${t().hzFire}</h4><p class="s2">${t().hzNoData}</p></div>`;
+  if (!['NSW', 'VIC', 'WA'].includes(s.state)) return `<div class="box"><h4>${t().hzFire}</h4><p class="s2">${t().hzNoData}</p></div>`;
   const k = `${s.state}:${c[0]},${c[1]}`;
   if (!(k in hzCache)) { fireAt(s.state, c).then(() => { if (areaName === s.name) renderArea(); }); return `<div class="box"><h4>${t().hzFire}</h4><p class="s2">…</p></div>`; }
   const r = hzCache[k];
@@ -1588,13 +1588,16 @@ function bbox(f) {
 // Official hazard planning maps, drawn as raster tiles. NSW: ePlanning hazard service; VIC: Vicmap open data.
 const NSW_HZ = 'https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Hazard/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&layers=show:';
 const VIC_WMS = 'https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetMap&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&format=image/png&transparent=true&layers=open-data-platform:';
+// WA: Bushfire Prone Areas OBRM-026 (DFES via SLIP, CC BY 4.0).
+const WA_BPA = 'https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Bush_Fire_Prone_Areas/MapServer';
 const HAZARDS = {
   'hz-fire-nsw': [NSW_HZ + '229'], 'hz-fire-vic': [VIC_WMS + 'bushfire_prone_area'],
+  'hz-fire-wa': [`${WA_BPA}/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&layers=show:23`],
   'hz-flood-nsw': [NSW_HZ + '230'], 'hz-flood-vic': [VIC_WMS + 'vic_flood_history_public'],
 };
 let hz = { fire: false, flood: false, crash: false, school: false };
 const HZ_MINZOOM = { 'hz-fire-nsw': 11, 'hz-flood-nsw': 13 };
-const HZ_STATES = { fire: ['NSW', 'VIC'], flood: ['NSW', 'VIC'], school: ['NSW', 'VIC', 'QLD'] };
+const HZ_STATES = { fire: ['NSW', 'VIC', 'WA'], flood: ['NSW', 'VIC'], school: ['NSW', 'VIC', 'QLD'] };
 function applyHazards() {
   if (!map?.getLayer('hz-fire-nsw')) return;
   for (const id of Object.keys(HAZARDS)) map.setLayoutProperty(id, 'visibility', tab === 'safety' && hz[id.split('-')[1]] ? 'visible' : 'none');
@@ -1611,7 +1614,7 @@ function applyHazards() {
     : `<h5>${t().hzFlood}</h5><div class="hzl"><span style="background:#4dabf7"></span>${t().hzFloodNote}</div>`;
   else renderLegend();
 }
-// Is the point in bushfire prone land? Only NSW and VIC publish a queryable map.
+// Is the point in bushfire prone land? NSW, VIC and WA publish a queryable map.
 const hzCache = {};
 async function fireAt(st, [lat, lon]) {
   const k = `${st}:${lat},${lon}`;
@@ -1621,6 +1624,9 @@ async function fireAt(st, [lat, lon]) {
     if (st === 'NSW') {
       const d = await (await fetch(`https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Hazard/MapServer/229/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=d_Category&returnGeometry=false&f=json`)).json();
       r = !!d.features?.length;
+    } else if (st === 'WA') {
+      const d = await (await fetch(`${WA_BPA}/23/query?geometry=${lon},${lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=type&returnGeometry=false&f=json`)).json();
+      r = Array.isArray(d.features) ? d.features.length > 0 : null;
     } else if (st === 'VIC') {
       const b = [lon - 0.0005, lat - 0.0005, lon + 0.0005, lat + 0.0005].join(',');
       const d = await (await fetch(`https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=open-data-platform:bushfire_prone_area&query_layers=open-data-platform:bushfire_prone_area&srs=EPSG:4326&bbox=${b}&width=11&height=11&x=5&y=5&info_format=application/json`)).json();
@@ -1783,8 +1789,9 @@ function initMap() {
     for (const [id, tiles] of Object.entries(HAZARDS)) {
       // NSW only draws these maps when zoomed in (the service's own scale limits); Vicmap draws at any zoom.
       const mz = HZ_MINZOOM[id] || 5;
-      map.addSource(id, { type: 'raster', tiles, tileSize: 256, minzoom: mz, attribution: 'Hazard maps: NSW Planning, Vicmap (CC BY 4.0)' });
-      map.addLayer({ id, type: 'raster', source: id, minzoom: mz, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.55 } });
+      map.addSource(id, { type: 'raster', tiles, tileSize: 256, minzoom: mz, attribution: 'Hazard maps: NSW Planning, Vicmap, WA DFES (CC BY 4.0)' });
+      // WA's service draws in magenta: turn it towards the orange the legend uses.
+      map.addLayer({ id, type: 'raster', source: id, minzoom: mz, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.55, ...(id === 'hz-fire-wa' ? { 'raster-hue-rotate': 90 } : {}) } });
     }
     // Suburb boundaries (~0.8 MB) load the first time something needs them, not on every visit.
     map.addSource('areas', { type: 'geojson', data: areasGeo || { type: 'FeatureCollection', features: [] } });

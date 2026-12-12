@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bushfire prone land now covers Western Australia too, on the map and on area pages (DFES OBRM-026 via SLIP, CC BY 4.0).
+
 - Works offline as a fallback: pages and data you have opened, and the help page, still load without signal. The network is always tried first.
 
 - New page /help/: emergency and help lines for all of Australia, and first steps for newcomers (tax file number, Medicare, myGov, minimum wage), each linked to the official page.
