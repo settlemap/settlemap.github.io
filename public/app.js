@@ -2232,6 +2232,7 @@ function renderAll() {
   root.style.setProperty('--brand', sec.accent);
   root.style.setProperty('--brand-soft', sec.soft);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
+  $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/';
   // The box's real width decides: the tabs beside it squeeze it on laptop screens too.
   const qw = $('q').clientWidth || innerWidth / 6;
   $('q').placeholder = qw < 130 ? t().searchTiny : qw < 230 ? t().searchShort : t().search;

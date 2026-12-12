@@ -51,6 +51,11 @@ createServer(async (req, res) => {
     const { travelList } = await import(`./scripts/travel.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify(travelList()));
   }
+  const dm = url.match(/^(\/zh)?\/driving\/?$/);
+  if (dm) {
+    const { drivingPage } = await import(`./scripts/driving.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(drivingPage(dm[1] ? 'zh' : 'en'));
+  }
   const tm = url.match(/^(\/zh)?\/travel\/([a-z0-9-]+)\/?$/);
   if (tm) {
     const { travelPage, travelSlugs } = await import(`./scripts/travel.mjs?t=${Date.now()}`); // re-read edits without a restart

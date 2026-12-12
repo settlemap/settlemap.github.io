@@ -201,7 +201,7 @@ export function travelList() {
 }
 
 // The page frame every travel page shares: head, the site's floating top bar, then the body.
-function shell({ lang, title, desc, path, site, jsonLd, img, script, body }) {
+export function shell({ lang, title, desc, path, site, jsonLd, img, script, body }) {
   const zh = lang === 'zh', base = zh ? '/zh' : '', url = `${site}${base}${path}`;
   const TT = T[zh ? 'zh-Hans' : 'en']; // the site's own words for the header
   return `<!DOCTYPE html>

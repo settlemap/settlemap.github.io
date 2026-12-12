@@ -214,3 +214,16 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
 /* Beta label next to the site name. */
 .brand-row { display: flex; align-items: center; gap: 6px; }
 .beta { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand); border: 1px solid currentColor; border-radius: 999px; padding: 0 6px; line-height: 15px; flex: none; }
+
+/* Driving rules page */
+.dr { max-width: 860px; padding-top: 96px; padding-bottom: 40px; }
+.dr-head h1 { font-size: clamp(30px, 4.5vw, 46px); margin: 0 0 8px; }
+.dr-head p { margin: 0 0 6px; max-width: 680px; }
+.dr-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.dr-jump a { padding: 6px 12px; border-radius: 999px; background: var(--glass, rgba(255,255,255,.7)); border: 1px solid var(--glass-edge); text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; }
+.dr-common { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.dr-st { scroll-margin-top: 90px; }
+.dr-st dl { margin: 0; display: grid; gap: 12px; }
+.dr-st dt { font-size: 12.5px; font-weight: 700; letter-spacing: .03em; color: var(--muted); margin-bottom: 2px; }
+.dr-st dd { margin: 0; line-height: 1.55; }
+.dr-src { font-size: 12.5px; white-space: nowrap; }
