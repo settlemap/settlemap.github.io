@@ -190,6 +190,7 @@ const ICON = {
   roadworks: P(['<rect x="2" y="6" width="20" height="8" rx="1"/>', 'M17 14v7', 'M7 14v7', 'M17 3v3', 'M7 3v3', 'M10 14 2.3 6.3', 'm14 6 7.7 7.7', 'm8 6 8 8']),
   flood: P(['M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1', 'M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1', 'M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1']),
   closure: P(['<circle cx="12" cy="12" r="10"/>', 'm4.9 4.9 14.2 14.2']),
+  heart: P(['M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5']),
   school: P(['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z', 'M22 10v6', 'M6 12.5V16a6 3 0 0 0 12 0v-3.5']),
   event: P(['<rect x="3" y="4" width="18" height="18" rx="2"/>', 'M16 2v4', 'M8 2v4', 'M3 10h18']),
 };
@@ -2399,7 +2400,7 @@ function renderAll() {
 const LIC = { cc: 'CC BY 4.0', gov: 'gov', link: 'link', yt: 'yt', odbl: 'ODbL' };
 // A source card. The tile is our own monogram (initials + group colour), not the organisation's logo:
 // their logos and coats of arms are trademarks and could suggest an endorsement we do not have.
-const SP_C = { police: '#2f4bd6', emergency: '#e8590c', media: '#c2255c', video: '#e03131', roads: '#0c8599', env: '#2b8a3e', crime: '#5f3dc4', school: '#7048e8', map: '#495057' };
+const SP_C = { police: '#2f4bd6', emergency: '#e8590c', media: '#c2255c', video: '#e03131', roads: '#0c8599', env: '#2b8a3e', crime: '#5f3dc4', living: '#0b7a75', school: '#7048e8', map: '#495057' };
 let spGroup = 'police';
 const mono = (name) => name.replace(/\(.*?\)|·.*$/g, '').split(/[\s/-]+/).filter((w) => /^[A-Z0-9]/.test(w) && !/^(of|and|the|via)$/i.test(w)).slice(0, 3).map((w) => /^[A-Z]{2,5}$/.test(w) ? w : w[0]).join('').slice(0, 4) || name.slice(0, 2);
 function srcRow(name, what, lic, st, href) {
@@ -2504,6 +2505,7 @@ function renderSourcesPage() {
     roads: roads.items?.length ? sts(roads.items) : new Set(COVER.roads),
     env: new Set(ALL),
     crime: stats ? sts(stats.suburbs) : new Set(COVER.safety),
+    living: new Set(ALL), // toilets and weather cover every state; rents, Eat Safe and fire danger fewer
     school: new Set(['NSW', 'VIC', 'QLD']),
     map: new Set(ALL),
   };
@@ -2513,7 +2515,7 @@ function renderSourcesPage() {
     ${groups.map(([k, h]) => `<a class="mx-row" href="#sp-${k}" style="--sc:${SP_C[k]}"><span>${h}</span>${ALL.map((x) => `<i class="${cover[k]?.has(x) ? 'on' : ''}" title="${stName(x)}"></i>`).join('')}</a>`).join('')}
   </figure>`;
   // The hero: every group of sources wired into the map in the middle, each tile showing how many sources it has.
-  const GICON = { police: 'violence', emergency: 'fire', media: 'notice', video: 'live', roads: 'road', env: 'flood', crime: 'property', school: 'school', map: 'pin' };
+  const GICON = { police: 'violence', emergency: 'fire', media: 'notice', video: 'live', roads: 'road', env: 'flood', crime: 'property', living: 'heart', school: 'school', map: 'pin' };
   // Half the groups on the left, the rest on the right, each side spread evenly (centre outwards).
   const L = Math.ceil(groups.length / 2), R = groups.length - L;
   const spread = (n, mid, span) => Array.from({ length: n }, (_, i) => mid + (n === 1 ? 0 : (i / (n - 1) - 0.5) * span));
