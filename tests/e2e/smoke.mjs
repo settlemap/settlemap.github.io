@@ -7,7 +7,7 @@ try { ({ chromium } = await import('playwright')); } catch {
   console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2);
 }
 const BASE = process.env.BASE || 'http://localhost:4400';
-const PAGES = ['news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about', 'driving'];
+const PAGES = ['news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about', 'driving', 'help'];
 const browser = await chromium.launch();
 let problems = 0;
 const fail = (msg) => { problems++; console.log(`  ✗ ${msg}`); };
@@ -22,7 +22,7 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) for (co
   for (const p of PAGES) {
     console.log(`${dev} ${lang} /${p}`);
     // Static pages (driving) take their language from the path, not from the saved choice.
-    await page.goto(`${BASE}${p === 'driving' && lang === 'zh-Hans' ? '/zh' : ''}/${p}/`); await page.waitForTimeout(2000);
+    await page.goto(`${BASE}${(p === 'driving' || p === 'help') && lang === 'zh-Hans' ? '/zh' : ''}/${p}/`); await page.waitForTimeout(2000);
     for (const e of errors.splice(0)) fail(e);
     const r = await page.evaluate((lang) => {
       const out = { scrollX: document.documentElement.scrollWidth > innerWidth + 1, mixed: [] };

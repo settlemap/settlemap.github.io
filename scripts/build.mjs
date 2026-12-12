@@ -8,6 +8,7 @@ import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
+import { helpPage } from './help.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -133,6 +134,7 @@ for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: tr
 }
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
 const TRAVEL = travelSlugs();
 for (const slug of TRAVEL) for (const zh of [false, true]) {
@@ -147,7 +149,7 @@ if (SITE) {
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
     .concat(TRAVEL.map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)).join('\n')}\n</urlset>\n`);
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',
     'Every item links to its original source: police, state emergency services, transport agencies, state crime statistics and education departments, used as their licences allow. The full story is on the source\'s site. Interface in English and Simplified Chinese (澳洲安居地图).', '',

@@ -2341,6 +2341,7 @@ function renderAll() {
   root.style.setProperty('--brand-soft', sec.soft);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/';
+  $('helpLink').href = lang === 'zh-Hans' ? '/zh/help/' : '/help/';
   $('esq').placeholder = t().esFind;
   if ($('eatsafe').open) renderEatSafe();
   // The box's real width decides: the tabs beside it squeeze it on laptop screens too.

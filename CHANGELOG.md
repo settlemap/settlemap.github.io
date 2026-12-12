@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New page /help/: emergency and help lines for all of Australia, and first steps for newcomers (tax file number, Medicare, myGov, minimum wage), each linked to the official page.
+
 - Area pages show today's high, peak UV and the sun protection times for the suburb (Open-Meteo).
 
 - Victorian area pages show what a rental provider must tell you before you sign a lease (Consumer Affairs Victoria).

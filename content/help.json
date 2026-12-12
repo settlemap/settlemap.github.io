@@ -1,0 +1,22 @@
+{
+  "checked": "2026-12-13",
+  "numbers": [
+    { "n": "000", "en": "Emergency: police, fire, ambulance. Life-threatening or time-critical.", "zh": "紧急情况：警察、消防、救护车。有生命危险或情况紧急时打。", "src": "https://www.triplezero.gov.au/" },
+    { "n": "112", "en": "Also reaches 000 from a mobile phone (not from a landline).", "zh": "用手机拨打也会接通 000（座机不行）。", "src": "https://www.triplezero.gov.au/" },
+    { "n": "131 444", "en": "Police Assistance Line: report a crime that is not urgent.", "zh": "警方协助热线：报告不紧急的案件。", "src": "https://www.police.vic.gov.au/police-assistance-line-and-online-reporting" },
+    { "n": "132 500", "en": "SES: help in a flood or storm.", "zh": "SES 应急服务：洪水、风暴时求助。", "src": "https://www.ses.nsw.gov.au/" },
+    { "n": "1800 022 222", "en": "Healthdirect: talk to a registered nurse, any time.", "zh": "Healthdirect：随时可以和注册护士通话咨询。", "src": "https://www.healthdirect.gov.au/" },
+    { "n": "13 11 26", "en": "Poisons Information Centre: a poisoning, a bite or a sting.", "zh": "中毒信息中心：中毒、被咬或被蜇。", "src": "https://www.poisonsinfo.nsw.gov.au/" },
+    { "n": "131 450", "en": "TIS National: a free interpreter; ask them to call the service you need.", "zh": "TIS 免费口译：可以请他们帮你打给需要联系的机构。", "src": "https://www.consumer.vic.gov.au/contact-us" },
+    { "n": "13 11 14", "en": "Lifeline: crisis support and suicide prevention, 24 hours.", "zh": "Lifeline：心理危机和自杀预防，24 小时。", "src": "https://www.lifeline.org.au/" },
+    { "n": "1800 737 732", "en": "1800RESPECT: domestic, family and sexual violence.", "zh": "1800RESPECT：家庭暴力和性暴力求助。", "src": "https://www.1800respect.org.au/" },
+    { "n": "1800 333 000", "en": "Crime Stoppers: tell police about a crime, anonymously if you want.", "zh": "Crime Stoppers：向警方提供犯罪线索，可以匿名。", "src": "https://crimestoppers.com.au/" }
+  ],
+  "steps": [
+    { "en": "Apply for a Tax File Number before you start work and give it to your employer.", "zh": "开始工作前申请税号（TFN），交给雇主。", "src": "https://www.ato.gov.au/individuals-and-families/tax-file-number/apply-for-a-tfn" },
+    { "en": "Check whether you can join Medicare. Some countries have a reciprocal health care agreement with Australia.", "zh": "看看自己能不能加入 Medicare 公费医疗。有些国家和澳洲有互惠医疗协议。", "src": "https://www.servicesaustralia.gov.au/reciprocal-health-care-agreements" },
+    { "en": "Make a myGov account: it links tax, Medicare and Centrelink.", "zh": "注册 myGov 账号：税务、Medicare、Centrelink 都在这里。", "src": "https://my.gov.au/" },
+    { "en": "Know the minimum wage. If you are paid too little, Fair Work can help.", "zh": "了解最低工资。工资给少了，可以找 Fair Work 帮忙。", "src": "https://www.fairwork.gov.au/pay-and-wages/minimum-wages" },
+    { "en": "Driving? Read the rules for your state first.", "zh": "要开车？先看所在州的驾驶规则。", "src": "/driving/" }
+  ]
+}

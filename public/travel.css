@@ -221,6 +221,11 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
 .dr-head p { margin: 0 0 6px; max-width: 680px; }
 .dr-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .dr-jump a { padding: 6px 12px; border-radius: 999px; background: var(--glass, rgba(255,255,255,.7)); border: 1px solid var(--glass-edge); text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14px; }
+.hp-nums { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hp-nums li { display: grid; grid-template-columns: 9em 1fr; gap: 16px; align-items: baseline; }
+.hp > * { grid-column: 1 / -1; max-width: 860px; }
+.hp-n { white-space: nowrap; font-weight: 800; font-size: 20px; color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .hp-nums li { grid-template-columns: 1fr; gap: 0; } }
 .dr-common { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .dr-st { scroll-margin-top: 90px; }
 .dr-st dl { margin: 0; display: grid; gap: 12px; }
