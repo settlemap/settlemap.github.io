@@ -13,7 +13,7 @@ const data = new URL('../data/', import.meta.url);
 mkdirSync(data, { recursive: true });
 
 const FILES = ['news.json', 'media.json', 'incidents.json', 'roads.json', 'hotspots.json', 'air.json',
-  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'rents.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
+  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'rents.json', 'firedanger.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
   'translations.json', 'stats.json', 'areas.geojson', 'places.json', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json'];
 // In CI a run without the live site's files would rebuild every archive from nothing and publish that.
 if (!SITE && process.env.GITHUB_ACTIONS) { console.error('SITE_URL is not set: refusing to rebuild from nothing'); process.exit(1); }
@@ -66,6 +66,7 @@ const JOBS = [
   ['roads.mjs', every(15 * MIN, 'roads'), ['roads.json']], // road and transit alerts
   ['hotspots.mjs', every(30 * MIN), ['hotspots.json']], // satellite passes are hours apart
   ['air.mjs', every(HOUR), ['air.json']], // hourly averages
+  ['firedanger.mjs', every(2 * HOUR), ['firedanger.json']], // NSW RFS ratings and fire bans: issued daily, 1 request a run
   ['beaches.mjs', every(3 * HOUR), ['beaches.json']], // Beachwatch NSW: pollution forecast is issued daily, samples weekly
   ['translate.mjs', every(30 * MIN, 'news'), ['translations.json']], // new headlines only, capped by TRANSLATE_BUDGET
   ['health.mjs', () => true, ['health.json']], // no network: notes which sources failed, and for how long

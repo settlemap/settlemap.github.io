@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Today tab: NSW fire danger ratings for today and tomorrow in every fire weather district, with Total Fire Bans first (NSW RFS, CC BY).
 - Area pages show the rent now: the latest median weekly rent for the suburb, for all homes and by 1-bed unit, 2-bed unit and 3-bed house, with the change on a year ago (NSW, VIC and SA rental bond data, CC BY 4.0). The compare table shows it too.
 - School details show the government school's zone on the map (NSW, VIC and QLD).
 - Faster: only the open tab's list is redrawn, and date formats are reused instead of rebuilt for every line.

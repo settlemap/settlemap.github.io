@@ -649,7 +649,24 @@ function airCard() {
   </details>`;
 }
 // Hotspot and air cards start folded to one line each, so live incidents stay at the top of the list.
-const glanceOpen = { hot: false, air: false, beach: false, levels: false, alerts: false };
+const glanceOpen = { hot: false, air: false, beach: false, levels: false, alerts: false, fire: false };
+// Today: NSW fire danger ratings and Total Fire Bans by district (NSW RFS), shown for all of Australia or NSW.
+const FDR_C = ['#8a94a6', '#4f9d3a', '#e2b800', '#e8710a', '#b4161b']; // AFDRS colours: none, moderate, high, extreme, catastrophic
+let fdr = null, fdrLoading = null;
+function fireCard() {
+  const st = $('state').value; if (st && st !== 'NSW') return '';
+  if (!fdr) { fdrLoading ??= getData('/firedanger.json', ['districts']).then((d) => { if (d) { fdr = d; if (tab === 'live') renderLive(); } else fdrLoading = null; }); return ''; }
+  const W = t().fd, ds = [...fdr.districts].sort((a, b) => b.banToday - a.banToday || b.today - a.today || b.tomorrow - a.tomorrow);
+  const top = Math.max(...ds.map((d) => d.today)), bans = ds.filter((d) => d.banToday).length, bansTm = ds.filter((d) => d.banTomorrow).length;
+  const chip = (l) => `<span class="fd-chip${l === 2 ? ' dark' : ''}" style="--c:${FDR_C[l]}">${W.level[l]}</span>`;
+  return `<details class="aircard glance" data-g="fire"${glanceOpen.fire ? ' open' : ''}>
+    <summary class="g-sum"><i class="g-dot" style="background:${FDR_C[top]}"></i><span class="g-lab">${W.title}</span><b>${bans ? W.bans.replace('{n}', bans) : `${W.highest} ${W.level[top]}`}</b>${!bans && bansTm ? `<small>${W.bansTm.replace('{n}', bansTm)}</small>` : ''}</summary>
+    <div class="fd-list"><div class="fd-row fd-head"><span></span><small>${W.today}</small><small>${W.tomorrow}</small></div>
+      ${ds.map((d) => `<div class="fd-row"><span>${esc(d.name)}${d.banToday ? `<em class="fd-ban">${W.ban}</em>` : d.banTomorrow ? `<em class="fd-ban soon">${W.banTm}</em>` : ''}</span>${chip(d.today)}${chip(d.tomorrow)}</div>`).join('')}</div>
+    <p class="hot-note">${[3, 4].map((l) => `<b>${W.level[l]}</b>: ${W.what[l]}`).join(' ')} ${W.banWhat} <a href="${esc(fdr.link)}" target="_blank" rel="noopener">NSW RFS ↗</a> · ${rel(fdr.updated)}</p>
+  </details>`;
+}
+
 // Today: how many warnings are current at each level, and what each level asks people to do (Australian Warning System).
 function levelCard() {
   const st = $('state').value, W = t().td;
@@ -713,7 +730,7 @@ function renderLive() {
     <div class="pills">${pill('ltype', liveType, ['', ...types].map((k) => [k, k ? t().liveTypes[k] : t().allTypes]), '', t().pType)}</div>`;
   const items = liveSorted();
   $('livef').innerHTML += `<p class="meta">${tn('count', items.length).replace('{n}', items.length)}${applied([liveLevel && ['lv', t().level[liveLevel]], liveType && ['lt', t().liveTypes[liveType]], kw && ['q', `“${kw}”`]], 'live')}</p>`;
-  $('live').innerHTML = gapNote('live') + `<div class="glances">${levelCard()}${alertsCard()}${summer() ? beachCard() + hotCard() : hotCard()}${airCard()}${summer() ? '' : beachCard()}</div>` + (items.map((x, n) => (n === 0 || items[n - 1].level !== x.level) && !liveLevel
+  $('live').innerHTML = gapNote('live') + `<div class="glances">${levelCard()}${fireCard()}${alertsCard()}${summer() ? beachCard() + hotCard() : hotCard()}${airCard()}${summer() ? '' : beachCard()}</div>` + (items.map((x, n) => (n === 0 || items[n - 1].level !== x.level) && !liveLevel
       ? `<h4 class="day">${t().level[x.level]} · ${items.filter((y) => y.level === x.level).length}</h4>${liveCard(x)}` : liveCard(x)).join('') || emptyMsg(t().liveNone, () => liveSorted().length))
     + (() => { // the folded routine incidents, or a way to fold them again
       if (liveLevel || kw) return '';
