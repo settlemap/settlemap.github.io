@@ -1015,6 +1015,7 @@ function cmpBar() {
 }
 function cmpHtml() {
   if (!census) loadCensus();
+  if (!rents) loadRents();
   const rows = cmp.map((x) => ({ x, s: stats.suburbs.find((y) => y.name === x.n && y.state === x.st), p: censusOf(x.n, x.st) })).filter((r) => r.s);
   const W = t().cp, C = t().cmp, zh = lang === 'zh-Hans';
   const langName = (k) => (LANG_NAMES[k] || [k, k])[zh ? 1 : 0];
@@ -1036,9 +1037,10 @@ function cmpHtml() {
         ${line(C.band, (r) => band(r.s))}
         ${line(C.change, (r) => { const c = change(r.s); return c ? `<span class="${c.cls}">${c.text}</span>` : null; })}
         <tr class="grp"><th colspan="${rows.length + 1}">${W.title}</th></tr>
+        ${rents ? line(t().rt.title, (r) => { const m = rentOf(r.s.name, r.s.state)?.all?.[0]; return m ? `${dollars(m)}<small>${W.perWeek}</small>` : null; }, (r) => rentOf(r.s.name, r.s.state)?.all?.[0] || null) : ''}
         ${line(W.people, (r) => (r.p ? num(r.p.people) : null))}
         ${line(W.age, (r) => r.p?.age ?? null)}
-        ${line(W.rent, (r) => (r.p?.rent ? `${dollars(r.p.rent)}<small>${W.perWeek}</small>` : null), (r) => r.p?.rent || null)}
+        ${line(`${W.rent} (2021)`, (r) => (r.p?.rent ? `${dollars(r.p.rent)}<small>${W.perWeek}</small>` : null), (r) => r.p?.rent || null)}
         ${line(W.income, (r) => (r.p?.income ? `${dollars(r.p.income)}<small>${W.perWeek}</small>` : null))}
         ${line(W.rented, (r) => (r.p?.rented != null ? `${r.p.rented}%` : null))}
         ${line(W.flats, (r) => (r.p?.flats != null ? `${r.p.flats}%` : null))}
@@ -1082,6 +1084,7 @@ function renderArea() {
     <div class="box"><h4>${t().trend[m.unit]}</h4>
       <div class="cols">${s.trend.map((v, i) => `<div class="col" title="${esc(m.labels[i])}: ${num(v)}"><i style="height:${(v / maxT) * 100}%"></i><span>${esc(label(m.labels[i]))}</span></div>`).join('')}</div></div>
     <p class="note">${esc(note)} <a href="${esc(m.url)}" target="_blank" rel="noopener">↗</a></p>
+    ${rentBox(s)}
     ${censusBox(s)}
     ${zonesBox(s)}
     ${crashBox(s)}
@@ -1143,10 +1146,31 @@ async function showZone(i) {
 }
 function zoneRefresh() { if (areaName) renderArea(); if (selected?.kind === 'school') renderDetail(); }
 
+// Rents now: the latest quarter of rental bonds for the suburb (NSW by postcode, VIC and SA by suburb).
+let rents = null, rentsLoading = null;
+function loadRents() {
+  rentsLoading ??= getData('/rents.json', []).then((d) => { if (!d?.rents) { rentsLoading = null; return; } rents = d; if (areaName || cmpOpen) renderArea(); });
+  return rentsLoading;
+}
+const rentOf = (name, st) => rents?.rents[st]?.[String(name).toLowerCase()] || null;
+function rentBox(s) {
+  if (s.kind === 'lga' || s.kind === 'region' || !['NSW', 'VIC', 'SA'].includes(s.state)) return '';
+  if (!rents) { loadRents(); return ''; }
+  const r = rentOf(s.name, s.state); if (!r?.all) return '';
+  const W = t().rt, src = rents.sources[s.state], [m, ch, n] = r.all;
+  const cells = [['f1', W.f1], ['f2', W.f2], ['h3', W.h3]].filter(([k]) => r[k]?.[0]).map(([k, l]) => `<div><dt>${l}</dt><dd>${dollars(r[k][0])}<small>${W.perWeek}</small></dd></div>`).join('');
+  const chTxt = ch == null ? '' : `<span class="rt-ch ${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${lang === 'zh-Hans' ? `${W.year} ` : ''}${ch > 0 ? '+' : ''}${ch}%${lang === 'zh-Hans' ? '' : ` ${W.year}`}</span>`;
+  const basis = src.basis === 'postcode' ? W.byPc.replace('{pc}', r.pc) : src.basis === 'year' ? W.byYear : W.byQuarter;
+  return `<div class="box rent"><h4>${W.title}</h4>
+    <div class="rt-main"><b>${dollars(m)}</b><small>${W.perWeek} · ${W.all}</small>${chTxt}</div>
+    ${cells ? `<dl class="cp-facts">${cells}</dl>` : ''}
+    <p class="note">${basis}${n ? ` ${W.bonds.replace('{n}', num(n))}` : ''} ${esc(rents.period[s.state] || '')}. <a href="${esc(src.link)}" target="_blank" rel="noopener">${esc(src.name)} ↗</a>, CC BY 4.0</p></div>`;
+}
+
 // Who lives here: Census 2021 for the suburb (ABS), loaded the first time a suburb is opened.
 let census = null, censusLoading = null;
 function loadCensus() {
-  censusLoading ??= getData('/census.json', []).then((d) => { if (!d?.suburbs) { censusLoading = null; return; } census = d; if (areaName) renderArea(); });
+  censusLoading ??= getData('/census.json', []).then((d) => { if (!d?.suburbs) { censusLoading = null; return; } census = d; if (areaName || cmpOpen) renderArea(); });
   return censusLoading;
 }
 const censusOf = (name, state) => census?.suburbs[`${String(name).toLowerCase()}|${state}`] || null;

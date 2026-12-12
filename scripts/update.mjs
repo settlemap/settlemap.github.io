@@ -13,7 +13,7 @@ const data = new URL('../data/', import.meta.url);
 mkdirSync(data, { recursive: true });
 
 const FILES = ['news.json', 'media.json', 'incidents.json', 'roads.json', 'hotspots.json', 'air.json',
-  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
+  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'rents.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
   'translations.json', 'stats.json', 'areas.geojson', 'places.json', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json'];
 // In CI a run without the live site's files would rebuild every archive from nothing and publish that.
 if (!SITE && process.env.GITHUB_ACTIONS) { console.error('SITE_URL is not set: refusing to rebuild from nothing'); process.exit(1); }
@@ -52,6 +52,7 @@ const JOBS = [
   ['areas.mjs', every(7 * DAY), ['areas.geojson']], // suburb shapes coloured by stats: redone with them
   ['places.mjs', every(30 * DAY), ['places.json']], // place names: change very rarely
   ['localities.mjs', every(30 * DAY), ['localities.json']], // ABS suburbs and localities for the place search: 8 requests, new edition every 5 years
+  ['rents.mjs', every(7 * DAY), ['rents.json']], // rental bond reports: quarterly, checked weekly
   ['zones.mjs', every(30 * DAY), ['zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json']], // school zones: once a year; reads localities
   ['census.mjs', every(90 * DAY), ['census.json']], // Census 2021 suburb profiles: fixed until the 2026 Census tables (mid-2027)
   ['crashes.mjs', every(30 * DAY), ['crashes.json']], // crash datasets: published once a year
