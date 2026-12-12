@@ -2161,6 +2161,12 @@ function placeAt(w) {
   const s = stats?.suburbs.find((x) => sameW(w, x.name, x.state));
   return s ? areaCentre(s) : null;
 }
+// When this browser last opened the site (before this visit): followed places show how many news items are new since.
+const lastSeen = (() => { const v = +localStorage.getItem('seen') || 0; localStorage.setItem('seen', String(Date.now())); return v; })();
+function newSince(at) {
+  if (!lastSeen || tab !== 'news') return 0;
+  return [...news.items, ...media.items].filter((x) => x.at && !x.approx && km(at, x.at) <= 10 && new Date(x.date) > lastSeen).length;
+}
 function nearCount(at) {
   const near = (x, r) => x.at && !x.approx && km(at, x.at) <= r;
   if (tab === 'news') { const since = Date.now() - 30 * 864e5; return [...news.items, ...media.items].filter((x) => near(x, 10) && new Date(x.date) >= since).length; }
@@ -2174,10 +2180,10 @@ function placesStrip() {
   // Places followed from Area safety are stored by name: their position comes with the crime figures.
   if (!stats && watch.some((w) => !w.at)) loadStats();
   return `<div class="myplaces"><span class="mp-lab">★ ${t().myPlaces}</span><div class="chips">${watch.map((w, i) => {
-    const at = placeAt(w); const n = at ? nearCount(at) : null;
+    const at = placeAt(w); const n = at ? nearCount(at) : null, fresh = at ? newSince(at) : 0;
     const alert = at && news.live.some((x) => (x.level === 'emergency' || x.level === 'watch') && x.at && !x.approx && km(at, x.at) <= 20);
     const on = scope && sameW(w, scope.name, scope.state);
-    return `<button class="chip mp${alert ? ' alert' : ''}${on ? ' on' : ''}" data-mp="${i}" aria-pressed="${!!on}"${alert ? ` title="${t().mpAlert}"` : ''}>${alert ? '<span class="live-dot"></span>' : ''}${esc(w.n)}${n != null ? ` <em>${n}</em>` : ''}</button>`;
+    return `<button class="chip mp${alert ? ' alert' : ''}${on ? ' on' : ''}" data-mp="${i}" aria-pressed="${!!on}"${alert ? ` title="${t().mpAlert}"` : ''}>${alert ? '<span class="live-dot"></span>' : ''}${esc(w.n)}${n != null ? ` <em>${n}</em>` : ''}${fresh ? ` <b class="mp-new" title="${t().mpNewT}">+${fresh}</b>` : ''}</button>`;
   }).join('')}</div></div>`;
 }
 document.addEventListener('click', async (e) => {

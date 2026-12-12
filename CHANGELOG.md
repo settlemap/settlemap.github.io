@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Followed places on the News tab show how many items within 10 km are new since your last visit.
+
 - Bushfire prone land now covers Western Australia too, on the map and on area pages (DFES OBRM-026 via SLIP, CC BY 4.0).
 
 - Works offline as a fallback: pages and data you have opened, and the help page, still load without signal. The network is always tried first.

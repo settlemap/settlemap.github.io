@@ -1075,6 +1075,7 @@ a.sr[href]:hover b { color: var(--sc); }
 .myplaces .mp-lab { flex: none; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .myplaces .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; }
 .chip.mp.alert { border-color: #e03131; color: #c92a2a; }
+.chip.mp .mp-new { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; }
 .chip.mp .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f03e3e; margin-right: 5px; animation: pulse 2s infinite; }
 .scope-star { border: 0; background: none; font-size: 17px; line-height: 1; color: #f59f00; cursor: pointer; padding: 2px 4px; }
 #qhint { position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface, #fff); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(15,27,51,.14); font-size: 13px; color: var(--ink); z-index: 20; }

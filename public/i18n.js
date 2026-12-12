@@ -8,7 +8,7 @@ export const LANGS = {
 export const T = {
   en: {
     title: 'SettleMap Australia', tagline: 'Safety, community and travel seasons for every suburb in Australia',
-    search: 'Search a suburb or town', searchShort: 'Search suburbs', searchTiny: 'Suburb', myPlaces: 'My places', saveP: 'Save to my places', unsaveP: 'Remove from my places', mpAlert: 'A warning is in force within 20 km', qNone: 'No suburb or town called “{q}”. Check the spelling, or try a nearby town.', share: 'Share', hotOld: 'satellite data from {t}', allWarnings: 'Warnings', copyLink: 'Copy this link:', copied: 'Link copied', remove: 'Remove', clearAll: 'Clear all', allShort: 'All AU', kSearch: { news: 'Search news', live: 'Search emergencies', transit: 'Search lines and stops', roads: 'Search roads', schools: 'Search schools', travel: 'Search places' }, call: 'Emergency 000',
+    search: 'Search a suburb or town', searchShort: 'Search suburbs', searchTiny: 'Suburb', myPlaces: 'My places', saveP: 'Save to my places', unsaveP: 'Remove from my places', mpAlert: 'A warning is in force within 20 km', mpNewT: 'New within 10 km since your last visit', qNone: 'No suburb or town called “{q}”. Check the spelling, or try a nearby town.', share: 'Share', hotOld: 'satellite data from {t}', allWarnings: 'Warnings', copyLink: 'Copy this link:', copied: 'Link copied', remove: 'Remove', clearAll: 'Clear all', allShort: 'All AU', kSearch: { news: 'Search news', live: 'Search emergencies', transit: 'Search lines and stops', roads: 'Search roads', schools: 'Search schools', travel: 'Search places' }, call: 'Emergency 000',
     mediaIntro: 'Headlines from Australian media in many languages. Media reports, not official police information. Tap a headline to read it on the outlet\'s site.',
     mediaNone: 'No media reports in the last 7 days match.',
     all: 'All',
@@ -106,7 +106,7 @@ export const T = {
   },
   'zh-Hans': {
     title: '澳洲安居地图', tagline: '全澳各区治安、社区概况和旅行季节',
-    search: '搜索区名或城镇', searchShort: '搜索区名或城镇', searchTiny: '搜索区名', myPlaces: '我的地点', saveP: '收藏到我的地点', unsaveP: '从我的地点移除', mpAlert: '20 公里内有正在生效的警告', qNone: '找不到叫“{q}”的区或城镇。检查一下拼写，或试试附近的城镇。', share: '分享', hotOld: '卫星数据是 {t} 的', allWarnings: '预警', copyLink: '复制这个链接：', copied: '链接已复制', remove: '去掉', clearAll: '全部清除', allShort: '全澳', kSearch: { news: '搜索新闻', live: '搜索应急事件', transit: '搜索线路和站点', roads: '搜索道路', schools: '搜索学校', travel: '搜索地方' }, call: '紧急 000',
+    search: '搜索区名或城镇', searchShort: '搜索区名或城镇', searchTiny: '搜索区名', myPlaces: '我的地点', saveP: '收藏到我的地点', unsaveP: '从我的地点移除', mpAlert: '20 公里内有正在生效的警告', mpNewT: '上次来过之后，10 公里内的新消息', qNone: '找不到叫“{q}”的区或城镇。检查一下拼写，或试试附近的城镇。', share: '分享', hotOld: '卫星数据是 {t} 的', allWarnings: '预警', copyLink: '复制这个链接：', copied: '链接已复制', remove: '去掉', clearAll: '全部清除', allShort: '全澳', kSearch: { news: '搜索新闻', live: '搜索应急事件', transit: '搜索线路和站点', roads: '搜索道路', schools: '搜索学校', travel: '搜索地方' }, call: '紧急 000',
     mediaIntro: '澳洲各语言媒体的新闻标题。这是媒体报道，不是警方官方信息。点标题去原网站看全文。',
     mediaNone: '最近 7 天没有符合的媒体报道。',
     all: '全部',
