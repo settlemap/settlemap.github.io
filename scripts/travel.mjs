@@ -93,7 +93,7 @@ function place(slug) {
   // Seasonal sights (whales, wildflowers, aurora) and wildlife cautions (magpies, snakes, ticks) list their places.
   const HL = Object.values(read('highlights.json')).filter((x) => x.places?.includes(slug));
   d.hazards.push(...HL.filter((x) => x.kind === 'caution').map((x) => ({ ...x, key: 'wildlife' })));
-  d.highlights = HL.filter((x) => x.kind !== 'caution');
+  d.highlights = HL.filter((x) => x.kind === 'highlight'); // events, landmarks and restaurants live in the map's travel mode (travel.json)
   // Rules visitors get fined for (drones, fruit at state borders, beach driving) and park passes; general ones last.
   const order = (k) => (k.startsWith('national-park-fees') ? 0 : k.startsWith('beach') ? 1 : k.startsWith('biosecurity') ? 2 : k === 'drones-casa' ? 4 : 3);
   // Park alerts: no park agency publishes them under terms that let us copy them, so each place links to its
@@ -192,7 +192,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 // The Travel section of the map (/travel/): every place with its month-by-month verdict, for the list and pins.
 // Places without climate data yet are left out, as on the old index page.
 // One highlight as the list carries it: enough for a month chip or a pin, with its source.
-const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.at ? { at: h.at } : {}), src: h.source?.url || null });
+const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), src: h.source?.url || null });
 
 export function travelList() {
   const clim = read('climate.json');
