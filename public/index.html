@@ -63,6 +63,7 @@
           <div id="live"></div>
         </section>
         <section id="tab-roads" hidden>
+          <div class="seg mv-seg" id="mvseg" role="tablist"><button data-mv="roads" data-t="mvRoads"></button><button data-mv="transit" data-t="mvTransit"></button></div>
           <p class="intro" data-t="roadIntro"></p>
           <div id="roads"></div>
         </section>
@@ -72,16 +73,23 @@
           <div id="schools"></div>
         </section>
         <section id="tab-travel" hidden>
-          <p class="intro" data-t="travelIntro"></p>
-          <p class="intro"><a id="drivingLink" href="/driving/" data-t="drivingLink"></a> · <a id="helpLink" href="/help/" data-t="helpLink"></a></p>
-          <div class="fbar" id="travelf"></div>
-          <div id="travel"></div>
+          <div class="seg tv-seg" id="tvseg" role="tablist"><button data-tvv="go" class="on" data-t="tvGo"></button><button data-tvv="use" data-t="tvUse"></button></div>
+          <div id="tv-go">
+            <p class="intro" data-t="travelIntro"></p>
+            <div class="fbar" id="travelf"></div>
+            <div id="travel"></div>
+          </div>
+          <div id="tv-use" hidden>
+          <a class="use-card" id="drivingLink" href="/driving/"><b data-t="useDrive"></b><span data-t="useDriveSub"></span></a>
+          <a class="use-card" id="helpLink" href="/help/"><b data-t="useHelp"></b><span data-t="useHelpSub"></span></a>
+          <div id="wcnear"></div>
           <details class="es" id="eatsafe">
             <summary data-t="esTitle"></summary>
             <input id="esq" type="search" autocomplete="off" spellcheck="false">
             <div id="esout" aria-live="polite"></div>
             <p class="note"><span data-t="esNote"></span> <a href="https://data.brisbane.qld.gov.au/explore/dataset/food-safety-permits/" target="_blank" rel="noopener">Brisbane City Council ↗</a>, CC BY 4.0</p>
           </details>
+          </div>
         </section>
         <section id="tab-safety" hidden>
           <p class="intro" id="statsIntro" data-t="statsIntro"></p>

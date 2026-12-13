@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Redesign: the home page starts with "Look up a place" (what a place page shows, examples, today's warnings in one line); place pages are grouped (Safety, Living, Renting, Schools, Health, Nearby) with a bar that jumps to each; Today has a plain title, a one-line summary and is ordered by urgency; Travel splits into "Where to go" and "Practical" (driving rules, who to call, toilets near me, Eat Safe); Roads and Trains & buses share one "Getting around" tab.
+- One search box: the box at the top narrows the open list as you type and picks a place on Enter; the second box in the list is gone.
+
 - Any town or suburb now opens a page on Area safety, even where the state has no crime figures per suburb (WA, QLD, TAS, NT): weather and UV, toilets, hospitals, schools, rent, bushfire land, and a link to the wider area's crime figures.
 
 - Followed places on the News tab show how many items within 10 km are new since your last visit.
