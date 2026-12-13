@@ -221,7 +221,7 @@ async function famousFood() {
   if (!list.length) return;
   const nm = (o) => (lang === 'zh-Hans' ? o?.zh || o?.en : o?.en) || '';
   const maps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nm(x.name)} VIC`)}`;
-  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy"><small class="ff-cr">${esc(x.photo.credit || '')}</small>` : ''}<div class="ff-b"><h4>${esc(nm(x.name))}</h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l">${(x.url || x.src) ? `<a href="${esc(x.url || x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}<a href="${maps(x)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></p></div></li>`;
+  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy"><small class="ff-cr"><a href="${esc(x.photo.page || x.photo.src)}" target="_blank" rel="noopener">${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}</a></small>` : ''}<div class="ff-b"><h4>${esc(nm(x.name))}</h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l">${(x.url || x.src) ? `<a href="${esc(x.url || x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}<a href="${maps(x)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></p></div></li>`;
   host.insertAdjacentHTML('afterend', `<div class="card ff"><h3>${esc(T('famousTitle'))}</h3><ul class="ff-grid">${list.map(card).join('')}</ul>${list.length > 6 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 6 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`);
   document.querySelector('[data-more-x]')?.addEventListener('click', (e) => { e.target.closest('.ff').querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
 }
@@ -290,18 +290,25 @@ function living() {
       const L = (q.languages || []).slice(0, 3), other = Math.max(0, 1 - L.reduce((a2, x) => a2 + x.share, 0) - (q.englishOnly || 0));
       const langs = [[T('englishOnly'), q.englishOnly], ...L.map((x) => [langName(x.name), x.share]), [T('otherLang'), other]].filter(([, v]) => v != null);
       const w = (k, f) => (latest ? was(k, f) : '');
-      return `<div class="lv-pair"><div><b>${q.medianAge ?? '–'}</b><small>${esc(T('medianAge'))}${w('medianAge') ? ` · ${esc(w('medianAge'))}` : ''}</small></div><div><b>${q.people ? num(q.people) : q.hhSize ?? '–'}</b><small>${esc(T(q.people ? 'pplCount' : 'lvHh'))}${w('people', num) ? ` · ${esc(w('people', num))}` : ''}</small></div></div>`
-        + (q.hhSize != null && q.people ? meter(T('lvHh'), String(q.hhSize), null, w('hhSize')) : '')
-        + (q.rentedShare != null ? meter(T('renting'), pct(q.rentedShare), q.rentedShare, w('rentedShare', pct)) : '')
+      const stat = (v, label, k, f = (x) => x) => (v == null || v === '' ? '' : `<div class="pp-st"><b>${v}</b><span>${esc(label)}</span>${w(k, f) ? `<small>${esc(w(k, f))}</small>` : ''}</div>`);
+      const LC = ['#1f6f68', '#4f9d93', '#8cc3bb', '#c9a86a', '#d9d3c7'];
+      return `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
+        + (latest ? '<div class="ppl-tags" data-ppl-tags></div>' : '')
+        + '<div class="pp-cols"><div>'
+        + `<p class="lv-h">${esc(T('ppHome'))}</p>`
+        + (q.hhSize != null ? meter(T('lvHh'), String(q.hhSize), null, w('hhSize')) : '')
         + (q.apartments != null ? meter(T('apartments'), pct(q.apartments), q.apartments, w('apartments', pct)) : '')
-        + (q.weeklyIncome ? meter(T('income'), `$${num(q.weeklyIncome)}`, null, [T('lvYear', { n: num(q.weeklyIncome * 52) }), w('weeklyIncome', (v) => `$${num(v)}`)].filter(Boolean).join(' · ')) : '')
+        + (q.weeklyIncome ? meter(T('ppYearInc'), `$${num(q.weeklyIncome * 52)}`, null) : '')
         + (q.seifa ? meter(T('lvSeifa'), esc(T('lvSeifaV', { n: q.seifa })), q.seifa / 10, T('lvSeifaNote')) : '')
-        + `<p class="lv-h">${esc(T('lvLangs'))}</p>` + langs.map(([n, v]) => meter(n, pct(v), v)).join('')
+        + '</div><div>'
+        + `<p class="lv-h">${esc(T('lvLangs'))}</p>`
+        + `<div class="pp-bar">${langs.map(([, v], i) => `<i style="flex:${v};background:${LC[Math.min(i, 4)]}"></i>`).join('')}</div>`
+        + `<ul class="pp-leg">${langs.map(([n, v], i) => `<li><i style="background:${LC[Math.min(i, 4)]}"></i><span>${esc(n)}</span><b>${pct(v)}</b></li>`).join('')}</ul>`
+        + '</div></div>'
         + `<p class="src">${esc(q.year === 2021 ? T('peopleNote') : T('pplOldNote', { y: q.year }))}</p>`;
     };
-    ppl = `<div class="card lv ppl-y"><h3>${esc(T('peopleTitle'))}</h3>`
-      + '<div class="ppl-tags" data-ppl-tags></div>'
-      + (years.length > 1 ? timeline('ppl-tl', years.map((q) => q.year)) : '')
+    ppl = `<div class="card pp ppl-y">`
+      + (years.length > 1 ? `<div class="pp-yr"><span>${esc(T('ppYears'))}</span>${timeline('ppl-tl', years.map((q) => q.year))}</div>` : '')
       + years.map((q, i) => `<div data-py="${q.year}"${i < years.length - 1 ? ' hidden' : ''}>${body(q, i === years.length - 1)}</div>`).join('') + '</div>';
   }
   // One section per topic, each with the room to say it properly.
