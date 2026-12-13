@@ -167,12 +167,14 @@ for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: tr
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
-const TRAVEL = travelSlugs();
+// VIC-only build: travel pages and the travel list carry only the shipped states' places.
+const stateOf = (slug) => JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')).state;
+const TRAVEL = travelSlugs().filter((slug) => SHIP.has(stateOf(slug)));
 for (const slug of TRAVEL) for (const zh of [false, true]) {
   const d = new URL(`${zh ? 'zh/' : ''}travel/${slug}/`, dist);
   mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), travelPage(slug, zh ? 'zh' : 'en', { site: SITE }));
 }
-writeFileSync(new URL('travel.json', dist), JSON.stringify(travelList())); // the Travel section's list and pins
+writeFileSync(new URL('travel.json', dist), JSON.stringify((({ places, ...rest }) => ({ ...rest, places: places.filter((p) => SHIP.has(p.state)) }))(travelList()))); // the Travel section's list and pins
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
 if (kit) {
