@@ -157,7 +157,10 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
     <ul class="tv-list tv-rl">${d.rules.map((x) => `<li><b>${esc(x.name[lang])}</b><p>${esc(x.text[lang])} <a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.name)} ↗</a></p></li>`).join('')}</ul></section>` : '';
 
   const near = encodeURIComponent(`${d.name.en}|${d.state}|50`);
-  const live = `<section class="tv-box tv-livebox" id="live" data-at="${d.at.join(',')}" data-lang="${lang}"><h2>${t.live}</h2><p class="mut">${t.liveNote} <span class="tv-upd"></span></p>
+  // VIC pages: we carry no VicEmergency feed in 1.0, so the box links to the official one instead of showing our own (empty) list.
+  const vicEm = d.state === 'VIC' ? (zh ? '出发前在 VicEmergency 查看当地的火灾、洪水和其他警告。' : 'Before you go, check VicEmergency for fire, flood and other warnings in the area.') : '';
+  const live = d.state === 'VIC' ? `<section class="tv-box tv-livebox"><h2>${t.live}</h2><p>${vicEm} <a href="https://emergency.vic.gov.au/" target="_blank" rel="noopener">VicEmergency ↗</a></p>${d.parkPage ? `<div class="tv-parks tv-parklink"><h3>${t.parksLinkH}</h3><p><a href="${esc(d.parkPage.url)}" target="_blank" rel="noopener">${esc(d.parkPage.name[lang])} ↗</a></p><p class="mut fine">${t.parksLinkNote}</p></div>` : ''}</section>`
+    : `<section class="tv-box tv-livebox" id="live" data-at="${d.at.join(',')}" data-lang="${lang}"><h2>${t.live}</h2><p class="mut">${t.liveNote} <span class="tv-upd"></span></p>
     <div class="tv-live"><p class="mut">${t.loading}</p></div><p class="tv-live-none" hidden>${t.liveNone}</p>${d.parkPage ? `<div class="tv-parks tv-parklink"><h3>${t.parksLinkH}</h3><p><a href="${esc(d.parkPage.url)}" target="_blank" rel="noopener">${esc(d.parkPage.name[lang])} ↗</a></p><p class="mut fine">${t.parksLinkNote}</p></div>` : ''}
     <a class="btn ghost" href="${base}/live/?near=${near}">${t.liveOpen} →</a></section>`;
 

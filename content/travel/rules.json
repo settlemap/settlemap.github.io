@@ -57,12 +57,12 @@
       "zh": "无人机安全规定（CASA）"
     },
     "text": {
-      "en": "Keep your drone below 120 m, at least 30 m away from other people, and always within your own line of sight. If it weighs more than 250 g, stay at least 5.5 km from controlled airports, and don't fly anywhere emergency operations are under way.",
-      "zh": "无人机飞行高度不能超过 120 米，要和其他人保持至少 30 米距离，并且始终在你自己的视线范围内。重量超过 250 克的无人机必须离有塔台管制的机场至少 5.5 公里；有紧急救援行动的地方不要飞。"
+      "en": "Keep your drone below 120 m, at least 30 m from other people and never over them, in daylight and within your own sight. If it weighs more than 250 g, stay at least 5.5 km from controlled airports, and don't fly near emergency operations.",
+      "zh": "无人机飞行高度不能超过 120 米，要和其他人保持至少 30 米距离、不能从人头顶飞过，只在白天、在自己视线范围内飞。重量超过 250 克的无人机必须离有塔台管制的机场至少 5.5 公里；有紧急救援行动的地方附近不要飞。"
     },
     "source": {
-      "name": "Tasmania Legal Aid: Drones (summary of CASA's drone safety rules)",
-      "url": "https://www.legalaid.tas.gov.au/drones"
+      "name": "CASA: Drone safety rules",
+      "url": "https://www.casa.gov.au/knowyourdrone/drone-rules"
     }
   },
   "drones-parks-au": {
