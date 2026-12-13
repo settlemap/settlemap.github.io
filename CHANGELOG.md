@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- VIC area pages flag suburbs whose centre is inside an Airport Environs Overlay (aircraft noise).
+
 - NSW area pages explain the Loose-fill Asbestos Insulation Register and link to its official address search.
 
 - Today, Getting around and News say when their data was last updated, and that it is not live.

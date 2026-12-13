@@ -1209,7 +1209,7 @@ function renderArea() {
 // The place page in groups, with a bar of chips that jumps to each. Groups with nothing to show (yet) are left out.
 const AG = ['safety', 'living', 'rent', 'school', 'health', 'near'];
 function agSections(s) {
-  return { safety: crashBox(s) + hazardBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
+  return { safety: crashBox(s) + hazardBox(s) + noiseBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
     school: zonesBox(s), health: edBox(s), near: toiletBox(s) + nearbyHtml(s) };
 }
 const agNav = (sec) => `<nav class="ag-nav" aria-label="${t().ag.label}">${AG.filter((k) => k === 'safety' || sec[k].trim()).map((k) => `<button class="chip" data-ag="${k}">${t().ag[k]}</button>`).join('')}</nav>`;
@@ -1430,6 +1430,27 @@ function hazardBox(s) {
   if (!(k in hzCache)) { fireAt(s.state, c).then(() => { if (areaName === s.name) renderArea(); }); return `<div class="box"><h4>${t().hzFire}</h4><p class="s2">…</p></div>`; }
   const r = hzCache[k];
   return `<div class="box"><h4>${t().hzFire}</h4><div class="trow"><span class="dot" style="--c:${r ? '#e8590c' : '#2b9a66'}"></span><span>${r == null ? t().hzNoData : r ? t().hzIn : t().hzOut}</span></div><p class="s2">${t().hzCentre}</p></div>`;
+}
+// VIC planning schemes mark land near airports with an Airport Environs Overlay (Melbourne Airport: MAEO, others: AEO),
+// read from the same Vicmap Planning layer. Shown only when the area's centre is inside one.
+const noiseCache = {};
+function noiseBox(s) {
+  const c = areaCentre(s);
+  if (!c || s.state !== 'VIC') return '';
+  const k = `${c[0]},${c[1]}`;
+  if (!(k in noiseCache)) {
+    noiseCache[k] = undefined;
+    const b = [c[1] - 0.0005, c[0] - 0.0005, c[1] + 0.0005, c[0] + 0.0005].join(',');
+    fetch(`https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=open-data-platform:plan_overlay&query_layers=open-data-platform:plan_overlay&srs=EPSG:4326&bbox=${b}&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=30`)
+      .then((r) => r.json()).then((d) => { noiseCache[k] = (d.features || []).map((f) => f.properties).find((p) => p.scheme_code === 'MAEO' || p.scheme_code === 'AEO') || null; })
+      .catch(() => { noiseCache[k] = null; }).finally(() => { if (areaName === s.name) renderArea(); });
+    return '';
+  }
+  const p = noiseCache[k];
+  if (!p) return '';
+  const W = t().noise;
+  return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#c2255c"></span><span>${p.scheme_code === 'MAEO' ? W.maeo : W.aeo} <small>(${esc(p.zone_code)})</small></span></div>
+    <p class="s2">${W.what} ${t().hzCentre}</p><p class="note">Vicmap Planning, CC BY 4.0</p></div>`;
 }
 function hazardHtml() {
   return `<div class="hz"><b>${t().hazards}</b>
