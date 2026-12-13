@@ -458,3 +458,9 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .lv-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:700px){.lv-two{grid-template-columns:1fr}}
 .lv-gap{margin-top:18px}
+
+.wx-list{list-style:none;margin:6px 0 10px;padding:0}
+.wx-list li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid rgba(22,48,44,.08)}
+.wx-list li:last-child{border-bottom:0}
+.wx-list small{color:var(--muted,#5d6b68);font-size:13px}
+.wx-list li.now b em{font-style:normal;font-size:11px;margin-left:6px;padding:1px 7px;border-radius:99px;background:#c2410c;color:#fff}

@@ -209,12 +209,24 @@ function living() {
       + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`;
   } else rent += `<p>${esc(T('rentNone'))}</p>`;
   rent += '</div>';
-  const sch = `<div class="card lv"><h3>${esc(T('schoolTitle'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
+  // Schools: the zoned pair first, then every school within 3 km by sector, then enrolments over the years.
+  const SECT = { gov: 'schGov', cath: 'schCath', ind: 'schInd' };
+  const near = s?.near || [];
+  const enr = (x) => (x?.history?.length > 1 ? trend(`enr-${x.id || x.name}`.replace(/\W/g, ''), x.history.map((h) => ({ y: h.year, v: h.n })), (v) => T('schStudents', { n: num(v) }), T('schEnrol', { name: x.name })) : '');
+  const sch = `<div class="card lv"><h3>${esc(T('schOnly'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
     + `<p><a class="lv-link" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>`
-    + (h ? `<p class="lv-h">${esc(T('nearestEd'))}</p><div class="lv-ed"><b>${esc(h.name)}</b><small>${esc(T('lvEdKm', { n: num(h.km, 1) }))}</small></div>`
+    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x) => `<li><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '')
+    + enr(s?.primary) + enr(s?.secondary)
+    + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
+  const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];
+  const edHist = h?.history?.length > 1 ? trend('ed-tr', h.history.map((x) => ({ y: x.year, v: x.medianStayMin })), (v) => hm(v, lang), T('edHist')) : '';
+  const hlth = h ? `<div class="card lv"><h3>${esc(T('nearestEd'))}</h3><div class="lv-ed"><b>${esc(h.name)}</b><small>${esc(T('lvEdKm', { n: num(h.km, 1) }))}</small></div>`
       + meter(T('lvStay'), esc(hm(h.medianStayMin, lang)), null)
-      + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '') : '')
-    + `<p class="src">${esc(T('schoolNote'))}</p></div>`;
+      + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '')
+      + edHist
+      + (eds.length > 1 ? `<p class="lv-h">${esc(T('edOthers'))}</p><ul class="wx-list">${eds.slice(1).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}${x.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(x.medianStayMin, lang))}` : ''}</small></li>`).join('')}</ul>` : '')
+      + (ucc.length ? `<p class="lv-h">${esc(T('uccTitle'))}</p><p class="lv-sub">${esc(T('uccWhat'))}</p><ul class="wx-list">${ucc.map((x) => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>` : esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}</small></li>`).join('')}</ul>` : '')
+      + `<p class="src">${esc(T('edNote'))}</p></div>` : '';
   let ppl = '';
   if (p) {
     // Census years: 2021 is the record itself; earlier censuses come from people.history with shares in percent.
@@ -243,7 +255,7 @@ function living() {
   }
   // One section per topic, each with the room to say it properly.
   return sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`)
-    + sec('services', 'svc', T('svcEyebrow'), T('schoolTitle'), '', `<div class="lv-one">${sch}</div>`)
+    + sec('services', 'svc', T('svcEyebrow'), T('svcTitle'), '', `<div class="lv-two lv-svc">${sch}${hlth}</div>`)
     + (ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '');
 }
 
@@ -308,6 +320,32 @@ function cbdKm(c) {
   const a = Math.sin(d(la2 - la) / 2) ** 2 + Math.cos(d(la)) * Math.cos(d(la2)) * Math.sin(d(lo2 - lo) / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
 }
+// Weather and hazards over the years: fires near the suburb (one stop per year, the fires of that year listed under it)
+// and extreme-weather day counts (hot, heavy rain, frost). Each part renders only when its data exists.
+function weather() {
+  const fires = rec.fires || [], cl = rec.climate, hs = rec.healthSeasons || [];
+  let fireCard = '';
+  if (fires.length) {
+    const ys = [...new Set(fires.map((f) => String(f.year)))].sort();
+    const by = (y) => fires.filter((f) => String(f.year) === y);
+    fireCard = `<div class="card lv wx-fire"><h3>${esc(T('fireTitle'))}</h3><p class="lv-sub">${esc(T('fireSub', { n: fires.length, km: 5 }))}</p>`
+      + timeline('fire-tl', ys, { counts: ys.map((y) => by(y).length), at: ys[ys.length - 1] })
+      + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' hidden' : ''}>${by(y).map((f) => `<li><b>${esc(f.name || T('fireUnnamed'))}</b><small>${esc(T('fireHa', { ha: num(Math.round(f.ha || 0)), km: num(f.km ?? 0, 1) }))}</small></li>`).join('')}</ul>`).join('')
+      + `<p class="src">${esc(T('fireNote'))}</p></div>`;
+  }
+  let clCard = '';
+  if (cl && (cl.hot?.length || cl.rain?.length || cl.frost?.length)) {
+    const one = (k, key, lab) => (cl[k]?.length > 1 ? `<div>${trend(`cl-${k}`, cl[k].map((x) => ({ y: x.year, v: x[key] })), (v) => T('clDays', { n: num(v) }), lab)}</div>` : '');
+    clCard = `<div class="card lv"><h3>${esc(T('clTitle'))}</h3><div class="lv-two">${one('hot', 'days35', T('clHot'))}${one('rain', 'days25mm', T('clRain'))}${one('frost', 'days0', T('clFrost'))}</div>`
+      + `<p class="src">${esc(T('clNote', { src: cl.from || '', lic: cl.licence || '' }))}</p></div>`;
+  }
+  const mo = new Date().getMonth() + 1;
+  const hsCard = hs.length ? `<div class="card lv"><h3>${esc(T('hsTitle'))}</h3><ul class="wx-list">${hs.map((x) => `<li class="${x.months?.includes(mo) ? 'now' : ''}"><b>${esc(lang === 'zh-Hans' ? x.name?.zh : x.name?.en)}${x.months?.includes(mo) ? ` <em>${esc(T('hsNow'))}</em>` : ''}</b><small>${esc(lang === 'zh-Hans' ? x.text?.zh : x.text?.en)}${x.source?.url ? ` <a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.name || '')} ↗</a>` : ''}</small></li>`).join('')}</ul></div>` : '';
+  if (!fireCard && !clCard && !hsCard) return '';
+  return sec('suburb', 'wx', T('wxEyebrow'), T('wxTitle'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
+}
+document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
+  c.querySelectorAll('[data-fy]').forEach((u) => { u.hidden = u.dataset.fy !== String(e.detail); }); });
 function know() {
   const cv = rec.civic, nb = rec.nearby, tips = rec.tips || [];
   const link = (u, txt) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));
@@ -387,7 +425,7 @@ async function main() {
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
 
-  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + residents() + living() + know() + neighbours(c) + gallery());
+  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + weather() + residents() + living() + know() + neighbours(c) + gallery());
   $('#foot').innerHTML = footer(sources);
   // Sections below the fold rise in as they arrive, so the page flows instead of snapping.
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
