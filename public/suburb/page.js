@@ -469,8 +469,9 @@ function know() {
   const env = air || gr || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
     + (gr ? tcol(T('envGreen'), `<b class="tp-n">${gr.canopy != null ? pct(gr.canopy) : '–'}</b>`, [gr.canopy != null ? T('envCanopy') : '', gr.openSpace != null ? T('envOpen', { p: pct(gr.openSpace) }) : '', gr.year ? `(${gr.year})` : ''].filter(Boolean).join(' ')) : '')
     + (nz ? tcol(T('envNoise'), `<b class="tp-n">${nz.freewayShare != null ? pct(nz.freewayShare) : '–'}</b>`, [T('envNoiseRoad'), nz.railShare != null ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearest?.name ? T('tpNearest', { name: nz.nearest.name, km: num(nz.nearest.km, 1) }) : ''].filter(Boolean).join(' · ')) : '')
-    + (air ? tcol(T('envAir'), `<b class="tp-air">${air.url ? `<a href="${esc(air.url)}" target="_blank" rel="noopener">${esc(air.name)} ↗</a>` : esc(air.name)}</b>`, T('envAirSub', { km: num(air.km, 1) })) : '')
-    + `</div><p class="src">${esc([gr?.source, nz?.source, air?.source].filter((x) => typeof x === 'string').join(' · '))}</p></div>` : '';
+    + (air ? tcol(T('envAir'), air.pm25 ? `<b class="tp-n">${num(air.pm25.mean, 1)}<small class="tp-u"> µg/m³</small></b>` : `<b class="tp-air">${esc(air.name)}</b>`,
+      [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(' ')).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
+    + `</div><p class="src">${esc([gr ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
   const rest = [fun, tip].filter(Boolean).join('');
   return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${eat}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
