@@ -7,6 +7,9 @@ import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary,
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
 const rec = JSON.parse(document.getElementById('rec').textContent);
 const T = (k, v) => t(lang, k, v);
+// ABS language names, shown in Chinese on zh pages (names not listed stay as published).
+const LANG_ZH = { Italian: '意大利语', Mandarin: '普通话', Greek: '希腊语', Punjabi: '旁遮普语', German: '德语', Cantonese: '粤语', Vietnamese: '越南语', Arabic: '阿拉伯语', Spanish: '西班牙语', Hindi: '印地语', French: '法语', Tagalog: '他加禄语', Filipino: '菲律宾语', Russian: '俄语', Sinhalese: '僧伽罗语', Macedonian: '马其顿语', Croatian: '克罗地亚语', Thai: '泰语', Turkish: '土耳其语', Afrikaans: '南非荷兰语', Japanese: '日语', Malayalam: '马拉雅拉姆语', Serbian: '塞尔维亚语', Polish: '波兰语', Khmer: '高棉语', Urdu: '乌尔都语', Nepali: '尼泊尔语', Indonesian: '印尼语', Tamil: '泰米尔语', Samoan: '萨摩亚语', Korean: '韩语', Portuguese: '葡萄牙语', 'Australian Indigenous languages': '澳洲原住民语言', Bengali: '孟加拉语', Persian: '波斯语', Gujarati: '古吉拉特语' };
+const langName = (n) => (lang === 'zh-Hans' && LANG_ZH[n]) || n;
 const $ = (s) => document.querySelector(s);
 const base = lang === 'zh-Hans' ? '/zh' : '';
 const pageUrl = (id) => `${base}/vic/${id}/`;
@@ -156,7 +159,7 @@ function living() {
   if (p) {
     const L = (p.languages || []).slice(0, 2), cols = ['#1f6f68', '#7fb8ad'];
     const other = Math.max(0, 1 - L.reduce((a, x) => a + x.share, 0) - (p.englishOnly || 0));
-    const words = [...L.map((x) => `${x.name} ${pct(x.share)}`), `${T('englishOnly')} ${pct(p.englishOnly)}`, `${T('otherLang')} ${pct(other)}`].join(' · ');
+    const words = [...L.map((x) => `${langName(x.name)} ${pct(x.share)}`), `${T('englishOnly')} ${pct(p.englishOnly)}`, `${T('otherLang')} ${pct(other)}`].join(' · ');
     ppl = `<div class="card"><h3>${esc(T('peopleTitle'))}</h3>${kv(T('medianAge'), p.medianAge)}${kv(T('renting'), p.rentedShare != null && T('ofHomes', { p: Math.round(p.rentedShare * 100) }))}${kv(T('apartments'), p.apartments != null && T('ofHomes', { p: Math.round(p.apartments * 100) }))}${kv(T('income'), p.weeklyIncome && T('perWeek', { n: num(p.weeklyIncome) }))}`
       + `<p class="lang-h">${esc(T('langHome'))}</p><div class="lang" aria-hidden="true">${L.map((x, i) => `<i style="width:${x.share * 100}%;background:${cols[i]}"></i>`).join('')}<i style="width:${(p.englishOnly || 0) * 100}%;background:#0f1720"></i><i style="flex:1;background:#d5dbe2"></i></div>`
       + `<p class="src">${esc(words)}. ${esc(T('peopleNote'))}</p></div>`;
@@ -164,35 +167,58 @@ function living() {
   return sec('services', 'live', T('liveEyebrow'), T('liveTitle'), '', `<div class="grid3">${rent}${sch}${ppl}</div>`);
 }
 
-// Compare: this suburb and its neighbours as one table (crime bar + level, rent, crashes, bushfire), with a
-// one-line takeaway on top. Neighbour records load after the page; their cells fill in as they arrive.
+// Compare: this suburb and its neighbours, sorted by crime, in three views (Safety / Living / People) so each
+// table stays readable. A one-line takeaway sits on top. Neighbour records load after the page.
+let nbAll = [], nbRecs = [], nbView = 'safe';
 function neighbours(c) {
   const list = (rec.neighbours || []).filter((n) => n.rate != null);
   if (!list.length || !c) return '';
-  const all = [{ id: rec.id, name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
-  const max = all[0].rate || 1, k = all.findIndex((n) => n.me) + 1;
-  const cols = T('nbCols');
-  const row = (n) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="nb-r${n.me ? ' me' : ''}" data-nb="${esc(n.id || '')}">`
-    + `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`
-    + `<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`
-    + `<span class="nb-v" data-k="rent">…</span><span class="nb-v" data-k="crash">…</span><span class="nb-v" data-k="fire">…</span></${n.me ? 'div' : 'a'}>`;
+  nbAll = [{ id: rec.id, name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
+  const k = nbAll.findIndex((n) => n.me) + 1, V = T('nbViews');
   return sec('around', 'nb', T('nbEyebrow'), T('nbTitle', { name: rec.name }), T('nbNote'),
-    `<p class="nb-sum" data-nbsum>${esc(T('nbSumRank', { name: rec.name, k, n: all.length }))}</p>`
-    + `<div class="card nb nb-t"><div class="nb-r nb-h">${cols.map((x) => `<span>${esc(x)}</span>`).join('')}</div>${all.map(row).join('')}</div>`);
+    `<div class="nb-bar"><p class="nb-sum" data-nbsum>${esc(T('nbSumRank', { name: rec.name, k, n: nbAll.length }))}</p>`
+    + `<div class="nb-seg" role="tablist">${Object.keys(V).map((v) => `<button type="button" role="tab" data-nbv="${v}" aria-selected="${v === nbView}">${esc(V[v])}</button>`).join('')}</div></div>`
+    + `<div class="card nb nb-t" data-nbt>${nbTable()}</div>`);
+}
+function nbTable() {
+  const max = nbAll[0]?.rate || 1, pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`), dash = '–';
+  const recOf = (i) => nbRecs[i] || (nbAll[i].me ? rec : null);
+  const name = (n) => `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`;
+  const cells = {
+    safe: (n, x) => { const c = x?.answers?.crime, ch = c?.prev ? Math.round(((c.total - c.prev) / c.prev) * 100) : null;
+      const top = c?.byType?.length ? [...c.byType].sort((a, b) => b.count - a.count)[0].key : null, cr = x?.answers?.crashes;
+      const fire = x?.answers?.bushfire?.status === 'in', flood = x?.answers?.flood?.status === 'in';
+      return [`<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`,
+        ch == null ? dash : `<span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '+' : ch < 0 ? '−' : ''}${Math.abs(ch)}%</span>`,
+        top ? esc(T('types')[top] || top) : dash,
+        cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : dash,
+        x ? `<span class="${fire || flood ? 'warn' : ''}">${fire ? esc(T('nbFireIn')) : esc(T('nbFireOut'))}${flood ? ' · ' + esc(T('nbFlood')) : ''}</span>` : dash]; },
+    live: (n, x) => [x?.renting?.median ? `<b>$${num(x.renting.median)}</b>` : dash, pct(x?.people?.rentedShare), pct(x?.people?.apartments), x?.people?.weeklyIncome ? `$${num(x.people.weeklyIncome)}` : dash],
+    people: (n, x) => [x?.people?.people ? num(x.people.people) : dash, x?.people?.medianAge ?? dash, pct(x?.people?.englishOnly), x?.people?.languages?.[0]?.name ? `${esc(langName(x.people.languages[0].name))} <small>${pct(x.people.languages[0].share)}</small>` : dash],
+  };
+  const cols = T({ safe: 'nbColsSafe', live: 'nbColsLive', people: 'nbColsPeople' }[nbView]);
+  return `<div class="nb-r nb-h v-${nbView}">${cols.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
+    + nbAll.map((n, i) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="nb-r v-${nbView}${n.me ? ' me' : ''}">${name(n)}${cells[nbView](n, recOf(i)).map((v) => `<span class="nb-v">${v}</span>`).join('')}</${n.me ? 'div' : 'a'}>`).join('');
+}
+function nbSummary() {
+  const el = document.querySelector('[data-nbsum]'); if (!el) return;
+  const k = nbAll.findIndex((n) => n.me) + 1, others = nbRecs.filter((x) => x && x !== rec);
+  if (nbView === 'safe') { const mine = rec.renting?.median, rs = others.map((x) => x.renting?.median).filter(Boolean).sort((a, b) => a - b);
+    let t = T('nbSumRank', { name: rec.name, k, n: nbAll.length });
+    if (mine && rs.length) { const d = Math.round(mine - rs[Math.floor(rs.length / 2)]); t += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
+    el.textContent = t; return; }
+  const get = nbView === 'live' ? (x) => x.renting?.median : (x) => x.people?.medianAge;
+  const vs = others.map(get).filter((v) => v != null).sort((a, b) => a - b), mine = get(rec);
+  el.textContent = mine != null && vs.length ? T(nbView === 'live' ? 'nbSumLive' : 'nbSumPeople', { r: num(mine), a: mine, lo: num(vs[0]), hi: num(vs[vs.length - 1]) }) : '';
 }
 async function fillNeighbours() {
-  const rows = [...document.querySelectorAll('.nb-r[data-nb]')]; if (!rows.length) return;
-  const recs = await Promise.all(rows.map((r) => (r.classList.contains('me') ? rec : getJson(`/suburbs/${r.dataset.nb}.json`))));
-  const fire = (x) => (x?.answers?.bushfire?.status === 'in' ? T('nbFireIn') : x?.answers?.bushfire?.status === 'out' ? T('nbFireOut') : '–');
-  const crash = (x) => { const cr = x?.answers?.crashes; return cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : '–'; };
-  rows.forEach((r, i) => { const x = recs[i];
-    r.querySelector('[data-k="rent"]').textContent = x?.renting?.median ? `$${num(x.renting.median)}` : '–';
-    r.querySelector('[data-k="crash"]').textContent = crash(x);
-    const f = r.querySelector('[data-k="fire"]'); f.textContent = fire(x); f.classList.toggle('warn', x?.answers?.bushfire?.status === 'in'); });
-  const mine = rec.renting?.median, others = recs.filter((x) => x && x !== rec && x.renting?.median).map((x) => x.renting.median).sort((a, b) => a - b);
-  if (mine && others.length) { const mid = others[Math.floor(others.length / 2)], d = Math.round(mine - mid);
-    const sum = document.querySelector('[data-nbsum]'); sum.textContent += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
+  if (!nbAll.length) return;
+  nbRecs = await Promise.all(nbAll.map((n) => (n.me ? rec : getJson(`/suburbs/${n.id}.json`))));
+  const t = document.querySelector('[data-nbt]'); if (t) t.innerHTML = nbTable(); nbSummary();
 }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-nbv]'); if (!b) return;
+  nbView = b.dataset.nbv; document.querySelectorAll('[data-nbv]').forEach((x) => x.setAttribute('aria-selected', x === b));
+  const t = document.querySelector('[data-nbt]'); if (t) t.innerHTML = nbTable(); nbSummary(); });
 
 function gallery() {
   const g = rec.photos?.gallery || [];
