@@ -20,6 +20,10 @@ export function nswRents(rows) {
 
 // VIC moving annual median rent by suburb and town: one sheet per dwelling type; columns are Count/Median pairs by quarter.
 // A row can name several suburbs joined by "-" ("Albert Park-Middle Park-West St Kilda").
+const MON = { Mar: 1, Jun: 2, Sep: 3, Dec: 4 };
+/** 'Jun 2026' -> '2026-Q2'. */
+export const quarterOf = (h) => { const m = String(h ?? '').match(/^(Mar|Jun|Sep|Dec)\s+(\d{4})$/); return m ? `${m[2]}-Q${MON[m[1]]}` : null; };
+
 export function vicRents(sheets) {
   const out = {}; let period = null;
   const pick = { 'All properties': 'all', '1 bedroom flat': 'f1', '2 bedroom flat': 'f2', '3 bedroom house': 'h3' };
@@ -32,7 +36,13 @@ export function vicRents(sheets) {
       if (!r?.[1]) continue;
       const m = num(r[last]), m0 = num(r[last - 8]), n = num(r[last - 1]);
       const ch = m != null && m0 ? Math.round((m / m0 - 1) * 1000) / 10 : null;
-      for (const sub of String(r[1]).split('-').map((s) => s.trim().toLowerCase()).filter(Boolean)) put(out, sub, f, f === 'all' ? [m, ch, n] : [m]);
+      // Every quarter's median, oldest first: [['2000-Q1', 250], ...]; gaps are left out.
+      const hist = [];
+      for (let i = 3; i <= last; i += 2) { const q = quarterOf(head[i]), v = num(r[i]); if (q && v != null) hist.push([q, v]); }
+      for (const sub of String(r[1]).split('-').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+        put(out, sub, f, f === 'all' ? [m, ch, n] : [m]);
+        if (out[sub]?.[f] && hist.length) (out[sub].hist ??= {})[f] = hist;
+      }
     }
   }
   return { rents: out, period };
