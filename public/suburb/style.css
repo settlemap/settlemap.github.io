@@ -464,3 +464,7 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .wx-list li:last-child{border-bottom:0}
 .wx-list small{color:var(--muted,#5d6b68);font-size:13px}
 .wx-list li.now b em{font-style:normal;font-size:11px;margin-left:6px;padding:1px 7px;border-radius:99px;background:#c2410c;color:#fff}
+.lv-rules{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(31,111,104,.06)}
+.lv-rules summary{cursor:pointer;font-weight:600}
+.lv-rules ul{margin:8px 0;padding-left:18px}
+.lv-rules li{margin:4px 0}

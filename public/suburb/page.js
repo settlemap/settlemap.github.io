@@ -3,6 +3,7 @@
 import { cover } from './cover.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
+import { T as MAIN } from '../i18n.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -195,6 +196,11 @@ function salesCard() {
   return `<div class="card lv"><h3>${esc(T('salesTitle'))}</h3><div class="lv-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
     + `<p class="src">${esc(T('salesNote', { date: sv.asOf || '' }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
 }
+// What a Victorian rental provider must tell you before you sign: the same summary the map shows, from the main strings.
+function vicRenterRules() {
+  const v = MAIN[lang]?.vr || MAIN.en?.vr; if (!v?.items) return '';
+  return `<details class="lv-rules"><summary>${esc(v.title)}</summary><p class="lv-sub">${esc(v.sub)}</p><ul>${v.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="src">${esc(v.note)}</p></details>`;
+}
 function living() {
   const r = rec.renting, s = rec.schools, h = rec.health?.nearestEd, p = rec.people;
   let rent = `<div class="card lv"><h3>${esc(T('rentTitle'))}</h3>`;
@@ -206,7 +212,8 @@ function living() {
       + rentHistory(r)
       + `<p class="lv-h">${esc(T('lvByType'))}</p>` + types.map(([l, k]) => meter(T(l), `$${num(r.byType[k])}`, r.byType[k] / mx)).join('')
       + meter(T('lvLeases'), num(r.n), null)
-      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`;
+      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`
+      + vicRenterRules();
   } else rent += `<p>${esc(T('rentNone'))}</p>`;
   rent += '</div>';
   // Schools: the zoned pair first, then every school within 3 km by sector, then enrolments over the years.
