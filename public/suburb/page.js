@@ -466,12 +466,13 @@ function know() {
   ].join('');
   const strip = facts ? `<div class="card kn-strip"><div class="kn-facts">${facts}</div>${cv?.council ? `<p class="src"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a> · Vicmap Admin (CC BY 4.0)</p>` : ''}</div>` : '';
   const air = rec.air, gr = rec.green, nz = rec.noise;
-  const env = air || gr || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
-    + (gr ? tcol(T('envGreen'), `<b class="tp-n">${gr.canopy != null ? pct(gr.canopy) : '–'}</b>`, [gr.canopy != null ? T('envCanopy') : '', gr.openSpace != null ? T('envOpen', { p: pct(gr.openSpace) }) : '', gr.year ? `(${gr.year})` : ''].filter(Boolean).join(' ')) : '')
-    + (nz ? tcol(T('envNoise'), `<b class="tp-n">${nz.freewayShare != null ? pct(nz.freewayShare) : '–'}</b>`, [T('envNoiseRoad'), nz.railShare != null ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearest?.name ? T('tpNearest', { name: nz.nearest.name, km: num(nz.nearest.km, 1) }) : ''].filter(Boolean).join(' · ')) : '')
+  const env = air || gr?.openSpaceShare != null || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
+    + (gr?.openSpaceShare != null ? tcol(T('envOpenT'), `<b class="tp-n">${pct(gr.openSpaceShare)}</b>`, T('envOpenSub')) : '')
+    + (nz ? tcol(T('envNoise', { m: nz.metres || 200 }), `<b class="tp-n">${pct(Math.max(nz.freewayShare || 0, nz.mainRoadShare || 0))}</b>`,
+      [T('envNoiseRoad'), nz.railShare ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearestFreeway?.name ? T('envFwy', { name: nz.nearestFreeway.name, km: num(nz.nearestFreeway.km, 1) }) : ''].filter(Boolean).join(' ')) : '')
     + (air ? tcol(T('envAir'), air.pm25 ? `<b class="tp-n">${num(air.pm25.mean, 1)}<small class="tp-u"> µg/m³</small></b>` : `<b class="tp-air">${esc(air.name)}</b>`,
       [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(' ')).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
-    + `</div><p class="src">${esc([gr ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
+    + `</div><p class="src">${esc([gr?.openSpaceShare != null ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
   const rest = [fun, tip].filter(Boolean).join('');
   return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${eat}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
@@ -501,15 +502,21 @@ function slideshow() {
 
 // Addresses from the page's own cards, drawn as map layers: each point is [lat, lng] in the record.
 function pointSets() {
-  const pt = (x, extra = '') => (x?.at ? { name: x.name, at: x.at, extra } : null);
-  const h = rec.health || {}, sc = rec.schools?.near || [], nb = rec.nearby || {};
+  // Each point carries a short popup body built from the same facts the cards show.
+  const pt = (x, lines) => (x?.at ? { name: x.name, at: x.at, h: lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('') } : null);
+  const kmL = (x) => (x.km != null ? T('popKm', { km: num(x.km, 1) }) : '');
+  const h = rec.health || {}, sc = rec.schools?.near || [], nb = rec.nearby || {}, tp = rec.transport || {};
+  const zoneOf = (x) => (rec.schools?.primary?.name === x.name ? T('popZoneP') : rec.schools?.secondary?.name === x.name ? T('popZoneS') : '');
+  const ed = (x, kids) => pt(x, [kids ? T('edKids') : T('popEd'), kmL(x), x.medianStayMin ? `${T('lvStay')}: ${hm(x.medianStayMin, lang)}` : '', x.within4h != null ? `${T('lvWithin4')}: ${Math.round(x.within4h * 100)}%` : '']);
   const sets = {
-    schools: sc.map((x) => pt(x, [T({ gov: 'schGov', cath: 'schCath', ind: 'schInd' }[x.sector] || 'schOther'), T(`schT_${x.type}`) || ''].filter(Boolean).join(' · '))),
-    hosp: [h.nearestEd, ...(h.otherEds || []), h.childrensEd].map((x) => pt(x, T('layerHospSub'))),
-    trains: (rec.transport?.train || []).map((x) => pt(x, T('layerTrainSub'))),
-    places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k])))),
+    schools: sc.map((x) => pt(x, [[T({ gov: 'schGov', cath: 'schCath', ind: 'schInd' }[x.sector] || 'schOther'), T(`schT_${x.type}`) || ''].filter(Boolean).join(' · '), zoneOf(x), kmL(x)])),
+    hosp: [h.nearestEd && ed(h.nearestEd), ...(h.otherEds || []).map((x) => ed(x)), h.childrensEd && ed(h.childrensEd, true)],
+    trains: (tp.train || []).map((x) => pt(x, [T('layerTrainSub'), x.lines?.length ? x.lines.map((l) => T('tpLine', { l })).join(' · ') : '', kmL(x), tp.commute?.from === x.name ? T('tpCommuteMin', { n: tp.commute.minutes }) : ''])),
+    places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, [T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k]), kmL(x)]))),
+    food: [...(rec.food?.eat || []), ...(rec.food?.fun || [])].map((x) => pt(x, [[T(`osm_${x.kind}`), x.cuisine ? x.cuisine.split(';')[0].replace(/_/g, ' ') : ''].filter(Boolean).join(' · '), kmL(x)])),
   };
-  sets.food = [...(rec.food?.eat || []), ...(rec.food?.fun || [])].map((x) => pt(x, T(`osm_${x.kind}`)));
+  if (tp.tram?.nearest) sets.trains.push(pt(tp.tram.nearest, [T('popTram'), tp.tram.nearest.routes?.length ? T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') }) : '', kmL(tp.tram.nearest)]));
+  if (tp.bus?.nearest) sets.trains.push(pt(tp.bus.nearest, [T('popBus'), tp.bus.nearest.routes?.length ? T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') }) : '', kmL(tp.bus.nearest)]));
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
   return sets;
 }
@@ -650,10 +657,11 @@ function maps() {
     }
     for (const [k, v] of Object.entries(pointSets())) {
       if (!v.length) continue;
-      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, e: x.extra }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
+      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, h: x.h }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
       big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' || k === 'food' ? 14 : k === 'schools' ? 13 : 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b>${p.e ? `<br><small>${esc(p.e)}</small>` : ''}`).addTo(big); });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9, 'text-padding': 1 }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      big.on('mouseenter', `pt-${k}`, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', `pt-${k}`, () => { big.getCanvas().style.cursor = ''; });
+      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<div class="pt-pop"><b>${esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`).addTo(big); });
     }
     big.on('click', 'crash', (e) => {
       const p = e.features[0].properties;
