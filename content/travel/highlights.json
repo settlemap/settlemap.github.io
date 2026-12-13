@@ -3537,5 +3537,273 @@
    -37.80541,
    144.9757
   ]
+ },
+ "eat-hogget": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "name": {
+   "en": "Hogget Kitchen",
+   "zh": "Hogget Kitchen"
+  },
+  "text": {
+   "en": "Restaurant in Warragul, started by a chef together with two local winemaking families. The cooking is built on produce from the Baw Baw region and keeps dishes simple so the ingredients lead.",
+   "zh": "位于Warragul的餐厅，由一位主厨和两个本地酿酒家族一起创办。菜品以Baw Baw地区的农产品为主，做法简单，突出食材本身。"
+  },
+  "source": {
+   "name": "Hogget Kitchen (own site)",
+   "url": "https://hogget.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  },
+  "at": [
+   -38.1961,
+   145.92565
+  ]
+ },
+ "eat-du-fermier": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "name": {
+   "en": "Du Fermier",
+   "zh": "Du Fermier"
+  },
+  "text": {
+   "en": "French farmhouse cooking on High Street, Trentham, open on weekends. The menu changes with what is harvested from the garden, with produce from the owners' farm, Babbington Park.",
+   "zh": "Trentham High街的法式农家菜，周末营业。菜单随菜园收成变化，食材来自店主自家的Babbington Park农场。"
+  },
+  "source": {
+   "name": "Du Fermier (own site)",
+   "url": "https://anniesmithers.com.au/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  },
+  "at": [
+   -37.38861,
+   144.32216
+  ]
+ },
+ "eat-shared-table": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "name": {
+   "en": "The Shared Table",
+   "zh": "The Shared Table"
+  },
+  "text": {
+   "en": "Restaurant in Buninyong, near Ballarat, whose menus follow the seasons and local growers and makers. There is a set tasting menu as well as à la carte.",
+   "zh": "巴拉瑞特附近Buninyong的餐厅，菜单跟着季节和本地农户、手工生产者走。有固定的品尝菜单，也可以单点。"
+  },
+  "source": {
+   "name": "The Shared Table (own site)",
+   "url": "https://www.thesharedtable.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  },
+  "at": [
+   -37.65067,
+   143.88425
+  ]
+ },
+ "eat-doot-doot-doot": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "mornington-peninsula"
+  ],
+  "name": {
+   "en": "Doot Doot Doot (Jackalope)",
+   "zh": "Doot Doot Doot (Jackalope)"
+  },
+  "text": {
+   "en": "Restaurant inside the Jackalope hotel at Merricks North, with a seasonal multi-course menu. The dining room sits under a chandelier of 10,000 glass globes; dinner is served nightly from 6pm and is open to non-guests.",
+   "zh": "Merricks North的Jackalope酒店里的餐厅，提供季节性多道式菜单。餐厅头顶是一万颗玻璃球组成的吊灯；每晚6点起供应晚餐，非住客也可以来。"
+  },
+  "source": {
+   "name": "Doot Doot Doot (Jackalope) (own site)",
+   "url": "https://jackalopehotels.com/drink-dine/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  },
+  "at": [
+   -38.34464,
+   145.10074
+  ]
+ },
+ "see-chocolaterie-mornington": {
+  "kind": "attraction",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "mornington-peninsula"
+  ],
+  "name": {
+   "en": "The Chocolaterie & Ice Creamery, Mornington Peninsula",
+   "zh": "莫宁顿半岛巧克力冰淇淋工坊"
+  },
+  "text": {
+   "en": "Chocolate and ice cream shop in Flinders, open daily with free entry.",
+   "zh": "Flinders的巧克力和冰淇淋店，每天开放，免费入场。"
+  },
+  "source": {
+   "name": "The Chocolaterie & Ice Creamery, Mornington Peninsula (own site)",
+   "url": "https://mpchoc.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria"
+  },
+  "at": [
+   -38.47414,
+   145.01733
+  ]
+ },
+ "see-chocolate-kettle": {
+  "kind": "attraction",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "mornington-peninsula"
+  ],
+  "name": {
+   "en": "The Chocolate Kettle",
+   "zh": "The Chocolate Kettle"
+  },
+  "text": {
+   "en": "Traditional sweet and chocolate shop on Main Street, Mornington.",
+   "zh": "莫宁顿主街上的传统糖果巧克力店。"
+  },
+  "source": {
+   "name": "The Chocolate Kettle (own site)",
+   "url": "https://thechocolatekettle.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria"
+  }
+ },
+ "see-chocolate-mill": {
+  "kind": "attraction",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "name": {
+   "en": "The Chocolate Mill",
+   "zh": "The Chocolate Mill"
+  },
+  "text": {
+   "en": "Handmade chocolate maker at Mount Franklin near Daylesford, with a hot chocolate café. Its story began in 2000.",
+   "zh": "Daylesford附近Mount Franklin的手工巧克力作坊，有热巧克力咖啡馆，2000年起步。"
+  },
+  "source": {
+   "name": "The Chocolate Mill (own site)",
+   "url": "https://www.chocmill.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria"
+  },
+  "at": [
+   -37.28216,
+   144.15202
+  ]
  }
 }
