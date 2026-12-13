@@ -91,7 +91,7 @@ function place(slug) {
   d.hazards = (d.hazards || []).map((x) => (typeof x === 'string' ? HZ[x] : x));
   if (d.hazards.some((x) => !x)) throw new Error(`${slug}: unknown hazard id`);
   // Seasonal sights (whales, wildflowers, aurora) and wildlife cautions (magpies, snakes, ticks) list their places.
-  const HL = Object.values(read('highlights.json')).filter((x) => x.places.includes(slug));
+  const HL = Object.values(read('highlights.json')).filter((x) => x.places?.includes(slug));
   d.hazards.push(...HL.filter((x) => x.kind === 'caution').map((x) => ({ ...x, key: 'wildlife' })));
   d.highlights = HL.filter((x) => x.kind !== 'caution');
   // Rules visitors get fined for (drones, fruit at state borders, beach driving) and park passes; general ones last.
@@ -191,11 +191,15 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 
 // The Travel section of the map (/travel/): every place with its month-by-month verdict, for the list and pins.
 // Places without climate data yet are left out, as on the old index page.
+// One highlight as the list carries it: enough for a month chip or a pin, with its source.
+const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.at ? { at: h.at } : {}), src: h.source?.url || null });
+
 export function travelList() {
   const clim = read('climate.json');
-  return { places: travelSlugs().filter((slug) => clim[slug]).map((slug) => {
+  const HL = Object.entries(read('highlights.json')).filter(([, h]) => h.kind !== 'caution');
+  return { spots: HL.filter(([, h]) => !h.places?.length && h.at).map(([id, h]) => seeItem(id, h)), places: travelSlugs().filter((slug) => clim[slug]).map((slug) => {
     const d = place(slug), c = clim[slug];
-    return { slug, name: d.name, state: d.state, at: d.at, img: d.photo.file, v: MON.en.map((_, m) => verdict(d, c, m)),
+    return { slug, see: HL.filter(([, h]) => h.places?.includes(slug)).map(([id, h]) => seeItem(id, h)), name: d.name, state: d.state, at: d.at, img: d.photo.file, v: MON.en.map((_, m) => verdict(d, c, m)),
       hi: c.hi.map(Math.round), rain: c.rain.map(Math.round), credit: { author: d.photo.author, source: d.photo.source, licence: d.photo.licence, licenceUrl: d.photo.licenceUrl } };
   }) };
 }
