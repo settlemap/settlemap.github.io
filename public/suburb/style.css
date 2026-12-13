@@ -1,0 +1,286 @@
+/* Suburb page. Tokens at the top; the crime colours b1–b5 match the main map. */
+:root{
+  --ground:#f5ede3; --surface:#fffbf6; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#eadfd2;
+  --accent:#1f6f68; --accent-soft:#dcefe9; --sun:#e8894a; --dusk:#f3c9a5;
+  --b1:#2e7d5b; --b2:#8cbf7a; --b3:#e9c46a; --b4:#e8834a; --b5:#c8443c;
+  --good:#1f8a5b; --warn:#c2410c;
+  --r:20px; --w:1200px;
+  --sans:ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;
+  --display:ui-sans-serif,-apple-system,"SF Pro Display","Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+h2{font:760 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.025em;color:var(--ink);margin:0}
+.eyebrow{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.src{font-size:12.5px;color:var(--muted)}
+.src a{color:var(--muted)}
+
+/* top bar floats over the photo */
+.top{position:fixed;inset:0 0 auto;z-index:20;transition:background .25s,box-shadow .25s}
+.top.solid{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{font:780 18px/1 var(--display);letter-spacing:-.02em;text-decoration:none;color:#fff}
+.top.solid .brand{color:var(--ink)}
+.search{flex:1;max-width:440px;height:40px;border-radius:999px;border:0;padding:0 18px;font:inherit;font-size:15px;background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(8px)}
+.search::placeholder{color:rgba(255,255,255,.8)}
+.top.solid .search{background:var(--ground);color:var(--ink)}
+.top.solid .search::placeholder{color:var(--muted)}
+.nav{margin-left:auto;display:flex;gap:2px}
+.nav a{color:#fff;text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px}
+.top.solid .nav a{color:var(--text)}
+
+/* hero */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#24303c}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,22,.55) 0%,rgba(10,15,22,0) 28%,rgba(10,15,22,.15) 50%,rgba(10,15,22,.88) 100%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:40px}
+.hero .where{font-size:15px;opacity:.9;margin:0 0 6px}
+.hero h1{font:820 clamp(56px,11vw,148px)/.88 var(--display);letter-spacing:-.045em;margin:0 0 22px}
+.hero .lede{font-size:clamp(18px,1.8vw,22px);line-height:1.45;max-width:40ch;margin:0 0 26px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);border-radius:999px;padding:9px 16px 9px 12px;font-size:15px;color:#fff;text-decoration:none}
+.pill i{width:10px;height:10px;border-radius:50%;flex:none}
+.pill b{font-weight:650}
+.credit{position:absolute;right:16px;bottom:10px;z-index:1;font-size:11px;color:rgba(255,255,255,.75)}
+.credit a{color:inherit}
+
+section{padding:64px 0 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:22px}
+.sec-head p{margin:0;color:var(--muted);max-width:46ch}
+
+/* bento of checks */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{background:var(--surface);border-radius:var(--r);padding:24px;border:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile.crime{grid-column:span 2;grid-row:span 3}
+.tile.crash{grid-column:span 2}
+.tile h3{margin:0;font:650 14px/1.2 var(--sans);color:var(--muted);display:flex;align-items:center;gap:8px}
+.tile h3 i{width:10px;height:10px;border-radius:50%}
+.verdict{font:760 24px/1.2 var(--display);letter-spacing:-.015em;color:var(--ink)}
+.huge{font:820 clamp(72px,9vw,120px)/.9 var(--display);letter-spacing:-.05em;color:var(--ink)}
+.huge small{display:block;font-size:17px;letter-spacing:0;font-weight:600;color:var(--muted);margin-top:10px}
+.note{background:#fff6ee;border-radius:12px;padding:10px 14px;color:#7c2d12;font-size:14px;margin:6px 0}
+.strip svg{display:block;width:100%;height:46px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--rule)}
+.kpis b{display:block;font:760 24px/1.1 var(--display);color:var(--ink)}
+.kpis span{font-size:12.5px;color:var(--muted)}
+.crash-row{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:center;height:100%}
+.minimap{height:150px;border-radius:14px;overflow:hidden;background:#e5eaee}
+.ok{color:var(--good)}
+
+/* big map */
+.mapbox{position:relative;height:560px;border-radius:var(--r);overflow:hidden;border:1px solid var(--rule);background:#e5eaee}
+#bigmap{position:absolute;inset:0}
+.layers{position:absolute;left:16px;top:16px;z-index:2;background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(15,23,32,.12);font-size:14px;display:grid;gap:8px}
+.layers b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.layers label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.fullmap{position:absolute;right:16px;top:16px;z-index:2;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:9px 16px;font-size:14px}
+
+/* history */
+.hist{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.chart{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:24px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:220px;margin-top:12px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars span.v{font-size:12px;color:var(--muted)}
+.bars i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:#c9d3de}
+.bars div.last i{background:var(--ink)}
+.bars span.y{font-size:12px;color:var(--muted)}
+.types{display:grid;gap:12px}
+.type{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.type .bar{grid-column:1/-1;height:8px;background:var(--ground);border-radius:4px;overflow:hidden}
+.type .bar i{display:block;height:100%;border-radius:4px}
+.type b{color:var(--ink)}
+
+/* residents */
+.res{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.poll{display:grid;gap:14px}
+.poll-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;font-size:15px;color:var(--ink);padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.poll-row .bar{grid-column:1/-1;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#eadfd2 0 8px,#f5ede3 8px 16px)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:650 15px var(--sans);background:var(--accent);color:#fff;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--ground);color:var(--ink)}
+.btn[aria-disabled=true]{opacity:.5;cursor:default}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.photos div{aspect-ratio:1;border-radius:12px;background:var(--ground);border:1.5px dashed #cdd5dd}
+
+.rules{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* renting + living */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:24px}
+.card h3{font:700 17px/1.2 var(--display);color:var(--ink);margin:0 0 12px}
+.stat{font:820 48px/1 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.stat small{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule);font-size:15px}
+.kv b{color:var(--ink);font-weight:650;text-align:right}
+.lang{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.up{color:var(--warn);font-weight:650}
+
+/* neighbours */
+.nb{display:grid;gap:4px}
+.nb a,.nb .me{display:grid;grid-template-columns:180px 1fr 64px;gap:16px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--text)}
+.nb a:hover{background:var(--ground)}
+.nb .me{background:var(--accent-soft);color:var(--ink);font-weight:700}
+.nb .bar{height:12px;background:var(--ground);border-radius:6px;overflow:hidden}
+.nb .bar i{display:block;height:100%;border-radius:6px}
+.nb span:last-child{text-align:right}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.gallery figure{margin:0;border-radius:var(--r);overflow:hidden;position:relative;background:#ccd}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;font-size:12px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.gallery figcaption a{color:#fff}
+
+footer{margin-top:80px;padding:36px 0 64px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+footer summary{cursor:pointer;color:var(--ink);font-weight:650}
+
+@media (max-width:900px){
+  .bento{grid-template-columns:1fr 1fr}
+  .bento .tile[style]{grid-column:1/-1!important}
+  .tile.crime{grid-row:auto}
+  .tile.crime,.tile.crash{grid-column:1/-1}
+  .hist,.res,.grid3,.gallery{grid-template-columns:1fr}
+  .mapbox{height:440px}
+  .nav{gap:0}.nav a{padding:8px 10px;font-size:14px}
+  .nb a,.nb .me{grid-template-columns:120px 1fr 52px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .bento{grid-template-columns:1fr}
+  .crash-row{grid-template-columns:1fr}
+  .search{display:none}
+  .layers{left:10px;top:10px;padding:10px 12px}
+  .fullmap{right:10px;top:auto;bottom:34px}
+  .bars{gap:4px}
+  .bars span.v{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Living background: one fixed map of the suburb sits behind the whole page and follows the section in view. */
+#bg{position:fixed;inset:0;z-index:0}
+.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 50% at 85% 10%,rgba(243,201,165,.55),transparent 70%),radial-gradient(60% 50% at 5% 95%,rgba(31,111,104,.16),transparent 70%),linear-gradient(180deg,rgba(245,237,227,.82),rgba(245,237,227,.94));opacity:calc(1 - var(--wash,0))}
+main,footer{position:relative;z-index:2}
+.hero{z-index:3}
+/* --m (0–1) follows the scroll: the wash thins and the neighbouring sections fade as the map section arrives, and come back as it leaves. */
+main section:not(#map-sec), footer{opacity:calc(1 - var(--m,0) * .9)}
+body.mapmode main section:not(#map-sec), body.mapmode footer{pointer-events:none}
+#map-sec{min-height:150vh;pointer-events:none}
+#map-sec .wrap{position:sticky;top:88px}
+#map-sec .sec-head, #map-sec .layers, #map-sec .fullmap{pointer-events:auto}
+#map-sec .sec-head{display:inline-flex;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:16px;padding:14px 18px}
+#map-sec .layers{position:static;display:inline-grid;margin-top:12px}
+#map-sec .fullmap{position:static;display:inline-block;margin:12px 0 0 12px;vertical-align:top}
+.scene{position:fixed;left:16px;bottom:16px;z-index:4;background:rgba(15,23,32,.86);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+.scene.on{opacity:1}
+
+.minibars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:18px}.minibars i{flex:1;background:#d3dbe3;border-radius:4px 4px 2px 2px}.minibars i.last{background:var(--ink)}
+
+/* No openly licensed photo: the hero shows the living map through a dark wash instead. */
+.hero.no-photo{background:linear-gradient(180deg,rgba(15,23,32,.35),rgba(15,23,32,.85))}
+.hero.no-photo::after{display:none}
+.tile.wide{grid-column:3/span 2}
+.tile p{margin:0}
+.note{display:block}
+section .wrap{position:relative}
+.lang-switch{color:inherit;text-decoration:none;font-size:14px;border:1px solid currentColor;border-radius:999px;padding:5px 11px;opacity:.85}
+@media (max-width:900px){.tile.wide{grid-column:1/-1}}
+
+/* Warm, continuous scroll: sections rise in as they arrive, the tile edge picks up the sunset tone. */
+html{scroll-behavior:smooth}
+.tile,.card,.chart{background:var(--surface);box-shadow:0 1px 0 rgba(22,48,44,.04),0 12px 32px -18px rgba(120,72,30,.25)}
+main section .wrap>*{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+main section.pending .wrap>*{opacity:0;transform:translateY(28px)}
+main section .wrap>*:nth-child(2){transition-delay:.08s}
+.eyebrow{color:var(--sun)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}main section.pending .wrap>*{opacity:1;transform:none}}
+
+.cy-h{margin:16px 0 6px;font-size:13px;color:var(--muted)}
+.cys{display:flex;gap:10px;align-items:flex-end}
+.cy{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.cy b{font-size:13px;color:var(--ink)}
+.cy .stack{height:56px;flex:none;width:100%;max-width:36px;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:var(--ground);border-radius:6px;overflow:hidden}
+.cy .s{background:var(--b5)}.cy .f{background:var(--ink)}
+.cy small{color:var(--muted);white-space:nowrap}
+.cy.part .stack{opacity:.55;background:repeating-linear-gradient(135deg,var(--ground) 0 4px,var(--rule) 4px 8px)}
+
+/* A–Z index of every suburb (/vic/). Letters stick while their list scrolls past. */
+body.az main{max-width:var(--w);margin:0 auto;padding:56px 24px 80px}
+body.az h1{font:800 clamp(36px,6vw,64px)/1.05 var(--display);color:var(--ink);letter-spacing:-.02em;margin:0 0 24px}
+body.az section{padding:0;display:grid;grid-template-columns:72px 1fr;gap:16px;border-top:1px solid var(--rule)}
+body.az h2{position:sticky;top:12px;align-self:start;margin:14px 0;font:800 36px/1 var(--display);color:var(--sun)}
+body.az ul{list-style:none;margin:0;padding:18px 0;columns:4 200px;column-gap:24px}
+body.az li{break-inside:avoid;padding:3px 0}
+body.az li a{color:var(--ink);text-decoration:none}
+body.az li a:hover{color:var(--accent);text-decoration:underline}
+body.az small{color:var(--muted);font-size:12px}
+@media (max-width:600px){body.az section{grid-template-columns:44px 1fr}body.az h2{font-size:26px}}
+body.az{background:radial-gradient(60% 40% at 90% 0%,rgba(243,201,165,.5),transparent 70%),var(--ground)}
+.az-top{max-width:var(--w);margin:0 auto;padding:18px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.az-top a{color:var(--ink);text-decoration:none;font-weight:700}
+.az-top a:last-child{font-weight:500;font-size:14px;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;background:var(--surface)}
+
+.chips{display:inline-flex;gap:6px}
+.chips button{font:600 14px var(--sans);min-width:56px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer}
+.chips button:disabled{cursor:default;opacity:.6}
+.share{margin-top:20px;display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:28px;align-items:center;background:var(--surface);border-radius:var(--r);padding:24px;box-shadow:0 12px 32px -18px rgba(120,72,30,.25)}
+.share h3{margin:0 0 6px;color:var(--ink)}
+.share-card{aspect-ratio:1.91/1;border-radius:16px;padding:20px 22px;color:#fff;display:flex;flex-direction:column;background:radial-gradient(80% 90% at 100% 0%,var(--sun),transparent 60%),linear-gradient(135deg,#1f6f68,#16302c)}
+.share-card .where{margin:0;font-size:12px;opacity:.8}
+.share-card h3{color:#fff;font:800 30px/1.05 var(--display);margin:4px 0 auto}
+.share-card .facts{display:flex;gap:18px}
+.share-card .facts div{display:grid}.share-card .facts b{font-size:22px}.share-card .facts span{font-size:11px;opacity:.8;max-width:110px;line-height:1.25}
+.share-card .brand{margin:10px 0 0;font-size:11px;font-weight:700;opacity:.75}
+.share-btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+.nav-share{font:500 14px var(--sans);background:none;border:0;color:inherit;cursor:pointer;padding:6px 4px}
+@media (max-width:720px){.share{grid-template-columns:1fr}}
+.top:not(.solid) .nav-share{color:#fff}
+@media (max-width:600px){
+  .sec-head{flex-direction:column;align-items:start;gap:8px}
+  .poll-row .q{flex-basis:100%}
+  .chips{width:100%}.chips button{flex:1}
+}
+/* The map preview's photo and name grow into this hero when you arrive from the map. */
+@view-transition { navigation: auto; }
+.hero{view-transition-name:suburb-hero}
+.hero h1{view-transition-name:suburb-name}
+::view-transition-group(suburb-hero),::view-transition-group(suburb-name){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+/* No photo: the live map shows through a dusk wash in the page's own colours instead of grey. */
+.hero.no-photo{background:radial-gradient(60% 60% at 92% 0%,rgba(232,137,74,.35),transparent 65%),linear-gradient(180deg,rgba(22,48,44,0) 0%,rgba(22,48,44,.15) 40%,rgba(22,48,44,.88) 100%)}
+
+/* Crash tile opens a map popup: the year bars and the minimap say so on hover. */
+.link-btn{float:right;background:none;border:0;padding:0;font:600 13px var(--sans);color:var(--accent);cursor:pointer}
+.cy[data-year]{cursor:pointer;border-radius:10px;padding:4px 0;transition:background .2s}
+.cy[data-year]:hover,.cy[data-year]:focus-visible{background:var(--ground)}
+.tile.crash .minimap{cursor:zoom-in;transition:transform .25s}
+.tile.crash .minimap:hover{transform:scale(1.02)}
+dialog.pop{width:min(1040px,94vw);height:min(680px,86vh);padding:0;border:0;border-radius:24px;overflow:hidden;background:var(--surface);box-shadow:0 40px 100px -30px rgba(22,48,44,.55);display:none;grid-template-columns:1fr 320px}
+dialog.pop[open]{display:grid;animation:popin .32s cubic-bezier(.2,.7,.2,1)}
+dialog.pop::backdrop{background:rgba(22,48,44,.35);backdrop-filter:blur(4px)}
+@keyframes popin{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.pop-map{min-height:0}
+.pop-side{position:relative;padding:24px 22px;overflow:auto;border-left:1px solid var(--rule)}
+.pop-side h3{margin:0 28px 8px 0;font:700 20px/1.2 var(--display);color:var(--ink)}
+.pop-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.pop-years{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.pop-years button{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);color:var(--ink);cursor:pointer}
+.pop-years button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pop-legend{display:flex;gap:14px;font-size:13px;color:var(--text);margin-bottom:10px}
+.pop-legend i,.pop-list i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.pop-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--ink)}
+@media (max-width:720px){dialog.pop{grid-template-columns:1fr;grid-template-rows:55% 45%;width:100vw;height:92vh;margin:auto 0 0;border-radius:24px 24px 0 0}.pop-side{border-left:0;border-top:1px solid var(--rule)}}
+@media (prefers-reduced-motion:reduce){dialog.pop[open]{animation:none}}
+/* Comment composer with starting prompts */
+.composer{margin:12px 0;display:grid;gap:10px}
+.c-prompts{display:flex;flex-wrap:wrap;gap:6px}
+.c-prompts button{border:1px dashed var(--rule);background:var(--ground);border-radius:999px;padding:6px 12px;font:500 13px var(--sans);color:var(--ink);cursor:pointer}
+.c-prompts button:hover{border-style:solid;border-color:var(--accent)}
+.composer textarea,.composer input{width:100%;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;font:15px/1.5 var(--sans);background:var(--surface);color:var(--ink);resize:vertical}
+.composer textarea:focus,.composer input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.c-row{display:flex;gap:8px}.c-row input{flex:1}.c-row .btn{white-space:nowrap}
+.pop-list li{cursor:pointer;padding:6px 8px;border-radius:8px}.pop-list li:hover{background:var(--ground)}

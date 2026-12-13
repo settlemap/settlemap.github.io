@@ -1,0 +1,343 @@
+// Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
+// and drives the living background map. All strings come from i18n.js, all numbers from the record.
+import { t } from './i18n.js';
+import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
+
+const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
+const rec = JSON.parse(document.getElementById('rec').textContent);
+const T = (k, v) => t(lang, k, v);
+const $ = (s) => document.querySelector(s);
+const base = lang === 'zh-Hans' ? '/zh' : '';
+const pageUrl = (id) => `${base}/vic/${id}/`;
+
+const getJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+// Top bar turns solid once the hero scrolls away.
+const bar = $('#top');
+addEventListener('scroll', () => bar.classList.toggle('solid', scrollY > innerHeight * 0.6), { passive: true });
+
+$('#nav').innerHTML = `<a href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="nav-share" data-share>${esc(T('navShare'))}</button>`
+  + `<a class="lang-switch" href="${lang === 'zh-Hans' ? `/vic/${rec.id}/` : `/zh/vic/${rec.id}/`}" hreflang="${lang === 'zh-Hans' ? 'en' : 'zh-Hans'}">${esc(T('langSwitch'))}</a>`;
+
+// Back to the map: when we came from it, step back in history so the map returns exactly as it was (zoom,
+// list, open panel) from the browser's page cache, instead of loading again.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href*="/safety/"]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  let from = null; try { from = new URL(document.referrer); } catch {}
+  if (from && from.origin === location.origin && /\/safety\//.test(from.pathname) && history.length > 1) { e.preventDefault(); history.back(); }
+});
+
+const sec = (scene, id, eyebrow, title, note, body) => `<section id="${id}" data-scene="${scene}" aria-labelledby="${id}-h"><div class="wrap">`
+  + `<div class="sec-head"><div><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2></div>${note ? `<p>${esc(note)}</p>` : ''}</div>${body}</div></section>`;
+
+// Signature: every rated Victorian suburb as one line, lowest rate on the left.
+function strip(rates, c) {
+  const w = 1000, n = rates.length, s = w / n, below = rankIndex(rates, c.rate);
+  const p = Math.round((below / n) * 100);
+  return `<svg viewBox="0 0 ${w} 46" preserveAspectRatio="none" role="img" aria-label="${esc(T('stripAria', { name: rec.name, p, n: num(n) }))}">`
+    + rates.map((r, i) => `<rect x="${(i * s).toFixed(2)}" y="8" width="${Math.max(s * 0.7, 0.6).toFixed(2)}" height="30" fill="${BAND[r[1]]}" opacity=".5"/>`).join('')
+    + `<rect x="${(below * s - 2).toFixed(1)}" y="0" width="4" height="46" rx="2" fill="#0f1720"/></svg>`
+    + `<div class="axis"><span>${esc(T('stripLow'))}</span><span>${esc(T('stripN', { n: num(n) }))}</span><span>${esc(T('stripHigh'))}</span></div>`;
+}
+
+function minibars(c) {
+  const max = Math.max(...c.trend);
+  return c.trend.map((v, i) => `<i style="height:${((v / max) * 100).toFixed(0)}%" class="${i === c.trend.length - 1 ? 'last' : ''}" title="${c.trendYears[i]}: ${num(v)}"></i>`).join('')
+    + `</div><div class="axis"><span>${c.trendYears[0]}</span><span>${esc(T('yearsAxis'))}</span><span>${c.trendYears.at(-1)}</span>`;
+}
+
+function history(c) {
+  if (!c?.trend?.length) return '';
+  const max = Math.max(...c.trend), first = c.trend[0], last = c.trend.at(-1);
+  const d = Math.round((last / first - 1) * 100);
+  const chg = Math.abs(d) < 3 ? T('same') : T(d > 0 ? 'more' : 'less', { p: Math.abs(d) });
+  const bars = c.trend.map((v, i) => `<div class="${i === c.trend.length - 1 ? 'last' : ''}"><span class="v">${num(v)}</span><i style="height:${((v / max) * 80).toFixed(1)}%"></i><span class="y">'${String(c.trendYears[i]).slice(2)}</span></div>`).join('');
+  const tmax = Math.max(...(c.byType || []).map((x) => x.rate), 1);
+  const types = [...(c.byType || [])].sort((a, b) => b.rate - a.rate)
+    .map((x) => `<div class="type"><span>${esc(T(`types.${x.key}`))}</span><b>${num(x.rate, 1)}</b><div class="bar"><i style="width:${(x.rate / tmax) * 100}%;background:${BAND[x.band] || NEUTRAL}"></i></div></div>`).join('');
+  return sec('suburb', 'hist', T('histEyebrow'), T('histTitle'), T('histSub', { n: num(last), period: period(c.periodEnd, lang), chg, first: c.trendYears[0] }),
+    `<div class="hist"><div class="chart"><div class="bars">${bars}</div><p class="src">${esc(T('histNote'))}</p></div>`
+    + `<div class="chart"><h3>${esc(T('typesTitle'))}</h3><div class="types">${types}</div><p class="src">${esc(T('typesNote'))}</p></div></div>`);
+}
+
+// Ratings are one tap per question (yes / sort of / no), every question optional. The store opens later, so the chips are shown but disabled.
+function residents() {
+  const chips = ['pollYes', 'pollMid', 'pollNo'].map((k) => `<button type="button" disabled>${esc(T(k))}</button>`).join('');
+  const rows = T('polls').map((q) => `<div class="poll-row"><span class="q">${esc(q)}</span><span class="chips">${chips}</span></div>`).join('');
+  return sec('streets', 'res', T('resEyebrow'), T('resTitle'), T('resNote'),
+    `<div class="res"><div class="card"><h3>${esc(T('resEmpty', { name: rec.name }))}</h3><div class="poll">${rows}</div>`
+    + `<p class="src">${esc(T('pollHint'))}</p></div>`
+    + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p><div class="photos" aria-hidden="true"><div></div><div></div><div></div></div>`
+    + composer() + `<p class="rules">${esc(T('rules'))}</p></div></div>`
+    + shareCard());
+}
+
+// Comments: a few starting points that match what neighbours actually ask, so posts come from experience,
+// not a blank box. Tapping one fills the box with its words. The store opens later, so posting is disabled.
+function composer() {
+  return `<div class="composer"><div class="c-prompts">${T('cPrompts').map((q) => `<button type="button" data-prompt>${esc(q)}</button>`).join('')}</div>`
+    + `<textarea rows="3" placeholder="${esc(T('cPlaceholder'))}" aria-label="${esc(T('askLocals', { name: rec.name }))}"></textarea>`
+    + `<div class="c-row"><input type="text" placeholder="${esc(T('cWhere', { name: rec.name }))}"><button type="button" class="btn" disabled>${esc(T('cPost'))}</button></div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-prompt]'); if (!b) return;
+  const box = b.closest('.composer').querySelector('textarea');
+  box.value = b.textContent + (/[?？]$/.test(b.textContent) ? ' ' : ': '); box.focus();
+});
+
+// A card that reads well on its own, so a link pasted into a chat shows the same three facts.
+function shareCard() {
+  const v = crimeView(rec), r = rec.renting, cc = rec.answers?.crashes;
+  const fact = (big, small) => `<div><b>${big}</b><span>${esc(small)}</span></div>`;
+  return `<div class="share"><div class="share-card" aria-hidden="true"><p class="where">${esc(T('where', { postcode: rec.postcode || '' }))}</p><h3>${esc(rec.name)}</h3><div class="facts">`
+    + (v.kind === 'none' ? '' : fact(`${v.c.percentile}%`, T('crimeBigSub')))
+    + (r?.median ? fact(`$${num(r.median)}`, T('aWeek')) : '')
+    + (cc && cc.status !== 'nodata' ? fact(String((cc.fatal || 0) + (cc.serious || 0)), T('crashes')) : '')
+    + `</div><p class="brand">SettleMap</p></div>`
+    + `<div><h3>${esc(T('shareTitle', { name: rec.name }))}</h3><p>${esc(T('shareNote', { name: rec.name }))}</p>`
+    + `<p class="share-btns"><button type="button" class="btn" data-share>${esc(T('shareBtn'))}</button> <button type="button" class="btn ghost" data-copy>${esc(T('copyBtn'))}</button></p></div></div>`;
+}
+
+async function share(copyOnly) {
+  const url = location.origin + location.pathname;
+  const text = T('shareText', { name: rec.name, line: summary(rec, lang).split('. ')[0] });
+  if (!copyOnly && navigator.share) { try { await navigator.share({ title: document.title, text, url }); return; } catch { return; } }
+  try { await navigator.clipboard.writeText(url); toast(T('copied')); } catch { prompt('', url); }
+}
+function toast(msg) {
+  const s = $('#scene'); s.textContent = msg; s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 1800);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-share],[data-copy]');
+  if (b) share(b.hasAttribute('data-copy'));
+});
+
+const kv = (k, v) => (v == null || v === '' ? '' : `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`);
+const pct = (x) => (x == null ? null : `${Math.round(x * 100)}%`);
+
+function living() {
+  const r = rec.renting, s = rec.schools, h = rec.health?.nearestEd, p = rec.people;
+  let rent = `<div class="card"><h3>${esc(T('rentTitle'))}</h3>`;
+  if (r?.median) {
+    const ch = Math.round((r.change || 0) * 100);
+    rent += `<div class="stat">$${num(r.median)}<small> ${esc(T('aWeek'))}</small></div>`
+      + `<p><span class="${ch > 0 ? 'up' : ''}">${esc(ch ? T(ch > 0 ? 'rentUp' : 'rentDown', { p: Math.abs(ch) }) : T('rentFlat'))}</span> ${esc(T('onYear'))}</p>`
+      + kv(T('r1'), r.byType?.['1br'] && `$${num(r.byType['1br'])}`) + kv(T('r2'), r.byType?.['2br'] && `$${num(r.byType['2br'])}`) + kv(T('r3'), r.byType?.['3house'] && `$${num(r.byType['3house'])}`)
+      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`;
+  } else rent += `<p>${esc(T('rentNone'))}</p>`;
+  rent += '</div>';
+  const sch = `<div class="card"><h3>${esc(T('schoolTitle'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
+    + (h ? kv(T('nearestEd'), `${h.name} · ${num(h.km, 1)} km`) + kv(T('edStay'), hm(h.medianStayMin, lang)) : '')
+    + `<p class="src">${esc(T('schoolNote'))}</p></div>`;
+  let ppl = '';
+  if (p) {
+    const L = (p.languages || []).slice(0, 2), cols = ['#1f6f68', '#7fb8ad'];
+    const other = Math.max(0, 1 - L.reduce((a, x) => a + x.share, 0) - (p.englishOnly || 0));
+    const words = [...L.map((x) => `${x.name} ${pct(x.share)}`), `${T('englishOnly')} ${pct(p.englishOnly)}`, `${T('otherLang')} ${pct(other)}`].join(' · ');
+    ppl = `<div class="card"><h3>${esc(T('peopleTitle'))}</h3>${kv(T('medianAge'), p.medianAge)}${kv(T('renting'), p.rentedShare != null && T('ofHomes', { p: Math.round(p.rentedShare * 100) }))}${kv(T('apartments'), p.apartments != null && T('ofHomes', { p: Math.round(p.apartments * 100) }))}${kv(T('income'), p.weeklyIncome && T('perWeek', { n: num(p.weeklyIncome) }))}`
+      + `<p class="lang-h">${esc(T('langHome'))}</p><div class="lang" aria-hidden="true">${L.map((x, i) => `<i style="width:${x.share * 100}%;background:${cols[i]}"></i>`).join('')}<i style="width:${(p.englishOnly || 0) * 100}%;background:#0f1720"></i><i style="flex:1;background:#d5dbe2"></i></div>`
+      + `<p class="src">${esc(words)}. ${esc(T('peopleNote'))}</p></div>`;
+  }
+  return sec('services', 'live', T('liveEyebrow'), T('liveTitle'), '', `<div class="grid3">${rent}${sch}${ppl}</div>`);
+}
+
+function neighbours(c) {
+  const list = (rec.neighbours || []).filter((n) => n.rate != null);
+  if (!list.length || !c) return '';
+  const all = [{ name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
+  const max = all[0].rate || 1;
+  return sec('around', 'nb', T('nbEyebrow'), T('nbTitle', { name: rec.name }), T('nbNote'),
+    `<div class="card nb">${all.map((n) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="${n.me ? 'me' : ''}"><span>${esc(n.name)}</span><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><span>${num(n.rate, 1)}</span></${n.me ? 'div' : 'a'}>`).join('')}</div>`);
+}
+
+function gallery() {
+  const g = rec.photos?.gallery || [];
+  if (!g.length) return '';
+  return sec('suburb', 'gal', T('galEyebrow', { name: rec.name }), T('galTitle'), T('galNote'),
+    `<div class="gallery">${g.map((ph) => `<figure><img loading="lazy" src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}"><figcaption>${esc(ph.title || '')}. ${photoCredit(ph, lang)}</figcaption></figure>`).join('')}</div>`);
+}
+
+function mapSection() {
+  const a = rec.answers || {};
+  const box = (layer, color, label, on) => `<label><input type="checkbox" data-layer="${layer}"${on ? ' checked' : ''}> <span class="legend-dot" style="background:${color}"></span>${esc(label)}</label>`;
+  return `<section id="map-sec" data-scene="map" aria-labelledby="map-h"><div class="wrap">`
+    + `<div class="sec-head"><div><p class="eyebrow">${esc(T('mapEyebrow'))}</p><h2 id="map-h">${esc(T('mapTitle'))}</h2></div></div><br>`
+    + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><b>${esc(T('layers'))}</b>`
+    + (a.crashes?.points?.length ? box('crash', BAND[5], T('layerCrash'), true) : '')
+    + box('bpa', BAND[4], T('layerFire'), false) + box('flood', '#3b82f6', T('layerFlood'), false) + '</div>'
+    + `<a class="fullmap" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('fullMap'))}</a></div></section>`;
+}
+
+function footer(sources) {
+  const c = rec.answers?.crime;
+  return `<div class="wrap"><details><summary>${esc(T('sources'))}</summary><ul>`
+    + ['srcCrime', 'srcCrash', 'srcPlan', 'srcRest'].map((k) => `<li>${esc(T(k))}</li>`).join('')
+    + (c?.periodEnd ? `<li>${esc(period(c.periodEnd, lang))} · ${esc(sources?.['csa-vic']?.name || '')}</li>` : '')
+    + `</ul></details><p>${esc(T('places'))}</p></div>`;
+}
+
+async function main() {
+  const [rates, sources] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json')]);
+  const v = crimeView(rec), c = v.c;
+
+  // The static hero and checks may come from an older build; refresh them from the record.
+  const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
+  const pl = $('.hero .pills'); if (pl) pl.innerHTML = pills(rec, lang).map((p) => `<a class="pill" href="#checks"><i style="background:${p.color}"></i><span>${p.html}</span></a>`).join('');
+  const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});
+
+  if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
+  if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
+
+  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + residents() + living() + neighbours(c) + gallery());
+  $('#foot').innerHTML = footer(sources);
+  // Sections below the fold rise in as they arrive, so the page flows instead of snapping.
+  const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
+  maps();
+}
+
+// Maps: a small one in the crash tile, and the fixed background that follows the section being read.
+function maps() {
+  const ml = window.maplibregl, centre = rec.checks?.centre;
+  if (!ml || !centre) return;
+  const [la, ln] = centre, style = 'https://tiles.openfreemap.org/styles/positron';
+  const pts = rec.answers?.crashes?.points || [];
+  const radius = (rec.answers?.crashes?.radiusM || 500) / 1000;
+  const ring = [];
+  for (let i = 0; i <= 64; i++) { const a = (i / 64) * 2 * Math.PI; ring.push([ln + (radius / (111.32 * Math.cos((la * Math.PI) / 180))) * Math.cos(a), la + (radius / 110.57) * Math.sin(a)]); }
+  const crashFC = { type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature', properties: { sev: p[2], year: p[3] }, geometry: { type: 'Point', coordinates: [p[1], p[0]] } })) };
+  const WMS = (l) => `https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetMap&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&format=image/png&transparent=true&layers=open-data-platform:${l}`;
+  const addBase = (m, big) => {
+    if (rec.outline) { m.addSource('outline', { type: 'geojson', data: { type: 'Feature', geometry: rec.outline } }); m.addLayer({ id: 'outline', type: 'line', source: 'outline', paint: { 'line-color': '#0f1720', 'line-width': big ? 2.5 : 1.5 } }); }
+    m.addSource('ring', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } } });
+    m.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#1f6f68', 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+    m.addSource('crash', { type: 'geojson', data: crashFC });
+    m.addLayer({ id: 'crash', type: 'circle', source: 'crash', paint: { 'circle-radius': big ? 7 : 4, 'circle-color': ['match', ['get', 'sev'], 'fatal', '#0f1720', BAND[5]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+  };
+  const mm = $('[data-slot="minimap"]');
+  if (mm) { const mini = new ml.Map({ container: mm, style, center: [ln, la], zoom: 14.2, interactive: false, attributionControl: false }); mini.on('load', () => addBase(mini, false)); }
+
+  // Arriving from the map: start where the map was and ease in, so the two pages read as one map.
+  let cam = null;
+  try { cam = JSON.parse(sessionStorage.getItem('cam') || 'null'); sessionStorage.removeItem('cam'); } catch {}
+  if (!cam || Date.now() - cam.at > 30000) cam = null;
+  const big = new ml.Map({ container: 'bg', style, center: cam ? cam.c : [ln, la], zoom: cam ? cam.z : 14.4, attributionControl: { compact: true }, scrollZoom: false, dragPan: false, doubleClickZoom: false, touchZoomRotate: false });
+  big.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
+  const ed = rec.health?.nearestEd?.at;
+  const SCENES = {
+    checks: { c: [ln, la], z: 15.2, layers: ['crash'], label: T('sceneChecks') },
+    map: { c: [ln, la], z: 14.2, layers: ['crash'], label: T('sceneMap'), live: true },
+    suburb: { c: [ln, la], z: 13.8, layers: [], label: T('sceneSuburb', { name: rec.name }) },
+    streets: { c: [ln, la], z: 16.2, layers: [], label: T('sceneStreets'), pitch: 45 },
+    services: ed ? { c: [(ln + ed[1]) / 2, (la + ed[0]) / 2], z: 14.6, layers: ['ed'], label: T('sceneEd') } : { c: [ln, la], z: 14, layers: [], label: T('sceneSuburb', { name: rec.name }) },
+    around: { c: [ln, la], z: 12.6, layers: [], label: T('sceneAround') },
+  };
+  const scene = $('#scene');
+  let current = '', timer;
+  const go = (name) => {
+    const s = SCENES[name];
+    if (!s || name === current) return; current = name;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    big[reduce ? 'jumpTo' : 'easeTo']({ center: s.c, zoom: s.z, pitch: s.pitch || 0, duration: 2200, easing: (x) => 1 - Math.pow(1 - x, 3), essential: false });
+    ['crash', 'ed'].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', s.layers.includes(l) ? 'visible' : 'none'));
+    // Only the map section hands the pointer to the map; elsewhere the page scrolls over it.
+    scene.textContent = s.label; scene.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => scene.classList.remove('on'), 2200);
+  };
+  // Scroll-linked hand-over to the map: --m eases from 0 to 1 over the 60% of a screen before the map section fills it, and back on the way out.
+  const ms = $('#map-sec');
+  let live = false, ticking = false;
+  const ease = (x) => x * x * (3 - 2 * x);
+  const track = () => {
+    ticking = false;
+    if (!ms) return;
+    const r = ms.getBoundingClientRect(), span = innerHeight * 0.6;
+    const m = ease(Math.max(0, Math.min(1, (innerHeight - r.top) / span - 0.4, r.bottom / span - 0.4)));
+    // Without a photo, the hero is the map itself: the wash stays off until the hero scrolls away.
+    const h = document.querySelector('.hero.no-photo') ? Math.max(0, 1 - scrollY / (innerHeight * 0.7)) : 0;
+    document.body.style.setProperty('--m', m.toFixed(3));
+    document.body.style.setProperty('--wash', Math.max(m, ease(h)).toFixed(3));
+    const on = m > 0.85;
+    if (on !== live) {
+      live = on;
+      document.body.classList.toggle('mapmode', on);
+      // Only while the map fills the screen does it take the pointer; elsewhere the page scrolls over it.
+      $('#bg').style.pointerEvents = on ? 'auto' : 'none';
+      big.dragPan[on ? 'enable' : 'disable'](); big.touchZoomRotate[on ? 'enable' : 'disable']();
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(track); } }, { passive: true });
+  addEventListener('resize', track);
+  track();
+  big.on('load', () => {
+    if (cam && !matchMedia('(prefers-reduced-motion: reduce)').matches) big.easeTo({ center: [ln, la], zoom: 14.4, duration: 1400, easing: (x) => 1 - Math.pow(1 - x, 3) });
+    else if (cam) big.jumpTo({ center: [ln, la], zoom: 14.4 });
+    big.addSource('bpa', { type: 'raster', tiles: [WMS('bushfire_prone_area')], tileSize: 256 });
+    big.addLayer({ id: 'bpa', type: 'raster', source: 'bpa', paint: { 'raster-opacity': 0.55 }, layout: { visibility: 'none' } });
+    big.addSource('flood', { type: 'raster', tiles: [`${WMS('plan_overlay')}&CQL_FILTER=scheme_code%20IN%20(%27LSIO%27,%27FO%27,%27SBO%27)`], tileSize: 256 });
+    big.addLayer({ id: 'flood', type: 'raster', source: 'flood', paint: { 'raster-opacity': 0.6 }, layout: { visibility: 'none' } });
+    addBase(big, true);
+    if (ed) {
+      big.addSource('ed', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [ed[1], ed[0]] } } });
+      big.addLayer({ id: 'ed', type: 'circle', source: 'ed', paint: { 'circle-radius': 9, 'circle-color': '#1f6f68', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 }, layout: { visibility: 'none' } });
+    }
+    big.on('click', 'crash', (e) => {
+      const p = e.features[0].properties;
+      new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) })).addTo(big);
+    });
+    document.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => big.getLayer(cb.dataset.layer) && big.setLayoutProperty(cb.dataset.layer, 'visibility', cb.checked ? 'visible' : 'none')));
+    // The section nearest the middle of the screen drives the background.
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && go(e.target.dataset.scene)), { rootMargin: '-30% 0px -30% 0px' });
+    document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
+  });
+}
+
+// Crash popup: a big map of the crash points with a year filter, opened from the crash tile or one of its year bars.
+let popMap = null;
+function openCrashes(year) {
+  const cr = rec.answers?.crashes, ml = window.maplibregl, centre = rec.checks?.centre;
+  if (!cr?.points?.length || !ml || !centre) return;
+  let dlg = $('#crash-pop');
+  if (!dlg) {
+    const years = (cr.byYear || []).map((y) => y.year);
+    document.body.insertAdjacentHTML('beforeend', `<dialog id="crash-pop" class="pop" aria-labelledby="crash-pop-h"><div class="pop-map" id="crash-map"></div><div class="pop-side">`
+      + `<button type="button" class="pop-x" data-close aria-label="${esc(T('close'))}">×</button><h3 id="crash-pop-h">${esc(T('crashPopTitle', { name: rec.name }))}</h3>`
+      + `<p class="src">${esc(T('crashPopNote', { years: cr.years || '' }))}</p><div class="pop-years"><button type="button" data-y="">${esc(T('allYears'))}</button>${years.map((y) => `<button type="button" data-y="${y}">${y}</button>`).join('')}</div>`
+      + `<div class="pop-legend"><span><i style="background:#16302c"></i>${esc(T('fatal'))}</span><span><i style="background:${BAND[5]}"></i>${esc(T('serious'))}</span></div><ul class="pop-list"></ul></div></dialog>`);
+    dlg = $('#crash-pop');
+    dlg.addEventListener('click', (e) => { const li = e.target.closest('[data-at]'); if (li) popMap.flyTo({ center: li.dataset.at.split(',').map(Number), zoom: 17, duration: 900 }); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); const y = e.target.closest('[data-y]'); if (y) showYear(y.dataset.y); });
+  }
+  dlg.showModal();
+  const [la, ln] = centre;
+  const fc = { type: 'FeatureCollection', features: cr.points.map((q) => ({ type: 'Feature', properties: { sev: q[2], year: q[3] }, geometry: { type: 'Point', coordinates: [q[1], q[0]] } })) };
+  if (!popMap) {
+    popMap = new ml.Map({ container: 'crash-map', style: 'https://tiles.openfreemap.org/styles/positron', center: [ln, la], zoom: 15, attributionControl: { compact: true } });
+    popMap.addControl(new ml.NavigationControl({ showCompass: false }), 'top-left');
+    popMap.on('load', () => {
+      const rk = (rec.answers?.crashes?.radiusM || 500) / 1000, ring = [];
+      for (let i = 0; i <= 64; i++) { const a = (i / 64) * 2 * Math.PI; ring.push([ln + (rk / (111.32 * Math.cos((la * Math.PI) / 180))) * Math.cos(a), la + (rk / 110.57) * Math.sin(a)]); }
+      popMap.addSource('ring', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } } });
+      popMap.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#1f6f68', 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+      popMap.addSource('c', { type: 'geojson', data: fc });
+      popMap.addLayer({ id: 'c-halo', type: 'circle', source: 'c', paint: { 'circle-radius': 16, 'circle-color': ['match', ['get', 'sev'], 'fatal', '#16302c', BAND[5]], 'circle-opacity': 0.18 } });
+      popMap.addLayer({ id: 'c', type: 'circle', source: 'c', paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'sev'], 'fatal', '#16302c', BAND[5]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      popMap.on('click', 'c', (e) => { const q = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(q.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(q.year) })).addTo(popMap); });
+      fit(); showYear(year || '');
+    });
+  } else { popMap.resize(); showYear(year || ''); }
+  function fit() { const b = new ml.LngLatBounds(); fc.features.forEach((f) => b.extend(f.geometry.coordinates)); b.extend([ln, la]); popMap.fitBounds(b, { padding: 60, maxZoom: 16, duration: 0 }); }
+  function showYear(y) {
+    dlg.querySelectorAll('[data-y]').forEach((b) => b.classList.toggle('on', b.dataset.y === String(y)));
+    if (popMap.getLayer('c')) for (const l of ['c', 'c-halo']) popMap.setFilter(l, y ? ['==', ['to-string', ['get', 'year']], String(y)] : null);
+    const pts = cr.points.filter((q) => !y || String(q[3]) === String(y)).sort((a, b) => b[3] - a[3]);
+    dlg.querySelector('.pop-list').innerHTML = pts.map((q) => `<li data-at="${q[1]},${q[0]}" tabindex="0"><i style="background:${q[2] === 'fatal' ? '#16302c' : BAND[5]}"></i>${esc(T(q[2] === 'fatal' ? 'fatal' : 'serious'))} · ${q[3]}</li>`).join('');
+  }
+}
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-crash-open], .cy[data-year], .tile.crash .minimap');
+  if (o) openCrashes(o.dataset.year || '');
+});
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.cy[data-year]')) { e.preventDefault(); openCrashes(e.target.dataset.year); } });
+
+main();
