@@ -1,6 +1,7 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
 import { cover } from './cover.js';
+import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
 
@@ -159,9 +160,11 @@ function trend(id, pts, fmt, label) {
   return `<div class="tr" id="${id}" data-pts="${esc(JSON.stringify(pts.map((p, i) => [p.y, fmt(p.v), xy[i][0] / W * 100, xy[i][1] / H * 100])))}">`
     + (label ? `<p class="lv-h">${esc(label)}</p>` : '') + `<div class="tr-read"><b>${esc(fmt(last.v))}</b> <span>${esc(String(last.y))}</span></div>`
     + `<div class="tr-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${W},${H}L${xy[0][0]},${H}Z" class="tr-area"/><path d="${line}" class="tr-line" vector-effect="non-scaling-stroke"/></svg><i class="tr-pin" style="display:block;left:100%;top:${(xy[xy.length - 1][1] / H * 100).toFixed(1)}%"></i></div>`
-    + timeline(`${id}-tl`, pts.map((p) => p.y), [], false) + '</div>';
+    + timeline(`${id}-tl`, pts.map((p) => p.y)) + '</div>';
 }
 document.addEventListener('tl', (e) => {
+  const py = e.target.closest?.('.ppl-y');
+  if (py) { py.querySelectorAll('[data-py]').forEach((d) => { d.hidden = d.dataset.py !== String(e.detail); }); return; }
   const tr = e.target.closest?.('.tr'); if (!tr) return;
   const pts = JSON.parse(tr.dataset.pts), q = e.detail ? pts.find((p) => String(p[0]) === String(e.detail)) : null;
   const shown = q || pts[pts.length - 1];
@@ -173,7 +176,25 @@ function yearly(hist, key = 'median') {
   const by = new Map(); for (const h of hist || []) if (h[key] != null) by.set(String(h.period || h.year).slice(0, 4), h[key]);
   return [...by].map(([y, v]) => ({ y, v }));
 }
-function rentHistory(r) { return trend('rent-tr', yearly(r.history), (v) => `$${num(v)}`, T('lvHist')); }
+function rentHistory(r) {
+  const fmt = (v) => `$${num(v)}`, hb = r.historyByType || {};
+  const kinds = [['all', T('lvAll'), r.history], ['1br', T('r1'), hb['1br']], ['2br', T('r2'), hb['2br']], ['3house', T('r3'), hb['3house']]]
+    .filter(([, , h]) => yearly(h).length > 1);
+  if (!kinds.length) return '';
+  if (kinds.length === 1) return trend('rent-tr', yearly(kinds[0][2]), fmt, T('lvHist'));
+  return `<div class="tr-kinds"><p class="lv-h">${esc(T('lvHist'))}</p><div class="seg" role="group">${kinds.map(([k, l], i) => `<button type="button" data-trk="${k}" aria-pressed="${!i}">${esc(l)}</button>`).join('')}</div>`
+    + kinds.map(([k, , h], i) => `<div data-trv="${k}"${i ? ' hidden' : ''}>${trend(`rent-tr-${k}`, yearly(h), fmt, '')}</div>`).join('') + '</div>';
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-trk]'); if (!b) return; const box = b.closest('.tr-kinds');
+  box.querySelectorAll('[data-trk]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  box.querySelectorAll('[data-trv]').forEach((x) => { x.hidden = x.dataset.trv !== b.dataset.trk; }); });
+// Sale prices (Valuer-General Victoria), house and unit, each with its own trend. Renders only when the data exists.
+function salesCard() {
+  const sv = rec.sales; if (!sv || !(sv.house?.median || sv.unit?.median)) return '';
+  const one = (k, l) => (sv[k]?.median ? `<div><p class="lv-h">${esc(l)}</p><div class="stat">$${num(sv[k].median)}</div>${trend(`sale-tr-${k}`, yearly(sv[k].history), (v) => `$${num(v)}`, '')}</div>` : '');
+  return `<div class="card lv"><h3>${esc(T('salesTitle'))}</h3><div class="lv-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
+    + `<p class="src">${esc(T('salesNote', { date: sv.asOf || '' }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
+}
 function living() {
   const r = rec.renting, s = rec.schools, h = rec.health?.nearestEd, p = rec.people;
   let rent = `<div class="card lv"><h3>${esc(T('rentTitle'))}</h3>`;
@@ -196,19 +217,32 @@ function living() {
     + `<p class="src">${esc(T('schoolNote'))}</p></div>`;
   let ppl = '';
   if (p) {
-    const L = (p.languages || []).slice(0, 3), other = Math.max(0, 1 - L.reduce((a, x) => a + x.share, 0) - (p.englishOnly || 0));
-    const langs = [[T('englishOnly'), p.englishOnly], ...L.map((x) => [langName(x.name), x.share]), [T('otherLang'), other]].filter(([, v]) => v != null);
-    ppl = `<div class="card lv"><h3>${esc(T('peopleTitle'))}</h3>`
-      + `<div class="lv-pair"><div><b>${p.medianAge ?? '–'}</b><small>${esc(T('medianAge'))}</small></div><div><b>${p.hhSize ?? '–'}</b><small>${esc(T('lvHh'))}</small></div></div>`
-      + (p.rentedShare != null ? meter(T('renting'), pct(p.rentedShare), p.rentedShare) : '')
-      + (p.apartments != null ? meter(T('apartments'), pct(p.apartments), p.apartments) : '')
-      + (p.weeklyIncome ? meter(T('income'), `$${num(p.weeklyIncome)}`, null, T('lvYear', { n: num(p.weeklyIncome * 52) })) : '')
-      + (p.seifa ? meter(T('lvSeifa'), esc(T('lvSeifaV', { n: p.seifa })), p.seifa / 10, T('lvSeifaNote')) : '')
-      + `<p class="lv-h">${esc(T('lvLangs'))}</p>` + langs.map(([n, v]) => meter(n, pct(v), v)).join('')
-      + `<p class="src">${esc(T('peopleNote'))}</p></div>`;
+    // Census years: 2021 is the record itself; earlier censuses come from people.history with shares in percent.
+    const frac = (v) => (v == null ? v : v / 100);
+    const old = (p.history || []).filter((h) => h.year < 2021).map((h) => ({ ...h, englishOnly: frac(h.englishOnly), rentedShare: frac(h.rentedShare), apartments: frac(h.apartments),
+      languages: (h.languages || []).map((x) => ({ ...x, share: frac(x.share) })), seifa: null }));
+    const years = [...old.sort((x, y) => x.year - y.year), { ...p, year: 2021 }];
+    const prev = years.length > 1 ? years[years.length - 2] : null;
+    const was = (k, f = (v) => v) => (prev && prev[k] != null ? T('pplWas', { y: prev.year, v: f(prev[k]) }) : '');
+    const body = (q, latest) => {
+      const L = (q.languages || []).slice(0, 3), other = Math.max(0, 1 - L.reduce((a2, x) => a2 + x.share, 0) - (q.englishOnly || 0));
+      const langs = [[T('englishOnly'), q.englishOnly], ...L.map((x) => [langName(x.name), x.share]), [T('otherLang'), other]].filter(([, v]) => v != null);
+      const w = (k, f) => (latest ? was(k, f) : '');
+      return `<div class="lv-pair"><div><b>${q.medianAge ?? '–'}</b><small>${esc(T('medianAge'))}${w('medianAge') ? ` · ${esc(w('medianAge'))}` : ''}</small></div><div><b>${q.people ? num(q.people) : q.hhSize ?? '–'}</b><small>${esc(T(q.people ? 'pplCount' : 'lvHh'))}${w('people', num) ? ` · ${esc(w('people', num))}` : ''}</small></div></div>`
+        + (q.hhSize != null && q.people ? meter(T('lvHh'), String(q.hhSize), null, w('hhSize')) : '')
+        + (q.rentedShare != null ? meter(T('renting'), pct(q.rentedShare), q.rentedShare, w('rentedShare', pct)) : '')
+        + (q.apartments != null ? meter(T('apartments'), pct(q.apartments), q.apartments, w('apartments', pct)) : '')
+        + (q.weeklyIncome ? meter(T('income'), `$${num(q.weeklyIncome)}`, null, [T('lvYear', { n: num(q.weeklyIncome * 52) }), w('weeklyIncome', (v) => `$${num(v)}`)].filter(Boolean).join(' · ')) : '')
+        + (q.seifa ? meter(T('lvSeifa'), esc(T('lvSeifaV', { n: q.seifa })), q.seifa / 10, T('lvSeifaNote')) : '')
+        + `<p class="lv-h">${esc(T('lvLangs'))}</p>` + langs.map(([n, v]) => meter(n, pct(v), v)).join('')
+        + `<p class="src">${esc(q.year === 2021 ? T('peopleNote') : T('pplOldNote', { y: q.year }))}</p>`;
+    };
+    ppl = `<div class="card lv ppl-y"><h3>${esc(T('peopleTitle'))}</h3>`
+      + (years.length > 1 ? timeline('ppl-tl', years.map((q) => q.year)) : '')
+      + years.map((q, i) => `<div data-py="${q.year}"${i < years.length - 1 ? ' hidden' : ''}>${body(q, i === years.length - 1)}</div>`).join('') + '</div>';
   }
   // One section per topic, each with the room to say it properly.
-  return sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>`)
+  return sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`)
     + sec('services', 'svc', T('svcEyebrow'), T('schoolTitle'), '', `<div class="lv-one">${sch}</div>`)
     + (ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '');
 }
@@ -268,6 +302,12 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-nb
 
 // Get to know it: who runs the suburb (council and members of parliament), what is nearby, and local tips.
 // Each card shows only when its data exists; the section hides when none does.
+// Straight-line distance from the suburb centre to Melbourne GPO (Bourke St), haversine. Our own geometry, no source needed.
+function cbdKm(c) {
+  if (!c || c.length < 2) return null; const R = 6371, d = (x) => (x * Math.PI) / 180, [la, lo] = c, la2 = -37.8136, lo2 = 144.9631;
+  const a = Math.sin(d(la2 - la) / 2) ** 2 + Math.cos(d(la)) * Math.cos(d(la2)) * Math.sin(d(lo2 - lo) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
 function know() {
   const cv = rec.civic, nb = rec.nearby, tips = rec.tips || [];
   const link = (u, txt) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));
@@ -282,8 +322,12 @@ function know() {
     + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('')
     + `<p class="src">${nb.source?.url ? `<a href="${esc(nb.source.url)}" target="_blank" rel="noopener">${esc(nb.source.name || '')}</a>` : esc(nb.source?.name || '')}${nb.source?.licence ? ` (${esc(nb.source.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
-  if (!civ && !near && !tip) return '';
-  return sec('services', 'know', T('knowEyebrow'), T('knowTitle', { name: rec.name }), '', `<div class="grid3 know">${civ}${near}${tip}</div>`);
+  const km = cbdKm(rec.centre);
+  const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
+    + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
+    + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
+  if (!civ && !near && !tip && !where) return '';
+  return sec('services', 'know', T('knowEyebrow'), T('knowTitle', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${near}${tip}</div>`);
 }
 
 function gallery() {
@@ -452,27 +496,6 @@ function maps() {
 // Crash popup: a big map of the crash points with a year filter, opened from the crash tile or one of its year bars.
 // A timeline you drag along: one dot per year (size = how many that year), "All" at the left end. Arrow keys work
 // (it is a native range input underneath). Fires a 'tl' event with the year, or '' for all years. Reusable.
-function timeline(id, years, counts = [], all = true) {
-  // With "all", stop 0 is All years and the years follow; without it (trends) the stops are just the years and it opens on the latest.
-  const mx = Math.max(1, ...counts), n = years.length, at = (k) => (all ? k / n : k / (n - 1)) * 100, start = all ? 0 : n - 1;
-  const lab = all ? esc(T('allYears')) : esc(String(years[n - 1]));
-  return `<div class="tl${all ? '' : ' no-all'}" id="${id}" data-years="${years.join(',')}" data-all="${all ? 1 : 0}" style="--at:${at(start)}%"><div class="tl-track">`
-    + (all ? `<span class="tl-dot all on" style="left:0%"><i></i><b>${esc(T('allYears'))}</b></span>` : '')
-    + years.map((y, i) => `<span class="tl-dot${n > 12 && +y % 5 && i !== 0 ? ' quiet' : ''}${!all && i === n - 1 ? ' on' : ''}${!all && n > 12 && i >= n - 3 && i < n - 1 ? ' near' : ''}" style="left:${at(all ? i + 1 : i)}%"><i style="--s:${counts.length ? 0.55 + (counts[i] || 0) / mx * 0.9 : 1}"></i><b>${y}</b>${counts[i] != null ? `<small>${counts[i]}</small>` : ''}</span>`).join('')
-    + `</div><input type="range" min="0" max="${all ? n : n - 1}" step="1" value="${start}" aria-label="${lab}" aria-valuetext="${lab}"></div>`;
-}
-function setTimeline(el, y) {
-  if (!el) return; const years = el.dataset.years.split(','), all = el.dataset.all === '1', n = years.length;
-  const k = y ? years.indexOf(String(y)) + (all ? 1 : 0) : (all ? 0 : n - 1), r = el.querySelector('input');
-  r.value = k; r.setAttribute('aria-valuetext', y || (all ? T('allYears') : years[n - 1]));
-  el.style.setProperty('--at', `${(all ? k / n : k / (n - 1)) * 100}%`);
-  el.querySelectorAll('.tl-dot').forEach((d, j) => { d.classList.toggle('on', j === k); d.classList.toggle('near', n > 12 && j !== k && Math.abs(j - k) <= 2); });
-}
-document.addEventListener('input', (e) => { const r = e.target.closest('.tl input'); if (!r) return;
-  const el = r.closest('.tl'), all = el.dataset.all === '1', v = +r.value, ys = el.dataset.years.split(',');
-  const y = all ? (v ? ys[v - 1] : '') : ys[v];
-  setTimeline(el, y); el.dispatchEvent(new CustomEvent('tl', { detail: y, bubbles: true })); });
-
 let popMap = null;
 function openCrashes(year) {
   const cr = rec.answers?.crashes, ml = window.maplibregl, centre = rec.checks?.centre;
@@ -482,7 +505,7 @@ function openCrashes(year) {
     const years = (cr.byYear || []).map((y) => y.year);
     document.body.insertAdjacentHTML('beforeend', `<dialog id="crash-pop" class="pop" aria-labelledby="crash-pop-h"><div class="pop-map" id="crash-map"></div><div class="pop-side">`
       + `<button type="button" class="pop-x" data-close aria-label="${esc(T('close'))}">×</button><h3 id="crash-pop-h">${esc(T('crashPopTitle', { name: rec.name }))}</h3>`
-      + `<p class="src">${esc(T('crashPopNote', { years: cr.years || '' }))}</p>${timeline('crash-tl', years, (cr.byYear || []).map((y) => (y.fatal || 0) + (y.serious || 0)))}`
+      + `<p class="src">${esc(T('crashPopNote', { years: cr.years || '' }))}</p>${timeline('crash-tl', years, { counts: (cr.byYear || []).map((y) => (y.fatal || 0) + (y.serious || 0)), all: T('allYears') })}`
       + `<div class="pop-legend"><span><i style="background:#16302c"></i>${esc(T('fatal'))}</span><span><i style="background:${BAND[5]}"></i>${esc(T('serious'))}</span></div><ul class="pop-list"></ul></div></dialog>`);
     dlg = $('#crash-pop');
     dlg.addEventListener('click', (e) => { const li = e.target.closest('[data-at]'); if (li) popMap.flyTo({ center: li.dataset.at.split(',').map(Number), zoom: 17, duration: 900 }); });

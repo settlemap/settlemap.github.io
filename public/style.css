@@ -1994,3 +1994,42 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .rk .rk-th{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#1f6f68,#16302c);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .rk .rk-th img,.rk .rk-th svg{width:100%;height:100%;object-fit:cover;display:block}
 .rank .rk { grid-template-columns: 18px 44px minmax(0, 1.2fr) minmax(60px, .9fr) auto !important; gap: 12px !important; }
+
+/* Drag-along timeline (lib/timeline.js), shared with the suburb pages. */
+.tl{position:relative;margin:14px 6px 22px;padding:22px 0 30px}
+.tl-track{position:relative;height:4px;border-radius:99px;background:rgba(22,48,44,.12)}
+.tl-track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--at,0%);border-radius:99px;background:#1f6f68;transition:width .25s}
+.tl-dot{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center}
+.tl-dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fffbf6;border:3px solid rgba(22,48,44,.35);transform:scale(var(--s,1));transition:all .25s}
+.tl-dot b{position:absolute;top:18px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted,#5d6b68)}
+.tl-dot small{position:absolute;bottom:18px;font-size:11px;color:var(--muted,#5d6b68)}
+.tl-dot.on i{background:#1f6f68;border-color:#1f6f68;transform:scale(calc(var(--s,1) * 1.25));box-shadow:0 0 0 6px rgba(31,111,104,.15)}
+.tl-dot.on b{color:var(--ink,#16302c)}
+.tl-dot.all i{width:10px;height:10px}
+.tl-dot.all b{left:-4px}
+.tl input{position:absolute;left:-6px;right:-6px;top:0;bottom:0;width:calc(100% + 12px);margin:0;opacity:0;cursor:grab}
+.tl input:active{cursor:grabbing}
+.tl:focus-within .tl-dot.on i{outline:2px solid #1f6f68;outline-offset:4px}
+.tl-dot.quiet b,.tl-dot.quiet small{display:none}
+.tl-dot.quiet i{width:6px;height:6px;border-width:0;background:rgba(22,48,44,.3)}
+.tl-dot.quiet.on b{display:block}
+.tl.no-all{margin-left:14px;margin-right:14px}
+.tl-dot.all b{left:-2px;transform:translateX(-30%)}
+.tl-dot.near b{visibility:hidden}
+
+/* Suburbs / where to go switch at the top of the panel. */
+.mode-seg{display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:14px;background:rgba(22,48,44,.06)}
+.mode-seg button{flex:1;border:0;border-radius:10px;padding:8px 0;font:inherit;font-weight:600;font-size:14px;background:transparent;color:var(--muted);cursor:pointer}
+.mode-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tv-tl .tl{margin:6px 10px 18px}
+
+#tvseg{display:none}
+.tv-see{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:99px;font-size:12px;background:rgba(31,111,104,.1);color:#1f6f68}
+.tv-spots{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.7)}
+.tv-spots h4{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.tv-spots ul{list-style:none;margin:0;padding:0}
+.tv-spots li{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.tv-spots li span{flex:1}
+.tv-spots li a{font-size:12px;color:var(--muted)}
+.tv-spots li i{width:9px;height:9px;border-radius:50%;border:2.5px solid #1f6f68;background:#fff}
+.tv-spots li i.k-event{border-color:#c2410c}

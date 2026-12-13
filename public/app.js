@@ -4,6 +4,7 @@ import { summary as vicSummary, pills as vicPills, facts as vicFacts, crimeView 
 import { t as vicT } from './suburb/i18n.js';
 import { cover as vicCover } from './suburb/cover.js';
 import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
+import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -971,7 +972,7 @@ function loadTravel() {
 const tvName = (p) => (lang === 'zh-Hans' ? p.name.zh : p.name.en);
 function travelFiltered() {
   const st = $('state').value;
-  return (travel?.places || []).filter((p) => (!st || p.state === st) && inScope(p.at) && (!kw || hit(`${p.name.en} ${p.name.zh} ${p.slug}`, kw)))
+  return (travel?.places || []).filter((p) => p.state === 'VIC' && (!st || p.state === st) && inScope(p.at) && (!kw || hit(`${p.name.en} ${p.name.zh} ${p.slug}`, kw)))
     .sort((a, b) => TV_RANK[a.v[tvMonth]] - TV_RANK[b.v[tvMonth]] || tvName(a).localeCompare(tvName(b), lang));
 }
 function travelRow(p) {
@@ -980,6 +981,7 @@ function travelRow(p) {
     <img src="/travel/img/${esc(p.img)}-800.jpg" alt="" loading="lazy" width="96" height="72">
     <div class="card-main"><div class="rt"><b>${esc(tvName(p))}</b><span class="tv-badge">${W.verdict[v]}</span></div>
       <div class="rs"><span>${W.short.replace('{hi}', p.hi[tvMonth]).replace('{r}', p.rain[tvMonth])}</span><span class="muted">${stName(p.state)}</span></div>
+      ${(p.see || []).filter((x) => x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
       <span class="tv-strip" aria-hidden="true">${p.v.map((x, m) => `<i class="${m === tvMonth ? 'on' : ''}" style="--v:${TV_C[x]}"></i>`).join('')}</span></div>
   </a>`;
 }
@@ -1014,9 +1016,15 @@ function renderTravel() {
   if (tvView === 'use') return renderTravelUse();
   if (!travel) { loadTravel(); $('travelf').innerHTML = ''; $('travel').innerHTML = skeleton(6); return; }
   const W = t().tv, list = travelFiltered();
-  $('travelf').innerHTML = `<div class="tv-months" role="group" aria-label="${W.month}">${tvMonths().map((mn, m) => `<button class="chip${m === tvMonth ? ' on' : ''}" data-tvm="${m}" aria-pressed="${m === tvMonth}">${mn}</button>`).join('')}</div>
+  $('travelf').innerHTML = `<div class="tv-tl" aria-label="${W.month}">${timeline('tv-tl', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], { labels: tvMonths(), at: tvMonth })}</div>
     <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>`;
-  $('travel').innerHTML = `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  renderTravelList();
+}
+function renderTravelList() {
+  const W = t().tv, list = travelFiltered();
+  const spots = (travel.spots || []).filter((x) => x.months.includes(tvMonth + 1));
+  const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
+  $('travel').innerHTML = spotHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + `<p class="note">${W.why}</p>`
     + `<details class="note tv-credits"><summary>${W.credits}</summary><ul>${list.map((p) => `<li>${esc(tvName(p))}: <a href="${esc(p.credit.source)}" target="_blank" rel="noopener">${esc(p.credit.author)}</a>, <a href="${esc(p.credit.licenceUrl)}" target="_blank" rel="noopener">${esc(p.credit.licence)}</a></li>`).join('')}</ul></details>`;
@@ -1026,6 +1034,10 @@ function applyTravelLayer() {
   if (!map?.getSource('travel')) return;
   const onTab = tab === 'travel' && !!travel;
   const pts = onTab ? travelFiltered() : [];
+  const spots = onTab ? (travel.spots || []).filter((x) => x.at && x.months.includes(tvMonth + 1)) : [];
+  if (map.getSource('tv-spots')) map.getSource('tv-spots').setData({ type: 'FeatureCollection', features: spots.map((x) => ({ type: 'Feature',
+    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
+  for (const id of ['tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
   map.getSource('travel').setData({ type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature',
     properties: { s: p.slug, n: tvName(p), c: TV_C[p.v[tvMonth]], sel: p.slug === tvSel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.at[1], p.at[0]] } })) });
   for (const id of ['tv-pt', 'tv-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
@@ -1037,6 +1049,11 @@ function tvPick(slug, scroll) {
   if (scroll) document.querySelector(`.tvrow[data-tv="${slug}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 $('travelf').addEventListener('click', (e) => { const b = e.target.closest('[data-tvm]'); if (!b) return; tvMonth = +b.dataset.tvm; renderTravel(); applyTravelLayer(); });
+// Dragging the month line re-sorts the list and recolours the pins; the line itself is not re-rendered while dragging.
+$('travelf').addEventListener('tl', (e) => { tvMonth = +e.detail; renderTravelList(); applyTravelLayer(); });
+// Safety / where to go: the two things the VIC map does, as one switch at the top of the panel.
+$('modeseg').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === tab) return;
+  if (areaName) closeArea?.(); const f = document.createElement('button'); f.dataset.tab = b.dataset.mode; $('tabs').onclick({ target: f }); });
 $('travel').addEventListener('mouseover', (e) => { const c = e.target.closest('.tvrow'); if (c && c.dataset.tv !== tvSel) tvPick(c.dataset.tv, false); });
 
 // Load one of our data files. Any failure (offline, server error, half-written or wrong-shaped JSON)
@@ -2022,6 +2039,10 @@ function initMap() {
     map.on('mouseleave', 'school-pt', () => { map.getCanvas().style.cursor = ''; });
     map.addLayer({ id: 'school-lb', type: 'symbol', source: 'schools', minzoom: 14, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#5b3cc4', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } });
     map.addSource('travel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    // Events and landmarks for the picked month: small white pins with a ring, so they read apart from places.
+    map.addSource('tv-spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
+    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'tv-pt', type: 'circle', source: 'travel', layout: { visibility: 'none' }, paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['get', 'sel'], 1], 10, 7], 8, ['case', ['==', ['get', 'sel'], 1], 14, 10]],
       'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
@@ -2637,6 +2658,7 @@ function render() {
 }
 function renderAll() {
   kw = kws[tab] || '';
+  document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const root = document.documentElement;
   root.lang = lang;
   setMeta();

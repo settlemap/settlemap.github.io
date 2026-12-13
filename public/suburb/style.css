@@ -451,3 +451,10 @@ ol.rq-list .rq-row{position:relative;display:flex;justify-content:space-between;
 ol.rq-list .rq-row::before{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fffbf6;border:2px solid rgba(22,48,44,.3)}
 ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .rq-v.wait{font-size:12px;color:var(--muted,#5d6b68)}
+
+.tr-kinds .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tr-kinds .seg button{border:0;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;background:rgba(22,48,44,.06);color:var(--ink,#16302c);cursor:pointer}
+.tr-kinds .seg button[aria-pressed="true"]{background:#1f6f68;color:#fff}
+.lv-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:700px){.lv-two{grid-template-columns:1fr}}
+.lv-gap{margin-top:18px}
