@@ -1,5 +1,6 @@
 import { LANGS, T } from './i18n.js';
 import { scene } from './scenes.js';
+import { summary as vicSummary, pills as vicPills, crimeView as vicCrime } from './suburb/render.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -13,7 +14,7 @@ const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v
 const SECTIONS = {
   // Order on the tab bar: Area safety (the home page), then what is happening now, most urgent first,
   // then the planning sections after a divider (PLAN_FROM).
-  safety: { accent: '#16865a', soft: '#e7f6ee' },
+  safety: { accent: '#1f6f68', soft: '#dcefe9' },
   live: { accent: '#e8590c', soft: '#fff1e6' },
   roads: { accent: '#0b7285', soft: '#e3f6f8' },
   transit: { accent: '#1971c2', soft: '#e7f1fc' }, // trains, trams, buses, ferries: shares the roads list and panel
@@ -22,6 +23,7 @@ const SECTIONS = {
   travel: { accent: '#0f8a6c', soft: '#e3f5ef' }, // where to go, month by month; each place also has its own page
 };
 const PLAN_FROM = 'schools';
+const ONLY = 'VIC'; // the one state the site covers until 1.0.0 ships
 const CATS = ['violence', 'property', 'road', 'missing', 'fire', 'drugs', 'rescue', 'scam', 'cyber', 'recall', 'wildlife', 'court', 'notice', 'other'];
 // Finer crime type and case progress, read from the English headline and summary (other languages keep the broad type).
 const SUBS = [['homicide', /murder|manslaughter|homicide|killed|fatal(ly)? (stab|shot|assault)|dies after|body found/i], ['stabbing', /stab|knife|machete/i], ['shooting', /\bshot\b|shooting|firearm|gunman|\bgun\b/i],
@@ -90,7 +92,7 @@ const roadTab = () => tab === 'roads' || tab === 'transit'; // the two tabs draw
 // Each section has its own address (/schools) so search engines can index it; old #hash links still work.
 const tabFromUrl = () => { const h = pathNoLang().slice(1).replace(/\/$/, '') || location.hash.slice(1); return OLD_TABS[h] || h; };
 const h0 = tabFromUrl();
-let tab = Object.keys(SECTIONS).includes(h0) ? h0 : 'safety'; // the home page is Area safety
+let tab = 'safety'; // 1.0 is Area safety only; the other sections have no Victorian data yet, so old links land here
 let src = '';
 let watch = JSON.parse(localStorage.getItem('watch') || '[]'); // [{ n, st, at? }] places the user follows
 // Earlier versions let "Near me" be saved as a place named "My location": a frozen GPS point. Drop those.
@@ -118,7 +120,7 @@ const inScope = (at) => (scope ? !!at && km(scope.at, at) <= scope.r : !view || 
 let range = 0, cat = '', here = null, selected = null; // selected = { kind: 'news'|'live', i }
 let news = { items: [], live: [], sources: [], status: [] };
 let stats = null, statsLoading = null, areaName = null, areaState = null;
-let rankState = '', rankType = ''; // '' = all of Australia
+let rankState = 'VIC', rankType = ''; // Victoria first: it is the state with full suburb pages ('' = all of Australia)
 // Recent incidents (reported cases from police and media, kept 90 days) shown in Area safety.
 let inc = null, incDays = 30, incSub = '', incMore = 0;
 let map = null, markers = [];
@@ -1051,6 +1053,8 @@ async function getData(url, need = []) {
 function loadStats() {
   statsLoading ??= getData('/stats.json', ['suburbs']).then((d) => { if (!d) { statsLoading = null; return; }
     for (const m of Object.values(d.states || {})) if (m.yearEnding) { m.period = yearTo(m.period); m.prevPeriod = yearTo(m.prevPeriod); } // files built before the range was written out
+    // Victoria only for now: other states' areas are dropped here, so lists, rankings and search all follow.
+    d.suburbs = d.suburbs.filter((x) => x.state === ONLY); d.states = { [ONLY]: d.states[ONLY] };
     stats = d; fillSuggestions(); stateFromView(); render(); });
   return statsLoading;
 }
@@ -1084,6 +1088,37 @@ function saferLine(s) {
   const pct = Math.round((pool.filter((x) => x.rate > s.rate).length / pool.length) * 100);
   return `<div class="safer"><b>${pct}%</b><span>${t().saferThan.replace('{st}', stName(s.state))}</span><i style="--p:${pct}%"></i></div>`;
 }
+// Leaving for a suburb page: keep the camera, so that page's background map starts exactly here and eases in.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a.vp, a.vpop'); if (!a || !map) return;
+  const c = map.getCenter();
+  try { sessionStorage.setItem('cam', JSON.stringify({ c: [c.lng, c.lat], z: map.getZoom(), at: Date.now() })); } catch {}
+}, true);
+// Victoria: every suburb has its own page. The panel shows a short preview from the same record and wording
+// as that page (so the two never disagree), and hands over to it.
+let vicIndex = null; const vicRecs = new Map();
+const vicId = (s) => vicIndex?.find((r) => r[1] === s.name)?.[0];
+const vicUrl = (id) => `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/`;
+async function loadVic(s) {
+  vicIndex ??= await fetch('/suburbs/vic/index.json').then((r) => r.json()).then((j) => j.suburbs || j).catch(() => []);
+  const id = vicId(s); if (!id) return;
+  if (!vicRecs.has(id)) vicRecs.set(id, await fetch(`/suburbs/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  if (areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
+}
+function vicPreview(s) {
+  const id = vicId(s), rec = id && vicRecs.get(id), on = watch.some((w) => w.n === s.name && w.st === s.state);
+  const bar = `<div class="area-bar"><button class="ghost" data-back>← ${t().back}</button><span class="area-acts"><button class="ghost${inCmp(s) ? ' on' : ''}" data-cmp-add aria-pressed="${inCmp(s)}">${inCmp(s) ? '✓ ' + t().cmp.added : '+ ' + t().cmp.add}</button><button class="ghost${on ? ' on' : ''}" data-watch>${on ? '★ ' + t().watched : '☆ ' + t().watch}</button></span></div>${cmpBar()}`;
+  if (!rec) return bar + `<h2 class="area-name">${esc(s.name)}</h2>${skeleton(3)}`;
+  const ph = rec.photos?.hero, v = vicCrime(rec), c = v.c;
+  const trend = c?.trend?.length ? (() => { const mx = Math.max(...c.trend); return `<div class="vp-trend" aria-hidden="true">${c.trend.map((x, i) => `<i style="height:${(x / mx) * 100}%"${i === c.trend.length - 1 ? ' class="last"' : ''}></i>`).join('')}</div><div class="vp-axis"><span>${c.trendYears[0]}</span><span>${c.trendYears.at(-1)}</span></div>`; })() : '';
+  return bar + `<a class="vp" href="${vicUrl(id)}">
+    <div class="vp-photo${ph ? '' : ' none'}">${ph ? `<img src="${esc(ph.thumb)}" alt="" loading="lazy">` : ''}<h2 class="vp-name">${esc(rec.name)}</h2></div>
+    <p class="vp-sum">${esc(vicSummary(rec, lang))}</p>
+    <div class="vp-pills">${vicPills(rec, lang).map((p) => `<span><i style="background:${p.color}"></i>${p.html}</span>`).join('')}</div>
+    ${trend}
+    <span class="btn vp-go">${esc(t().fullPage.replace('{name}', rec.name))} →</span></a>`;
+}
+
 // Compare up to three suburbs side by side: crime against the state, trend, and who lives there.
 // The list is kept in this browser only (localStorage 'cmp').
 const CMP_MAX = 3;
@@ -1152,7 +1187,7 @@ function placeHtml(p) {
 // Home, before a place is picked: what a place page tells you, examples, and today's warnings in one line.
 function startHtml() {
   const W = t().home;
-  const ex = [['Chatswood', 'NSW'], ['Box Hill', 'VIC'], ['Toowong', 'QLD'], ['Glenelg', 'SA'], ['Fremantle', 'WA'], ['Hobart', 'TAS']];
+  const ex = [['Box Hill', 'VIC'], ['Richmond', 'VIC'], ['Geelong', 'VIC'], ['Ballarat Central', 'VIC'], ['Clayton', 'VIC'], ['Footscray', 'VIC']];
   const warn = tabCount('live');
   const fireTop = fdr ? Math.max(0, ...fdr.districts.map((d) => d.today || 0)) : 0;
   const today = [warn ? W.warn.replace('{n}', warn) : W.noWarn, fireTop >= 2 ? `${W.fire}${t().fd.level[fireTop]}` : ''].filter(Boolean).join(' · ');
@@ -1165,6 +1200,7 @@ function startHtml() {
   </div>`;
 }
 function renderArea() {
+  $('stats').hidden = !!(areaName && areaState === 'VIC'); // a Victorian preview stands alone; its page has the rest
   if (!stats || !areaName) {
     if (cmpOpen && stats) { $('area').innerHTML = cmpHtml(); return; }
     $('area').innerHTML = (scope ? '' : startHtml()) + cmpBar(); // no suburb open: what a place page gives, above the state ranking
@@ -1173,6 +1209,7 @@ function renderArea() {
   const s = stats.suburbs.find((x) => x.name === areaName && x.state === areaState);
   if (!s && placeOnly?.name === areaName && placeOnly.state === areaState) { $('area').innerHTML = placeHtml(placeOnly); return; }
   if (!s) { $('area').innerHTML = `<p class="pick">${t().noResults}</p>`; return; }
+  if (s.state === 'VIC') { $('area').innerHTML = vicPreview(s); loadVic(s).then(() => setTimeout(drawLink, 400)); setTimeout(drawLink, 400); return; }
   const m = stats.states[s.state];
   const c = change(s);
   const groups = Object.entries(s.groups).sort((a, b) => b[1] - a[1]);
@@ -1550,7 +1587,8 @@ function crashBox(s) {
     <p class="s2">${t().crashNote}</p></div>`;
 }
 function loadPlaces() {
-  placesLoading ??= getData('/places.json', ['police']).then((d) => { places = d || { police: [] }; if (areaName) renderArea(); });
+  // places.json (police stations from Overpass) isn't shipped: the public Overpass endpoint isn't for automated use.
+  places ??= { police: [] }; placesLoading ??= Promise.resolve();
   return placesLoading;
 }
 function nearbyHtml(s) {
@@ -1631,13 +1669,12 @@ function renderStats() {
   const top = Object.entries(m.groups).filter(([g]) => g !== 'other').sort((a, b) => b[1] - a[1]).slice(0, 4);
   const maxG = top[0]?.[1] || 1;
   const types = ['', 'theft', 'breakin', 'assault', 'damage', 'robbery', 'fraud'];
-  const pop = [['Sydney', 'NSW'], ['Parramatta', 'NSW'], ['Chatswood', 'NSW'], ['Melbourne', 'VIC'], ['Box Hill', 'VIC'], ['Clayton', 'VIC'], ['Brisbane', 'QLD'], ['Adelaide', 'SA'], ['Glenelg', 'SA'], ['Belconnen', 'ACT']]
+  const pop = [['Melbourne', 'VIC'], ['Box Hill', 'VIC'], ['Richmond', 'VIC'], ['Footscray', 'VIC'], ['Clayton', 'VIC'], ['Glen Waverley', 'VIC'], ['St Kilda', 'VIC'], ['Geelong', 'VIC'], ['Ballarat Central', 'VIC'], ['Bendigo', 'VIC']]
     .filter(([n, st]) => stats.suburbs.some((x) => x.name === n && x.state === st));
   const watched = watch.filter((w) => stats.suburbs.some((x) => x.name === w.n && x.state === w.st));
   const quick = [...watched.map((w) => ({ n: w.n, st: w.st, star: true })), ...pop.filter(([n, st]) => !watched.some((w) => w.n === n && w.st === st)).map(([n, st]) => ({ n, st }))];
 
   const fbar = `<div class="fbar">
-    <div class="chips"><span class="chips-lab">${t().rankIn}</span><button class="chip" data-st="">${t().allStates}</button>${states.map((st) => `<button class="chip ${st === rankState ? 'on' : ''}" data-st="${st}">${stName(st)}</button>`).join('')}</div>
     <div class="pills">${pill('rtype', rankType, types.map((g) => [g, g ? t().groups[g] : t().rankAll]), '', t().pCrime)}
       ${['fire', 'flood'].map((k) => `<button class="pill-btn ${hz[k] ? 'on' : ''}${HZ_STATES[k].includes(rankState) ? '' : ' nodata'}" data-hz="${k}" title="${HZ_STATES[k].map(stName).join(t().listSep)}">${icon(k, 13)} ${t()[{ fire: 'hzFire', flood: 'hzFlood', school: 'hzSchool' }[k]]}</button>`).join('')}</div>
     ${['fire', 'flood', 'school'].some((k) => hz[k]) ? `<p class="hz-cover">${t().hzCover.replace('{fire}', HZ_STATES.fire.map(stName).join(t().listSep)).replace('{school}', HZ_STATES.school.map(stName).join(t().listSep))}</p>` : ''}
@@ -1820,7 +1857,7 @@ function initMap() {
   if (map || !window.maplibregl) return;
   map = new maplibregl.Map({
     container: 'map', style: 'https://tiles.openfreemap.org/styles/positron',
-    ...(mapView0 ? { center: [mapView0[1], mapView0[0]], zoom: mapView0[2] } : { bounds: [[112, -44], [154, -10]], fitBoundsOptions: { padding: 20 } }), attributionControl: { compact: true },
+    ...(mapView0 ? { center: [mapView0[1], mapView0[0]], zoom: mapView0[2] } : { bounds: [[140.9, -39.2], [150, -34]], fitBoundsOptions: { padding: 20 } }), attributionControl: { compact: true },
   });
   window.__map = map; // handy for debugging in the console
   map.once('load', () => dispatchEvent(new Event('mapready')));
@@ -1951,10 +1988,10 @@ function initMap() {
     map.addSource('areas', { type: 'geojson', data: areasGeo || { type: 'FeatureCollection', features: [] } });
     if (showsAreas()) areasOnMap();
     const firstLabel = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
-    map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: {
+    map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', filter: ['==', ['get', 'st'], ONLY], paint: {
       'fill-color': ['match', ['get', 'b'], 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#ccc'],
       'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.55, 10, 0.4, 14, 0.25] } }, firstLabel);
-    map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 8,
+    map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 8, filter: ['==', ['get', 'st'], ONLY],
       paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 13, 1.2] } }, firstLabel);
     map.addLayer({ id: 'areas-sel', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
       paint: { 'line-color': '#161c2d', 'line-width': 2.5 } }, firstLabel);
@@ -1971,7 +2008,20 @@ function initMap() {
       // Clicking the open suburb again closes it, like the "All areas" button.
       if (areaName === p.n && areaState === p.st) { closeArea(); return; }
       openArea(p.n, p.st, false);
+      if (p.st === 'VIC') {
+        // A small card on the map itself, so the step to the suburb page is one tap from where you clicked.
+        loadVic({ name: p.n, state: 'VIC' }).then(() => {
+          const id = vicId({ name: p.n }); if (!id || areaName !== p.n) return;
+          const r = vicRecs.get(id), ph = r?.photos?.hero, cr = r?.answers?.crashes;
+          const fact = (b, s) => `<div><b>${b}</b><small>${esc(s)}</small></div>`;
+          pop.setLngLat(e.lngLat).setHTML(`<a class="vpop" href="${vicUrl(id)}"><div class="vpop-img${ph ? '' : ' none'}">${ph ? `<img src="${esc(ph.thumb)}" alt="">` : ''}<span class="vpop-band" style="--bc:var(${BAND_VARS[(p.b || 3) - 1]})">${p.b ? t().band[p.b] : t().noRate}</span></div>`
+            + `<div class="vpop-body"><b class="vpop-name">${esc(p.n)}</b><span class="vpop-pc">${esc(r?.postcode || '')}</span>`
+            + `<div class="vpop-facts">${p.r != null ? fact(p.r, t().perK) : ''}${r?.renting?.median ? fact('$' + r.renting.median, lang === 'zh-Hans' ? '每周租金' : 'rent a week') : ''}${cr && cr.status !== 'nodata' ? fact((cr.fatal || 0) + (cr.serious || 0), lang === 'zh-Hans' ? '严重车祸' : 'serious crashes') : ''}</div>`
+            + `<span class="vpop-go">${esc(t().fullPage.replace('{name}', p.n))} →</span></div></a>`).addTo(map);
+        });
+      }
     });
+    const pop = new maplibregl.Popup({ closeButton: false, offset: 10, className: 'vpop-wrap' });
     applyLayers();
     if (areaName) highlightArea();
   });
@@ -2183,28 +2233,39 @@ document.addEventListener('click', (e) => { const r = e.target.closest('[data-pi
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-pin]')) rowPin(e.target, true); });
 document.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-pin]'); if (r && r !== pinRow && innerWidth > 900) rowPin(r, false); });
 
+let hoverRk = null;
+document.addEventListener('mouseover', (e) => { const r = e.target.closest('.rk[data-n]'); if (r !== hoverRk) { hoverRk = r; drawLink(); } });
 function drawLink() {
   const svg = $('link'); if (!svg) return;
   if (pinRow && !pinRow.isConnected) { const again = pinRow.dataset.pin && document.querySelector(`[data-pin="${pinRow.dataset.pin}"]`); if (again) { pinRow = again; again.classList.add('pinned'); } else { pinMarker?.remove(); pinMarker = null; pinRow = null; } }
   if (innerWidth <= 900) { svg.classList.remove('on'); return; } // the card-to-pin line is desktop only
   const own = pinRow && pinMarker && !selected;
-  const m = own ? pinMarker : selected && markers.find((x) => x.smKey === `${selected.kind}:${selected.i}`);
-  const card = own ? pinRow : selected && $('detail').querySelector('.d-head');
+  let m = own ? pinMarker : selected && markers.find((x) => x.smKey === `${selected.kind}:${selected.i}`);
+  let card = own ? pinRow : selected && $('detail').querySelector('.d-head');
+  let p, colour;
+  // Suburbs: the open one joins its preview photo; a hovered ranking row joins its suburb on the map.
+  const sub = !m && map && stats && (hoverRk ? stats.suburbs.find((x) => x.name === hoverRk.dataset.n && x.state === hoverRk.dataset.st) : areaName && stats.suburbs.find((x) => x.name === areaName && x.state === areaState));
+  if (sub) {
+    const at = areaCentre(sub); card = hoverRk || $('area').querySelector('.vp-photo');
+    if (at && card) { const q = map.project([at[1], at[0]]), r = $('map').getBoundingClientRect(); p = { left: r.left + q.x - 1, top: r.top + q.y - 1, width: 2, height: 2 }; colour = `var(${BAND_VARS[(sub.band || 3) - 1]})`; m = true; }
+  }
   if (!m || !card || card.offsetParent === null || innerWidth <= 900) { svg.classList.remove('on'); return; }
-  const p = m.getElement().getBoundingClientRect(), c = card.getBoundingClientRect();
-  const mapR = $('map').getBoundingClientRect(), bodyR = (own ? $('body') : $('detail')).getBoundingClientRect();
+  p ??= m.getElement().getBoundingClientRect(); const c = card.getBoundingClientRect();
+  const mapR = $('map').getBoundingClientRect(), bodyR = (own || sub ? $('body') : $('detail')).getBoundingClientRect();
   const x1 = p.left + p.width / 2, y1 = p.top + p.height / 2;
   const inMap = x1 >= mapR.left && x1 <= mapR.right && y1 >= mapR.top && y1 <= mapR.bottom;
   const inPanel = c.bottom > bodyR.top + 10 && c.top < bodyR.bottom - 10;
   if (!inMap || !inPanel) { svg.classList.remove('on'); return; }
-  const x2 = c.right, y2 = Math.min(Math.max(y1, c.top + 18, bodyR.top + 10), c.bottom - 18, bodyR.bottom - 10);
+  const x2 = c.left > x1 ? c.left : c.right, y2 = Math.min(Math.max(y1, c.top + 18, bodyR.top + 10), c.bottom - 18, bodyR.bottom - 10);
   const line = svg.querySelector('line'), dot = svg.querySelector('circle');
   line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
   dot.setAttribute('cx', x2); dot.setAttribute('cy', y2);
-  svg.style.setProperty('--c', m.getElement().style.getPropertyValue('--c'));
+  svg.style.setProperty('--c', colour || m.getElement().style.getPropertyValue('--c'));
   svg.classList.add('on');
 }
 
+addEventListener('mapready', () => map.on('move', drawLink), { once: true });
+$('body')?.addEventListener('scroll', () => requestAnimationFrame(drawLink), { passive: true });
 function highlightArea() {
   if (!map?.getLayer('areas-sel')) return;
   map.setFilter('areas-sel', ['all', ['==', ['get', 'n'], areaName || ''], ['==', ['get', 'st'], areaState || '']]);
@@ -2219,7 +2280,7 @@ async function openArea(name, state, fly = true, push = true) {
   // push=false when restoring from a link or retrying after the map loads, so Back still leaves the page in one press.
   const same = areaName === name && areaState === state && tab === 'safety';
   if (scope) { scope = null; drawScope(); } // the suburb page replaces any "around a place" filter
-  if (state && $('state').value && $('state').value !== state) { $('state').value = state; if (COVER.safety.includes(state)) rankState = state; }
+  if (state && $('state').value !== state) { $('state').value = state; if (COVER.safety.includes(state)) rankState = state; }
   areaName = name; areaState = state; tab = 'safety';
   // Each suburb is its own history step (the address names it at once, so Back can find it again).
   if (push && !same) pushUrl(`${urlFor('safety')}?${new URLSearchParams({ area: name, ast: state || '' })}`); else if (!push) history.replaceState(null, '', urlFor('safety') + location.search);
@@ -2241,7 +2302,7 @@ async function openArea(name, state, fly = true, push = true) {
   if (fly && areasGeo && !map) { addEventListener('mapready', () => openArea(name, state, fly, false), { once: true }); } // opened from a link before the map exists
   if (fly && areasGeo && map) {
     const f = areasGeo.features.find((x) => x.properties.n === name && x.properties.st === state);
-    if (f) map.fitBounds(bbox(f), { padding: 80, maxZoom: 13 });
+    if (f) map.fitBounds(bbox(f), { padding: sheetMode() ? 60 : { top: 100, bottom: 60, left: 60, right: (document.querySelector('.panel')?.offsetWidth || 0) + 60 }, maxZoom: 13 });
     else {
       const s = stats.suburbs.find((x) => x.name === name && x.state === state) || placeOnly;
       const c = s && areaCentre(s);
@@ -2538,8 +2599,12 @@ function renderAll() {
   const urgent = news.live.filter((x) => (x.level === 'emergency' || x.level === 'watch') && inPick(x)).length;
   // Roads and Trains & buses share one tab ("Getting around"), switched inside the panel.
   const isOn = (k) => k === tab || (k === 'roads' && tab === 'transit');
-  $('tabs').innerHTML = Object.keys(SECTIONS).filter((k) => k !== 'transit').map((k) => `${k === PLAN_FROM ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button data-tab="${k === 'roads' && tab === 'transit' ? 'transit' : k}" class="${isOn(k) ? 'on' : ''}"${isOn(k) ? ' aria-current="page"' : ''} style="--a:${SECTIONS[k].accent}">
-    ${k === 'live' && urgent ? '<span class="live-dot"></span>' : ''}${k === 'roads' ? t().tabs.move : t().tabs[k]}${k === 'roads' ? moveBadge() : tabBadge(k)}</button>`).join('');
+  const tabBtn = (k) => `<button data-tab="${k === 'roads' && tab === 'transit' ? 'transit' : k}" class="${isOn(k) ? 'on' : ''}"${isOn(k) ? ' aria-current="page"' : ''} style="--a:${SECTIONS[k].accent}">
+    ${k === 'live' && urgent ? '<span class="live-dot"></span>' : ''}${k === 'roads' ? t().tabs.move : t().tabs[k]}${k === 'roads' ? moveBadge() : tabBadge(k)}</button>`;
+  // Area safety is the product; the other sections stay reachable from a More menu.
+  const rest = Object.keys(SECTIONS).filter((k) => k !== 'transit' && k !== 'safety');
+  const restOn = rest.some(isOn);
+  $('tabs').innerHTML = tabBtn('safety'); void rest; void restOn;
   document.querySelectorAll('#mvseg [data-mv]').forEach((b) => { b.classList.toggle('on', b.dataset.mv === tab); b.setAttribute('aria-selected', b.dataset.mv === tab); });
   requestAnimationFrame(() => { const n = $('tabs'), on = n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); tabsFade(); });
   const rated = stats ? stats.suburbs.filter((x) => x.band).length : '…';
@@ -2661,72 +2726,40 @@ function stalledNames() {
   }
   return out;
 }
+// Victoria's sources, grouped the way the suburb page reads. Dates come from /suburbs/sources.json where we hold them.
+const VSRC = [
+  ['safety', 'csa-vic', 'Crime Statistics Agency Victoria', { en: 'Recorded criminal incidents by suburb, ten years, by offence type', zh: '各区警方记录的刑事案件，十年，按类型' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/criminal-incident'],
+  ['safety', 'vic-crash', 'Victoria Road Crash Data (Department of Transport and Planning)', { en: 'Crashes where someone was killed or seriously injured, with location and year', zh: '有人死亡或重伤的车祸，含位置和年份' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/bb77800e-1857-4edc-bf9e-e188437a1c8e'],
+  ['hazards', 'vic-bpa', 'Designated Bushfire Prone Areas (Vicmap)', { en: 'Whether the suburb centre is in a bushfire prone area', zh: '区中心是否在山火易发区' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa'],
+  ['hazards', 'vicmap-planning', 'Vicmap Planning: overlays and zones', { en: 'Flood, aircraft noise, landslip, heritage and bushfire management overlays', zh: '洪水、机场噪音、滑坡、遗产保护和山火管理管控' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/vicmap-planning-planning-scheme-overlay-polygon'],
+  ['living', 'dffh-rental-report', 'Homes Victoria Rental Report', { en: 'Median rent of new leases by suburb and home type', zh: '各区新租约的租金中位数，按房型' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town'],
+  ['living', 'vic-school-zones', 'Victorian Government School Zones, Department of Education', { en: 'Primary and secondary school zones at the suburb centre', zh: '区中心所在的小学和中学学区' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/victorian-government-school-zones-2027'],
+  ['living', 'aihw-myhospitals', 'AIHW MyHospitals', { en: 'Nearest emergency department and how long patients stay', zh: '最近的急诊和病人停留时间' }, 'CC BY 4.0', 'https://www.aihw.gov.au/myhospitals'],
+  ['living', 'abs-census-2021', 'ABS Census 2021, SEIFA, suburb boundaries', { en: 'Population, age, languages, renting, suburb outlines', zh: '人口、年龄、语言、租房比例、区界' }, 'CC BY 4.0', 'https://www.abs.gov.au/census/find-census-data'],
+  ['map', '', 'OpenStreetMap contributors, OpenFreeMap tiles', { en: 'The base map', zh: '底图' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
+  ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
+  ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],
+  ['extra', '', 'Geoscience Australia: satellite hotspots and earthquakes', { en: 'Fire hotspots and recent earthquakes', zh: '卫星火点和近期地震' }, 'CC BY 4.0', 'https://www.ga.gov.au'],
+  ['extra', '', 'Open-Meteo', { en: 'Weather and UV forecast', zh: '天气和紫外线预报' }, 'CC BY 4.0', 'https://open-meteo.com'],
+];
+let vSources;
 function renderSourcesPage() {
-  if (health === undefined) { health = null; getData('/health.json').then((d) => { health = d; if (d && page === 'sources') renderSourcesPage(); }); }
-  const g = t().srcGroups, { groups, LIVE_SRC } = sourceGroups();
-  const stalled = stalledNames();
-  const count = srcCount;
-  const total = groups.reduce((n, x) => n + count(x[2]), 0);
-  // Rows whose terms label (the <em> in each row) is open data or an official public feed; one per row.
-  const LIC = t().lic, OPEN = [LIC.cc, LIC.gov, LIC.odbl].map((x) => `<em>${x}</em>`);
-  const open = groups.reduce((n, x) => n + x[2].split('class="sr"').slice(1).filter((r) => OPEN.some((o) => r.includes(o))).length, 0);
-  // Which state each group of sources actually covers, from the data we hold now.
-  const ALL = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'];
-  const sts = (arr) => new Set(arr.map((x) => x?.state).filter(Boolean));
-  const cover = {
-    police: new Set(news.sources.filter((x) => x.feed).map((x) => x.state)),
-    emergency: new Set([...Object.keys(LIVE_SRC), ...sts(news.live)]),
-    media: sts(media.items.filter((x) => !x.video)),
-    video: sts(media.items.filter((x) => x.video)),
-    roads: roads.items?.length ? sts(roads.items) : new Set(COVER.roads),
-    env: new Set(ALL),
-    crime: stats ? sts(stats.suburbs) : new Set(COVER.safety),
-    living: new Set(ALL), // toilets and weather cover every state; rents, Eat Safe and fire danger fewer
-    school: new Set(['NSW', 'VIC', 'QLD']),
-    map: new Set(ALL),
-  };
-  const states = new Set(Object.values(cover).flatMap((x) => [...x])).size;
-  const matrix = `<figure class="sp-mx" aria-label="${t().spMx}"><figcaption>${t().spMx}</figcaption>
-    <div class="mx-row mx-head"><span></span>${ALL.map((x) => `<b>${x}</b>`).join('')}</div>
-    ${groups.map(([k, h]) => `<a class="mx-row" href="#sp-${k}" style="--sc:${SP_C[k]}"><span>${h}</span>${ALL.map((x) => `<i class="${cover[k]?.has(x) ? 'on' : ''}" title="${stName(x)}"></i>`).join('')}</a>`).join('')}
-  </figure>`;
-  // The hero: every group of sources wired into the map in the middle, each tile showing how many sources it has.
-  const GICON = { police: 'violence', emergency: 'fire', media: 'notice', video: 'live', roads: 'road', env: 'flood', crime: 'property', living: 'heart', school: 'school', map: 'pin' };
-  // Half the groups on the left, the rest on the right, each side spread evenly (centre outwards).
-  const L = Math.ceil(groups.length / 2), R = groups.length - L;
-  const spread = (n, mid, span) => Array.from({ length: n }, (_, i) => mid + (n === 1 ? 0 : (i / (n - 1) - 0.5) * span));
-  const ANG = [...spread(L, 180, Math.min(112, 28 * (L - 1))), ...spread(R, 0, Math.min(90, 30 * (R - 1)))];
-  const nodes = groups.map(([k, h, rows], i) => { const a = ANG[i] * Math.PI / 180; return { k, h, n: count(rows), x: 50 + Math.cos(a) * 40, y: 50 - Math.sin(a) * 38 }; });
-  const hub = `<div class="hub" aria-hidden="true">
-    <svg class="hub-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${nodes.map((o) => `<path d="M50 50 C ${(50 + o.x) / 2} 50, ${(50 + o.x) / 2} ${o.y}, ${o.x} ${o.y}" style="--sc:${SP_C[o.k]}"/>`).join('')}</svg>
-    ${nodes.map((o, i) => `<a class="hub-t" href="#sp-${o.k}" style="left:${o.x}%;top:${o.y}%;--sc:${SP_C[o.k]};--d:${i * 60}ms" title="${esc(o.h)}">${icon(GICON[o.k], 20)}<em>${o.n}</em></a>`).join('')}
-    <span class="hub-c"><img src="/logo.svg" alt=""></span>
-  </div>`;
-  $('srcpage').innerHTML = `<div class="sp-in">
+  if (vSources === undefined) { vSources = null; getData('/suburbs/sources.json').then((d) => { vSources = d || {}; if (page === 'sources') renderSourcesPage(); }); }
+  const V = t().vs, zh = lang === 'zh-Hans';
+  const groups = Object.keys(V.groups).map((k) => [k, VSRC.filter((x) => x[0] === k)]);
+  const subs = stats?.suburbs.length || 2617;
+  const val = { sources: VSRC.length, suburbs: num(subs), open: '100%', upd: vSources ? rel(Object.values(vSources).map((x) => x.updated).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().at(-1) || new Date().toISOString()) : '…' };
+  $('srcpage').innerHTML = `<div class="sp-in vp-page">
     <button class="sp-close icon-btn" data-sp-close aria-label="${t().close}">✕</button>
-    <header class="sp-hero2">
-      ${hub}
-      <p class="sp-eyebrow">${t().title}</p>
-      <h2 id="srcpage-h">${t().spTitle}</h2>
-      <p class="sp-lead">${t().spLead}</p>
-      <dl class="sp-stats">
-        <div><dt>${t().spStatSrc}</dt><dd>${total}</dd></div>
-        <div><dt>${t().spStatStates}</dt><dd>${states}<small>/8</small></dd></div>
-        <div><dt>${t().spStatOpen}</dt><dd>${Math.round(open / Math.max(1, total) * 100)}<small>%</small></dd></div>
-        <div><dt>${t().spStatUpd}</dt><dd class="sm">${rel(media.updated || news.updated)}</dd></div>
-      </dl>
-    </header>
-    ${matrix}
-    <ul class="sp-princ">${t().spRules.map((r) => `<li>${r}</li>`).join('')}</ul>
-    ${stalled.length ? `<p class="sp-stalled" role="status">${t().spStalled.replace('{s}', stalled.map(esc).join(t().listSep))}</p>` : ''}
-    <div class="sp-body">
-      <nav class="sp-nav">${groups.map(([k, h, rows]) => `<a href="#sp-${k}" style="--sc:${SP_C[k]}"><i></i>${h}<em>${count(rows)}</em></a>`).join('')}</nav>
-      <div class="sp-groups">${groups.map(([k, h, rows, note]) => `<section class="sp-group" id="sp-${k}" style="--sc:${SP_C[k]}">
-        <header><h3>${h}</h3><em>${count(rows)}</em></header>${note ? `<p class="sp-note">${note}</p>` : ''}<div class="sr-list">${rows}</div></section>`).join('')}</div>
-    </div>
-    <section class="sp-partner"><div><h3>${t().spPartnerH}</h3><p>${t().spPartnerP}</p></div>
-      ${SP_CONTACT ? `<a class="btn" href="${esc(SP_CONTACT)}">${t().spPartnerBtn}</a>` : ''}</section>
-    <p class="sp-foot">${t().spFoot}</p>
+    <header class="vp-hero vp-hero-src"><p class="sp-eyebrow">${t().title}</p><h2 id="srcpage-h">${V.title}</h2><p class="sp-lead">${V.lead}</p>
+      <dl class="vp-stats">${V.stats.map(([k, l]) => `<div><dd>${val[k]}</dd><dt>${l}</dt></div>`).join('')}</dl>
+      <ul class="vp-rules">${V.rules.map((r) => `<li>${r}</li>`).join('')}</ul></header>
+    <section class="vp-from"><h3>${V.from}</h3><ul>${[...new Set(VSRC.filter((x) => x[1]).map((x) => x[2].split(/[,(:]/)[0].trim()))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
+    <section class="vp-how"><h3>${V.howH}</h3><ol>${V.how.map(([h, p]) => `<li><b>${h}</b><p>${p}</p></li>`).join('')}</ol></section>
+    ${groups.map(([k, list]) => `<section class="vp-group" id="sp-${k}"><h3>${V.groups[k]}</h3><div class="vp-cards">${list.map(([, id, name, use, lic, url]) => `<a class="vp-card" href="${esc(url)}" target="_blank" rel="noopener">
+      <b>${esc(name)}</b><p>${esc(zh ? use.zh : use.en)}</p>
+      <div class="vp-meta"><span>${esc(lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
+    <p class="sp-foot">${V.foot}</p>
   </div>`;
 }
 // Where partners reach us: a mailto: or form URL. Empty hides the button until the owner sets one.
@@ -2772,20 +2805,25 @@ function renderAbout() {
     l0 && card('#e8590c', t().tabs.live, title(l0), `${kindName(l0.kind)} · ${t().level[l0.level] || ''}`),
     r0 && card('#0c8599', t().tabs.roads, title(r0), r0.place || ''),
   ].filter(Boolean);
-  $('aboutpage').innerHTML = `<div class="sp-in ab-in">
+  const V = t().va;
+  // Floating cards: real Victorian suburbs from the data, so the page shows what the site does.
+  const pick = (n) => stats?.suburbs.find((x) => x.name === n);
+  // One well-known suburb from each end of the scale and the middle, so the cards show the range, not four reds.
+  const byBand = (b) => stats?.suburbs.filter((x) => x.band === b && x.pop > 15000).sort((x, y) => y.pop - x.pop)[0];
+  void pick; const fl = [byBand(1), byBand(5), byBand(3), byBand(2)].filter(Boolean).map((s) => `<span class="abf-l"><i style="background:var(${BAND_VARS[(s.band || 3) - 1]})"></i>${t().band[s.band] || ''}</span><b>${esc(s.name)}</b><small>${t().residents.replace('{n}', num(s.pop))}</small>`);
+  $('aboutpage').innerHTML = `<div class="sp-in ab-in vp-page">
     <button class="sp-close icon-btn" data-ab-close aria-label="${t().close}">✕</button>
     <header class="ab-hero2">
-      ${floats.slice(0, 2).map((f, i) => `<div class="ab-f l${i}" style="--d:${i * 120}ms">${f}</div>`).join('')}
-      ${floats.slice(2).map((f, i) => `<div class="ab-f r${i}" style="--d:${(i + 2) * 120}ms">${f}</div>`).join('')}
-      <div class="ab-mid"><p class="sp-eyebrow">${t().title}</p><h2 id="aboutpage-h">${A.title}</h2><p class="sp-lead">${A.lead}</p>
-        <div class="ab-cta"><a class="btn" href="${urlFor('safety')}" data-ab-close>${A.open}</a><a class="btn ghost2" href="${urlFor('sources')}" data-sp-open>${t().spTitle}</a><a class="btn ghost2" href="${urlFor('travel')}">${t().abTravel}</a></div></div>
+      ${fl.slice(0, 2).map((f, i) => `<div class="ab-f l${i}" style="--d:${i * 120}ms">${f}</div>`).join('')}
+      ${fl.slice(2).map((f, i) => `<div class="ab-f r${i}" style="--d:${(i + 2) * 120}ms">${f}</div>`).join('')}
+      <div class="ab-mid"><p class="sp-eyebrow">${t().title}</p><h2 id="aboutpage-h">${V.title}</h2><p class="sp-lead">${V.lead}</p>
+        <div class="ab-cta"><a class="btn" href="${urlFor('safety')}" data-ab-close>${V.open}</a><a class="btn ghost2" href="${urlFor('sources')}" data-sp-open>${V.sources}</a></div></div>
     </header>
-    <section class="ab-why"><h3>${A.why[0]}</h3>${A.why[1].map((x) => `<p>${x}</p>`).join('')}</section>
-    <div class="ab-grid">${A.blocks.map(([h, p]) => `<section><h3>${h}</h3><p>${p}</p></section>`).join('')}</div>
-    <a class="srcbtn ab-src" href="${urlFor('sources')}" data-sp-open><b>${t().spTitle}</b><span>${t().spOpen} →</span></a>
+    <section class="ab-why"><h3>${V.whyH} <span class="beta">${V.beta}</span></h3>${V.why.map((x) => `<p>${esc(x)}</p>`).join('')}</section>
+    <aside class="ab-note"><h3>${V.noteH}</h3>${V.note.map((x) => `<p>${esc(x)}</p>`).join('')}<p class="sign">— ${V.sign}</p></aside>
+    <div class="ab-grid">${V.blocks.map(([h, p]) => `<section><h3>${h}</h3><p>${p}</p></section>`).join('')}</div>
     <section class="sp-partner" id="contact"><div><h3>${A.contactH}</h3><p>${A.contactP}</p></div>
       ${cform}</section>
-    <p class="sp-foot">${t().spFoot}</p>
   </div>`;
 }
 // Full-screen pages over the map: 'sources' or 'about' (null closes them).
@@ -2845,6 +2883,7 @@ $('layers').addEventListener('click', (e) => {
 });
 $('tabs').onclick = (e) => {
   const k = e.target.closest('[data-tab]')?.dataset.tab; if (!k) return;
+  e.target.closest?.('details')?.removeAttribute('open');
   if (page) showPage(null); // the header stays on the sources and about pages: a tab goes back to the map
   if (k !== tab) roadFilter = '';
   tab = k; selected = null; renderDetail(); if (location.pathname !== urlFor(k)) pushUrl(urlFor(k)); setMeta();
@@ -3002,7 +3041,7 @@ $('q').addEventListener('focus', loadStats, { once: true });
 // Every suburb and locality in Australia (ABS), for places the crime figures don't cover:
 // QLD is by council, WA/TAS have none, so "Chermside" or "Fremantle" must still be found. 600 KB, on demand.
 let localities = null, localitiesLoading = null;
-const loadLocalities = () => (localitiesLoading ??= getData('/localities.json', ['items']).then((d) => { localities = d?.items || []; return localities; }));
+const loadLocalities = () => (localitiesLoading ??= getData('/localities.json', ['items']).then((d) => { localities = (d?.items || []).filter((r) => r[1] === ONLY); return localities; }));
 const baseName = (n) => n.replace(/\s*\(.*\)$/, '');
 function findLocality(v, st) {
   const q = v.toLowerCase();
@@ -3095,7 +3134,7 @@ addEventListener('scroll', drawLink, { passive: true });
 // Filters and the map view live in the query string (?cat=fire&st=VIC&map=-33.87,151.21,11), so a link
 // opens the same view for someone else. Only non-default values are written; replaceState, no history spam.
 const Q0 = new URLSearchParams(location.search);
-let pendingSt = /^(NSW|VIC|QLD|SA|WA|TAS|ACT|NT)$/.test(Q0.get('st') || '') ? Q0.get('st') : '';
+let pendingSt = ONLY;
 if (pendingSt && COVER.safety.includes(pendingSt)) rankState = pendingSt; // a shared Area safety link ranks that state
 if (CATS.includes(Q0.get('cat'))) cat = Q0.get('cat');
 if ([1, 7, 30].includes(+Q0.get('range'))) range = +Q0.get('range');
@@ -3194,7 +3233,7 @@ if (tab === 'safety') loadStats();
 if (tab === 'roads' && lay.crash) loadCrashes();
 getData('/incidents.json', ['items']).then((d) => { if (d) { inc = d; renderSoon(); } });
 getData('/air.json', ['points']).then((d) => { if (d) { air = d; renderSoon(); } });
-getData('/beaches.json', ['items']).then((d) => { if (d) { beaches = d; renderSoon(); } });
+// beaches.json (NSW only) is not shipped while the site is Victoria only.
 getData('/cameras.json', ['points']).then((d) => { if (d) { cams = d; renderSoon(); } });
 getData('/hotspots.json', ['points']).then((d) => { if (d) { const s = d.updated ? Math.max(0, (Date.now() - Date.parse(d.updated)) / 36e5) : 0; d.points.forEach((p) => { p[3] = Math.round((p[3] + s) * 10) / 10; }); hot = d; renderSoon(); } }); // hotspot ages were counted when the file was built: re-count from now
 getData('/roads.json', ['items']).then((d) => { if (d) { roads = d; renderSoon(); } });

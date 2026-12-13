@@ -6,6 +6,12 @@ try { ({ chromium } = await import('playwright')); } catch {
   console.error('Playwright is not installed: npm i -D playwright && npx playwright install chromium'); process.exit(2);
 }
 const BASE = process.env.BASE || 'http://localhost:4400';
+// Sections other than Area safety live in the More menu: open it when the tab isn't on the bar.
+async function tabClick(page, k) {
+  const b = page.locator(`#tabs > [data-tab="${k}"]`);
+  if (await b.count()) return b.click();
+  await page.click('#tabs .more-tabs summary'); await page.click(`#tabs .more-menu [data-tab="${k}"]`);
+}
 const TABS = ['news', 'live', 'roads', 'safety', 'schools', 'travel']; // Trains & buses sit inside the roads tab (#mvseg)
 const browser = await chromium.launch();
 let problems = 0;
@@ -31,14 +37,14 @@ console.log('Visitor flow (desktop)');
 {
   const { page, errors, close } = await open('/news/');
   for (const k of TABS) {
-    await page.click(`#tabs [data-tab="${k}"]`); await page.waitForTimeout(600);
+    await tabClick(page, k); await page.waitForTimeout(600);
     ok(new URL(page.url()).pathname === `/${k}/`, `tab ${k}: address is /${k}/`);
     ok((await page.getAttribute('link[rel=canonical]', 'href'))?.endsWith(`/${k}/`), `tab ${k}: canonical ends /${k}/`);
   }
   await page.goBack(); await page.waitForTimeout(600);
   ok(await page.locator(`#tabs [data-tab="${TABS.at(-2)}"].on`).count() === 1, 'Back button returns to the previous tab');
 
-  await page.click('#tabs [data-tab="news"]'); await page.waitForTimeout(600);
+  await tabClick(page, 'news'); await page.waitForTimeout(600);
   await page.locator('#list .card').first().click(); await page.waitForTimeout(800);
   ok(await page.locator('#detail [data-close]').isVisible(), 'clicking a news card opens its detail');
   await page.click('#lang [data-lang="zh-Hans"]'); await page.waitForTimeout(800);
@@ -113,7 +119,7 @@ console.log('Odd input');
   const states = await page.$$eval('#state option', (o) => o.map((x) => x.value));
   for (const s of states) { await page.selectOption('#state', s); await page.waitForTimeout(300); }
   ok(states.length > 1, `every state filter (${states.length}) can be picked`);
-  for (let i = 0; i < 12; i++) await page.click(`#tabs [data-tab="${TABS[i % TABS.length]}"]`);
+  for (let i = 0; i < 12; i++) await tabClick(page, TABS[i % TABS.length]);
   await page.waitForTimeout(800);
   ok(errors.length === 0, `no script errors or popups${errors.length ? `: ${errors.join(' | ')}` : ''}`);
   await close();
@@ -127,7 +133,7 @@ for (const [label, handler] of [
   ['empty file', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' })],
 ]) {
   const { page, errors, close } = await open('/news/', { routes: { '**/*.json': handler } });
-  for (const k of TABS) { await page.click(`#tabs [data-tab="${k}"]`); await page.waitForTimeout(300); }
+  for (const k of TABS) { await tabClick(page, k); await page.waitForTimeout(300); }
   ok(errors.length === 0 && await page.locator('#tabs button').count() === TABS.length, `${label} on every data file: page still works${errors.length ? ` (${errors[0]})` : ''}`);
   await close();
 }

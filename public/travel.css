@@ -22,7 +22,7 @@ body { margin: 0; font: 15px/1.6 Figtree, ui-sans-serif, system-ui, -apple-syste
 /* Same background as Sources and About */
 body::before, body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
 body::before { background: linear-gradient(180deg, rgba(246,247,251,.55), rgba(246,247,251,.88) 55%, rgba(246,247,251,.95)), url(/poly-banner.svg) center top / cover no-repeat; }
-body::after { background: url(/au-poly.svg) right -6vw bottom -8vh / min(78vw, 980px) auto no-repeat; opacity: .13; }
+body::after { background: url(/vic-poly.svg) right -6vw bottom -8vh / min(78vw, 980px) auto no-repeat; opacity: .13; }
 :root[data-theme=dark] body::before { background: linear-gradient(180deg, rgba(15,20,32,.82), rgba(15,20,32,.93) 55%, rgba(15,20,32,.97)), url(/poly-banner.svg) center top / cover no-repeat; }
 :root[data-theme=dark] body::after { opacity: .07; }
 a { color: var(--brand); text-decoration: none; }
