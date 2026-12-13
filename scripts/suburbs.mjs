@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { LANG_NAMES } from '../public/lib/labels.js';
 import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, neighbours } from './lib/suburbs.mjs';
+import { refilter } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
 const read = async (f) => JSON.parse(await readFile(D(f), 'utf8'));
@@ -82,7 +83,7 @@ for (const s of todo) {
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
     people: peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES),
     neighbours: neighbours(s, subs, ids),
-    photos: photoCache[id]?.photos || null,
+    photos: refilter(photoCache[id]?.photos),
     residents: null,
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));

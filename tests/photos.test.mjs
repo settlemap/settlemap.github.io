@@ -15,3 +15,17 @@ describe('pickPhotos', () => {
     expect(pickPhotos([pg('Ventura bus', 4000, 'CC BY 2.0')])).toBeNull();
   });
 });
+
+import { pickPhotos as pick2 } from '../scripts/lib/photos.mjs';
+it('skips celebrations and screens', () => {
+  const mk = (t) => ({ title: `File:${t}.jpg`, imageinfo: [{ width: 2000, height: 1200, thumburl: 'x', descriptionurl: 'y', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' }, Artist: { value: 'a' } } }] });
+  const r = pick2([mk('Chinese New Year celebration Box Hill'), mk('CRT monitors in a shop')]);
+  expect(r).toBe(null);
+});
+import { refilter } from '../scripts/lib/photos.mjs';
+it('refilter drops cached picks the rule now skips and promotes the next', () => {
+  const p = (title) => ({ title });
+  expect(refilter({ hero: p('Chinese New Year celebration Box Hill'), gallery: [p('Box Hill Town Hall'), p('CRT monitors')] }))
+    .toEqual({ hero: p('Box Hill Town Hall'), gallery: [] });
+  expect(refilter(null)).toBe(null);
+});
