@@ -2033,3 +2033,4 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tv-spots li a{font-size:12px;color:var(--muted)}
 .tv-spots li i{width:9px;height:9px;border-radius:50%;border:2.5px solid #1f6f68;background:#fff}
 .tv-spots li i.k-event{border-color:#c2410c}
+.tv-attr{display:block;margin-top:4px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

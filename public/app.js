@@ -982,6 +982,7 @@ function travelRow(p) {
     <div class="card-main"><div class="rt"><b>${esc(tvName(p))}</b><span class="tv-badge">${W.verdict[v]}</span></div>
       <div class="rs"><span>${W.short.replace('{hi}', p.hi[tvMonth]).replace('{r}', p.rain[tvMonth])}</span><span class="muted">${stName(p.state)}</span></div>
       ${(p.see || []).filter((x) => x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
+      ${(() => { const a = (travel.spots || []).filter((x) => x.kind === 'attraction' && x.place === p.slug && x.months.includes(tvMonth + 1)); return a.length ? `<span class="tv-attr">${a.slice(0, 4).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}${a.length > 4 ? ` +${a.length - 4}` : ''}</span>` : ''; })()}
       <span class="tv-strip" aria-hidden="true">${p.v.map((x, m) => `<i class="${m === tvMonth ? 'on' : ''}" style="--v:${TV_C[x]}"></i>`).join('')}</span></div>
   </a>`;
 }
@@ -1022,7 +1023,7 @@ function renderTravel() {
 }
 function renderTravelList() {
   const W = t().tv, list = travelFiltered();
-  const spots = (travel.spots || []).filter((x) => x.months.includes(tvMonth + 1));
+  const spots = (travel.spots || []).filter((x) => x.kind !== 'attraction' && x.months.includes(tvMonth + 1));
   const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
   $('travel').innerHTML = spotHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
