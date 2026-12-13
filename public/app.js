@@ -2046,11 +2046,11 @@ function initMap() {
     // Events and landmarks for the picked month: small white pins with a ring, so they read apart from places.
     map.addSource('tv-spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['case', ['==', ['get', 'a'], 1], 14, 5], 'circle-opacity': ['case', ['==', ['get', 'a'], 1], 0.25, 1], 'circle-color': ['case', ['==', ['get', 'a'], 1], '#7cc4bb', '#fff'], 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
-    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'tv-pt', type: 'circle', source: 'travel', layout: { visibility: 'none' }, paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['get', 'sel'], 1], 10, 7], 8, ['case', ['==', ['get', 'sel'], 1], 14, 10]],
       'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
-    map.addLayer({ id: 'tv-lb', type: 'symbol', source: 'travel', minzoom: 5, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
+    map.addLayer({ id: 'tv-lb', type: 'symbol', source: 'travel', minzoom: 5, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
       'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#1f3b33', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.on('click', 'tv-pt', (e) => { if (tab === 'travel') tvPick(e.features[0].properties.s, true); });
     map.on('mouseenter', 'tv-pt', () => { if (tab === 'travel') map.getCanvas().style.cursor = 'pointer'; });

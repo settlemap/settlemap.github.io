@@ -263,19 +263,24 @@ function living() {
   const SECT = { gov: 'schGov', cath: 'schCath', ind: 'schInd' };
   const near = s?.near || [];
   const enr = (x) => (x?.history?.length > 1 ? trend(`enr-${x.id || x.name}`.replace(/\W/g, ''), x.history.map((h) => ({ y: h.year, v: h.n })), (v) => T('schStudents', { n: num(v) }), T('schEnrol', { name: x.name })) : '');
-  const sch = `<div class="card lv"><h3>${esc(T('schOnly'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
-    + `<p><a class="lv-link" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>`
-    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x, i) => `<li${i >= 6 ? ' class="more-x"' : ''}><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>${near.length > 6 ? `<button type="button" class="link-btn" data-more-s>${esc(T('schMore', { n: near.length - 6 }))}</button>` : ''}` : '')
+  const zone = (lab, z) => (z?.name ? `<div class="sv-zone"><span>${esc(lab)}</span><b>${esc(z.name)}</b></div>` : '');
+  const TYPES = [['primary', 'schT_primary'], ['secondary', 'schT_secondary'], ['p12', 'schT_p12'], ['special', 'schT_special'], ['language', 'schT_language']];
+  const grp = TYPES.map(([t, l]) => [l, near.filter((x) => x.type === t)]).filter(([, v]) => v.length);
+  const sch = `<div class="card lv sv"><h3>${esc(T('schOnly'))}</h3>`
+    + ((s?.primary?.name || s?.secondary?.name) ? `<p class="lv-h">${esc(T('schZones'))}</p><div class="sv-zones">${zone(T('primary'), s?.primary)}${zone(T('secondary'), s?.secondary)}</div><p class="sv-small"><a href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>` : '')
+    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><div class="sv-legend">${['gov', 'cath', 'ind'].map((k) => `<span><i class="sec-${k}"></i>${esc(T(SECT[k]))}</span>`).join('')}</div>`
+      + grp.map(([l, v]) => `<div class="sv-g"><span>${esc(T(l))}</span><ul>${v.map((x) => `<li><i class="sec-${esc(x.sector || 'other')}" title="${esc(T(SECT[x.sector] || 'schOther'))}"></i><b>${esc(x.name)}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul></div>`).join('') : '')
     + enr(s?.primary) + enr(s?.secondary)
     + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
   const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];
   const edHist = h?.history?.length > 1 ? trend('ed-tr', h.history.map((x) => ({ y: x.year, v: x.medianStayMin })), (v) => hm(v, lang), T('edHist')) : '';
-  const hlth = h ? `<div class="card lv"><h3>${esc(T('nearestEd'))}</h3><div class="lv-ed"><b>${esc(h.name)}</b><small>${esc(T('lvEdKm', { n: num(h.km, 1) }))}</small></div>`
-      + meter(T('lvStay'), esc(hm(h.medianStayMin, lang)), null)
-      + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '')
+  const edRow = (x, tag = '') => `<tr><td><b>${esc(x.name.replace(/\s*\[.*\]$/, ''))}</b>${tag ? ` <span class="sv-tag">${esc(tag)}</span>` : ''}<small>${esc((x.name.match(/\[(.*)\]$/) || [])[1] || '')}</small></td><td>${num(x.km, 1)} km</td><td>${x.medianStayMin ? esc(hm(x.medianStayMin, lang)) : '–'}</td></tr>`;
+  const others = [...eds.slice(1).map((x) => edRow(x)), rec.health?.childrensEd ? edRow(rec.health.childrensEd, T('edKidsTag')) : ''].join('');
+  const hlth = h ? `<div class="card lv sv"><h3>${esc(T('nearestEd'))}</h3><p class="lv-h">${esc(T('nearestEd'))}</p>`
+      + `<div class="sv-ed"><b>${esc(h.name.replace(/\s*\[.*\]$/, ''))}</b><small>${esc([(h.name.match(/\[(.*)\]$/) || [])[1], T('lvEdKm', { n: num(h.km, 1) })].filter(Boolean).join(' · '))}</small></div>`
+      + `<div class="sv-big"><div><b>${esc(hm(h.medianStayMin, lang))}</b><span>${esc(T('lvStay'))}</span></div>${h.within4h != null ? `<div><b>${Math.round(h.within4h * 100)}%</b><span>${esc(T('lvWithin4'))}</span></div>` : ''}</div>`
       + edHist
-      + (eds.length > 1 ? `<p class="lv-h">${esc(T('edOthers'))}</p><ul class="wx-list">${eds.slice(1).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}${x.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(x.medianStayMin, lang))}` : ''}</small></li>`).join('')}</ul>` : '')
-      + (rec.health?.childrensEd ? ((c) => `<p class="lv-h">${esc(T('edKids'))}</p><ul class="wx-list"><li><b>${esc(c.name)}</b><small>${esc(T('lvEdKm', { n: num(c.km, 1) }))}${c.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(c.medianStayMin, lang))}` : ''}</small></li></ul>`)(rec.health.childrensEd) : '')
+      + (others ? `<p class="lv-h">${esc(T('edOthers'))}</p><table class="sv-t"><thead><tr><th></th><th>${esc(T('edDist'))}</th><th>${esc(T('edHalf'))}</th></tr></thead><tbody>${others}</tbody></table>` : '')
       + (ucc.length ? `<p class="lv-h">${esc(T('uccTitle'))}</p><p class="lv-sub">${esc(T('uccWhat'))}</p><ul class="wx-list">${ucc.map((x) => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>` : esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}</small></li>`).join('')}</ul>` : '')
       + `<p class="src">${esc(T('edNote'))}</p></div>` : '';
   let ppl = '';
@@ -426,10 +431,10 @@ function know() {
   const tp = rec.transport;
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3>${esc(T('tpTitle'))}</h3><div class="tp-cols">`
-    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
-    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
-    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
-    + `</div><p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
+    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}${x.lines?.length ? `<small class="tp-l">${esc(x.lines.map((l) => T('tpLine', { l })).join(' · '))}</small>` : ''}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
+    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) + (tp.tram.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') })}` : '') : '')
+    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) + (tp.bus.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') })}` : '') : '')
+    + `</div>${tp.commute?.minutes ? `<div class="tp-cm"><b>${esc(T('tpCommuteMin', { n: tp.commute.minutes }))}</b><span>${esc(T('tpCommute', { from: tp.commute.from, t: tp.commute.departs || '8:00' }))}${tp.commute.changes ? ` · ${esc(T('tpChanges', { n: tp.commute.changes }))}` : ''}</span></div>` : ''}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
   const near = nb ? `<div class="card kn-near"><h3>${esc(T('nearTitle'))}</h3><div class="nr-rows">`
@@ -440,16 +445,16 @@ function know() {
   // search so people can read reviews there, and our own resident comments come later.
   const fd = rec.food, gmaps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name} ${rec.name} VIC`)}`;
   const place = (x, lab) => `<li><b>${esc(x.name)}</b><small>${esc([lab, x.km != null ? `${num(x.km, 1)} km` : ''].filter(Boolean).join(' · '))} · <a href="${esc(gmaps(x))}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></small></li>`;
-  const cuisines = fd?.eat?.length ? Object.entries(fd.eat.reduce((m, x) => { if (x.cuisine) m[x.cuisine] = (m[x.cuisine] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
-  const eat = fd?.eat?.length ? `<div class="card know-c"><h3>${esc(T('eatTitle'))}</h3>`
-    + (cuisines.length ? `<div class="know-links">${cuisines.map(([c, n]) => `<span class="tv-see">${esc(c.replace(/_/g, ' '))} ${n}</span>`).join('')}</div>` : '')
-    + `<ul class="wx-list">${fd.eat.slice(0, 8).map((x) => place(x, T(`eat_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('noRatings'))}</p></div>` : '';
-  const fun = fd?.fun?.length ? `<div class="card know-c"><h3>${esc(T('funTitle'))}</h3><ul class="wx-list">${fd.fun.slice(0, 8).map((x) => place(x, T(`fun_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL)</p></div>` : '';
+  const KL = (k) => { const v = T(`osm_${k}`); return v && v !== `osm_${k}` ? v : k.replace(/_/g, ' '); };
+  const frow = (x) => `<li><b>${esc(x.name)}</b><span>${esc([KL(x.kind), x.cuisine ? x.cuisine.split(';')[0].replace(/_/g, ' ') : ''].filter(Boolean).join(' · '))}</span><em>${num(x.km, 1)} km</em><a href="${esc(gmaps(x))}" target="_blank" rel="noopener" aria-label="${esc(T('seeReviews'))}">${esc(T('ffReviews'))} ↗</a></li>`;
+  const fcol = (title, list) => (list?.length ? `<div><p class="lv-h">${esc(title)}</p><ul class="fd-l">${list.slice(0, 10).map(frow).join('')}</ul></div>` : '');
+  const eat = fd && (fd.eat?.length || fd.fun?.length) ? `<div class="card kn-food"><h3>${esc(T('fdTitle', { km: fd.radiusKm || 1.5 }))}</h3><div class="fd-cols">${fcol(T('eatTitle'), fd.eat)}${fcol(T('funTitle'), fd.fun)}</div><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('fdNote'))} ${esc(T('noRatings'))}</p></div>` : '';
+  const fun = '';
   const km = cbdKm(rec.centre);
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
-  if (!cv && !near && !tip && !where && !eat && !fun && !trn) return '';
+  if (!cv && !near && !tip && !where && !eat && !fun && !trn && !rec.air && !rec.green && !rec.noise) return '';
   const fact = (lab, v, sub = '') => (v ? `<div class="kn-f"><span>${esc(lab)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>` : '');
   const facts = [
     km != null ? fact(T('whereCbd'), `${num(km, km < 10 ? 1 : 0)} km`, T('whereLine')) : '',
@@ -460,8 +465,16 @@ function know() {
     fact(T('civRegion'), cv?.stateRegion || ''),
   ].join('');
   const strip = facts ? `<div class="card kn-strip"><div class="kn-facts">${facts}</div>${cv?.council ? `<p class="src"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a> · Vicmap Admin (CC BY 4.0)</p>` : ''}</div>` : '';
-  const rest = [eat, fun, tip].filter(Boolean).join('');
-  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
+  const air = rec.air, gr = rec.green, nz = rec.noise;
+  const env = air || gr?.openSpaceShare != null || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
+    + (gr?.openSpaceShare != null ? tcol(T('envOpenT'), `<b class="tp-n">${pct(gr.openSpaceShare)}</b>`, T('envOpenSub')) : '')
+    + (nz ? tcol(T('envNoise', { m: nz.metres || 200 }), `<b class="tp-n">${pct(Math.max(nz.freewayShare || 0, nz.mainRoadShare || 0))}</b>`,
+      [T('envNoiseRoad'), nz.railShare ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearestFreeway?.name ? T('envFwy', { name: nz.nearestFreeway.name, km: num(nz.nearestFreeway.km, 1) }) : ''].filter(Boolean).join(' ')) : '')
+    + (air ? tcol(T('envAir'), air.pm25 ? `<b class="tp-n">${num(air.pm25.mean, 1)}<small class="tp-u"> µg/m³</small></b>` : `<b class="tp-air">${esc(air.name)}</b>`,
+      [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(' ')).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
+    + `</div><p class="src">${esc([gr?.openSpaceShare != null ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
+  const rest = [fun, tip].filter(Boolean).join('');
+  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${eat}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
 
 function gallery() {
@@ -489,18 +502,25 @@ function slideshow() {
 
 // Addresses from the page's own cards, drawn as map layers: each point is [lat, lng] in the record.
 function pointSets() {
-  const pt = (x, extra = '') => (x?.at ? { name: x.name, at: x.at, extra } : null);
-  const h = rec.health || {}, sc = rec.schools?.near || [], nb = rec.nearby || {};
+  // Each point carries a short popup body built from the same facts the cards show.
+  const pt = (x, lines) => (x?.at ? { name: x.name, at: x.at, h: lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('') } : null);
+  const kmL = (x) => (x.km != null ? T('popKm', { km: num(x.km, 1) }) : '');
+  const h = rec.health || {}, sc = rec.schools?.near || [], nb = rec.nearby || {}, tp = rec.transport || {};
+  const zoneOf = (x) => (rec.schools?.primary?.name === x.name ? T('popZoneP') : rec.schools?.secondary?.name === x.name ? T('popZoneS') : '');
+  const ed = (x, kids) => pt(x, [kids ? T('edKids') : T('popEd'), kmL(x), x.medianStayMin ? `${T('lvStay')}: ${hm(x.medianStayMin, lang)}` : '', x.within4h != null ? `${T('lvWithin4')}: ${Math.round(x.within4h * 100)}%` : '']);
   const sets = {
-    schools: sc.map((x) => pt(x, [T({ gov: 'schGov', cath: 'schCath', ind: 'schInd' }[x.sector] || 'schOther'), T(`schT_${x.type}`) || ''].filter(Boolean).join(' · '))),
-    hosp: [h.nearestEd, ...(h.otherEds || []), h.childrensEd].map((x) => pt(x, T('layerHospSub'))),
-    trains: (rec.transport?.train || []).map((x) => pt(x, T('layerTrainSub'))),
-    places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k])))),
+    schools: sc.map((x) => pt(x, [[T({ gov: 'schGov', cath: 'schCath', ind: 'schInd' }[x.sector] || 'schOther'), T(`schT_${x.type}`) || ''].filter(Boolean).join(' · '), zoneOf(x), kmL(x)])),
+    hosp: [h.nearestEd && ed(h.nearestEd), ...(h.otherEds || []).map((x) => ed(x)), h.childrensEd && ed(h.childrensEd, true)],
+    trains: (tp.train || []).map((x) => pt(x, [T('layerTrainSub'), x.lines?.length ? x.lines.map((l) => T('tpLine', { l })).join(' · ') : '', kmL(x), tp.commute?.from === x.name ? T('tpCommuteMin', { n: tp.commute.minutes }) : ''])),
+    places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, [T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k]), kmL(x)]))),
+    food: [...(rec.food?.eat || []), ...(rec.food?.fun || [])].map((x) => pt(x, [[T(`osm_${x.kind}`), x.cuisine ? x.cuisine.split(';')[0].replace(/_/g, ' ') : ''].filter(Boolean).join(' · '), kmL(x)])),
   };
+  if (tp.tram?.nearest) sets.trains.push(pt(tp.tram.nearest, [T('popTram'), tp.tram.nearest.routes?.length ? T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') }) : '', kmL(tp.tram.nearest)]));
+  if (tp.bus?.nearest) sets.trains.push(pt(tp.bus.nearest, [T('popBus'), tp.bus.nearest.routes?.length ? T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') }) : '', kmL(tp.bus.nearest)]));
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
   return sets;
 }
-const PT_COLOR = { schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
+const PT_COLOR = { food: '#d97706', schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
 function mapSection() {
   const a = rec.answers || {};
   const box = (layer, color, label, on) => `<label><input type="checkbox" data-layer="${layer}"${on ? ' checked' : ''}> <span class="legend-dot" style="background:${color}"></span>${esc(label)}</label>`;
@@ -637,10 +657,11 @@ function maps() {
     }
     for (const [k, v] of Object.entries(pointSets())) {
       if (!v.length) continue;
-      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, e: x.extra }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
+      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, h: x.h }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
       big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' || k === 'schools' ? 13 : 10, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b>${p.e ? `<br><small>${esc(p.e)}</small>` : ''}`).addTo(big); });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9, 'text-padding': 1 }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      big.on('mouseenter', `pt-${k}`, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', `pt-${k}`, () => { big.getCanvas().style.cursor = ''; });
+      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<div class="pt-pop"><b>${esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`).addTo(big); });
     }
     big.on('click', 'crash', (e) => {
       const p = e.features[0].properties;
