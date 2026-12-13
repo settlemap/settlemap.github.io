@@ -684,7 +684,7 @@ function todaySummary() {
   const parts = [warn ? W.warn.replace('{n}', warn) : W.noWarn];
   if (fdr && (!st || st === 'NSW')) {
     const top = Math.max(0, ...fdr.districts.map((d) => d.today || 0)), bans = fdr.districts.filter((d) => d.banToday).length;
-    if (top >= 2) parts.push(W.fire.replace('{l}', t().fd.level[top]));
+    if (top >= 2) parts.push(W.fire.replace('{l}', lang === 'zh-Hans' ? t().fd.level[top] : t().fd.level[top].toLowerCase()));
     if (bans) parts.push(W.bans.replace('{n}', bans));
   }
   const bad = (!st || st === 'NSW') && beaches ? beaches.items.filter((b) => b.forecast === 'Likely' || b.forecast === 'Possible').length : 0;
