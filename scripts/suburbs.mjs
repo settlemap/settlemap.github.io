@@ -8,6 +8,7 @@ import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAns
 import { peopleBaseline } from './lib/suburbs.mjs';
 import XLSX from 'xlsx';
 import { parseSales, salesAnswer } from './lib/sales.mjs';
+import { foodAnswer } from './lib/food.mjs';
 import { transportAnswer } from './lib/transport.mjs';
 import { schoolsNear } from './lib/schools-near.mjs';
 import { refilter } from './lib/photos.mjs';
@@ -59,6 +60,7 @@ const photoCache = await read('photos-vic.json').catch(() => ({}));
 const fireCache = await read('fires-vic.json').catch(() => ({}));
 const schoolList = (await read('schools-vic.json').catch(() => null))?.schools || [];
 const stops = await read('transport-vic.json').catch(() => null);
+const food = await read('food-vic.json').catch(() => null);
 // Valuer-General sale medians: the yearly time-series workbooks, downloaded by hand into content/sales (the site blocks scripts).
 const salesTable = async (f) => parseSales(XLSX.utils.sheet_to_json(XLSX.read(await readFile(new URL(`../content/sales/${f}`, import.meta.url))).Sheets.Sheet1, { header: 1 }));
 const houses = await salesTable('houses-by-suburb-2015-2025.xlsx').catch(() => null), units = await salesTable('units-by-suburb-2015-2025.xlsx').catch(() => null);
@@ -106,6 +108,7 @@ for (const s of todo) {
     nearby: nearbyCache[id]?.nearby || null,
     civic: civicCache[id]?.civic || null,
     transport: stops && s.c ? transportAnswer(s.c, stops) : null,
+    food: food && s.c ? foodAnswer(s.c, food.places) : null,
     sales: houses || units ? salesAnswer(s.name, houses, units) : null,
     residents: null,
   };
@@ -127,6 +130,7 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
   'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) }, // year-months, so the page can localise them
   'vic-school-locations': { name: 'Department of Education, School Locations (open schools)', url: 'https://discover.data.vic.gov.au/dataset/school-locations-2026', licence: 'CC BY 4.0' },
+  osm: { name: 'OpenStreetMap: places to eat and things to do (Geofabrik extract for Victoria)', url: 'https://www.openstreetmap.org/copyright', licence: 'ODbL 1.0, © OpenStreetMap contributors', updated: 'monthly' },
   'vgv-property-sales': { name: 'Valuer-General Victoria, Victorian Property Sales Report: median house and unit prices by suburb (yearly)', url: 'https://discover.data.vic.gov.au/dataset/victorian-property-sales-report-median-house-by-suburb-time-series', licence: 'CC BY 4.0', updated: '2025' },
   'ptv-gtfs': { name: 'Department of Transport and Planning, PTV GTFS Schedule (stops)', url: 'https://discover.data.vic.gov.au/dataset/gtfs-schedule', licence: 'CC BY 4.0' },
   'vicmap-admin': { name: 'Vicmap Admin: council, ward (2024) and state electoral boundaries (2022)', url: 'https://discover.data.vic.gov.au/dataset/vicmap-admin', licence: 'CC BY 4.0' },
