@@ -98,7 +98,7 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'vic-bpa': { name: 'Bushfire Prone Areas (Vicmap)', url: 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa', licence: 'CC BY 4.0', updated: today },
   'dffh-rental-report': { name: 'Homes Victoria, Rental Report (moving annual median rent, new lettings)', url: 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town', licence: 'CC BY 4.0', updated: rents?.period?.VIC || '' },
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
-  'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period || []).join(' to ') },
+  'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) } // year-month, so the page can localise it,
   'abs-census-2021': { name: 'ABS Census of Population and Housing 2021, SEIFA 2021', url: 'https://www.abs.gov.au/census/find-census-data', licence: 'CC BY 4.0', updated: '2021' },
 }, null, 1));
 console.log(`suburbs: ${index.length || todo.length} written, planning lookups failed ${failed}`);
