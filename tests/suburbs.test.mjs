@@ -63,3 +63,14 @@ it('baseline is the population-weighted median', () => {
   expect(b.people).toBe(400);
   expect(b.langShareFloor['7104']).toBe(0.05);
 });
+
+import { otherEds, nearestEd, childrensEd } from '../scripts/lib/suburbs.mjs';
+it('otherEds lists the next emergency departments after the nearest', () => {
+  const H = [{ n: 'A', st: 'VIC', at: [-37.8, 145] }, { n: 'B', st: 'VIC', at: [-37.9, 145] }, { n: 'C', st: 'VIC', at: [-38, 145] }, { n: 'D', st: 'NSW', at: [-37.8, 145] }];
+  expect(otherEds([-37.8, 145], H).map((x) => x.name)).toEqual(['B', 'C']);
+});
+it('specialist EDs are skipped and children\'s hospitals flagged', () => {
+  const H = [{ n: 'Mercy Hospital for Women', st: 'VIC', at: [-37.8, 145] }, { n: 'Royal Children\'s Hospital', st: 'VIC', at: [-37.81, 145] }, { n: 'B', st: 'VIC', at: [-37.9, 145] }];
+  expect(nearestEd([-37.8, 145], H).name).toBe('B');
+  expect(childrensEd([-37.8, 145], H).name).toBe('Royal Children\'s Hospital');
+});

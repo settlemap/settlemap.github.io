@@ -4,7 +4,7 @@
 // suburb), so they are kept in data/planning-vic.json and reused for 30 days.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { LANG_NAMES } from '../public/lib/labels.js';
-import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, neighbours } from './lib/suburbs.mjs';
+import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, otherEds, childrensEd, neighbours } from './lib/suburbs.mjs';
 import { peopleBaseline } from './lib/suburbs.mjs';
 import { refilter } from './lib/photos.mjs';
 
@@ -86,7 +86,7 @@ for (const s of todo) {
     answers: { crime: crimeAnswer(s, rates, { median: meta.median, periodEnd: '2026-06', labels: meta.labels }), crashes: crashAnswer(s.c, vicCrash, crashes.sources?.VIC || ''), ...planningAnswers(cache[id]) },
     renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
     schools: zoneHits.length ? { primary: zone('p'), secondary: zone('s'), source: 'vic-school-zones' } : null,
-    health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
+    health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals), otherEds: otherEds(s.c, hosp.hospitals), childrensEd: childrensEd(s.c, hosp.hospitals) } : null,
     people: withHistory(peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES), census16?.suburbs?.[key]),
     neighbours: neighbours(s, subs, ids),
     photos: refilter(photoCache[id]?.photos),
