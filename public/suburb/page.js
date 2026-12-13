@@ -431,10 +431,10 @@ function know() {
   const tp = rec.transport;
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3>${esc(T('tpTitle'))}</h3><div class="tp-cols">`
-    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
-    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
-    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
-    + `</div><p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
+    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}${x.lines?.length ? `<small class="tp-l">${esc(x.lines.join(' · '))}</small>` : ''}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
+    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) + (tp.tram.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') })}` : '') : '')
+    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) + (tp.bus.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') })}` : '') : '')
+    + `</div>${tp.commute?.minutes ? `<div class="tp-cm"><b>${esc(T('tpCommuteMin', { n: tp.commute.minutes }))}</b><span>${esc(T('tpCommute', { from: tp.commute.from, t: tp.commute.departs || '8:00' }))}${tp.commute.changes ? ` · ${esc(T('tpChanges', { n: tp.commute.changes }))}` : ''}</span></div>` : ''}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
   const near = nb ? `<div class="card kn-near"><h3>${esc(T('nearTitle'))}</h3><div class="nr-rows">`
@@ -454,7 +454,7 @@ function know() {
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
-  if (!cv && !near && !tip && !where && !eat && !fun && !trn) return '';
+  if (!cv && !near && !tip && !where && !eat && !fun && !trn && !rec.air && !rec.green && !rec.noise) return '';
   const fact = (lab, v, sub = '') => (v ? `<div class="kn-f"><span>${esc(lab)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>` : '');
   const facts = [
     km != null ? fact(T('whereCbd'), `${num(km, km < 10 ? 1 : 0)} km`, T('whereLine')) : '',
@@ -465,8 +465,14 @@ function know() {
     fact(T('civRegion'), cv?.stateRegion || ''),
   ].join('');
   const strip = facts ? `<div class="card kn-strip"><div class="kn-facts">${facts}</div>${cv?.council ? `<p class="src"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a> · Vicmap Admin (CC BY 4.0)</p>` : ''}</div>` : '';
+  const air = rec.air, gr = rec.green, nz = rec.noise;
+  const env = air || gr || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
+    + (gr ? tcol(T('envGreen'), `<b class="tp-n">${gr.canopy != null ? pct(gr.canopy) : '–'}</b>`, [gr.canopy != null ? T('envCanopy') : '', gr.openSpace != null ? T('envOpen', { p: pct(gr.openSpace) }) : '', gr.year ? `(${gr.year})` : ''].filter(Boolean).join(' ')) : '')
+    + (nz ? tcol(T('envNoise'), `<b class="tp-n">${nz.freewayShare != null ? pct(nz.freewayShare) : '–'}</b>`, [T('envNoiseRoad'), nz.railShare != null ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearest?.name ? T('tpNearest', { name: nz.nearest.name, km: num(nz.nearest.km, 1) }) : ''].filter(Boolean).join(' · ')) : '')
+    + (air ? tcol(T('envAir'), `<b class="tp-air">${air.url ? `<a href="${esc(air.url)}" target="_blank" rel="noopener">${esc(air.name)} ↗</a>` : esc(air.name)}</b>`, T('envAirSub', { km: num(air.km, 1) })) : '')
+    + `</div><p class="src">${esc([gr?.source, nz?.source, air?.source].filter((x) => typeof x === 'string').join(' · '))}</p></div>` : '';
   const rest = [eat, fun, tip].filter(Boolean).join('');
-  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
+  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
 
 function gallery() {

@@ -597,3 +597,9 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .sv-t small{display:block;font-size:12px;color:var(--muted)}
 .sv-tag{font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(180,35,90,.12);color:#8d1c47}
 .lv-svc{align-items:start}
+.tp-l{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.tp-cm{margin-top:16px;padding:12px 16px;border-radius:12px;background:rgba(29,78,216,.06);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.tp-cm b{font-size:20px}
+.tp-cm span{font-size:13px;color:var(--muted)}
+.kn-env{padding:22px 24px;margin-bottom:16px}
+.tp-air{font-size:16px}
