@@ -13,3 +13,20 @@ describe('transport', () => {
     expect(r.bus).toEqual({ stops: 0, nearest: null });
   });
 });
+
+describe('transport lines and commute', () => {
+  const stops = {
+    train: [['Preston Station', -37.73886, 145.00058, ['Mernda']]],
+    tram: [['Dead #1', -37.7425, 145.0042, []], ['Live #2', -37.7425, 145.006, ['11', '86']]],
+    bus: [],
+    commute: { day: '20261215', to: 'Flinders Street Station', stations: { 'Preston Station': [25, 29100, 0] } },
+  };
+  it('lists lines and the nearest served stop', () => {
+    const r = transportAnswer([-37.7425, 145.0041], stops);
+    expect(r.train[0].lines).toEqual(['Mernda']);
+    expect(r.tram.nearest).toMatchObject({ name: 'Live #2', routes: ['11', '86'] });
+  });
+  it('gives the morning ride from the nearest station', () => {
+    expect(transportAnswer([-37.7425, 145.0041], stops).commute).toEqual({ from: 'Preston Station', km: 0.5, minutes: 25, departs: '08:05', changes: 0, to: 'Flinders Street Station', day: '20261215' });
+  });
+});

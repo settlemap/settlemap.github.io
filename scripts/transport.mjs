@@ -8,7 +8,26 @@ import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { readFile } from 'node:fs/promises';
 import { parseStops, MODE } from './lib/transport.mjs';
+import { rows, secs, stationName, plainTuesday, servicesOn, earliest } from './lib/commute.mjs';
+import { csvLine } from './lib/schools-near.mjs';
+
+// Stops are stored at 5 decimals: key on that rounded value so the raw and stored positions agree.
+const r4 = (v) => (+(+v).toFixed(5)).toFixed(4);
+const keyOf = (kind, name, lat, lng) => kind === 'train' ? stationName(name.trim()) : `${name.trim()}|${r4(lat)}|${r4(lng)}`;
+
+// stop_times is up to 1 GB: read it line by line, keeping only what each mode needs.
+async function eachStopTime(file, fn) {
+  let h;
+  for await (const l of createInterface({ input: createReadStream(file) })) {
+    const r = csvLine(l.replace(/^\uFEFF/, ''));
+    if (!h) { h = Object.fromEntries(r.map((k, i) => [k, i])); continue; }
+    fn(r[h.trip_id], r[h.stop_id], r[h.departure_time], r[h.arrival_time], +r[h.stop_sequence]);
+  }
+}
 
 const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
 const dir = await mkdtemp(join(tmpdir(), 'gtfs-'));
@@ -22,14 +41,52 @@ try {
     await pipeline(Readable.fromWeb(res.body), createWriteStream(zip));
   }
   const out = { train: [], tram: [], bus: [] };
+  const lines = new Map(); // stop key -> Set of line/route names
+  const conns = []; let day = null;
   for (const [m, kind] of Object.entries(MODE)) {
-    const inner = join(dir, `${m}.zip`);
-    execFileSync('sh', ['-c', `unzip -p "$1" "$2/google_transit.zip" > "$3"`, 'sh', zip, m, inner]);
-    out[kind].push(...parseStops(execFileSync('unzip', ['-p', inner, 'stops.txt'], { maxBuffer: 1 << 28 }).toString(), kind));
+    const inner = join(dir, `${m}.zip`), d = join(dir, m);
+    execFileSync('sh', ['-c', `unzip -p "$1" "$2/google_transit.zip" > "$3" && unzip -oq "$3" -d "$4"`, 'sh', zip, m, inner, d]);
+    const txt = (f) => readFile(join(d, f), 'utf8');
+    const stopsTxt = await txt('stops.txt');
+    out[kind].push(...parseStops(stopsTxt, kind));
+    const stopKey = new Map(rows(stopsTxt).map((r) => [r.stop_id, keyOf(kind, r.stop_name, r.stop_lat, r.stop_lon)]));
+    // Train lines by their short name (Alamein, Seymour); tram and bus by route number. Replacement buses are not lines.
+    const route = new Map(rows(await txt('routes.txt')).filter((r) => !/replacement/i.test(r.route_short_name)).map((r) => [r.route_id, r.route_short_name || r.route_long_name]));
+    const trips = rows(await txt('trips.txt')), tripRoute = new Map();
+    for (const t of trips) if (route.has(t.route_id)) tripRoute.set(t.trip_id, route.get(t.route_id));
+    // Commute: trains only, on one plain Tuesday shared by metro and V/Line.
+    let running = null;
+    if (kind === 'train') {
+      const cal = rows(await txt('calendar.txt')), dates = rows(await txt('calendar_dates.txt').catch(() => 'service_id,date,exception_type'));
+      day ??= plainTuesday(cal, dates, cal.map((c) => c.start_date).sort()[0]);
+      const on = servicesOn(cal, dates, day);
+      running = new Set(trips.filter((t) => on.has(t.service_id) && tripRoute.has(t.trip_id)).map((t) => t.trip_id));
+    }
+    let prev = null;
+    await eachStopTime(join(d, 'stop_times.txt'), (trip, stop, dep, arr, seq) => {
+      const r = tripRoute.get(trip), k = stopKey.get(stop);
+      if (r && k) { if (!lines.has(k)) lines.set(k, new Set()); lines.get(k).add(r); }
+      if (running?.has(trip) && k) {
+        if (prev && prev.trip === trip && prev.seq < seq && prev.k !== k) conns.push({ trip: `${m}:${trip}`, from: prev.k, to: k, dep: secs(prev.dep), arr: secs(arr) });
+        prev = { trip, seq, k, dep };
+      }
+    });
+    await rm(d, { recursive: true, force: true });
   }
   // Metro and regional trains share station names: keep one each.
   out.train = [...new Map(out.train.map((s) => [s[0], s])).values()];
-  if (out.train.length < 150 || out.bus.length < 10000) throw new Error(`too few stops: ${out.train.length} train, ${out.bus.length} bus`);
+  for (const kind of Object.keys(out)) for (const s of out[kind]) { const l = lines.get(keyOf(kind, s[0], s[1], s[2]) ?? ''); s.push(l ? [...l].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : []); }
+  // Every station's best ride to Flinders Street leaving from 8:00, then the latest train that still arrives as early.
+  conns.sort((a, b) => a.dep - b.dep);
+  const commute = {}, T0 = 8 * 3600, CITY = 'Flinders Street Station';
+  for (const [name] of out.train) {
+    let r = earliest(conns, name, CITY, T0);
+    for (let n; r && (n = earliest(conns, name, CITY, r.departs + 60)) && n.arrives === r.arrives; ) r = n;
+    if (r) commute[name] = [Math.round((r.arrives - r.departs) / 60), r.departs, r.changes];
+  }
+  out.commute = { day, to: CITY, stations: commute };
+  console.log(`commute: ${Object.keys(commute).length} stations reach ${CITY} on ${day}`);
+    if (out.train.length < 150 || out.bus.length < 10000) throw new Error(`too few stops: ${out.train.length} train, ${out.bus.length} bus`);
   await writeFile(new URL('../data/transport-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), ...out }));
   console.log(`transport: ${out.train.length} stations, ${out.tram.length} tram stops, ${out.bus.length} bus stops`);
 } finally { await rm(dir, { recursive: true, force: true }); }
