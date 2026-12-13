@@ -1,0 +1,30 @@
+[
+ {
+  "key": "thunderstorm-asthma",
+  "kind": "caution",
+  "months": [10, 11, 12],
+  "name": { "en": "Thunderstorm asthma season", "zh": "雷暴哮喘季节" },
+  "text": {
+   "en": "Victoria's grass pollen season usually runs from 1 October to 31 December, and thunderstorms in that window can set off sudden asthma, including in people who have never been diagnosed with asthma. People with asthma or springtime hay fever are most at risk, especially both together. Learn asthma first aid, and call 000 straight away if someone's breathing suddenly gets worse. The Department of Health publishes a daily risk forecast in this season.",
+   "zh": "维州的草花粉季节通常是10月1日到12月31日，这段时间的雷暴可能突然引发哮喘，从没被诊断过哮喘的人也可能中招。有哮喘或春季花粉症的人风险最高，两样都有的人更要小心。学会哮喘急救；如果有人呼吸突然变差，马上打000。卫生部在这个季节每天发布风险预报。"
+  },
+  "links": [
+   { "name": "Department of Health: epidemic thunderstorm asthma risk forecast", "url": "https://www.health.vic.gov.au/environmental-health/epidemic-thunderstorm-asthma-risk-forecast" }
+  ],
+  "source": { "name": "Better Health Channel: Thunderstorm asthma (reviewed 27 Oct 2026)", "url": "https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/thunderstorm-asthma" }
+ },
+ {
+  "key": "hay-fever",
+  "kind": "caution",
+  "months": [9, 10, 11, 12],
+  "name": { "en": "Hay fever (grass pollen)", "zh": "花粉症（草花粉）" },
+  "text": {
+   "en": "Hay fever is worst in spring, when grass pollen peaks, though it can happen at any time of year. On high-pollen days, stay indoors when you can, especially when it's windy or after a storm. Set the car to recirculate air, wear sunglasses, shower after time outdoors, and dry washing inside. A GP or pharmacist can advise on antihistamines and nasal sprays. Melbourne Pollen Count publishes daily pollen forecasts.",
+   "zh": "花粉症在春天草花粉最多的时候最严重，不过一年四季都可能发作。花粉多的日子尽量待在室内，刮风天和暴风雨过后尤其要注意。开车时把空调设成内循环，戴太阳镜，从外面回来后洗个澡，衣物在室内晾干。抗组胺药和鼻喷剂可以问家庭医生或药剂师。Melbourne Pollen Count每天发布花粉预报。"
+  },
+  "links": [
+   { "name": "Melbourne Pollen Count and Forecast", "url": "https://www.melbournepollen.com.au/" }
+  ],
+  "source": { "name": "Better Health Channel: Hay fever (reviewed 27 Nov 2026)", "url": "https://www.betterhealth.vic.gov.au/health/conditionsandtreatments/hay-fever" }
+ }
+]
