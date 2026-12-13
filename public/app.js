@@ -981,8 +981,8 @@ function travelRow(p) {
     <img src="/travel/img/${esc(p.img)}-800.jpg" alt="" loading="lazy" width="96" height="72">
     <div class="card-main"><div class="rt"><b>${esc(tvName(p))}</b><span class="tv-badge">${W.verdict[v]}</span></div>
       <div class="rs"><span>${W.short.replace('{hi}', p.hi[tvMonth]).replace('{r}', p.rain[tvMonth])}</span><span class="muted">${stName(p.state)}</span></div>
-      ${(p.see || []).filter((x) => x.kind !== 'restaurant' && x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
-      ${(() => { const a = (travel.spots || []).filter((x) => x.kind === 'attraction' && x.place === p.slug && x.months.includes(tvMonth + 1)); return a.length ? `<span class="tv-attr">${a.slice(0, 4).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}${a.length > 4 ? ` +${a.length - 4}` : ''}</span>` : ''; })()}
+      ${(p.see || []).filter((x) => !['restaurant', 'attraction'].includes(x.kind) && x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
+      ${(() => { const a = [...(p.see || []), ...(travel.spots || []).filter((x) => x.place === p.slug)].filter((x) => x.kind === 'attraction' && x.months.includes(tvMonth + 1)); return a.length ? `<span class="tv-attr">${esc(t().tv.seeHere)}${a.slice(0, 4).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}${a.length > 4 ? ` +${a.length - 4}` : ''}</span>` : ''; })()}
       ${(() => { const r = [...(p.see || []), ...(travel.spots || []).filter((x) => x.place === p.slug)].filter((x) => x.kind === 'restaurant'); return r.length ? `<span class="tv-attr">${esc(t().tv.eatHere)}${r.slice(0, 3).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}</span>` : ''; })()}
       <span class="tv-strip" aria-hidden="true">${p.v.map((x, m) => `<i class="${m === tvMonth ? 'on' : ''}" style="--v:${TV_C[x]}"></i>`).join('')}</span></div>
   </a>`;
