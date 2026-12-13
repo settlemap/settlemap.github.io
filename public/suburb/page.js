@@ -1,5 +1,6 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
+import { cover } from './cover.js';
 import { t } from './i18n.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
 
@@ -142,13 +143,34 @@ function living() {
   return sec('services', 'live', T('liveEyebrow'), T('liveTitle'), '', `<div class="grid3">${rent}${sch}${ppl}</div>`);
 }
 
+// Compare: this suburb and its neighbours as one table (crime bar + level, rent, crashes, bushfire), with a
+// one-line takeaway on top. Neighbour records load after the page; their cells fill in as they arrive.
 function neighbours(c) {
   const list = (rec.neighbours || []).filter((n) => n.rate != null);
   if (!list.length || !c) return '';
-  const all = [{ name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
-  const max = all[0].rate || 1;
+  const all = [{ id: rec.id, name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
+  const max = all[0].rate || 1, k = all.findIndex((n) => n.me) + 1;
+  const cols = T('nbCols');
+  const row = (n) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="nb-r${n.me ? ' me' : ''}" data-nb="${esc(n.id || '')}">`
+    + `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`
+    + `<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`
+    + `<span class="nb-v" data-k="rent">…</span><span class="nb-v" data-k="crash">…</span><span class="nb-v" data-k="fire">…</span></${n.me ? 'div' : 'a'}>`;
   return sec('around', 'nb', T('nbEyebrow'), T('nbTitle', { name: rec.name }), T('nbNote'),
-    `<div class="card nb">${all.map((n) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="${n.me ? 'me' : ''}"><span>${esc(n.name)}</span><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><span>${num(n.rate, 1)}</span></${n.me ? 'div' : 'a'}>`).join('')}</div>`);
+    `<p class="nb-sum" data-nbsum>${esc(T('nbSumRank', { name: rec.name, k, n: all.length }))}</p>`
+    + `<div class="card nb nb-t"><div class="nb-r nb-h">${cols.map((x) => `<span>${esc(x)}</span>`).join('')}</div>${all.map(row).join('')}</div>`);
+}
+async function fillNeighbours() {
+  const rows = [...document.querySelectorAll('.nb-r[data-nb]')]; if (!rows.length) return;
+  const recs = await Promise.all(rows.map((r) => (r.classList.contains('me') ? rec : getJson(`/suburbs/${r.dataset.nb}.json`))));
+  const fire = (x) => (x?.answers?.bushfire?.status === 'in' ? T('nbFireIn') : x?.answers?.bushfire?.status === 'out' ? T('nbFireOut') : '–');
+  const crash = (x) => { const cr = x?.answers?.crashes; return cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : '–'; };
+  rows.forEach((r, i) => { const x = recs[i];
+    r.querySelector('[data-k="rent"]').textContent = x?.renting?.median ? `$${num(x.renting.median)}` : '–';
+    r.querySelector('[data-k="crash"]').textContent = crash(x);
+    const f = r.querySelector('[data-k="fire"]'); f.textContent = fire(x); f.classList.toggle('warn', x?.answers?.bushfire?.status === 'in'); });
+  const mine = rec.renting?.median, others = recs.filter((x) => x && x !== rec && x.renting?.median).map((x) => x.renting.median).sort((a, b) => a - b);
+  if (mine && others.length) { const mid = others[Math.floor(others.length / 2)], d = Math.round(mine - mid);
+    const sum = document.querySelector('[data-nbsum]'); sum.textContent += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
 }
 
 function gallery() {
@@ -182,6 +204,9 @@ async function main() {
   const v = crimeView(rec), c = v.c;
 
   // The static hero and checks may come from an older build; refresh them from the record.
+  // No photo: our own low-poly cover from the suburb's outline. The page's ground colour follows its crime level.
+  const nh = $('.hero.no-photo'); if (nh && !nh.querySelector('.cover')) nh.insertAdjacentHTML('afterbegin', cover(rec));
+  document.body.dataset.band = String(rec.answers?.crime?.band || 0);
   const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
   const pl = $('.hero .pills'); if (pl) pl.innerHTML = pills(rec, lang).map((p) => `<a class="pill" href="#checks"><i style="background:${p.color}"></i><span>${p.html}</span></a>`).join('');
   const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});
@@ -195,6 +220,8 @@ async function main() {
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
+  toc();
+  fillNeighbours();
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.
@@ -341,3 +368,27 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.cy[data-year]')) { e.preventDefault(); openCrashes(e.target.dataset.year); } });
 
 main();
+
+// Cross-document view transitions: the browser can abort one (e.g. when opt-in is off for this navigation) and
+// rejects its promises. Nothing here awaits them, so mark them handled instead of leaving uncaught rejections.
+for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const vt = e.viewTransition; if (vt) for (const p of ['ready', 'finished', 'updateCallbackDone']) vt[p]?.catch?.(() => {}); });
+
+// Desktop section menu: a fixed list in the left margin naming every section on the page, the one being read
+// highlighted as you scroll, a click scrolls to it. Phones skip it (CSS hides it under 1280px).
+function toc() {
+  const secs = [...document.querySelectorAll('main section[id]')].filter((s) => s.querySelector('h2'));
+  if (secs.length < 3) return;
+  const label = (s) => s.id === 'gal' ? T('tocPhotos') : (s.querySelector('.eyebrow')?.textContent || s.querySelector('h2').textContent).trim();
+  const nav = document.createElement('nav'); nav.className = 'toc'; nav.setAttribute('aria-label', T('tocTitle'));
+  nav.innerHTML = `<p>${esc(T('tocTitle'))}</p><ol>${secs.map((s) => `<li><a href="#${s.id}" data-toc="${s.id}">${esc(label(s))}</a></li>`).join('')}</ol>`
+    + `<a class="toc-top" href="#top">↑ ${esc(T('tocTop'))}</a>`;
+  document.body.append(nav);
+  nav.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault();
+    const el = a.dataset.toc ? document.getElementById(a.dataset.toc) : document.body;
+    (a.dataset.toc ? el : document.documentElement).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  const on = (id) => nav.querySelectorAll('[data-toc]').forEach((a) => a.classList.toggle('on', a.dataset.toc === id));
+  const io = new IntersectionObserver((es) => { const v = es.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) on(v.target.id); }, { rootMargin: '-35% 0px -55% 0px' });
+  secs.forEach((s) => io.observe(s));
+  nav.classList.toggle('shown', scrollY > innerHeight * .6);
+  addEventListener('scroll', () => nav.classList.toggle('shown', scrollY > innerHeight * .6), { passive: true });
+}

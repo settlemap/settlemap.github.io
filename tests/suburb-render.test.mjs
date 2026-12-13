@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { S, t } from '../public/suburb/i18n.js';
-import { summary, pills, ssr, crimeView, rankIndex, hm, photoCredit, period } from '../public/suburb/render.js';
+import { summary, pills, facts, ssr, crimeView, rankIndex, hm, photoCredit, period } from '../public/suburb/render.js';
 
 const sources = { 'csa-vic': { name: 'Crime Statistics Agency Victoria' } };
 const rec = (crime, extra = {}) => ({
@@ -116,5 +116,15 @@ describe('helpers', () => {
     expect(hm(314, 'en')).toMatch(/5.*14/);
     expect(period('2026-06', 'en')).toBe('June 2026');
     expect(period('2026-06', 'zh-Hans')).toBe('2026 年 6 月');
+  });
+});
+
+describe('facts', () => {
+  it('gives label, value and note rows in both languages', () => {
+    const r = { name: 'X', answers: { crime: { status: 'ok', rate: 21.3, band: 1, percentile: 16 } } };
+    const en = facts(r, 'en'), zh = facts(r, 'zh-Hans');
+    expect(en[0]).toMatchObject({ label: 'Crime', value: 'Lower than 84% of suburbs', sub: '21.3 per 1,000 residents a year' });
+    expect(zh[0].value).toBe('低于 84% 的区');
+    expect(en.every((f) => !/[{}]|undefined/.test(f.value + f.sub))).toBe(true);
   });
 });

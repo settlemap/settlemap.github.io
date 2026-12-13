@@ -1791,3 +1791,201 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .ab-why .beta{font-size:.7rem;vertical-align:middle;padding:3px 8px;border-radius:99px;background:#e8894a;color:#fff;font-weight:700;margin-left:6px}
 .ab-note{margin:24px 0;padding:22px 24px;border-radius:16px;background:var(--surface,#fffbf6);border-left:4px solid #e8894a}
 .ab-note h3{margin:0 0 8px}.ab-note .sign{font-style:italic;opacity:.7;margin-bottom:0}
+/* VIC map: one section only, so no tab bar */
+#tabs{display:none}
+.start h3{font-size:1.5rem;line-height:1.25;margin:0 0 14px}
+/* Header for the VIC-only site: brand + slogan, a wide centred search, links. No empty strip. */
+@media (min-width: 901px) {
+  .top .brand-text { display: block !important; }
+  .top .brand-text small { display: block !important; font-size: 12.5px; }
+  .top .search { flex: 1 1 auto; max-width: 560px; margin: 0 auto; }
+  .top .top-right { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .top { grid-template-columns: auto minmax(0, 1fr) auto !important; grid-template-areas: "brand search tools" !important; }
+  .top .state-pick { display: none !important; }
+}
+/* Keep the panel calm: one way back, one main action, no leftovers from the old all-states site. */
+.vpop .vpop-go { color: #fff !important; opacity: 1; }
+.panel .foot, .wide-btn, [data-cmp-add] { display: none !important; }
+/* Map preview facts: one vertical line, a dot per fact, label left, value and note right. */
+.vp-line { list-style: none; margin: 14px 0 6px; padding: 0 0 0 18px; position: relative; }
+.vp-line::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 2px; background: color-mix(in srgb, var(--ink, #16302c) 14%, transparent); border-radius: 2px; }
+.vp-line li { position: relative; display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px dashed color-mix(in srgb, var(--ink, #16302c) 10%, transparent); }
+.vp-line li:last-child { border-bottom: 0; }
+.vp-line li::before { content: ""; position: absolute; left: -18px; top: 13px; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px var(--surface, #fffbf6); }
+.vl-k { color: var(--muted, #5d6b68); font-size: 13px; }
+.vl-v b { display: block; font-size: 15px; font-weight: 700; color: var(--ink, #16302c); }
+.vl-v small { display: block; font-size: 12px; color: var(--muted, #5d6b68); margin-top: 2px; }
+.vp-th { margin: 14px 0 6px; font-size: 13px; color: var(--muted, #5d6b68); }
+.vp-sum { font-size: 15px; line-height: 1.6; }
+/* With a suburb open the preview has its own bar; the empty share row above it goes. Sharing lives on the full page. */
+.panel:has(.vp) #hero { display: none; }
+/* The line draws down, then each dot lights up in turn and its row slides in. */
+@media (prefers-reduced-motion: no-preference) {
+  .vp-line::before { transform-origin: top; animation: vl-draw .7s cubic-bezier(.3,.7,.2,1) both; }
+  .vp-line li { animation: vl-row .45s ease-out both; animation-delay: calc(.12s + var(--i) * .09s); }
+  .vp-line li::before { animation: vl-dot .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.12s + var(--i) * .09s); }
+}
+@keyframes vl-draw { from { transform: scaleY(0); } }
+@keyframes vl-row { from { opacity: 0; transform: translateX(8px); } }
+@keyframes vl-dot { from { transform: scale(0); } 60% { transform: scale(1.35); } }
+/* Checklist-style groups: heading + flag count, then one fact per row, label / value / note stacked. */
+.vp-grp { margin-top: 14px; }
+.vp-grp h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--ink, #16302c); }
+.vp-flag { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, #e8834a 16%, transparent); color: #a4501f; }
+.vp-line { margin: 4px 0 0; }
+.vp-line li { display: block; padding: 8px 0; }
+.vp-line li::before { top: 12px; }
+.vl-k { display: block; font-size: 12.5px; }
+.vl-v { display: block; font-size: 15px; font-weight: 700; color: var(--ink, #16302c); margin-top: 1px; }
+.vl-s { display: block; font-size: 12px; color: var(--muted, #5d6b68); margin-top: 1px; }
+/* Desktop: the header covers the map only; the list panel runs full height on the right. */
+@media (min-width: 901px) {
+  body:not(.on-page) .top { right: calc(var(--panel-w) + 20px) !important; }
+  .top .search { max-width: 440px; }
+  .panel { top: 10px !important; }
+}
+/* Apple-like surfaces: larger, smoother corners and a soft two-layer shadow for depth. */
+:root { --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+  --lift: 0 1px 2px rgba(40,30,20,.05), 0 12px 32px -10px rgba(60,40,20,.18); }
+.panel { border-radius: var(--r-lg) !important; }
+.top { border-radius: 24px !important; }
+.vp-photo, .ssum, .vp-card, .vp-how li, .ab-note, .start { border-radius: var(--r-md) !important; }
+.vp-photo, .ssum, .vp-card, .start { box-shadow: var(--lift); }
+.legend { border-radius: var(--r-md) !important; }
+.vpop-wrap .maplibregl-popup-content, .vpop { border-radius: var(--r-md) !important; overflow: hidden; }
+.btn, .vp-go, .vpop-go, .chip, .ghost { border-radius: 999px !important; }
+@supports (corner-shape: squircle) { .panel, .top, .vp-photo, .ssum, .vp-card, .start, .legend { corner-shape: squircle; } }
+/* Map card, Apple Maps style: one clean surface, inset photo, facts split by hairlines, quiet button. */
+.vpop-wrap .maplibregl-popup-content { width: 280px; padding: 8px !important; border-radius: 26px !important; background: rgba(255,251,246,.96) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 0 0 .5px rgba(22,48,44,.08), 0 2px 6px rgba(40,30,20,.06), 0 24px 48px -16px rgba(60,40,20,.32) !important; overflow: visible !important; }
+.vpop { border-radius: 0 !important; overflow: visible !important; outline: none; }
+.vpop:focus-visible { outline: 2px solid #1f6f68; outline-offset: 4px; border-radius: 20px !important; }
+.vpop-img { height: 128px; border-radius: 18px; overflow: hidden; }
+.vpop-band { backdrop-filter: blur(10px); background: rgba(255,251,246,.88); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.vpop-body { padding: 12px 8px 6px; gap: 0; }
+.vpop-name { font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
+.vpop-pc { margin-top: 1px; }
+.vpop-facts { gap: 0; margin: 12px 0 12px; padding: 10px 0; border-block: .5px solid rgba(22,48,44,.12); }
+.vpop-facts div { flex: 1; padding: 0 10px; border-left: .5px solid rgba(22,48,44,.12); }
+.vpop-facts div:first-child { padding-left: 0; border-left: 0; }
+.vpop-facts b { font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
+.vpop-go { padding: 11px 12px; background: #1f6f68 !important; font-size: 14px; }
+.vpop:hover .vpop-go { background: #16302c !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .vpop-wrap { animation: vpop-in .28s cubic-bezier(.2,.9,.3,1.2) both; }
+}
+@keyframes vpop-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+/* Lab-report style range: 0 (least crime) to 100 (most), the five crime bands, a marker for this suburb. */
+.vp-gauge { margin: 8px 0 2px; }
+.vg-bar { position: relative; height: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--b1) 0 20%, var(--b2) 20% 40%, var(--b3) 40% 60%, var(--b4) 60% 80%, var(--b5) 80% 100%); }
+.vg-bar i { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--ink, #16302c);
+  transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+@media (prefers-reduced-motion: no-preference) { .vg-bar i { animation: vg-in .8s cubic-bezier(.2,.8,.2,1) .3s both; } }
+@keyframes vg-in { from { left: 0; } }
+.vg-ends { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--muted, #5d6b68); }
+/* "On the full page": a tappable teaser of what's one step away. */
+.vp-more { margin: 16px 0 12px; padding: 14px 16px; border-radius: 20px; background: linear-gradient(135deg, rgba(31,111,104,.09), rgba(232,137,74,.10)); }
+.vp-more h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink, #16302c); }
+.vp-more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.vp-more li { font-size: 13px; color: var(--ink, #16302c); display: flex; gap: 6px; align-items: baseline; }
+.vp-more li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #1f6f68; transform: translateY(-1px); }
+.vp:hover .vp-go { background: #1f6f68; transform: translateY(-1px); }
+.vp-go { transition: background .2s, transform .2s; }
+
+/* Sources: one dark band joined to the header, colour VIC mosaic on the right, numbers inside. Content below sits tight. */
+#srcpage::after { display: none !important; }
+#srcpage .vp-page { padding-top: 0; }
+.vp-hero-src { max-width: none !important; margin: 0 calc(50% - 50vw) 0; padding: 56px max(24px, calc(50vw - 540px)) 40px !important;
+  background: radial-gradient(70% 90% at 85% 30%, rgba(232,137,74,.28), transparent 60%), linear-gradient(160deg, #1f6f68 0%, #16302c 70%);
+  color: #f5ede3; overflow: hidden; border-radius: 0 0 36px 36px; position: relative; }
+.vp-hero-src .vp-mosaic { position: absolute; right: max(-60px, calc(50vw - 640px)); top: 50%; width: min(46vw, 560px); transform: translateY(-50%); opacity: .95;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.3)); pointer-events: none; }
+.vp-hero-src > :not(.vp-mosaic) { position: relative; max-width: 600px; }
+.vp-hero-src h2 { color: #fffbf6 !important; }
+.vp-hero-src .sp-eyebrow { color: #f3c9a5 !important; }
+.vp-hero-src .sp-lead { color: rgba(245,237,227,.85); }
+.vp-hero-src .vp-stats dd { color: #fffbf6; }
+.vp-hero-src .vp-stats dt { color: rgba(245,237,227,.7); }
+.vp-hero-src .vp-stats > div { border-color: rgba(245,237,227,.18) !important; }
+.vp-hero-src .vp-rules li { background: rgba(255,251,246,.1); color: #fffbf6; border-color: rgba(255,251,246,.2); }
+#srcpage .vp-from { margin: 0 0 8px; padding: 20px 0; border-top: 0; }
+#srcpage .vp-how ol { margin-bottom: 16px; }
+#srcpage .vp-group { margin-top: 16px; }
+#srcpage .sp-close { z-index: 2; color: #fff; background: rgba(255,255,255,.14); }
+@media (max-width: 760px) {
+  .vp-hero-src { padding: 32px 20px 28px !important; border-radius: 0 0 28px 28px; }
+  .vp-hero-src .vp-mosaic { position: static; transform: none; width: 100%; max-width: 360px; margin: 0 auto 16px; display: block; }
+}
+@media (min-width: 761px) {
+  .vp-hero-src { margin: 8px 0 0 !important; padding: 52px 56px 44px !important; border-radius: 32px !important;
+    box-shadow: 0 2px 6px rgba(22,48,44,.08), 0 30px 60px -24px rgba(22,48,44,.45); }
+  .vp-hero-src .vp-mosaic { right: 32px; width: min(40%, 460px); }
+}
+#srcpage .sp-close { top: 92px; }
+.vp-hero-src > :not(.vp-mosaic) { max-width: 540px; }
+/* Search dropdown: one rounded sheet under the search box, crime dot · name + postcode · level. */
+.qsug { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 40; list-style: none; margin: 0; padding: 6px; max-height: min(60vh, 440px); overflow-y: auto;
+  background: rgba(255,251,246,.97); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border-radius: 22px;
+  box-shadow: 0 0 0 .5px rgba(22,48,44,.1), 0 2px 6px rgba(40,30,20,.06), 0 24px 48px -16px rgba(60,40,20,.3); }
+.qsug li { display: grid; grid-template-columns: 10px 1fr auto; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 14px; cursor: pointer; }
+.qsug li[aria-selected="true"], .qsug li:hover { background: rgba(31,111,104,.09); }
+.qsug li > i { width: 10px; height: 10px; border-radius: 50%; }
+.qs-n { font-size: 14.5px; font-weight: 600; color: var(--ink, #16302c); min-width: 0; }
+.qs-n mark { background: none; color: #1f6f68; font-weight: 800; }
+.qs-n small { display: block; font-size: 12px; font-weight: 400; color: var(--muted, #5d6b68); }
+.qs-b { font-size: 12px; color: var(--muted, #5d6b68); white-space: nowrap; }
+.qs-none { margin: 0; padding: 12px 14px; font-size: 13.5px; color: var(--muted, #5d6b68); }
+@media (prefers-reduced-motion: no-preference) { .qsug:not([hidden]) { animation: qs-in .18s ease-out; } }
+@keyframes qs-in { from { opacity: 0; transform: translateY(-4px); } }
+/* Sources/About background: a faint field of connected points that fades out towards the middle of the page. */
+#srcpage::before, #aboutpage::before { content: ""; position: fixed; inset: 0; top: var(--toph, 78px); z-index: -1; pointer-events: none; display: block !important;
+  background: url(/dots.svg) 0 0 / 360px 360px repeat; opacity: .16;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, transparent 30%, #000 85%); mask-image: radial-gradient(120% 90% at 50% 40%, transparent 30%, #000 85%); }
+:root[data-theme=dark] #srcpage::before, :root[data-theme=dark] #aboutpage::before { opacity: .1; filter: invert(1) hue-rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  #srcpage::before, #aboutpage::before { animation: dots-drift 90s linear infinite; }
+}
+@keyframes dots-drift { to { background-position: 360px 180px; } }
+/* About: colour and depth instead of three plain white boxes. */
+.ab-why p:last-child { color: var(--text) !important; font-size: 15.5px !important; }
+.ab-why { max-width: 1016px !important; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.ab-why h3 { grid-column: 1 / -1; }
+.ab-why p:first-of-type { grid-column: 1 / -1; font-size: 18px !important; line-height: 1.6; color: var(--ink) !important; font-weight: 550; }
+@media (max-width: 760px) { .ab-why { grid-template-columns: 1fr; } }
+/* The maker's note: a warm sunset card with a large quote mark. */
+.ab-note { position: relative; max-width: 1016px; margin: 0 auto 36px !important; padding: 34px 40px 30px 92px !important; border-left: 0 !important; color: #fff6ec;
+  background: radial-gradient(80% 120% at 100% 0%, rgba(243,201,165,.55), transparent 60%), linear-gradient(135deg, #e8894a, #c8643a) !important;
+  box-shadow: 0 2px 6px rgba(120,60,20,.12), 0 30px 60px -24px rgba(160,80,30,.55); border-radius: 28px !important; }
+.ab-note::before { content: "“"; position: absolute; left: 28px; top: 6px; font: 700 96px/1 Georgia, serif; color: rgba(255,246,236,.55); }
+.ab-note h3 { color: #fff; }
+.ab-note p { color: #fff6ec; }
+.ab-note .sign { opacity: .85 !important; }
+@media (max-width: 760px) { .ab-note { padding: 64px 24px 24px !important; } .ab-note::before { left: 20px; top: 4px; } }
+/* The four blocks: one card each, a band-colour accent so the site's colour scale shows up here too. */
+.ab-grid { max-width: 1016px; margin: 0 auto 40px !important; padding: 0 !important; background: none !important; box-shadow: none !important; gap: 16px !important; }
+.ab-grid section { position: relative; padding: 24px 24px 22px; border-radius: 22px; background: var(--surface, #fffbf6); overflow: hidden;
+  box-shadow: 0 1px 2px rgba(40,30,20,.05), 0 12px 32px -14px rgba(60,40,20,.22); }
+.ab-grid section::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--acc); }
+.ab-grid section:nth-child(1) { --acc: var(--b1); } .ab-grid section:nth-child(2) { --acc: var(--b3); }
+.ab-grid section:nth-child(3) { --acc: var(--b4); } .ab-grid section:nth-child(4) { --acc: #1f6f68; }
+/* Sources/About backdrop, three layers: warm colour glows (sunset peach, eucalyptus teal, wattle gold),
+   the connected-points field, and a faint Victoria mosaic anchored bottom-right. */
+#srcpage, #aboutpage { background:
+  radial-gradient(42vw 42vw at 8% 18%, rgba(31,111,104,.16), transparent 70%),
+  radial-gradient(46vw 40vw at 96% 8%, rgba(243,170,120,.42), transparent 70%),
+  radial-gradient(40vw 36vw at 88% 92%, rgba(233,196,106,.26), transparent 70%),
+  radial-gradient(36vw 36vw at 4% 96%, rgba(232,131,74,.18), transparent 70%),
+  #f5ede3 !important; }
+#srcpage::before, #aboutpage::before { opacity: .26 !important;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,.15) 0%, #000 75%) !important; mask-image: radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,.15) 0%, #000 75%) !important; }
+#srcpage::after, #aboutpage::after { content: ""; display: block !important; position: fixed; right: -8vw; bottom: -10vh; width: min(70vw, 980px); aspect-ratio: 1.6; z-index: -1; pointer-events: none;
+  background: url(/vic-poly.svg) center / contain no-repeat !important; opacity: .14 !important; inset: auto -8vw -10vh auto !important; top: auto !important; left: auto !important; }
+:root[data-theme=dark] #srcpage, :root[data-theme=dark] #aboutpage { background:
+  radial-gradient(42vw 42vw at 8% 18%, rgba(31,111,104,.3), transparent 70%), radial-gradient(46vw 40vw at 96% 8%, rgba(232,137,74,.18), transparent 70%), var(--bg) !important; }
+.vp-photo.none .cover { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vp-photo.none { position: relative; overflow: hidden; }
+.vp-photo.none .vp-name { position: absolute; z-index: 1; }

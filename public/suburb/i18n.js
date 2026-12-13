@@ -22,6 +22,13 @@ export const S = {
     sumBoth: 'Its centre is in a bushfire prone area and under a flood control.',
     sumSource: 'Source: {src}.',
 
+    fCrime: 'Crime', fCrimeHigh: 'Higher than {p}% of suburbs', fCrimeTypical: 'About average', fCrimeLow: 'Lower than {p}% of suburbs', fCrimeNone: 'No suburb data', fCrimeSub: '{r} per 1,000 residents a year',
+    fRent: 'Rent', fRentV: '${n} a week', fRentSub: '{s}{p}% on a year ago',
+    fCrash: 'Serious crashes', fCrashSub: 'within 500 m, last 5 years', fNone: 'None',
+    fFire: 'Bushfire', fFireIn: 'Bushfire prone area', fFireOut: 'Not in a prone area',
+    fFlood: 'Flood', fFloodIn: 'Flood control applies', fFloodOut: 'No flood control',
+    fOther: 'Other planning', fOtherIn: '{n} controls apply', fOtherIn1: '1 control applies', fOtherOut: 'None apply',
+    fTrend: 'Crime, last 10 years', gSafe: 'Safety', gLand: 'Land and planning', gLive: 'Living', gFlag: '{n} to check', gLo: 'Least crime', gHi: 'Most crime', gAt: 'More crime than {p}% of Victorian suburbs', mH: 'On the full page', mCrash: 'Map of every serious crash', mTrend: 'Crime by type, 10 years', mSchool: 'School zones', mHealth: 'Nearest emergency department', mPeople: 'Who lives here', mNear: 'How the neighbours compare', mSay: 'What residents say',
     pillCrimeHigh: 'Crime <b>higher than {p}%</b>',
     pillCrimeTypical: 'Crime <b>about average</b>',
     pillCrimeLow: 'Crime <b>lower than {p}%</b>',
@@ -38,6 +45,7 @@ export const S = {
     pillOtherIn1: '<b>1</b> other planning flag',
     pillOtherOut: 'Other controls <b>clear</b>',
 
+    tocTitle: 'On this page', tocPhotos: 'Photos', tocTop: 'Back to top',
     checksEyebrow: 'The checks',
     checksTitle: 'Is {name} safe to live in?',
     checksNote: 'Checked at the suburb centre against official Victorian data. Address search is coming.',
@@ -143,7 +151,10 @@ export const S = {
 
     nbEyebrow: 'Compare',
     nbTitle: '{name} and the suburbs around it',
-    nbNote: 'Offences per 1,000 residents',
+    nbNote: 'Offences per 1,000 residents, rent, serious crashes and bushfire, side by side',
+    nbCols: ['Suburb', 'Crime per 1,000', 'Rent a week', 'Serious crashes', 'Bushfire'], nbKm: '{n} km away', nbHere: 'This suburb',
+    nbSumRank: '{name} ranks {k} of {n} for crime among these suburbs (1 = most).', nbSumRentLo: 'Its rent is ${d} a week below their middle.', nbSumRentHi: 'Its rent is ${d} a week above their middle.', nbSumRentEq: 'Its rent is about the same as theirs.',
+    nbFireIn: 'Prone', nbFireOut: 'No',
 
     galEyebrow: 'Around {name}',
     galTitle: 'Photos',
@@ -175,6 +186,13 @@ export const S = {
     sumBoth: '区中心位于山火易发区，并且有洪水管控。',
     sumSource: '来源：{src}。',
 
+    fCrime: '犯罪', fCrimeHigh: '高于 {p}% 的区', fCrimeTypical: '接近平均', fCrimeLow: '低于 {p}% 的区', fCrimeNone: '没有区级数据', fCrimeSub: '每年每千人 {r} 起',
+    fRent: '租金', fRentV: '每周 ${n}', fRentSub: '比一年前 {s}{p}%',
+    fCrash: '严重车祸', fCrashSub: '500 米内，近 5 年', fNone: '无',
+    fFire: '山火', fFireIn: '山火易发区', fFireOut: '不在易发区',
+    fFlood: '洪水', fFloodIn: '有洪水管控', fFloodOut: '没有洪水管控',
+    fOther: '其他规划', fOtherIn: '有 {n} 项管控', fOtherIn1: '有 1 项管控', fOtherOut: '没有',
+    fTrend: '近十年犯罪', gSafe: '安全', gLand: '土地和规划', gLive: '生活', gFlag: '{n} 项要留意', gLo: '犯罪最少', gHi: '犯罪最多', gAt: '犯罪比维州 {p}% 的区多', mH: '完整页面里还有', mCrash: '每一起严重车祸的地图', mTrend: '十年犯罪类型变化', mSchool: '学区', mHealth: '最近的急诊', mPeople: '住在这里的都是什么人', mNear: '和隔壁几个区比一比', mSay: '居民怎么说',
     pillCrimeHigh: '犯罪<b>高于 {p}%</b>',
     pillCrimeTypical: '犯罪<b>接近平均</b>',
     pillCrimeLow: '犯罪<b>低于 {p}%</b>',
@@ -191,6 +209,7 @@ export const S = {
     pillOtherIn1: '<b>1</b> 项其他规划管控',
     pillOtherOut: '其他管控<b>无</b>',
 
+    tocTitle: '本页内容', tocPhotos: '照片', tocTop: '回到顶部',
     checksEyebrow: '五项检查',
     checksTitle: '{name} 住着安全吗？',
     checksNote: '按维州官方数据，在区中心检查。按地址查询即将推出。',
@@ -296,7 +315,10 @@ export const S = {
 
     nbEyebrow: '对比',
     nbTitle: '{name} 和周边的区',
-    nbNote: '每千名居民的犯罪数',
+    nbNote: '每千人犯罪数、租金、严重车祸和山火，放在一起比',
+    nbCols: ['区', '每千人犯罪', '每周租金', '严重车祸', '山火'], nbKm: '相距 {n} 公里', nbHere: '本区',
+    nbSumRank: '在这几个区里，{name} 的犯罪率排第 {k}（共 {n} 个，1 = 最高）。', nbSumRentLo: '租金比周边的中位数每周便宜 ${d}。', nbSumRentHi: '租金比周边的中位数每周贵 ${d}。', nbSumRentEq: '租金和周边差不多。',
+    nbFireIn: '易发区', nbFireOut: '无',
 
     galEyebrow: '{name} 周边',
     galTitle: '照片',
