@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <style>@view-transition{navigation:auto}</style>
   <script src="/vt.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,6 +51,7 @@
       <div class="hero" id="hero"></div>
       <div class="detail-win" id="detail" role="region" aria-label="Details" tabindex="-1" hidden></div>
       <div class="panel-body" id="body">
+        <div class="seg mode-seg" id="modeseg" role="tablist"><button data-mode="safety" data-t="modeSafe"></button><button data-mode="travel" data-t="tvGo"></button></div>
         <section id="tab-news">
           <div class="fbar">
             <div class="chips" id="cats"></div>

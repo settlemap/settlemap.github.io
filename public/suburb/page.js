@@ -1,12 +1,17 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
 import { cover } from './cover.js';
+import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
+import { T as MAIN } from '../i18n.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
 const rec = JSON.parse(document.getElementById('rec').textContent);
 const T = (k, v) => t(lang, k, v);
+// ABS language names, shown in Chinese on zh pages (names not listed stay as published).
+const LANG_ZH = { Italian: '意大利语', Mandarin: '普通话', Greek: '希腊语', Punjabi: '旁遮普语', German: '德语', Cantonese: '粤语', Vietnamese: '越南语', Arabic: '阿拉伯语', Spanish: '西班牙语', Hindi: '印地语', French: '法语', Tagalog: '他加禄语', Filipino: '菲律宾语', Russian: '俄语', Sinhalese: '僧伽罗语', Macedonian: '马其顿语', Croatian: '克罗地亚语', Thai: '泰语', Turkish: '土耳其语', Afrikaans: '南非荷兰语', Japanese: '日语', Malayalam: '马拉雅拉姆语', Serbian: '塞尔维亚语', Polish: '波兰语', Khmer: '高棉语', Urdu: '乌尔都语', Nepali: '尼泊尔语', Indonesian: '印尼语', Tamil: '泰米尔语', Samoan: '萨摩亚语', Korean: '韩语', Portuguese: '葡萄牙语', 'Australian Indigenous languages': '澳洲原住民语言', Bengali: '孟加拉语', Persian: '波斯语', Gujarati: '古吉拉特语' };
+const langName = (n) => (lang === 'zh-Hans' && LANG_ZH[n]) || n;
 const $ = (s) => document.querySelector(s);
 const base = lang === 'zh-Hans' ? '/zh' : '';
 const pageUrl = (id) => `${base}/vic/${id}/`;
@@ -48,28 +53,59 @@ function minibars(c) {
     + `</div><div class="axis"><span>${c.trendYears[0]}</span><span>${esc(T('yearsAxis'))}</span><span>${c.trendYears.at(-1)}</span>`;
 }
 
+// Recorded offences over the years: all offences, or one type at a time.
+function crimeTrends(c) {
+  const all = c.trend.map((v, i) => ({ y: c.trendYears[i], v }));
+  const kinds = [['all', T('crAll'), all], ...(c.byType || []).filter((x) => x.history?.length > 1).map((x) => [x.key, T(`types.${x.key}`), x.history.map((h) => ({ y: h.year, v: h.count }))])];
+  if (kinds.length === 1) return trend('crime-tr', all, (v) => num(v), '');
+  return `<div class="tr-kinds"><div class="seg" role="group">${kinds.map(([k, l], i) => `<button type="button" data-trk="${k}" aria-pressed="${!i}">${esc(l)}</button>`).join('')}</div>`
+    + kinds.map(([k, , h], i) => `<div data-trv="${k}"${i ? ' hidden' : ''}>${trend(`crime-tr-${k}`, h, (v) => num(v), '')}</div>`).join('') + '</div>';
+}
 function history(c) {
   if (!c?.trend?.length) return '';
   const max = Math.max(...c.trend), first = c.trend[0], last = c.trend.at(-1);
   const d = Math.round((last / first - 1) * 100);
   const chg = Math.abs(d) < 3 ? T('same') : T(d > 0 ? 'more' : 'less', { p: Math.abs(d) });
-  const bars = c.trend.map((v, i) => `<div class="${i === c.trend.length - 1 ? 'last' : ''}"><span class="v">${num(v)}</span><i style="height:${((v / max) * 80).toFixed(1)}%"></i><span class="y">'${String(c.trendYears[i]).slice(2)}</span></div>`).join('');
+  const _bars = c.trend.map((v, i) => `<div class="${i === c.trend.length - 1 ? 'last' : ''}"><span class="v">${num(v)}</span><i style="height:${((v / max) * 80).toFixed(1)}%"></i><span class="y">'${String(c.trendYears[i]).slice(2)}</span></div>`).join('');
   const tmax = Math.max(...(c.byType || []).map((x) => x.rate), 1);
   const types = [...(c.byType || [])].sort((a, b) => b.rate - a.rate)
     .map((x) => `<div class="type"><span>${esc(T(`types.${x.key}`))}</span><b>${num(x.rate, 1)}</b><div class="bar"><i style="width:${(x.rate / tmax) * 100}%;background:${BAND[x.band] || NEUTRAL}"></i></div></div>`).join('');
   return sec('suburb', 'hist', T('histEyebrow'), T('histTitle'), T('histSub', { n: num(last), period: period(c.periodEnd, lang), chg, first: c.trendYears[0] }),
-    `<div class="hist"><div class="chart"><div class="bars">${bars}</div><p class="src">${esc(T('histNote'))}</p></div>`
+    `<div class="hist"><div class="chart">${crimeTrends(c)}<p class="src">${esc(T('histNote'))}</p></div>`
     + `<div class="chart"><h3>${esc(T('typesTitle'))}</h3><div class="types">${types}</div><p class="src">${esc(T('typesNote'))}</p></div></div>`);
 }
 
 // Ratings are one tap per question (yes / sort of / no), every question optional. The store opens later, so the chips are shown but disabled.
+// Six yes/no questions for residents. Results only once 10 people have answered, per question too; until then every
+// question shows an empty track. The answer form is not live yet, so the button says so instead of faking a form.
+const RQ_KEYS = ['nightWalk', 'quiet', 'noHooning', 'noFlooding', 'transit', 'parking'];
+function questions() {
+  const r = rec.residents, n = r?.n || 0, min = r?.min || 10, enough = n >= min;
+  const item = (k) => r?.items?.find((x) => x.key === k);
+  // Before results open: a checklist of the six questions (dot + line, like the rest of the page) and one progress
+  // bar towards the 10 answers needed. No empty bars pretending to be results.
+  const rows = RQ_KEYS.map((k, i) => { const it = item(k), ok = enough && it && it.n >= min, pct = ok ? Math.round((it.yes / it.n) * 100) : null;
+    return `<li class="rq-row${ok ? ' ok' : ''}"><span class="q">${esc(T('rqQs')[i])}</span>`
+      + (ok ? `<span class="rq-track" role="img" aria-label="${esc(T('rqAria', { pct, n: it.n }))}"><i style="width:${pct}%"></i></span><span class="rq-v">${esc(T('rqPct', { pct }))}</span>`
+        : (enough ? `<span class="rq-v wait">${esc(T('rqLow'))}</span>` : '')) + '</li>'; }).join('');
+  const prog = enough ? `<p class="src">${esc(T('rqN', { n }))}</p>`
+    : `<div class="rq-prog"><div class="rq-prog-n"><b>${n}</b> / ${min}</div><div><p>${esc(T('rqProg', { name: rec.name, k: min - n }))}</p><span class="rq-bar"><i style="width:${(n / min) * 100}%"></i></span></div></div>`;
+  return `<div class="card rq"><h3>${esc(T('rqTitle'))}</h3>${prog}<ol class="rq-list">${rows}</ol>`
+    + `<div class="rq-acts"><button type="button" class="btn" data-rq>${esc(T('rqBtn'))}</button><details><summary>${esc(T('rqHow'))}</summary><p>${esc(T('rqHowText'))}</p></details></div>`
+    + `<p class="rq-soon" hidden role="status">${esc(T('rqSoon'))}</p></div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rq]'); if (!b) return; const s = b.closest('.rq').querySelector('.rq-soon'); s.hidden = false; });
+// Cold start: what public discussions often say about the suburb, summarised by hand in our own words. Never quotes.
+function said() {
+  const d = rec.said; if (!d || !(d.good?.length || d.bad?.length)) return '';
+  const list = (h, xs, cls) => xs?.length ? `<div class="said-col ${cls}"><h4>${esc(h)}</h4><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return `<div class="card said"><h3>${esc(T('saidTitle'))}</h3><div class="said-cols">${list(T('saidGood'), d.good, 'good')}${list(T('saidBad'), d.bad, 'bad')}</div>`
+    + `<p class="src">${esc(T('saidBasis', { date: d.asOf || '' }))}</p></div>`;
+}
 function residents() {
-  const chips = ['pollYes', 'pollMid', 'pollNo'].map((k) => `<button type="button" disabled>${esc(T(k))}</button>`).join('');
-  const rows = T('polls').map((q) => `<div class="poll-row"><span class="q">${esc(q)}</span><span class="chips">${chips}</span></div>`).join('');
   return sec('streets', 'res', T('resEyebrow'), T('resTitle'), T('resNote'),
-    `<div class="res"><div class="card"><h3>${esc(T('resEmpty', { name: rec.name }))}</h3><div class="poll">${rows}</div>`
-    + `<p class="src">${esc(T('pollHint'))}</p></div>`
-    + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p><div class="photos" aria-hidden="true"><div></div><div></div><div></div></div>`
+    said() + `<div class="res">${questions()}`
+    + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p>`
     + composer() + `<p class="rules">${esc(T('rules'))}</p></div></div>`
     + shareCard());
 }
@@ -117,67 +153,319 @@ document.addEventListener('click', (e) => {
 const kv = (k, v) => (v == null || v === '' ? '' : `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`);
 const pct = (x) => (x == null ? null : `${Math.round(x * 100)}%`);
 
+// Living here, spelled out: every figure on its own row with a bar or meter, not folded into a sentence.
+const meter = (label, val, frac, note = '') => `<div class="mt"><div class="mt-top"><span>${esc(label)}</span><b>${val}</b></div>`
+  + (frac != null ? `<span class="mt-bar"><i style="width:${Math.max(2, Math.min(100, frac * 100))}%"></i></span>` : '') + (note ? `<small>${esc(note)}</small>` : '') + '</div>';
+// Rent over the years, as bars, once the record carries a history ([{ period, median }], oldest first).
+// Past years as a line plus the drag-along timeline under it: drag to a year and its number shows above the line.
+// pts = [{y, v}] (one per year, oldest first). '' on the timeline means "now" (the latest year).
+function trend(id, pts, fmt, label) {
+  if (!pts || pts.length < 2) return '';
+  // Quarterly or long series: the dots get small and only every fifth year is labelled.
+  const W = 600, H = 120, mx = Math.max(...pts.map((p) => p.v)), mn = Math.min(0, ...pts.map((p) => p.v));
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * W, H - ((p.v - mn) / (mx - mn || 1)) * (H - 16) - 6]);
+  const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const last = pts[pts.length - 1];
+  return `<div class="tr" id="${id}" data-pts="${esc(JSON.stringify(pts.map((p, i) => [p.y, fmt(p.v), xy[i][0] / W * 100, xy[i][1] / H * 100])))}">`
+    + (label ? `<p class="lv-h">${esc(label)}</p>` : '') + `<div class="tr-read"><b>${esc(fmt(last.v))}</b> <span>${esc(String(last.y))}</span></div>`
+    + `<div class="tr-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${W},${H}L${xy[0][0]},${H}Z" class="tr-area"/><path d="${line}" class="tr-line" vector-effect="non-scaling-stroke"/></svg><i class="tr-pin" style="display:block;left:100%;top:${(xy[xy.length - 1][1] / H * 100).toFixed(1)}%"></i></div>`
+    + timeline(`${id}-tl`, pts.map((p) => p.y)) + '</div>';
+}
+document.addEventListener('tl', (e) => {
+  const py = e.target.closest?.('.ppl-y');
+  if (py) { py.querySelectorAll('[data-py]').forEach((d) => { d.hidden = d.dataset.py !== String(e.detail); }); return; }
+  const tr = e.target.closest?.('.tr'); if (!tr) return;
+  const pts = JSON.parse(tr.dataset.pts), q = e.detail ? pts.find((p) => String(p[0]) === String(e.detail)) : null;
+  const shown = q || pts[pts.length - 1];
+  tr.querySelector('.tr-read').innerHTML = `<b>${esc(shown[1])}</b> <span>${esc(String(shown[0]))}</span>`;
+  const pin = tr.querySelector('.tr-pin'); pin.style.display = 'block'; pin.style.left = `${shown[2]}%`; pin.style.top = `${shown[3]}%`;
+});
+// Rent history comes quarterly; keep the last quarter of each year so the timeline has one stop per year.
+function yearly(hist, key = 'median') {
+  const by = new Map(); for (const h of hist || []) if (h[key] != null) by.set(String(h.period || h.year).slice(0, 4), h[key]);
+  return [...by].map(([y, v]) => ({ y, v }));
+}
+function rentHistory(r) {
+  const fmt = (v) => `$${num(v)}`, hb = r.historyByType || {};
+  const kinds = [['all', T('lvAll'), r.history], ['1br', T('r1'), hb['1br']], ['2br', T('r2'), hb['2br']], ['3house', T('r3'), hb['3house']]]
+    .filter(([, , h]) => yearly(h).length > 1);
+  if (!kinds.length) return '';
+  if (kinds.length === 1) return trend('rent-tr', yearly(kinds[0][2]), fmt, T('lvHist'));
+  return `<div class="tr-kinds"><p class="lv-h">${esc(T('lvHist'))}</p><div class="seg" role="group">${kinds.map(([k, l], i) => `<button type="button" data-trk="${k}" aria-pressed="${!i}">${esc(l)}</button>`).join('')}</div>`
+    + kinds.map(([k, , h], i) => `<div data-trv="${k}"${i ? ' hidden' : ''}>${trend(`rent-tr-${k}`, yearly(h), fmt, '')}</div>`).join('') + '</div>';
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-trk]'); if (!b) return; const box = b.closest('.tr-kinds');
+  box.querySelectorAll('[data-trk]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  box.querySelectorAll('[data-trv]').forEach((x) => { x.hidden = x.dataset.trv !== b.dataset.trk; }); });
+// Sale prices (Valuer-General Victoria), house and unit, each with its own trend. Renders only when the data exists.
+function salesCard() {
+  const sv = rec.sales; if (!sv || !(sv.house?.median || sv.unit?.median)) return '';
+  const one = (k, l) => (sv[k]?.median ? `<div><p class="lv-h">${esc(l)}</p><div class="stat">$${num(sv[k].median)}</div>${trend(`sale-tr-${k}`, yearly(sv[k].history), (v) => `$${num(v)}`, '')}</div>` : '');
+  return `<div class="card lv"><h3>${esc(T('salesTitle'))}</h3><div class="lv-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
+    + `<p class="src">${esc(T('salesNote', { date: sv.asOf || '' }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
+}
+// What a Victorian rental provider must tell you before you sign: the same summary the map shows, from the main strings.
+function vicRenterRules() {
+  const v = MAIN[lang]?.vr || MAIN.en?.vr; if (!v?.items) return '';
+  return `<details class="lv-rules"><summary>${esc(v.title)}</summary><p class="lv-sub">${esc(v.sub)}</p><ul>${v.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="src">${esc(v.note)}</p></details>`;
+}
+// "Who lives here" tags: each one is a plain rule against the typical Victorian suburb (_baseline.json, Census 2021),
+// and the rule is shown with it. Only clear differences become tags.
+// Known restaurants near the suburb: venues featured by Visit Melbourne or on the Victorian Heritage Register
+// (travel.json spots), within 3 km of the centre. Each says why it is listed. Never ratings or prices.
+async function famousFood() {
+  const host = document.querySelector('#know .know'); if (!host) return; if (!host || !rec.centre) return;
+  const d = await fetch('/travel.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!d) return;
+  const R = 6371, rad = (x) => (x * Math.PI) / 180, dist = (a, b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2));
+  const list = [...(d.spots || []), ...(d.places || []).flatMap((pl) => pl.see || [])].filter((x) => x.kind === 'restaurant' && x.at).map((x) => ({ ...x, km: dist(rec.centre, x.at) })).filter((x) => x.km <= 3).sort((a, b) => a.km - b.km).slice(0, 12);
+  if (!list.length) return;
+  const nm = (o) => (lang === 'zh-Hans' ? o?.zh || o?.en : o?.en) || '';
+  const maps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nm(x.name)} VIC`)}`;
+  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy"><small class="ff-cr"><a href="${esc(x.photo.page || x.photo.src)}" target="_blank" rel="noopener">${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}</a></small>` : ''}<div class="ff-b"><h4>${esc(nm(x.name))}</h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l">${(x.url || x.src) ? `<a href="${esc(x.url || x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}<a href="${maps(x)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></p></div></li>`;
+  host.insertAdjacentHTML('afterend', `<div class="card ff"><h3>${esc(T('famousTitle'))}</h3><ul class="ff-grid">${list.map(card).join('')}</ul>${list.length > 6 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 6 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`);
+  document.querySelector('[data-more-x]')?.addEventListener('click', (e) => { e.target.closest('.ff').querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
+}
+async function pplTags() {
+  const box = document.querySelector('[data-ppl-tags]'), p = rec.people; if (!box || !p) return;
+  const b = await fetch('/suburbs/vic/_baseline.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!b) return;
+  const tags = [];
+  if (p.medianAge != null && p.medianAge <= b.medianAge - 5) tags.push([T('tgYoung'), T('tgAgeRule', { a: p.medianAge, b: b.medianAge })]);
+  if (p.medianAge != null && p.medianAge >= b.medianAge + 7) tags.push([T('tgOlder'), T('tgAgeRule', { a: p.medianAge, b: b.medianAge })]);
+  if (p.hhSize != null && p.hhSize >= b.hhSize + 0.3) tags.push([T('tgFamilies'), T('tgHhRule', { a: p.hhSize, b: b.hhSize })]);
+  if (p.hhSize != null && p.hhSize <= b.hhSize - 0.5) tags.push([T('tgSmallHh'), T('tgHhRule', { a: p.hhSize, b: b.hhSize })]);
+  if (p.rentedShare != null && p.rentedShare >= 0.5) tags.push([T('tgRenters'), T('tgRentRule', { a: pct(p.rentedShare), b: pct(b.rentedShare) })]);
+  if (p.apartments != null && p.apartments >= 0.3) tags.push([T('tgFlats'), T('tgFlatRule', { a: pct(p.apartments) })]);
+  if (p.weeklyIncome && p.weeklyIncome >= b.weeklyIncome * 1.3) tags.push([T('tgHighInc'), T('tgIncRule', { a: num(p.weeklyIncome), b: num(b.weeklyIncome) })]);
+  if (p.weeklyIncome && p.weeklyIncome <= b.weeklyIncome * 0.75) tags.push([T('tgLowInc'), T('tgIncRule', { a: num(p.weeklyIncome), b: num(b.weeklyIncome) })]);
+  const L = p.languages || [], share = (n) => L.filter((x) => n.includes(x.name)).reduce((a, x) => a + x.share, 0);
+  const zh = share(['Mandarin', 'Cantonese', 'Chinese, nfd', 'Hokkien', 'Hakka']);
+  if (zh >= 0.15) tags.push([T('tgChinese'), T('tgLangRule', { a: pct(zh) })]);
+  for (const x of L) if (!['Mandarin', 'Cantonese', 'Chinese, nfd'].includes(x.name) && x.share >= 0.1) tags.push([T('tgLang', { l: langName(x.name) }), T('tgLangRule', { a: pct(x.share) })]);
+  if (!tags.length) return;
+  box.innerHTML = tags.map(([l, r]) => `<span class="ppl-tag" title="${esc(r)}">${esc(l)}<small>${esc(r)}</small></span>`).join('') + `<p class="src">${esc(T('tgNote'))}</p>`;
+}
 function living() {
   const r = rec.renting, s = rec.schools, h = rec.health?.nearestEd, p = rec.people;
-  let rent = `<div class="card"><h3>${esc(T('rentTitle'))}</h3>`;
+  let rent = `<div class="card lv"><h3>${esc(T('rentTitle'))}</h3>`;
   if (r?.median) {
-    const ch = Math.round((r.change || 0) * 100);
+    const ch = Math.round((r.change || 0) * 100), types = [['r1', '1br'], ['r2', '2br'], ['r3', '3house']].filter(([, k]) => r.byType?.[k]);
+    const mx = Math.max(...types.map(([, k]) => r.byType[k]), r.median);
     rent += `<div class="stat">$${num(r.median)}<small> ${esc(T('aWeek'))}</small></div>`
-      + `<p><span class="${ch > 0 ? 'up' : ''}">${esc(ch ? T(ch > 0 ? 'rentUp' : 'rentDown', { p: Math.abs(ch) }) : T('rentFlat'))}</span> ${esc(T('onYear'))}</p>`
-      + kv(T('r1'), r.byType?.['1br'] && `$${num(r.byType['1br'])}`) + kv(T('r2'), r.byType?.['2br'] && `$${num(r.byType['2br'])}`) + kv(T('r3'), r.byType?.['3house'] && `$${num(r.byType['3house'])}`)
-      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`;
+      + `<p class="lv-sub">${esc(T('lvMonth', { n: num(Math.round((r.median * 52) / 12 / 10) * 10) }))} · <span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${esc(ch ? T(ch > 0 ? 'rentUp' : 'rentDown', { p: Math.abs(ch) }) : T('rentFlat'))}</span> ${esc(T('onYear'))}</p>`
+      + rentHistory(r)
+      + `<p class="lv-h">${esc(T('lvByType'))}</p>` + types.map(([l, k]) => meter(T(l), `$${num(r.byType[k])}`, r.byType[k] / mx)).join('')
+      + meter(T('lvLeases'), num(r.n), null)
+      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`
+      + vicRenterRules();
   } else rent += `<p>${esc(T('rentNone'))}</p>`;
   rent += '</div>';
-  const sch = `<div class="card"><h3>${esc(T('schoolTitle'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
-    + (h ? kv(T('nearestEd'), `${h.name} · ${num(h.km, 1)} km`) + kv(T('edStay'), hm(h.medianStayMin, lang)) : '')
-    + `<p class="src">${esc(T('schoolNote'))}</p></div>`;
+  // Schools: the zoned pair first, then every school within 3 km by sector, then enrolments over the years.
+  const SECT = { gov: 'schGov', cath: 'schCath', ind: 'schInd' };
+  const near = s?.near || [];
+  const enr = (x) => (x?.history?.length > 1 ? trend(`enr-${x.id || x.name}`.replace(/\W/g, ''), x.history.map((h) => ({ y: h.year, v: h.n })), (v) => T('schStudents', { n: num(v) }), T('schEnrol', { name: x.name })) : '');
+  const sch = `<div class="card lv"><h3>${esc(T('schOnly'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
+    + `<p><a class="lv-link" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>`
+    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x, i) => `<li${i >= 6 ? ' class="more-x"' : ''}><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>${near.length > 6 ? `<button type="button" class="link-btn" data-more-s>${esc(T('schMore', { n: near.length - 6 }))}</button>` : ''}` : '')
+    + enr(s?.primary) + enr(s?.secondary)
+    + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
+  const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];
+  const edHist = h?.history?.length > 1 ? trend('ed-tr', h.history.map((x) => ({ y: x.year, v: x.medianStayMin })), (v) => hm(v, lang), T('edHist')) : '';
+  const hlth = h ? `<div class="card lv"><h3>${esc(T('nearestEd'))}</h3><div class="lv-ed"><b>${esc(h.name)}</b><small>${esc(T('lvEdKm', { n: num(h.km, 1) }))}</small></div>`
+      + meter(T('lvStay'), esc(hm(h.medianStayMin, lang)), null)
+      + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '')
+      + edHist
+      + (eds.length > 1 ? `<p class="lv-h">${esc(T('edOthers'))}</p><ul class="wx-list">${eds.slice(1).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}${x.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(x.medianStayMin, lang))}` : ''}</small></li>`).join('')}</ul>` : '')
+      + (rec.health?.childrensEd ? ((c) => `<p class="lv-h">${esc(T('edKids'))}</p><ul class="wx-list"><li><b>${esc(c.name)}</b><small>${esc(T('lvEdKm', { n: num(c.km, 1) }))}${c.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(c.medianStayMin, lang))}` : ''}</small></li></ul>`)(rec.health.childrensEd) : '')
+      + (ucc.length ? `<p class="lv-h">${esc(T('uccTitle'))}</p><p class="lv-sub">${esc(T('uccWhat'))}</p><ul class="wx-list">${ucc.map((x) => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>` : esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}</small></li>`).join('')}</ul>` : '')
+      + `<p class="src">${esc(T('edNote'))}</p></div>` : '';
   let ppl = '';
   if (p) {
-    const L = (p.languages || []).slice(0, 2), cols = ['#1f6f68', '#7fb8ad'];
-    const other = Math.max(0, 1 - L.reduce((a, x) => a + x.share, 0) - (p.englishOnly || 0));
-    const words = [...L.map((x) => `${x.name} ${pct(x.share)}`), `${T('englishOnly')} ${pct(p.englishOnly)}`, `${T('otherLang')} ${pct(other)}`].join(' · ');
-    ppl = `<div class="card"><h3>${esc(T('peopleTitle'))}</h3>${kv(T('medianAge'), p.medianAge)}${kv(T('renting'), p.rentedShare != null && T('ofHomes', { p: Math.round(p.rentedShare * 100) }))}${kv(T('apartments'), p.apartments != null && T('ofHomes', { p: Math.round(p.apartments * 100) }))}${kv(T('income'), p.weeklyIncome && T('perWeek', { n: num(p.weeklyIncome) }))}`
-      + `<p class="lang-h">${esc(T('langHome'))}</p><div class="lang" aria-hidden="true">${L.map((x, i) => `<i style="width:${x.share * 100}%;background:${cols[i]}"></i>`).join('')}<i style="width:${(p.englishOnly || 0) * 100}%;background:#0f1720"></i><i style="flex:1;background:#d5dbe2"></i></div>`
-      + `<p class="src">${esc(words)}. ${esc(T('peopleNote'))}</p></div>`;
+    // Census years: 2021 is the record itself; earlier censuses come from people.history with shares in percent.
+    const frac = (v) => (v == null ? v : v / 100);
+    const old = (p.history || []).filter((h) => h.year < 2021).map((h) => ({ ...h, englishOnly: frac(h.englishOnly), rentedShare: frac(h.rentedShare), apartments: frac(h.apartments),
+      languages: (h.languages || []).map((x) => ({ ...x, share: frac(x.share) })), seifa: null }));
+    const years = [...old.sort((x, y) => x.year - y.year), { ...p, year: 2021 }];
+    const prev = years.length > 1 ? years[years.length - 2] : null;
+    const was = (k, f = (v) => v) => (prev && prev[k] != null ? T('pplWas', { y: prev.year, v: f(prev[k]) }) : '');
+    const body = (q, latest) => {
+      const L = (q.languages || []).slice(0, 3), other = Math.max(0, 1 - L.reduce((a2, x) => a2 + x.share, 0) - (q.englishOnly || 0));
+      const langs = [[T('englishOnly'), q.englishOnly], ...L.map((x) => [langName(x.name), x.share]), [T('otherLang'), other]].filter(([, v]) => v != null);
+      const w = (k, f) => (latest ? was(k, f) : '');
+      const stat = (v, label, k, f = (x) => x) => (v == null || v === '' ? '' : `<div class="pp-st"><b>${v}</b><span>${esc(label)}</span>${w(k, f) ? `<small>${esc(w(k, f))}</small>` : ''}</div>`);
+      const LC = ['#1f6f68', '#4f9d93', '#8cc3bb', '#c9a86a', '#d9d3c7'];
+      return `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
+        + (latest ? '<div class="ppl-tags" data-ppl-tags></div>' : '')
+        + '<div class="pp-cols"><div>'
+        + `<p class="lv-h">${esc(T('ppHome'))}</p>`
+        + (q.hhSize != null ? meter(T('lvHh'), String(q.hhSize), null, w('hhSize')) : '')
+        + (q.apartments != null ? meter(T('apartments'), pct(q.apartments), q.apartments, w('apartments', pct)) : '')
+        + (q.weeklyIncome ? meter(T('ppYearInc'), `$${num(q.weeklyIncome * 52)}`, null) : '')
+        + (q.seifa ? meter(T('lvSeifa'), esc(T('lvSeifaV', { n: q.seifa })), q.seifa / 10, T('lvSeifaNote')) : '')
+        + '</div><div>'
+        + `<p class="lv-h">${esc(T('lvLangs'))}</p>`
+        + `<div class="pp-bar">${langs.map(([, v], i) => `<i style="flex:${v};background:${LC[Math.min(i, 4)]}"></i>`).join('')}</div>`
+        + `<ul class="pp-leg">${langs.map(([n, v], i) => `<li><i style="background:${LC[Math.min(i, 4)]}"></i><span>${esc(n)}</span><b>${pct(v)}</b></li>`).join('')}</ul>`
+        + '</div></div>'
+        + `<p class="src">${esc(q.year === 2021 ? T('peopleNote') : T('pplOldNote', { y: q.year }))}</p>`;
+    };
+    ppl = `<div class="card pp ppl-y">`
+      + (years.length > 1 ? `<div class="pp-yr"><span>${esc(T('ppYears'))}</span>${timeline('ppl-tl', years.map((q) => q.year))}</div>` : '')
+      + years.map((q, i) => `<div data-py="${q.year}"${i < years.length - 1 ? ' hidden' : ''}>${body(q, i === years.length - 1)}</div>`).join('') + '</div>';
   }
-  return sec('services', 'live', T('liveEyebrow'), T('liveTitle'), '', `<div class="grid3">${rent}${sch}${ppl}</div>`);
+  // One section per topic, each with the room to say it properly.
+  return sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`)
+    + sec('services', 'svc', T('svcEyebrow'), T('svcTitle'), '', `<div class="lv-two lv-svc">${sch}${hlth}</div>`)
+    + (ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '');
 }
 
-// Compare: this suburb and its neighbours as one table (crime bar + level, rent, crashes, bushfire), with a
-// one-line takeaway on top. Neighbour records load after the page; their cells fill in as they arrive.
+// Compare: this suburb and its neighbours, sorted by crime, in three views (Safety / Living / People) so each
+// table stays readable. A one-line takeaway sits on top. Neighbour records load after the page.
+let nbAll = [], nbRecs = [], nbView = 'safe';
 function neighbours(c) {
   const list = (rec.neighbours || []).filter((n) => n.rate != null);
   if (!list.length || !c) return '';
-  const all = [{ id: rec.id, name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
-  const max = all[0].rate || 1, k = all.findIndex((n) => n.me) + 1;
-  const cols = T('nbCols');
-  const row = (n) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="nb-r${n.me ? ' me' : ''}" data-nb="${esc(n.id || '')}">`
-    + `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`
-    + `<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`
-    + `<span class="nb-v" data-k="rent">…</span><span class="nb-v" data-k="crash">…</span><span class="nb-v" data-k="fire">…</span></${n.me ? 'div' : 'a'}>`;
+  nbAll = [{ id: rec.id, name: rec.name, rate: c.rate, crimeBand: c.band, me: true }, ...list].sort((a, b) => b.rate - a.rate);
+  const k = nbAll.findIndex((n) => n.me) + 1, V = T('nbViews');
   return sec('around', 'nb', T('nbEyebrow'), T('nbTitle', { name: rec.name }), T('nbNote'),
-    `<p class="nb-sum" data-nbsum>${esc(T('nbSumRank', { name: rec.name, k, n: all.length }))}</p>`
-    + `<div class="card nb nb-t"><div class="nb-r nb-h">${cols.map((x) => `<span>${esc(x)}</span>`).join('')}</div>${all.map(row).join('')}</div>`);
+    `<div class="nb-bar"><p class="nb-sum" data-nbsum>${esc(T('nbSumRank', { name: rec.name, k, n: nbAll.length }))}</p>`
+    + `<div class="nb-seg" role="tablist">${Object.keys(V).map((v) => `<button type="button" role="tab" data-nbv="${v}" aria-selected="${v === nbView}">${esc(V[v])}</button>`).join('')}</div></div>`
+    + `<div class="card nb nb-t" data-nbt>${nbTable()}</div>`);
+}
+function nbTable() {
+  const max = nbAll[0]?.rate || 1, pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`), dash = '–';
+  const recOf = (i) => nbRecs[i] || (nbAll[i].me ? rec : null);
+  const name = (n) => `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`;
+  const cells = {
+    safe: (n, x) => { const c = x?.answers?.crime, ch = c?.prev ? Math.round(((c.total - c.prev) / c.prev) * 100) : null;
+      const top = c?.byType?.length ? [...c.byType].sort((a, b) => b.count - a.count)[0].key : null, cr = x?.answers?.crashes;
+      const fire = x?.answers?.bushfire?.status === 'in', flood = x?.answers?.flood?.status === 'in';
+      return [`<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`,
+        ch == null ? dash : `<span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '+' : ch < 0 ? '−' : ''}${Math.abs(ch)}%</span>`,
+        top ? esc(T('types')[top] || top) : dash,
+        cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : dash,
+        x ? `<span class="${fire || flood ? 'warn' : ''}">${fire ? esc(T('nbFireIn')) : esc(T('nbFireOut'))}${flood ? ' · ' + esc(T('nbFlood')) : ''}</span>` : dash]; },
+    live: (n, x) => [x?.renting?.median ? `<b>$${num(x.renting.median)}</b>` : dash, pct(x?.people?.rentedShare), pct(x?.people?.apartments), x?.people?.weeklyIncome ? `$${num(x.people.weeklyIncome)}` : dash],
+    people: (n, x) => [x?.people?.people ? num(x.people.people) : dash, x?.people?.medianAge ?? dash, pct(x?.people?.englishOnly), x?.people?.languages?.[0]?.name ? `${esc(langName(x.people.languages[0].name))} <small>${pct(x.people.languages[0].share)}</small>` : dash],
+  };
+  const cols = T({ safe: 'nbColsSafe', live: 'nbColsLive', people: 'nbColsPeople' }[nbView]);
+  return `<div class="nb-r nb-h v-${nbView}">${cols.map((x) => `<span>${esc(x)}</span>`).join('')}</div>`
+    + nbAll.map((n, i) => `<${n.me ? 'div' : `a href="${pageUrl(n.id)}"`} class="nb-r v-${nbView}${n.me ? ' me' : ''}">${name(n)}${cells[nbView](n, recOf(i)).map((v) => `<span class="nb-v">${v}</span>`).join('')}</${n.me ? 'div' : 'a'}>`).join('');
+}
+function nbSummary() {
+  const el = document.querySelector('[data-nbsum]'); if (!el) return;
+  const k = nbAll.findIndex((n) => n.me) + 1, others = nbRecs.filter((x) => x && x !== rec);
+  if (nbView === 'safe') { const mine = rec.renting?.median, rs = others.map((x) => x.renting?.median).filter(Boolean).sort((a, b) => a - b);
+    let t = T('nbSumRank', { name: rec.name, k, n: nbAll.length });
+    if (mine && rs.length) { const d = Math.round(mine - rs[Math.floor(rs.length / 2)]); t += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
+    el.textContent = t; return; }
+  const get = nbView === 'live' ? (x) => x.renting?.median : (x) => x.people?.medianAge;
+  const vs = others.map(get).filter((v) => v != null).sort((a, b) => a - b), mine = get(rec);
+  el.textContent = mine != null && vs.length ? T(nbView === 'live' ? 'nbSumLive' : 'nbSumPeople', { r: num(mine), a: mine, lo: num(vs[0]), hi: num(vs[vs.length - 1]) }) : '';
 }
 async function fillNeighbours() {
-  const rows = [...document.querySelectorAll('.nb-r[data-nb]')]; if (!rows.length) return;
-  const recs = await Promise.all(rows.map((r) => (r.classList.contains('me') ? rec : getJson(`/suburbs/${r.dataset.nb}.json`))));
-  const fire = (x) => (x?.answers?.bushfire?.status === 'in' ? T('nbFireIn') : x?.answers?.bushfire?.status === 'out' ? T('nbFireOut') : '–');
-  const crash = (x) => { const cr = x?.answers?.crashes; return cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : '–'; };
-  rows.forEach((r, i) => { const x = recs[i];
-    r.querySelector('[data-k="rent"]').textContent = x?.renting?.median ? `$${num(x.renting.median)}` : '–';
-    r.querySelector('[data-k="crash"]').textContent = crash(x);
-    const f = r.querySelector('[data-k="fire"]'); f.textContent = fire(x); f.classList.toggle('warn', x?.answers?.bushfire?.status === 'in'); });
-  const mine = rec.renting?.median, others = recs.filter((x) => x && x !== rec && x.renting?.median).map((x) => x.renting.median).sort((a, b) => a - b);
-  if (mine && others.length) { const mid = others[Math.floor(others.length / 2)], d = Math.round(mine - mid);
-    const sum = document.querySelector('[data-nbsum]'); sum.textContent += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
+  if (!nbAll.length) return;
+  nbRecs = await Promise.all(nbAll.map((n) => (n.me ? rec : getJson(`/suburbs/${n.id}.json`))));
+  const t = document.querySelector('[data-nbt]'); if (t) t.innerHTML = nbTable(); nbSummary();
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-nbv]'); if (!b) return;
+  nbView = b.dataset.nbv; document.querySelectorAll('[data-nbv]').forEach((x) => x.setAttribute('aria-selected', x === b));
+  const t = document.querySelector('[data-nbt]'); if (t) t.innerHTML = nbTable(); nbSummary(); });
+
+// Get to know it: who runs the suburb (council and members of parliament), what is nearby, and local tips.
+// Each card shows only when its data exists; the section hides when none does.
+// Straight-line distance from the suburb centre to Melbourne GPO (Bourke St), haversine. Our own geometry, no source needed.
+function cbdKm(c) {
+  if (!c || c.length < 2) return null; const R = 6371, d = (x) => (x * Math.PI) / 180, [la, lo] = c, la2 = -37.8136, lo2 = 144.9631;
+  const a = Math.sin(d(la2 - la) / 2) ** 2 + Math.cos(d(la)) * Math.cos(d(la2)) * Math.sin(d(lo2 - lo) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+// Weather and hazards over the years: fires near the suburb (one stop per year, the fires of that year listed under it)
+// and extreme-weather day counts (hot, heavy rain, frost). Each part renders only when its data exists.
+function weather() {
+  const F = rec.fires, fires = F?.items || [], cl = rec.climate, hs = rec.healthSeasons || [];
+  let fireCard = '';
+  if (F && !fires.length) fireCard = `<div class="card lv wx-fire"><h3>${esc(T('fireTitle'))}</h3><p class="lv-sub">${esc(T('fireNone', { km: (F.radiusM || 5000) / 1000 }))}</p><p class="src">${esc(T('fireNote'))}</p></div>`;
+  if (fires.length) {
+    const ys = [...new Set(fires.map((f) => String(f.year)))].sort();
+    const by = (y) => fires.filter((f) => String(f.year) === y);
+    fireCard = `<div class="card lv wx-fire"><h3>${esc(T('fireTitle'))}</h3><div class="lv-pair"><div><b>${num(F.bigCount || 0)}</b><small>${esc(T('fireBig', { ha: F.bigHa || 100 }))}</small></div><div><b>${num(F.count || fires.length)}</b><small>${esc(T('fireAll', { km: (F.radiusM || 5000) / 1000 }))}</small></div></div><p class="lv-sub">${esc(T('fireDrag'))}</p>`
+      + timeline('fire-tl', ys, { counts: ys.map((y) => by(y).length), at: ys[ys.length - 1] })
+      + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' hidden' : ''}>${by(y).map((f) => `<li${f.ha >= (F.bigHa || 100) ? ' class="big"' : ''}><b>${esc(f.name || T('fireUnnamed'))}</b><small>${esc([f.ha >= 1 ? T('fireHaN', { ha: num(Math.round(f.ha)) }) : T('fireHaS'), f.date ? f.date : '', f.km != null ? T('fireKm', { km: num(f.km, 1) }) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`).join('')
+      + `<p class="src">${esc(T('fireNote'))}</p></div>`;
+  }
+  let clCard = '';
+  if (cl && (cl.hot?.length || cl.rain?.length || cl.frost?.length)) {
+    const one = (k, key, lab) => (cl[k]?.length > 1 ? `<div>${trend(`cl-${k}`, cl[k].map((x) => ({ y: x.year, v: x[key] })), (v) => T('clDays', { n: num(v) }), lab)}</div>` : '');
+    clCard = `<div class="card lv"><h3>${esc(T('clTitle'))}</h3><div class="lv-two">${one('hot', 'days35', T('clHot'))}${one('rain', 'days25mm', T('clRain'))}${one('frost', 'days0', T('clFrost'))}</div>`
+      + `<p class="src">${esc(T('clNote', { src: cl.from || '', lic: cl.licence || '' }))}</p></div>`;
+  }
+  const mo = new Date().getMonth() + 1;
+  const hsCard = hs.length ? `<div class="card lv hs"><h3>${esc(T('hsTitle'))}</h3><ul class="wx-list">${hs.map((x) => `<li class="${x.months?.includes(mo) ? 'now' : ''}"><b>${esc(lang === 'zh-Hans' ? x.name?.zh : x.name?.en)}${x.months?.includes(mo) ? ` <em>${esc(T('hsNow'))}</em>` : ''}</b><small>${esc(lang === 'zh-Hans' ? x.text?.zh : x.text?.en)}</small><small class="hs-l">${(x.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')}${x.source?.url ? `<a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.name || '')} ↗</a>` : ''}</small></li>`).join('')}</ul></div>` : '';
+  if (!fireCard && !clCard && !hsCard) return '';
+  return sec('suburb', 'wx', T('wxEyebrow'), T(clCard ? 'wxTitle' : 'wxTitle2'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
+}
+document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
+  c.querySelectorAll('[data-fy]').forEach((u) => { u.hidden = u.dataset.fy !== String(e.detail); }); });
+function know() {
+  const cv = rec.civic, nb = rec.nearby, tips = rec.tips || [];
+  const link = (u, txt) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));
+  const mp = (lab, x) => (x?.member ? `<div class="kv"><span>${esc(lab)}</span><b>${link(x.url, x.member)}<small>${esc([x.party, x.name].filter(Boolean).join(' · '))}</small></b></div>` : '');
+  const kv = (lab, v, sub = '') => (v ? `<div class="kv"><span>${esc(lab)}</span><b>${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ''}</b></div>` : '');
+  const civ = cv?.council ? `<div class="card know-c"><h3>${esc(T('civTitle'))}</h3>`
+    + kv(T('civCouncil'), cv.council) + kv(T('civWard'), cv.ward, cv.boundaries?.ward ? T('civBound', { y: cv.boundaries.ward }) : '')
+    + kv(T('civDistrict'), cv.stateDistrict, cv.boundaries?.state ? T('civBound', { y: cv.boundaries.state }) : '') + kv(T('civRegion'), cv.stateRegion)
+    + `<div class="know-links"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a></div>`
+    + `<p class="src">Vicmap Admin (CC BY 4.0)</p></div>` : '';
+  const tp = rec.transport;
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card know-c"><h3>${esc(T('tpTitle'))}</h3>`
+    + (tp.train?.length ? `<p class="lv-h">${esc(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p><ul class="wx-list">${tp.train.map((x) => `<li><b>${esc(x.name)}</b><small>${num(x.km, 1)} km</small></li>`).join('')}</ul>` : `<p class="lv-sub">${esc(T('tpNoTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p>`)
+    + kv(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), tp.tram?.stops ? T('tpStops', { n: tp.tram.stops }) : '', tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
+    + kv(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), tp.bus?.stops ? T('tpStops', { n: tp.bus.stops }) : '', tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
+    + `<div class="know-links"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a></div><p class="src">${esc(T('tpNote'))}</p></div>` : '';
+  const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
+  const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
+  const near = nb ? `<div class="card know-c know-near"><h3>${esc(T('nearTitle'))}</h3><div class="near-cols">`
+    + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('') + '</div>'
+    + `<p class="src">${esc(T('nearNote'))} ${nbSrc?.url ? `<a href="${esc(nbSrc.url)}" target="_blank" rel="noopener">${esc(nbSrc.name || '')}</a>` : esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
+  const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
+  // Food and fun nearby (OpenStreetMap). No ratings are copied from anywhere: each place links to a Google Maps
+  // search so people can read reviews there, and our own resident comments come later.
+  const fd = rec.food, gmaps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name} ${rec.name} VIC`)}`;
+  const place = (x, lab) => `<li><b>${esc(x.name)}</b><small>${esc([lab, x.km != null ? `${num(x.km, 1)} km` : ''].filter(Boolean).join(' · '))} · <a href="${esc(gmaps(x))}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></small></li>`;
+  const cuisines = fd?.eat?.length ? Object.entries(fd.eat.reduce((m, x) => { if (x.cuisine) m[x.cuisine] = (m[x.cuisine] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
+  const eat = fd?.eat?.length ? `<div class="card know-c"><h3>${esc(T('eatTitle'))}</h3>`
+    + (cuisines.length ? `<div class="know-links">${cuisines.map(([c, n]) => `<span class="tv-see">${esc(c.replace(/_/g, ' '))} ${n}</span>`).join('')}</div>` : '')
+    + `<ul class="wx-list">${fd.eat.slice(0, 8).map((x) => place(x, T(`eat_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('noRatings'))}</p></div>` : '';
+  const fun = fd?.fun?.length ? `<div class="card know-c"><h3>${esc(T('funTitle'))}</h3><ul class="wx-list">${fd.fun.slice(0, 8).map((x) => place(x, T(`fun_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL)</p></div>` : '';
+  const km = cbdKm(rec.centre);
+  const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
+    + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
+    + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
+  if (!civ && !near && !tip && !where && !eat && !fun) return '';
+  return sec('services', 'know', T('knowEyebrow'), T(civ ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${trn}${near}${eat}${fun}${tip}</div>`);
 }
 
 function gallery() {
   const g = rec.photos?.gallery || [];
   if (!g.length) return '';
   return sec('suburb', 'gal', T('galEyebrow', { name: rec.name }), T('galTitle'), T('galNote'),
-    `<div class="gallery">${g.map((ph) => `<figure><img loading="lazy" src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}"><figcaption>${esc(ph.title || '')}. ${photoCredit(ph, lang)}</figcaption></figure>`).join('')}</div>`);
+    `<div class="gallery" data-gal tabindex="0" aria-roledescription="carousel">${g.map((ph) => `<figure><img loading="lazy" src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}"><figcaption>${esc(ph.title || '')}. ${photoCredit(ph, lang)}</figcaption></figure>`).join('')}</div>`
+    + (g.length > 1 ? `<div class="gal-dots">${g.map((_, i) => `<button type="button" data-gi="${i}" aria-label="${i + 1} / ${g.length}"></button>`).join('')}</div>` : ''));
+}
+// The landmark photos play as a slow slideshow: one large photo at a time, every 5 s, paused on hover or focus,
+// swipeable, never moving for readers who ask for reduced motion.
+function slideshow() {
+  const g = document.querySelector('[data-gal]'); if (!g || g.children.length < 2) return;
+  const dots = [...document.querySelectorAll('[data-gi]')];
+  const at = () => Math.round(g.scrollLeft / g.clientWidth);
+  const go = (i) => g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' });
+  const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === at()));
+  g.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
+  dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.gi)));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let hold = false;
+  for (const [ev, v] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false], ['touchstart', true]]) g.addEventListener(ev, () => { hold = v; }, { passive: true });
+  setInterval(() => { if (!hold && !document.hidden && g.getBoundingClientRect().top < innerHeight) go((at() + 1) % g.children.length); }, 5000);
 }
 
 function mapSection() {
@@ -200,7 +488,8 @@ function footer(sources) {
 }
 
 async function main() {
-  const [rates, sources] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json')]);
+  const [rates, sources, hsAll] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json'), getJson('/suburbs/vic/_health-seasons.json').catch(() => null)]);
+  if (!rec.healthSeasons && Array.isArray(hsAll)) rec.healthSeasons = hsAll;
   const v = crimeView(rec), c = v.c;
 
   // The static hero and checks may come from an older build; refresh them from the record.
@@ -214,14 +503,16 @@ async function main() {
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
 
-  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + residents() + living() + neighbours(c) + gallery());
+  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + weather() + residents() + living() + know() + neighbours(c) + gallery());
   $('#foot').innerHTML = footer(sources);
   // Sections below the fold rise in as they arrive, so the page flows instead of snapping.
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
-  toc();
+  document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
+  toc(); pplTags(); famousFood();
   fillNeighbours();
+  slideshow();
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.
@@ -250,6 +541,8 @@ function maps() {
   try { cam = JSON.parse(sessionStorage.getItem('cam') || 'null'); sessionStorage.removeItem('cam'); } catch {}
   if (!cam || Date.now() - cam.at > 30000) cam = null;
   const big = new ml.Map({ container: 'bg', style, center: cam ? cam.c : [ln, la], zoom: cam ? cam.z : 14.4, attributionControl: { compact: true }, scrollZoom: false, dragPan: false, doubleClickZoom: false, touchZoomRotate: false });
+  // MapLibre opens the compact attribution once on load; keep it folded to its (i) button so it never covers the page.
+  big.on('load', () => document.querySelector('#bg .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   big.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
   const ed = rec.health?.nearestEd?.at;
   const SCENES = {
@@ -320,6 +613,8 @@ function maps() {
 }
 
 // Crash popup: a big map of the crash points with a year filter, opened from the crash tile or one of its year bars.
+// A timeline you drag along: one dot per year (size = how many that year), "All" at the left end. Arrow keys work
+// (it is a native range input underneath). Fires a 'tl' event with the year, or '' for all years. Reusable.
 let popMap = null;
 function openCrashes(year) {
   const cr = rec.answers?.crashes, ml = window.maplibregl, centre = rec.checks?.centre;
@@ -329,11 +624,12 @@ function openCrashes(year) {
     const years = (cr.byYear || []).map((y) => y.year);
     document.body.insertAdjacentHTML('beforeend', `<dialog id="crash-pop" class="pop" aria-labelledby="crash-pop-h"><div class="pop-map" id="crash-map"></div><div class="pop-side">`
       + `<button type="button" class="pop-x" data-close aria-label="${esc(T('close'))}">×</button><h3 id="crash-pop-h">${esc(T('crashPopTitle', { name: rec.name }))}</h3>`
-      + `<p class="src">${esc(T('crashPopNote', { years: cr.years || '' }))}</p><div class="pop-years"><button type="button" data-y="">${esc(T('allYears'))}</button>${years.map((y) => `<button type="button" data-y="${y}">${y}</button>`).join('')}</div>`
+      + `<p class="src">${esc(T('crashPopNote', { years: cr.years || '' }))}</p>${timeline('crash-tl', years, { counts: (cr.byYear || []).map((y) => (y.fatal || 0) + (y.serious || 0)), all: T('allYears') })}`
       + `<div class="pop-legend"><span><i style="background:#16302c"></i>${esc(T('fatal'))}</span><span><i style="background:${BAND[5]}"></i>${esc(T('serious'))}</span></div><ul class="pop-list"></ul></div></dialog>`);
     dlg = $('#crash-pop');
     dlg.addEventListener('click', (e) => { const li = e.target.closest('[data-at]'); if (li) popMap.flyTo({ center: li.dataset.at.split(',').map(Number), zoom: 17, duration: 900 }); });
-    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); const y = e.target.closest('[data-y]'); if (y) showYear(y.dataset.y); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+    dlg.addEventListener('tl', (e) => showYear(e.detail));
   }
   dlg.showModal();
   const [la, ln] = centre;
@@ -355,7 +651,7 @@ function openCrashes(year) {
   } else { popMap.resize(); showYear(year || ''); }
   function fit() { const b = new ml.LngLatBounds(); fc.features.forEach((f) => b.extend(f.geometry.coordinates)); b.extend([ln, la]); popMap.fitBounds(b, { padding: 60, maxZoom: 16, duration: 0 }); }
   function showYear(y) {
-    dlg.querySelectorAll('[data-y]').forEach((b) => b.classList.toggle('on', b.dataset.y === String(y)));
+    setTimeline(dlg.querySelector('.tl'), y);
     if (popMap.getLayer('c')) for (const l of ['c', 'c-halo']) popMap.setFilter(l, y ? ['==', ['to-string', ['get', 'year']], String(y)] : null);
     const pts = cr.points.filter((q) => !y || String(q[3]) === String(y)).sort((a, b) => b[3] - a[3]);
     dlg.querySelector('.pop-list').innerHTML = pts.map((q) => `<li data-at="${q[1]},${q[0]}" tabindex="0"><i style="background:${q[2] === 'fatal' ? '#16302c' : BAND[5]}"></i>${esc(T(q[2] === 'fatal' ? 'fatal' : 'serious'))} · ${q[3]}</li>`).join('');

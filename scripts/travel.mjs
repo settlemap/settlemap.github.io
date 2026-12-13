@@ -235,7 +235,7 @@ export function shell({ lang, title, desc, path, site, jsonLd, img, script, body
 <body>
   <header class="top">
     <a class="brand" href="${base}/"><img class="logo" src="/logo.svg" alt="" width="34" height="34"><span class="brand-text"><span class="brand-row"><strong>${esc(TT.title)}</strong><em class="beta">Beta</em></span><small>${esc(TT.tagline)}</small></span></a>
-    <nav class="secnav" aria-label="Sections">${['safety', 'live', 'roads', 'transit', 'news', 'schools', 'travel'].map((k) => `${k === 'schools' ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<a href="${base}/${k}/"${k === 'travel' ? ' class="on" aria-current="page"' : ''}>${esc(TT.tabs[k])}</a>`).join('')}</nav>
+    <nav class="secnav" aria-label="Sections"><a href="${base}/">${esc(TT.modeSafe || TT.tabs.safety)}</a><a href="${base}/travel/" class="on" aria-current="page">${esc(TT.tvGo)}</a></nav>
     <div class="top-right"><a class="toplink" href="${base}/sources/">${esc(TT.navSources)}</a><a class="toplink" href="${base}/about/">${esc(TT.navAbout)}</a>
       <div class="lang" id="lang"><a href="${path}"${zh ? '' : ' class="on" aria-current="true"'}>EN</a><a href="/zh${path}"${zh ? ' class="on" aria-current="true"' : ''}>中文</a></div></div>
   </header>

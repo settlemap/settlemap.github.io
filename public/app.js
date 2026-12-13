@@ -4,6 +4,7 @@ import { summary as vicSummary, pills as vicPills, facts as vicFacts, crimeView 
 import { t as vicT } from './suburb/i18n.js';
 import { cover as vicCover } from './suburb/cover.js';
 import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
+import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -95,7 +96,7 @@ const roadTab = () => tab === 'roads' || tab === 'transit'; // the two tabs draw
 // Each section has its own address (/schools) so search engines can index it; old #hash links still work.
 const tabFromUrl = () => { const h = pathNoLang().slice(1).replace(/\/$/, '') || location.hash.slice(1); return OLD_TABS[h] || h; };
 const h0 = tabFromUrl();
-let tab = 'safety'; // 1.0 is Area safety only; the other sections have no Victorian data yet, so old links land here
+let tab = h0 === 'travel' ? 'travel' : 'safety'; // 1.0 has Area safety and Travel; the other sections have no Victorian data yet, so old links land on safety
 let src = '';
 let watch = JSON.parse(localStorage.getItem('watch') || '[]'); // [{ n, st, at? }] places the user follows
 // Earlier versions let "Near me" be saved as a place named "My location": a frozen GPS point. Drop those.
@@ -971,7 +972,7 @@ function loadTravel() {
 const tvName = (p) => (lang === 'zh-Hans' ? p.name.zh : p.name.en);
 function travelFiltered() {
   const st = $('state').value;
-  return (travel?.places || []).filter((p) => (!st || p.state === st) && inScope(p.at) && (!kw || hit(`${p.name.en} ${p.name.zh} ${p.slug}`, kw)))
+  return (travel?.places || []).filter((p) => p.state === 'VIC' && (!st || p.state === st) && inScope(p.at) && (!kw || hit(`${p.name.en} ${p.name.zh} ${p.slug}`, kw)))
     .sort((a, b) => TV_RANK[a.v[tvMonth]] - TV_RANK[b.v[tvMonth]] || tvName(a).localeCompare(tvName(b), lang));
 }
 function travelRow(p) {
@@ -980,6 +981,9 @@ function travelRow(p) {
     <img src="/travel/img/${esc(p.img)}-800.jpg" alt="" loading="lazy" width="96" height="72">
     <div class="card-main"><div class="rt"><b>${esc(tvName(p))}</b><span class="tv-badge">${W.verdict[v]}</span></div>
       <div class="rs"><span>${W.short.replace('{hi}', p.hi[tvMonth]).replace('{r}', p.rain[tvMonth])}</span><span class="muted">${stName(p.state)}</span></div>
+      ${(p.see || []).filter((x) => !['restaurant', 'attraction'].includes(x.kind) && x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
+      ${(() => { const a = [...(p.see || []), ...(travel.spots || []).filter((x) => x.place === p.slug)].filter((x) => x.kind === 'attraction' && x.months.includes(tvMonth + 1)); return a.length ? `<span class="tv-attr">${esc(t().tv.seeHere)}${a.slice(0, 4).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}${a.length > 4 ? ` +${a.length - 4}` : ''}</span>` : ''; })()}
+      ${(() => { const r = [...(p.see || []), ...(travel.spots || []).filter((x) => x.place === p.slug)].filter((x) => x.kind === 'restaurant'); return r.length ? `<span class="tv-attr">${esc(t().tv.eatHere)}${r.slice(0, 3).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}</span>` : ''; })()}
       <span class="tv-strip" aria-hidden="true">${p.v.map((x, m) => `<i class="${m === tvMonth ? 'on' : ''}" style="--v:${TV_C[x]}"></i>`).join('')}</span></div>
   </a>`;
 }
@@ -1014,9 +1018,17 @@ function renderTravel() {
   if (tvView === 'use') return renderTravelUse();
   if (!travel) { loadTravel(); $('travelf').innerHTML = ''; $('travel').innerHTML = skeleton(6); return; }
   const W = t().tv, list = travelFiltered();
-  $('travelf').innerHTML = `<div class="tv-months" role="group" aria-label="${W.month}">${tvMonths().map((mn, m) => `<button class="chip${m === tvMonth ? ' on' : ''}" data-tvm="${m}" aria-pressed="${m === tvMonth}">${mn}</button>`).join('')}</div>
+  $('travelf').innerHTML = `<div class="tv-tl" aria-label="${W.month}">${timeline('tv-tl', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], { labels: tvMonths(), at: tvMonth })}</div>
     <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>`;
-  $('travel').innerHTML = `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  renderTravelList();
+}
+function renderTravelList() {
+  const W = t().tv, list = travelFiltered();
+  const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
+  const always = (travel.spots || []).filter((x) => x.kind === 'landmark');
+  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(x.photo.src)}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
+  const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
+  $('travel').innerHTML = spotHtml + alwaysHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + `<p class="note">${W.why}</p>`
     + `<details class="note tv-credits"><summary>${W.credits}</summary><ul>${list.map((p) => `<li>${esc(tvName(p))}: <a href="${esc(p.credit.source)}" target="_blank" rel="noopener">${esc(p.credit.author)}</a>, <a href="${esc(p.credit.licenceUrl)}" target="_blank" rel="noopener">${esc(p.credit.licence)}</a></li>`).join('')}</ul></details>`;
@@ -1026,6 +1038,10 @@ function applyTravelLayer() {
   if (!map?.getSource('travel')) return;
   const onTab = tab === 'travel' && !!travel;
   const pts = onTab ? travelFiltered() : [];
+  const spots = onTab ? (travel.spots || []).filter((x) => x.at && x.months.includes(tvMonth + 1)) : [];
+  if (map.getSource('tv-spots')) map.getSource('tv-spots').setData({ type: 'FeatureCollection', features: spots.map((x) => ({ type: 'Feature',
+    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind, a: x.approx ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
+  for (const id of ['tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
   map.getSource('travel').setData({ type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature',
     properties: { s: p.slug, n: tvName(p), c: TV_C[p.v[tvMonth]], sel: p.slug === tvSel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.at[1], p.at[0]] } })) });
   for (const id of ['tv-pt', 'tv-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
@@ -1037,6 +1053,11 @@ function tvPick(slug, scroll) {
   if (scroll) document.querySelector(`.tvrow[data-tv="${slug}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 $('travelf').addEventListener('click', (e) => { const b = e.target.closest('[data-tvm]'); if (!b) return; tvMonth = +b.dataset.tvm; renderTravel(); applyTravelLayer(); });
+// Dragging the month line re-sorts the list and recolours the pins; the line itself is not re-rendered while dragging.
+$('travelf').addEventListener('tl', (e) => { tvMonth = +e.detail; renderTravelList(); applyTravelLayer(); });
+// Safety / where to go: the two things the VIC map does, as one switch at the top of the panel.
+$('modeseg').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === tab) return;
+  if (areaName) closeArea?.(); const f = document.createElement('button'); f.dataset.tab = b.dataset.mode; $('tabs').onclick({ target: f }); });
 $('travel').addEventListener('mouseover', (e) => { const c = e.target.closest('.tvrow'); if (c && c.dataset.tv !== tvSel) tvPick(c.dataset.tv, false); });
 
 // Load one of our data files. Any failure (offline, server error, half-written or wrong-shaped JSON)
@@ -1132,11 +1153,11 @@ document.addEventListener('click', (e) => {
 let vicIndex = null; const vicRecs = new Map();
 const vicId = (s) => vicIndex?.find((r) => r[1] === s.name)?.[0];
 const vicUrl = (id) => `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/`;
-async function loadVic(s) {
+async function loadVic(s, redraw = true) {
   vicIndex ??= await fetch('/suburbs/vic/index.json').then((r) => r.json()).then((j) => j.suburbs || j).catch(() => []);
   const id = vicId(s); if (!id) return;
   if (!vicRecs.has(id)) vicRecs.set(id, await fetch(`/suburbs/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  if (areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
+  if (redraw && areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
 }
 // The preview's facts in groups, checklist style: a group heading with how many need a look, then a dot per fact
 // on one line, each fact as label, value and note on their own lines.
@@ -1154,6 +1175,14 @@ function vicMore(rec) {
   const items = [a.crashes && a.crashes.status !== 'nodata' && 'mCrash', a.crime?.status !== 'nodata' && a.crime && 'mTrend', rec.schools && 'mSchool',
     rec.health && 'mHealth', rec.people && 'mPeople', rec.neighbours?.length && 'mNear', 'mSay'].filter(Boolean);
   return `<div class="vp-more"><h4>${T('mH')}</h4><ul>${items.map((k) => `<li>${T(k)}</li>`).join('')}</ul></div>`;
+}
+// Ranked-list thumbnails: the suburb's photo, or its small generated cover. Records load as rows appear.
+function rankThumbs() {
+  document.querySelectorAll('.rk .rk-th:empty').forEach((el) => {
+    const b = el.closest('.rk'), s = { name: b.dataset.n, state: b.dataset.st }; if (s.state !== 'VIC') return;
+    loadVic(s, false).then(() => { const id = vicId(s), r = id && vicRecs.get(id); if (!r || el.childElementCount) return;
+      const ph = r.photos?.hero; el.innerHTML = ph ? `<img src="${esc(ph.thumb)}" alt="" loading="lazy">` : vicCover(r, { small: true }); });
+  });
 }
 function vicPreview(s) {
   const id = vicId(s), rec = id && vicRecs.get(id), on = watch.some((w) => w.n === s.name && w.st === s.state);
@@ -1744,13 +1773,13 @@ function renderStats() {
     const mx = (pool.length && rateOf(pool[0])) || 1;
     list = !pool.length ? `<div class="empty scoped"><p>${t().vNone}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>` : `<div class="rank-head"><h4 class="day">${scope ? t().rankScope.replace('{p}', esc(scopeLabel())).replace('{r}', scope.r) : t().ranking}</h4>
       <div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${t().highest}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${t().lowest}</button></div></div>
-      <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span>
+      <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
         <span class="rn">${esc(x.name)}<small>${t().residents.replace('{n}', num(x.pop))}</small></span>
         <span class="rb"><i style="width:${Math.max(3, (rateOf(x) / mx) * 100)}%;background:var(${BAND_VARS[(bandOf(x) || 3) - 1]})"></i></span>
         <b>${rateOf(x)}<small>${t().perKShort}</small></b></button>`).join('')}</div>
       <p class="note">${t().rankNote}</p><p class="context">${t().rankContext}</p>`;
   }
-  $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary;
+  $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary; rankThumbs();
   applyInc();
 }
 // All of Australia: one row per state. States count offences differently, so suburbs are only ranked inside a state.
@@ -2014,6 +2043,10 @@ function initMap() {
     map.on('mouseleave', 'school-pt', () => { map.getCanvas().style.cursor = ''; });
     map.addLayer({ id: 'school-lb', type: 'symbol', source: 'schools', minzoom: 14, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#5b3cc4', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } });
     map.addSource('travel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    // Events and landmarks for the picked month: small white pins with a ring, so they read apart from places.
+    map.addSource('tv-spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['case', ['==', ['get', 'a'], 1], 14, 5], 'circle-opacity': ['case', ['==', ['get', 'a'], 1], 0.25, 1], 'circle-color': ['case', ['==', ['get', 'a'], 1], '#7cc4bb', '#fff'], 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
+    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'tv-pt', type: 'circle', source: 'travel', layout: { visibility: 'none' }, paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['get', 'sel'], 1], 10, 7], 8, ['case', ['==', ['get', 'sel'], 1], 14, 10]],
       'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
@@ -2629,6 +2662,7 @@ function render() {
 }
 function renderAll() {
   kw = kws[tab] || '';
+  document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const root = document.documentElement;
   root.lang = lang;
   setMeta();
