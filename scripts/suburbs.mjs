@@ -41,6 +41,10 @@ const crashes = await read('crashes.json');
 const vicCrash = crashes.points.filter((p) => p[4] === 'VIC');
 const rents = await read('rents.json').catch(() => null);
 const census = await read('census.json').catch(() => null);
+// Earlier Census years, only where the boundary held (scripts/census-history.mjs); languages get 2021 codes so names translate.
+const withHistory = (p, h) => p && { ...p, history: h ? [{ ...h, source: 'abs-census-2016', languages: h.languages.map((l) => ({ code: langCode.get(l.name) ?? null, ...l })) }] : null };
+const census16 = await read('census-2016.json').catch(() => null);
+const langCode = new Map(Object.entries(LANG_NAMES).map(([k, v]) => [v[0], k]));
 const zones = await read('zones.json').catch(() => null);
 const hosp = await read('hospitals.json').catch(() => null);
 const geo = await read('areas.geojson').catch(() => null);
@@ -81,7 +85,7 @@ for (const s of todo) {
     renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
     schools: zoneHits.length ? { primary: zone('p'), secondary: zone('s'), source: 'vic-school-zones' } : null,
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
-    people: peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES),
+    people: withHistory(peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES), census16?.suburbs?.[key]),
     neighbours: neighbours(s, subs, ids),
     photos: refilter(photoCache[id]?.photos),
     residents: null,
@@ -100,6 +104,7 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'dffh-rental-report': { name: 'Homes Victoria, Rental Report (moving annual median rent, new lettings)', url: 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town', licence: 'CC BY 4.0', updated: rents?.period?.VIC || '' },
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
   'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) }, // year-months, so the page can localise them
+  'abs-census-2016': { name: 'ABS Census of Population and Housing 2016 (State Suburbs), matched to 2021 suburbs by name and area', url: 'https://www.abs.gov.au/census/find-census-data/datapacks', licence: 'CC BY 4.0', updated: '2016' },
   'abs-census-2021': { name: 'ABS Census of Population and Housing 2021, SEIFA 2021', url: 'https://www.abs.gov.au/census/find-census-data', licence: 'CC BY 4.0', updated: '2021' },
 }, null, 1));
 console.log(`suburbs: ${index.length || todo.length} written, planning lookups failed ${failed}`);
