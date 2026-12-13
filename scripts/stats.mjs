@@ -76,10 +76,19 @@ async function vic() {
   const rows = XLSX.utils.sheet_to_json(wb.Sheets['Table 03']);
   const years = [...new Set(rows.map((r) => r.Year))].sort();
   const last = years.at(-1), prevY = years.at(-2);
+  // Different towns can share a name (two Ascots: Ballarat and Greater Bendigo). The ABS locality list names them
+  // "Ascot (Ballarat)"; when a row's LGA matches one of those, count it under that name instead of merging the towns.
+  const loc = JSON.parse(await readFile(new URL('../data/localities.json', import.meta.url), 'utf8').catch(() => '{"items":[]}'));
+  const dup = new Set(loc.items.filter((x) => x[1] === 'VIC' && / \(.+\)$/.test(x[0])).map((x) => x[0]));
+  // A town that crosses into a third LGA (Hillside: Melton and Brimbank) follows its postcode to the right name.
+  const byPc = new Map();
+  for (const r of rows) { const n = `${String(r['Suburb/Town Name'] || '').trim()} (${String(r['Local Government Area'] || '').trim()})`; if (dup.has(n)) byPc.set(`${n.replace(/ \(.+\)$/, '')}|${r.Postcode}`, n); }
   const map = {};
   for (const r of rows) {
-    const name = String(r['Suburb/Town Name'] || '').trim();
+    let name = String(r['Suburb/Town Name'] || '').trim();
     if (!name) continue;
+    const lga = String(r['Local Government Area'] || '').trim();
+    name = dup.has(`${name} (${lga})`) ? `${name} (${lga})` : byPc.get(`${name}|${r.Postcode}`) || name;
     const s = newSuburb(map, name, { postcode: String(r.Postcode), trend: new Array(years.length).fill(0) });
     const n = Number(r['Incidents Recorded']) || 0;
     s.trend[years.indexOf(r.Year)] += n;

@@ -7,7 +7,7 @@
     "start": "node server.mjs",
     "update": "node scripts/update.mjs",
     "build": "node scripts/build.mjs",
-    "test": "vitest run",
+    "test": "vitest run --exclude '.worktrees/**'",
     "test:e2e": "node tests/e2e/smoke.mjs && node tests/e2e/flows.mjs",
     "test:flows": "node tests/e2e/flows.mjs",
     "check": "node scripts/check.mjs && vitest run",

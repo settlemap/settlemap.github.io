@@ -83,5 +83,5 @@ export function nearestEd(at, hospitals) {
 
 export function neighbours(s, all, ids, n = 6) {
   return all.filter((o) => o !== s && o.rate != null && o.c).map((o) => ({ o, d: km(s.c, o.c) })).sort((a, b) => a.d - b.d).slice(0, n)
-    .map(({ o, d }) => ({ id: ids.get(o), name: o.name, crimeBand: o.band, rate: o.rate, km: Math.round(d * 10) / 10 }));
+    .map(({ o, d }) => ({ id: ids.get(o), name: o.name, crimeBand: o.band, rate: o.rate, centre: o.c, km: Math.round(d * 10) / 10 }));
 }
