@@ -57,9 +57,12 @@ describe('build', () => {
     const titles = SECTIONS.map((s) => page(`${s}/index.html`).match(/<title>([^<]+)/)[1]);
     expect(new Set(titles).size).toBe(SECTIONS.length);
   });
-  it('writes robots.txt and a sitemap with every section', () => {
+  // VIC 1.0 lists only the sections with VIC content; the others stay reachable but unlisted.
+  const LISTED = ['safety', 'sources', 'about'];
+  it('writes robots.txt and a sitemap with the listed sections only', () => {
     expect(page('robots.txt')).toContain('Sitemap: https://example.test/sitemap.xml');
-    for (const s of SECTIONS) expect(page('sitemap.xml')).toContain(`https://example.test/${s}/<`);
+    for (const s of LISTED) expect(page('sitemap.xml')).toContain(`https://example.test/${s}/<`);
+    expect(page('sitemap.xml')).not.toContain('https://example.test/news/<');
   });
   it.each(['', ...SECTIONS])('/zh/%s is the Chinese page with hreflang twins', (s) => {
     const html = page(`zh/${s ? s + '/' : ''}index.html`);
@@ -68,8 +71,9 @@ describe('build', () => {
     expect(html).toContain(`hreflang="en" href="https://example.test/${s}${s ? '/' : ''}"`);
     expect(html).toMatch(/<title>[^<]*[一-鿿]/);
   });
-  it('writes llms.txt with every main section', () => {
-    for (const s of ['news', 'live', 'roads', 'transit', 'safety', 'schools']) expect(page('llms.txt')).toContain(`https://example.test/${s}/`);
+  it('writes llms.txt with the listed sections only', () => {
+    expect(page('llms.txt')).toContain('https://example.test/safety/');
+    expect(page('llms.txt')).not.toContain('https://example.test/news/');
   });
   it('ships the icons, the share image and a 404 page', () => {
     for (const f of ['og.png', 'favicon.svg', 'apple-touch-icon.png', '404.html', '.nojekyll']) expect(() => page(f)).not.toThrow();
