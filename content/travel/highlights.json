@@ -3413,5 +3413,129 @@
    -37.83867,
    144.98801
   ]
+ },
+ "eat-navi": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Navi",
+   "zh": "Navi"
+  },
+  "text": {
+   "en": "Contemporary dining on Gamon Street, Yarraville.",
+   "zh": "Yarraville Gamon街的现代料理餐厅。"
+  },
+  "source": {
+   "name": "Navi (own site)",
+   "url": "https://restaurantnavi.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants",
+   "address": true
+  },
+  "at": [
+   -37.81033,
+   144.88997
+  ]
+ },
+ "eat-yiaga": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Yiaga",
+   "zh": "Yiaga"
+  },
+  "text": {
+   "en": "Restaurant in the Fitzroy Gardens, East Melbourne, by reservation.",
+   "zh": "东墨尔本菲茨罗伊花园里的餐厅，需要预订。"
+  },
+  "source": {
+   "name": "Yiaga (own site)",
+   "url": "https://yiaga.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants",
+   "address": true
+  },
+  "at": [
+   -37.81295,
+   144.98046
+  ],
+  "approx": true
+ },
+ "eat-tamura-sake-bar": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Tamura Sake Bar",
+   "zh": "Tamura Sake Bar"
+  },
+  "text": {
+   "en": "Sake bar with izakaya food on Gertrude Street, Fitzroy.",
+   "zh": "菲茨罗伊Gertrude街的清酒吧，也有居酒屋小菜。"
+  },
+  "source": {
+   "name": "Tamura Sake Bar (own site)",
+   "url": "https://tamurasho-ten.com"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants",
+   "address": true
+  },
+  "at": [
+   -37.80541,
+   144.9757
+  ]
  }
 }
