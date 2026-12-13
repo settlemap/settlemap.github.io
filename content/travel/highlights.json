@@ -1522,12 +1522,17 @@
    "zh": "维多利亚州立图书馆"
   },
   "text": {
-   "en": "The state library on Swanston Street, open to everyone every day. Check the official site for opening hours.",
-   "zh": "位于斯旺斯顿街的州立图书馆，每天对公众开放。开放时间以官网为准。"
+   "en": "Victoria's state library on Swanston Street, open to everyone daily, with free tours, exhibitions and the domed La Trobe Reading Room. The first section, designed by Joseph Reed, opened in 1856; the building is on the Victorian Heritage Register.",
+   "zh": "斯旺斯顿街上的维州州立图书馆，每天对公众开放，有免费导览、展览和带圆顶的La Trobe阅览室。最早的部分由Joseph Reed设计，1856年开放；建筑已列入维州遗产名录。"
   },
   "source": {
    "name": "State Library Victoria",
    "url": "https://www.slv.vic.gov.au/"
+  },
+  "basis": {
+   "name": "Victorian Heritage Register",
+   "id": "H1497",
+   "url": "http://vhd.heritage.vic.gov.au/places/812"
   }
  },
  "shrine-of-remembrance": {
@@ -1556,12 +1561,17 @@
    "zh": "战争纪念馆"
   },
   "text": {
-   "en": "Victoria's memorial to Australians who served in war and peacekeeping, open daily.",
-   "zh": "维州纪念参战和维和澳洲人的纪念馆，每天开放。"
+   "en": "Victoria's main war memorial, honouring Victorians who have served and died in wars since the First World War, open daily. Its reserve holds memorials and trees added since the Second World War, including the forecourt with the eternal flame. It is on the Victorian Heritage Register.",
+   "zh": "维州最主要的战争纪念馆，纪念一战以来参战和牺牲的维州人，每天开放。周围的纪念园里有二战后陆续增加的纪念碑和纪念树，包括有长明火的前广场。已列入维州遗产名录。"
   },
   "source": {
    "name": "Shrine of Remembrance",
    "url": "https://www.shrine.org.au/"
+  },
+  "basis": {
+   "name": "Victorian Heritage Register",
+   "id": "H0848",
+   "url": "http://vhd.heritage.vic.gov.au/places/806"
   }
  },
  "queen-victoria-market": {
@@ -1590,12 +1600,17 @@
    "zh": "维多利亚女王市场"
   },
   "text": {
-   "en": "A historic open-air market, trading Tuesday to Sunday. Check the official site for hours.",
-   "zh": "历史悠久的露天市场，周二到周日营业。营业时间以官网为准。"
+   "en": "Open-air market trading Tuesday to Sunday, officially opened in 1878 and in use as a retail market ever since. It is the only survivor of the City of Melbourne's nineteenth-century central markets, and part of the site was Melbourne's first cemetery. It is on the Victorian Heritage Register.",
+   "zh": "露天市场，周二到周日营业，1878年正式开业，此后一直作为零售市场使用。它是墨尔本市19世纪几个中央市场里唯一保留下来的，部分场地曾是墨尔本第一座公墓。已列入维州遗产名录。"
   },
   "source": {
    "name": "Queen Victoria Market",
    "url": "https://www.qvm.com.au/"
+  },
+  "basis": {
+   "name": "Victorian Heritage Register",
+   "id": "H0734",
+   "url": "http://vhd.heritage.vic.gov.au/places/1211"
   }
  },
  "melbourne-skydeck": {
@@ -1624,8 +1639,8 @@
    "zh": "尤里卡观景台"
   },
   "text": {
-   "en": "An observation deck on level 88 of Eureka Tower in Southbank.",
-   "zh": "位于南岸尤里卡大楼88层的观景台。"
+   "en": "Observation deck about 300 metres up, on level 88 of Eureka Tower in Southbank. 'The Edge' is a glass cube that slides 3 metres out from the building.",
+   "zh": "南岸尤里卡大楼88层的观景台，离地约300米。'The Edge'是一个能从大楼外墙向外滑出3米的玻璃方块。"
   },
   "source": {
    "name": "Melbourne Skydeck",
@@ -1658,8 +1673,8 @@
    "zh": "普芬比利蒸汽小火车"
   },
   "text": {
-   "en": "A heritage steam railway from Belgrave to Gembrook through the Dandenong Ranges.",
-   "zh": "从Belgrave开往Gembrook、穿过丹德农山脉的老式蒸汽火车。"
+   "en": "Preserved steam railway in the Dandenong Ranges, running every day except Christmas Day. Trains run Belgrave–Lakeside daily, with longer runs to Menzies Creek and Gembrook from Friday to Sunday; booking ahead is essential.",
+   "zh": "丹德农山脉里保存下来的蒸汽小火车，除圣诞节外每天运行。Belgrave到Lakeside每天都有车，周五到周日还有开往Menzies Creek和Gembrook的更长线路；一定要提前订票。"
   },
   "source": {
    "name": "Puffing Billy Railway",
