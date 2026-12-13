@@ -445,11 +445,11 @@ function know() {
   // search so people can read reviews there, and our own resident comments come later.
   const fd = rec.food, gmaps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name} ${rec.name} VIC`)}`;
   const place = (x, lab) => `<li><b>${esc(x.name)}</b><small>${esc([lab, x.km != null ? `${num(x.km, 1)} km` : ''].filter(Boolean).join(' · '))} · <a href="${esc(gmaps(x))}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></small></li>`;
-  const cuisines = fd?.eat?.length ? Object.entries(fd.eat.reduce((m, x) => { if (x.cuisine) m[x.cuisine] = (m[x.cuisine] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
-  const eat = fd?.eat?.length ? `<div class="card know-c"><h3>${esc(T('eatTitle'))}</h3>`
-    + (cuisines.length ? `<div class="know-links">${cuisines.map(([c, n]) => `<span class="tv-see">${esc(c.replace(/_/g, ' '))} ${n}</span>`).join('')}</div>` : '')
-    + `<ul class="wx-list">${fd.eat.slice(0, 8).map((x) => place(x, T(`eat_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('noRatings'))}</p></div>` : '';
-  const fun = fd?.fun?.length ? `<div class="card know-c"><h3>${esc(T('funTitle'))}</h3><ul class="wx-list">${fd.fun.slice(0, 8).map((x) => place(x, T(`fun_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL)</p></div>` : '';
+  const KL = (k) => { const v = T(`osm_${k}`); return v && v !== `osm_${k}` ? v : k.replace(/_/g, ' '); };
+  const frow = (x) => `<li><b>${esc(x.name)}</b><span>${esc([KL(x.kind), x.cuisine ? x.cuisine.split(';')[0].replace(/_/g, ' ') : ''].filter(Boolean).join(' · '))}</span><em>${num(x.km, 1)} km</em><a href="${esc(gmaps(x))}" target="_blank" rel="noopener" aria-label="${esc(T('seeReviews'))}">${esc(T('ffReviews'))} ↗</a></li>`;
+  const fcol = (title, list) => (list?.length ? `<div><p class="lv-h">${esc(title)}</p><ul class="fd-l">${list.slice(0, 10).map(frow).join('')}</ul></div>` : '');
+  const eat = fd && (fd.eat?.length || fd.fun?.length) ? `<div class="card kn-food"><h3>${esc(T('fdTitle', { km: fd.radiusKm || 1.5 }))}</h3><div class="fd-cols">${fcol(T('eatTitle'), fd.eat)}${fcol(T('funTitle'), fd.fun)}</div><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('fdNote'))} ${esc(T('noRatings'))}</p></div>` : '';
+  const fun = '';
   const km = cbdKm(rec.centre);
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
@@ -471,8 +471,8 @@ function know() {
     + (nz ? tcol(T('envNoise'), `<b class="tp-n">${nz.freewayShare != null ? pct(nz.freewayShare) : '–'}</b>`, [T('envNoiseRoad'), nz.railShare != null ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearest?.name ? T('tpNearest', { name: nz.nearest.name, km: num(nz.nearest.km, 1) }) : ''].filter(Boolean).join(' · ')) : '')
     + (air ? tcol(T('envAir'), `<b class="tp-air">${air.url ? `<a href="${esc(air.url)}" target="_blank" rel="noopener">${esc(air.name)} ↗</a>` : esc(air.name)}</b>`, T('envAirSub', { km: num(air.km, 1) })) : '')
     + `</div><p class="src">${esc([gr?.source, nz?.source, air?.source].filter((x) => typeof x === 'string').join(' · '))}</p></div>` : '';
-  const rest = [eat, fun, tip].filter(Boolean).join('');
-  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
+  const rest = [fun, tip].filter(Boolean).join('');
+  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${eat}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
 
 function gallery() {
@@ -508,10 +508,11 @@ function pointSets() {
     trains: (rec.transport?.train || []).map((x) => pt(x, T('layerTrainSub'))),
     places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k])))),
   };
+  sets.food = [...(rec.food?.eat || []), ...(rec.food?.fun || [])].map((x) => pt(x, T(`osm_${x.kind}`)));
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
   return sets;
 }
-const PT_COLOR = { schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
+const PT_COLOR = { food: '#d97706', schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
 function mapSection() {
   const a = rec.answers || {};
   const box = (layer, color, label, on) => `<label><input type="checkbox" data-layer="${layer}"${on ? ' checked' : ''}> <span class="legend-dot" style="background:${color}"></span>${esc(label)}</label>`;
@@ -650,7 +651,7 @@ function maps() {
       if (!v.length) continue;
       big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, e: x.extra }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
       big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' ? 14 : k === 'schools' ? 13 : 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' || k === 'food' ? 14 : k === 'schools' ? 13 : 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
       big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b>${p.e ? `<br><small>${esc(p.e)}</small>` : ''}`).addTo(big); });
     }
     big.on('click', 'crash', (e) => {
