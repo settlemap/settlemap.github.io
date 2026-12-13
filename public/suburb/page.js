@@ -200,8 +200,8 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-tr
 // Sale prices (Valuer-General Victoria), house and unit, each with its own trend. Renders only when the data exists.
 function salesCard() {
   const sv = rec.sales; if (!sv || !(sv.house?.median || sv.unit?.median)) return '';
-  const one = (k, l) => (sv[k]?.median ? `<div><p class="lv-h">${esc(l)}</p><div class="stat">$${num(sv[k].median)}</div>${trend(`sale-tr-${k}`, yearly(sv[k].history), (v) => `$${num(v)}`, '')}</div>` : '');
-  return `<div class="card lv"><h3>${esc(T('salesTitle'))}</h3><div class="lv-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
+  const one = (k, l) => (sv[k]?.median ? `<div><p class="lv-h">${esc(l)}</p>${trend(`sale-tr-${k}`, yearly(sv[k].history), (v) => `$${num(v)}`, '')}</div>` : '');
+  return `<div class="card lv sales"><h3>${esc(T('salesTitle'))}</h3><div class="sales-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
     + `<p class="src">${esc(T('salesNote', { date: sv.asOf || '' }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
 }
 // What a Victorian rental provider must tell you before you sign: the same summary the map shows, from the main strings.

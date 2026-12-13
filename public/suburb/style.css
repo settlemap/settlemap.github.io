@@ -527,3 +527,6 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .lv-one .card.lv.hs{columns:1}
 .hs .wx-list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 @media (max-width:900px){.hs .wx-list{grid-template-columns:1fr}}
+.lv-one .card.lv.sales{columns:1}
+.sales-two{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+@media (max-width:900px){.sales-two{grid-template-columns:1fr;gap:20px}}
