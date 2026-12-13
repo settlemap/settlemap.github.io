@@ -293,7 +293,14 @@ function living() {
       const w = (k, f) => (latest ? was(k, f) : '');
       const stat = (v, label, k, f = (x) => x) => (v == null || v === '' ? '' : `<div class="pp-st"><b>${v}</b><span>${esc(label)}</span>${w(k, f) ? `<small>${esc(w(k, f))}</small>` : ''}</div>`);
       const LC = ['#1f6f68', '#4f9d93', '#8cc3bb', '#c9a86a', '#d9d3c7'];
-      return `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
+      const chg = [];
+      if (latest && prev) {
+        if (prev.people && q.people) { const d = Math.round((q.people / prev.people - 1) * 100); chg.push(T('ppChPeople', { d: (d > 0 ? '+' : '') + d })); }
+        if (prev.medianAge != null && q.medianAge != null && prev.medianAge !== q.medianAge) chg.push(T('ppChAge', { a: prev.medianAge, b: q.medianAge }));
+        if (prev.rentedShare != null && q.rentedShare != null) { const d = Math.round((q.rentedShare - prev.rentedShare) * 100); if (d) chg.push(T('ppChRent', { d: (d > 0 ? '+' : '') + d })); }
+        if (prev.weeklyIncome && q.weeklyIncome) { const d = Math.round((q.weeklyIncome / prev.weeklyIncome - 1) * 100); chg.push(T('ppChInc', { d: (d > 0 ? '+' : '') + d })); }
+      }
+      return (chg.length ? `<p class="pp-ch"><b>${esc(T('ppChTitle', { y: prev.year }))}</b> ${esc(chg.join(T('ppChSep')))}</p>` : '') + `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
         + (latest ? '<div class="ppl-tags" data-ppl-tags></div>' : '')
         + '<div class="pp-cols"><div>'
         + `<p class="lv-h">${esc(T('ppHome'))}</p>`
@@ -417,16 +424,17 @@ function know() {
     + `<div class="know-links"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a></div>`
     + `<p class="src">Vicmap Admin (CC BY 4.0)</p></div>` : '';
   const tp = rec.transport;
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card know-c"><h3>${esc(T('tpTitle'))}</h3>`
-    + (tp.train?.length ? `<p class="lv-h">${esc(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p><ul class="wx-list">${tp.train.map((x) => `<li><b>${esc(x.name)}</b><small>${num(x.km, 1)} km</small></li>`).join('')}</ul>` : `<p class="lv-sub">${esc(T('tpNoTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p>`)
-    + kv(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), tp.tram?.stops ? T('tpStops', { n: tp.tram.stops }) : '', tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
-    + kv(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), tp.bus?.stops ? T('tpStops', { n: tp.bus.stops }) : '', tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
-    + `<div class="know-links"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a></div><p class="src">${esc(T('tpNote'))}</p></div>` : '';
+  const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3>${esc(T('tpTitle'))}</h3><div class="tp-cols">`
+    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
+    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
+    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
+    + `</div><p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
-  const near = nb ? `<div class="card know-c know-near"><h3>${esc(T('nearTitle'))}</h3><div class="near-cols">`
-    + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('') + '</div>'
-    + `<p class="src">${esc(T('nearNote'))} ${nbSrc?.url ? `<a href="${esc(nbSrc.url)}" target="_blank" rel="noopener">${esc(nbSrc.name || '')}</a>` : esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
+  const near = nb ? `<div class="card kn-near"><h3>${esc(T('nearTitle'))}</h3><div class="nr-rows">`
+    + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="nr-r"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 3).map((x) => `<li>${esc(x.name)}${x.km != null ? `<em>${num(x.km, 1)} km</em>` : ''}</li>`).join('')}</ul></div>`).join('')
+    + `</div><p class="src">${esc(T('nearNote'))} ${esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
   // Food and fun nearby (OpenStreetMap). No ratings are copied from anywhere: each place links to a Google Maps
   // search so people can read reviews there, and our own resident comments come later.
@@ -441,8 +449,19 @@ function know() {
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
-  if (!civ && !near && !tip && !where && !eat && !fun) return '';
-  return sec('services', 'know', T('knowEyebrow'), T(civ ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${trn}${near}${eat}${fun}${tip}</div>`);
+  if (!cv && !near && !tip && !where && !eat && !fun && !trn) return '';
+  const fact = (lab, v, sub = '') => (v ? `<div class="kn-f"><span>${esc(lab)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>` : '');
+  const facts = [
+    km != null ? fact(T('whereCbd'), `${num(km, km < 10 ? 1 : 0)} km`, T('whereLine')) : '',
+    rec.postcode ? fact(T('wherePost'), String(rec.postcode)) : '',
+    fact(T('civCouncil'), cv?.council || rec.council || ''),
+    fact(T('civWard'), cv?.ward || '', cv?.boundaries?.ward ? T('civBound', { y: cv.boundaries.ward }) : ''),
+    fact(T('civDistrict'), cv?.stateDistrict || '', cv?.boundaries?.state ? T('civBound', { y: cv.boundaries.state }) : ''),
+    fact(T('civRegion'), cv?.stateRegion || ''),
+  ].join('');
+  const strip = facts ? `<div class="card kn-strip"><div class="kn-facts">${facts}</div>${cv?.council ? `<p class="src"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a> · Vicmap Admin (CC BY 4.0)</p>` : ''}</div>` : '';
+  const rest = [eat, fun, tip].filter(Boolean).join('');
+  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
 }
 
 function gallery() {
@@ -468,6 +487,20 @@ function slideshow() {
   setInterval(() => { if (!hold && !document.hidden && g.getBoundingClientRect().top < innerHeight) go((at() + 1) % g.children.length); }, 5000);
 }
 
+// Addresses from the page's own cards, drawn as map layers: each point is [lat, lng] in the record.
+function pointSets() {
+  const pt = (x, extra = '') => (x?.at ? { name: x.name, at: x.at, extra } : null);
+  const h = rec.health || {}, sc = rec.schools?.near || [], nb = rec.nearby || {};
+  const sets = {
+    schools: sc.map((x) => pt(x, [T({ gov: 'schGov', cath: 'schCath', ind: 'schInd' }[x.sector] || 'schOther'), T(`schT_${x.type}`) || ''].filter(Boolean).join(' · '))),
+    hosp: [h.nearestEd, ...(h.otherEds || []), h.childrensEd].map((x) => pt(x, T('layerHospSub'))),
+    trains: (rec.transport?.train || []).map((x) => pt(x, T('layerTrainSub'))),
+    places: ['shops', 'libraries', 'pools', 'parks', 'playgrounds', 'police', 'fire', 'ambulance'].flatMap((k) => (nb[k] || []).map((x) => pt(x, T({ shops: 'nearMalls', libraries: 'nearLib', pools: 'nearPools', parks: 'nearParks', playgrounds: 'nearPlay', police: 'nearPolice', fire: 'nearFire', ambulance: 'nearAmb' }[k])))),
+  };
+  for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
+  return sets;
+}
+const PT_COLOR = { schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
 function mapSection() {
   const a = rec.answers || {};
   const box = (layer, color, label, on) => `<label><input type="checkbox" data-layer="${layer}"${on ? ' checked' : ''}> <span class="legend-dot" style="background:${color}"></span>${esc(label)}</label>`;
@@ -475,7 +508,8 @@ function mapSection() {
     + `<div class="sec-head"><div><p class="eyebrow">${esc(T('mapEyebrow'))}</p><h2 id="map-h">${esc(T('mapTitle'))}</h2></div></div><br>`
     + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><b>${esc(T('layers'))}</b>`
     + (a.crashes?.points?.length ? box('crash', BAND[5], T('layerCrash'), true) : '')
-    + box('bpa', BAND[4], T('layerFire'), false) + box('flood', '#3b82f6', T('layerFlood'), false) + '</div>'
+    + box('bpa', BAND[4], T('layerFire'), false) + box('flood', '#3b82f6', T('layerFlood'), false)
+    + Object.entries(pointSets()).filter(([, v]) => v.length).map(([k]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false)).join('') + '</div>'
     + `<a class="fullmap" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('fullMap'))}</a></div></section>`;
 }
 
@@ -601,11 +635,24 @@ function maps() {
       big.addSource('ed', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [ed[1], ed[0]] } } });
       big.addLayer({ id: 'ed', type: 'circle', source: 'ed', paint: { 'circle-radius': 9, 'circle-color': '#1f6f68', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 }, layout: { visibility: 'none' } });
     }
+    for (const [k, v] of Object.entries(pointSets())) {
+      if (!v.length) continue;
+      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, e: x.extra }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
+      big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' || k === 'schools' ? 13 : 10, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b>${p.e ? `<br><small>${esc(p.e)}</small>` : ''}`).addTo(big); });
+    }
     big.on('click', 'crash', (e) => {
       const p = e.features[0].properties;
       new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) })).addTo(big);
     });
-    document.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => big.getLayer(cb.dataset.layer) && big.setLayoutProperty(cb.dataset.layer, 'visibility', cb.checked ? 'visible' : 'none')));
+    const PS = pointSets();
+    document.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => {
+      [cb.dataset.layer, `${cb.dataset.layer}-lb`].forEach((id) => big.getLayer(id) && big.setLayoutProperty(id, 'visibility', cb.checked ? 'visible' : 'none'));
+      // Turning on a point layer frames its points with the suburb centre, so far ones (a hospital 5 km away) come into view.
+      const pts = cb.checked && PS[cb.dataset.layer.replace(/^pt-/, '')];
+      if (pts?.length) { const b = new ml.LngLatBounds([ln, la], [ln, la]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: innerWidth > 900 ? { top: 110, bottom: 60, left: 440, right: 60 } : 50, maxZoom: 14.4, duration: 800 }); }
+    }));
     // The section nearest the middle of the screen drives the background.
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && go(e.target.dataset.scene)), { rootMargin: '-30% 0px -30% 0px' });
     document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
