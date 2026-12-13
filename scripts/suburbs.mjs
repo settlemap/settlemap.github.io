@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { LANG_NAMES } from '../public/lib/labels.js';
 import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, neighbours } from './lib/suburbs.mjs';
+import { peopleBaseline } from './lib/suburbs.mjs';
 import { refilter } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
@@ -97,6 +98,7 @@ for (const s of todo) {
 }
 if (!only) await writeFile(D('suburbs/vic/index.json'), JSON.stringify({ updated: today, suburbs: index }));
 // Every rated VIC suburb as [rate, band], low to high, for the 'where this sits' strip; shared so pages don't embed it.
+if (!only) await writeFile(D('suburbs/vic/_baseline.json'), JSON.stringify(peopleBaseline(subs.map((x) => peopleAnswer(census?.suburbs?.[`${x.name.toLowerCase()}|VIC`], LANG_NAMES)))));
 await writeFile(D('suburbs/vic/_rates.json'), JSON.stringify(subs.filter((x) => x.rate != null).map((x) => [x.rate, x.band]).sort((a, b) => a[0] - b[0])));
 await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'csa-vic': { name: 'Crime Statistics Agency Victoria', url: meta.url, licence: 'CC BY 4.0', updated: meta.period },

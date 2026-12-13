@@ -56,3 +56,10 @@ it('crime byType history per year, null without per-type data', () => {
   expect(crimeA2(s, [50], { labels: ['2025', '2026'] }).byType[0].history).toEqual([{ year: '2025', count: 3 }, { year: '2026', count: 4 }]);
   expect(crimeA2({ ...s, groupTrend: undefined }, [50], { labels: ['2025', '2026'] }).byType[0].history).toBe(null);
 });
+import { peopleBaseline } from '../scripts/lib/suburbs.mjs';
+it('baseline is the population-weighted median', () => {
+  const b = peopleBaseline([{ people: 100, medianAge: 30, languages: [{ code: '7104', share: 0.2 }] }, { people: 300, medianAge: 40, languages: [] }, null]);
+  expect(b.medianAge).toBe(40);
+  expect(b.people).toBe(400);
+  expect(b.langShareFloor['7104']).toBe(0.05);
+});
