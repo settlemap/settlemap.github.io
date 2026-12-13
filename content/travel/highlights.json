@@ -2905,5 +2905,237 @@
    "name": "Visit Melbourne",
    "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
   }
+ },
+ "see-chocolaterie-yarra-valley": {
+  "kind": "attraction",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "yarra-valley"
+  ],
+  "name": {
+   "en": "The Chocolaterie & Ice Creamery, Yarra Valley",
+   "zh": "雅拉谷巧克力冰淇淋工坊"
+  },
+  "text": {
+   "en": "Chocolate and ice cream shop near Yarra Glen with tastings and classes, open daily except Christmas Day.",
+   "zh": "Yarra Glen附近的巧克力和冰淇淋店，有品尝和手作课，除圣诞节外每天开放。"
+  },
+  "source": {
+   "name": "The Chocolaterie & Ice Creamery, Yarra Valley (own site)",
+   "url": "https://www.yvci.com.au/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria"
+  },
+  "at": [
+   -37.64449,
+   145.40161
+  ]
+ },
+ "eat-flower-drum": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Flower Drum",
+   "zh": "Flower Drum"
+  },
+  "text": {
+   "en": "Cantonese restaurant on Market Lane in the city centre.",
+   "zh": "市中心Market Lane的粤菜餐厅。"
+  },
+  "source": {
+   "name": "Flower Drum (own site)",
+   "url": "https://flowerdrum.melbourne/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants"
+  }
+ },
+ "eat-gimlet": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Gimlet",
+   "zh": "Gimlet"
+  },
+  "text": {
+   "en": "Cocktail bar and dining room in Cavendish House, a 1920s building on Russell Street.",
+   "zh": "位于Russell街1920年代Cavendish House里的鸡尾酒吧和餐厅。"
+  },
+  "source": {
+   "name": "Gimlet (own site)",
+   "url": "https://gimlet.melbourne/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants"
+  },
+  "at": [
+   -37.81595,
+   144.96925
+  ]
+ },
+ "eat-minamishima": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Minamishima",
+   "zh": "Minamishima"
+  },
+  "text": {
+   "en": "Edomae-style sushi in Richmond, by reservation.",
+   "zh": "里士满的江户前寿司，需要预订。"
+  },
+  "source": {
+   "name": "Minamishima (own site)",
+   "url": "https://minamishima.com.au/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants"
+  },
+  "at": [
+   -37.81976,
+   145.00497
+  ]
+ },
+ "eat-oakridge": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "yarra-valley"
+  ],
+  "name": {
+   "en": "Oakridge Wines",
+   "zh": "Oakridge Wines"
+  },
+  "text": {
+   "en": "Coldstream winery with a cellar door and restaurant.",
+   "zh": "Coldstream的酒庄，有酒窖门店和餐厅。"
+  },
+  "source": {
+   "name": "Oakridge Wines (own site)",
+   "url": "https://www.oakridgewines.com.au/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  },
+  "at": [
+   -37.68371,
+   145.45672
+  ]
+ },
+ "eat-tarrawarra": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [
+   "yarra-valley"
+  ],
+  "name": {
+   "en": "TarraWarra Estate",
+   "zh": "TarraWarra Estate"
+  },
+  "text": {
+   "en": "Yarra Glen estate founded in 1979, with its own wines and a restaurant.",
+   "zh": "Yarra Glen的酒庄，1979年创立，有自产葡萄酒和餐厅。"
+  },
+  "source": {
+   "name": "TarraWarra Estate (own site)",
+   "url": "https://www.tarrawarra.com.au/"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  }
  }
 }
