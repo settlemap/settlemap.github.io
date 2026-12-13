@@ -1040,7 +1040,7 @@ function applyTravelLayer() {
   const pts = onTab ? travelFiltered() : [];
   const spots = onTab ? (travel.spots || []).filter((x) => x.at && x.months.includes(tvMonth + 1)) : [];
   if (map.getSource('tv-spots')) map.getSource('tv-spots').setData({ type: 'FeatureCollection', features: spots.map((x) => ({ type: 'Feature',
-    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
+    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind, a: x.approx ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
   for (const id of ['tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
   map.getSource('travel').setData({ type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature',
     properties: { s: p.slug, n: tvName(p), c: TV_C[p.v[tvMonth]], sel: p.slug === tvSel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.at[1], p.at[0]] } })) });
@@ -2045,7 +2045,7 @@ function initMap() {
     map.addSource('travel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     // Events and landmarks for the picked month: small white pins with a ring, so they read apart from places.
     map.addSource('tv-spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
+    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['case', ['==', ['get', 'a'], 1], 14, 5], 'circle-opacity': ['case', ['==', ['get', 'a'], 1], 0.25, 1], 'circle-color': ['case', ['==', ['get', 'a'], 1], '#7cc4bb', '#fff'], 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
     map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.addLayer({ id: 'tv-pt', type: 'circle', source: 'travel', layout: { visibility: 'none' }, paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['get', 'sel'], 1], 10, 7], 8, ['case', ['==', ['get', 'sel'], 1], 14, 10]],

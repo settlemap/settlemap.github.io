@@ -214,14 +214,16 @@ function vicRenterRules() {
 // Known restaurants near the suburb: venues featured by Visit Melbourne or on the Victorian Heritage Register
 // (travel.json spots), within 3 km of the centre. Each says why it is listed. Never ratings or prices.
 async function famousFood() {
-  const host = document.querySelector('#know .know') || document.querySelector('#know'); if (!host || !rec.centre) return;
+  const host = document.querySelector('#know .know'); if (!host) return; if (!host || !rec.centre) return;
   const d = await fetch('/travel.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!d) return;
   const R = 6371, rad = (x) => (x * Math.PI) / 180, dist = (a, b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2));
-  const list = [...(d.spots || []), ...(d.places || []).flatMap((pl) => pl.see || [])].filter((x) => x.kind === 'restaurant' && x.at).map((x) => ({ ...x, km: dist(rec.centre, x.at) })).filter((x) => x.km <= 3).sort((a, b) => a.km - b.km).slice(0, 8);
+  const list = [...(d.spots || []), ...(d.places || []).flatMap((pl) => pl.see || [])].filter((x) => x.kind === 'restaurant' && x.at).map((x) => ({ ...x, km: dist(rec.centre, x.at) })).filter((x) => x.km <= 3).sort((a, b) => a.km - b.km).slice(0, 12);
   if (!list.length) return;
   const nm = (o) => (lang === 'zh-Hans' ? o?.zh || o?.en : o?.en) || '';
-  host.insertAdjacentHTML('beforeend', `<div class="card know-c"><h3>${esc(T('famousTitle'))}</h3><ul class="wx-list">${list.map((x, i) => `<li${i >= 4 ? ' class="more-x"' : ''}><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(nm(x.name))} ↗</a>` : esc(nm(x.name))}</b><small>${esc(nm(x.text))}</small><small>${esc(T('famousWhy', { by: x.basis?.name || '' }))} · ${num(x.km, 1)} km · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nm(x.name)} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></small></li>`).join('')}</ul>${list.length > 4 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 4 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`);
-  document.querySelector('[data-more-x]')?.addEventListener('click', (e) => { e.target.closest('.know-c').querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
+  const maps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nm(x.name)} VIC`)}`;
+  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy"><small class="ff-cr">${esc(x.photo.credit || '')}</small>` : ''}<div class="ff-b"><h4>${esc(nm(x.name))}</h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l">${(x.url || x.src) ? `<a href="${esc(x.url || x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}<a href="${maps(x)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></p></div></li>`;
+  host.insertAdjacentHTML('afterend', `<div class="card ff"><h3>${esc(T('famousTitle'))}</h3><ul class="ff-grid">${list.map(card).join('')}</ul>${list.length > 6 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 6 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`);
+  document.querySelector('[data-more-x]')?.addEventListener('click', (e) => { e.target.closest('.ff').querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
 }
 async function pplTags() {
   const box = document.querySelector('[data-ppl-tags]'), p = rec.people; if (!box || !p) return;

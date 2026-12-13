@@ -484,3 +484,17 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .grid3.know{align-items:start}
 .know-c .wx-list li.more-x{display:none}
 .know-c [data-more-x]{display:block;margin:4px 0 8px}
+
+/* Famous restaurants: own full-width row of roomy cards */
+.card.ff{margin-top:16px}
+.ff-grid{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ff-c{position:relative;border:1px solid rgba(22,48,44,.12);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.ff-c.more-x{display:none}
+.ff-c img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ff-cr{position:absolute;top:6px;right:8px;font-size:10px;color:#fff;text-shadow:0 1px 2px #0008}
+.ff-b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ff-b h4{margin:0;font-size:16px;line-height:1.3}
+.ff-b p{margin:0;line-height:1.55}
+.ff-m{font-size:12.5px;opacity:.7}
+.ff-l{margin-top:auto!important;display:flex;gap:14px;font-size:13px;padding-top:6px}
+.card.ff [data-more-x]{display:block;margin:12px 0 4px}
