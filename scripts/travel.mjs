@@ -9,7 +9,7 @@ const dir = new URL('../content/travel/', import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const SHARED = ['climate.json', 'comments.json', 'holidays.json', 'hazards.json', 'highlights.json', 'rules.json', 'parkpages.json']; // files every place uses, not places
+const SHARED = ['spot-photos.json', 'climate.json', 'comments.json', 'holidays.json', 'hazards.json', 'highlights.json', 'rules.json', 'parkpages.json']; // files every place uses, not places
 export const travelFiles = () => readdirSync(dir).filter((f) => f.endsWith('.json') && !SHARED.includes(f)).map((f) => f.slice(0, -5));
 // Places with their climate worked out (travel-climate.mjs): a new place stays off the site until then.
 export const travelSlugs = () => { const c = read('climate.json'); return travelFiles().filter((s) => c[s]); };
@@ -195,7 +195,9 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 // The Travel section of the map (/travel/): every place with its month-by-month verdict, for the list and pins.
 // Places without climate data yet are left out, as on the old index page.
 // One highlight as the list carries it: enough for a month chip or a pin, with its source.
-const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });
+// Commons photos for spots, from scripts/spot-photos.mjs; credit and licence travel with them.
+const spotPhoto = (id) => { const x = read('spot-photos.json')?.[id]; return x ? { photo: { src: x.thumb, credit: x.author, licence: x.licence, licenceUrl: x.licenceUrl, page: x.page, title: x.title } } : {}; };
+const seeItem = (id, h) => ({ id, ...spotPhoto(id), kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });
 
 export function travelList() {
   const clim = read('climate.json');
