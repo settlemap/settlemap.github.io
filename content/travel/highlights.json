@@ -1735,8 +1735,8 @@
    "zh": "Ishizuka"
   },
   "text": {
-   "en": "Japanese kaiseki dining in a basement off Bourke Street, open Wednesday to Sunday evenings.",
-   "zh": "Bourke街地下的日式怀石料理，周三到周日晚上营业。"
+   "en": "Japanese kaiseki, a seasonal multi-course meal, served at a 16-seat basement counter off Bourke Street. Dinner only, Wednesday to Sunday.",
+   "zh": "日式怀石料理，按季节上多道菜，设在Bourke街旁地下室一个16个座位的吧台。只做晚餐，周三到周日。"
   },
   "source": {
    "name": "Ishizuka (own site)",
@@ -1775,8 +1775,8 @@
    "zh": "Côte Basque"
   },
   "text": {
-   "en": "Basque-style wood-fired grill with seafood and meats on Crossley Street, open seven days.",
-   "zh": "Crossley街的巴斯克风味炭火烤肉和海鲜餐厅，每天营业。"
+   "en": "Basque-inspired restaurant at 25 Crossley Street, cooking over a wood-fired grill and oven. It has a bar and a tiered dining room in restored mid-century interiors, on a site with a long restaurant history. Open seven days.",
+   "zh": "Crossley街25号的巴斯克风味餐厅，用柴火烤架和柴火炉做菜。有吧台和阶梯式餐厅，内装是修复的上世纪中期风格，这个地方很早就是餐厅。每天营业。"
   },
   "source": {
    "name": "Côte Basque (own site)",
@@ -1815,8 +1815,8 @@
    "zh": "Attica"
   },
   "text": {
-   "en": "Australian cooking built around native ingredients, in Ripponlea.",
-   "zh": "位于Ripponlea，以澳洲本土食材为主的餐厅。"
+   "en": "Tasting-menu restaurant in Ripponlea built around native Australian ingredients and local produce.",
+   "zh": "Ripponlea的品尝菜单餐厅，以澳洲本土食材和本地农产品为主。"
   },
   "source": {
    "name": "Attica (own site)",
@@ -1855,8 +1855,8 @@
    "zh": "Kazuki's"
   },
   "text": {
-   "en": "Restaurant on Lygon Street, Carlton.",
-   "zh": "位于卡尔顿Lygon街的餐厅。"
+   "en": "Japanese neighbourhood restaurant on Lygon Street, Carlton, known for omotenashi-style hospitality. It began in Daylesford in 2011 before moving to the city.",
+   "zh": "卡尔顿Lygon街的日式社区餐厅，讲究日式待客之道。2011年在Daylesford起家，后来搬到城里。"
   },
   "source": {
    "name": "Kazuki's (own site)",
@@ -1895,8 +1895,8 @@
    "zh": "Estelle"
   },
   "text": {
-   "en": "Modern Australian bistro on High Street, Northcote.",
-   "zh": "位于Northcote High街的现代澳洲小酒馆餐厅。"
+   "en": "Modern Australian bistro on High Street, Northcote, where you can drop in for a few plates or stay for the full tasting menu.",
+   "zh": "Northcote High街的现代澳洲小馆，可以随便点几道菜，也可以吃完整的品尝菜单。"
   },
   "source": {
    "name": "Estelle (own site)",
@@ -1935,8 +1935,8 @@
    "zh": "Smith & Daughters"
   },
   "text": {
-   "en": "Vegan restaurant in Collingwood led by chef Shannon Martinez, open Tuesday to Saturday evenings.",
-   "zh": "Collingwood的纯素餐厅，主厨Shannon Martinez，周二到周六晚上营业。"
+   "en": "Plant-based (vegan) restaurant at 107 Cambridge Street, Collingwood, open Tuesday to Saturday from 5:30pm.",
+   "zh": "Collingwood Cambridge街107号的纯素餐厅，周二到周六下午5:30起营业。"
   },
   "source": {
    "name": "Smith & Daughters (own site)",
@@ -1975,8 +1975,8 @@
    "zh": "Donovans"
   },
   "text": {
-   "en": "Mediterranean-leaning restaurant in a beach house on the St Kilda foreshore.",
-   "zh": "圣基尔达海边小屋里的地中海风味餐厅。"
+   "en": "Beachfront restaurant in St Kilda with bay views and Mediterranean-inspired food. It has a private dining room and a semi-private room called the Library.",
+   "zh": "圣基尔达海滩边的餐厅，看得到海湾，做地中海风味菜。有一间私人包间和一间叫Library的半私密房间。"
   },
   "source": {
    "name": "Donovans (own site)",
@@ -2015,8 +2015,8 @@
    "zh": "Tulum"
   },
   "text": {
-   "en": "Turkish and Anatolian cooking on Carlisle Street, Balaclava, with a meze bar at the back.",
-   "zh": "Balaclava Carlisle街的土耳其和安纳托利亚菜，后面还有一个小吃吧。"
+   "en": "Modern take on Anatolian (Turkish) cooking at 217 Carlisle Street, Balaclava, with the Kismet mezze bar at the back. Dinner Tuesday to Saturday, plus Saturday lunch.",
+   "zh": "Balaclava Carlisle街217号，用现代方式做安纳托利亚（土耳其）菜，后面还有Kismet小吃吧。周二到周六晚餐，周六也有午餐。"
   },
   "source": {
    "name": "Tulum (own site)",
@@ -2055,8 +2055,8 @@
    "zh": "Park Street Pasta & Wine"
   },
   "text": {
-   "en": "Handmade pasta and wine in South Melbourne.",
-   "zh": "南墨尔本的手工意面和葡萄酒餐厅。"
+   "en": "Neighbourhood Italian in South Melbourne making its own pasta, open for lunch and dinner except Mondays, with a pasta night on Wednesdays.",
+   "zh": "南墨尔本的社区意大利餐厅，意面自己手工做，除周一外午晚餐都营业，周三是意面之夜。"
   },
   "source": {
    "name": "Park Street Pasta & Wine (own site)",
@@ -2135,8 +2135,8 @@
    "zh": "Brae"
   },
   "text": {
-   "en": "Restaurant near Birregurra cooking with produce from its own farm and local growers.",
-   "zh": "Birregurra附近的餐厅，用自家农场和本地农户的食材。"
+   "en": "Restaurant with its own organic farm and a few guest rooms, on a hillside in the Otways hinterland at Birregurra; 'brae' means a hillside. It closes over Christmas and New Year.",
+   "zh": "位于奥特威内陆Birregurra山坡上的餐厅，有自家有机农场和几间客房；'brae'就是山坡的意思。圣诞到新年期间休息。"
   },
   "source": {
    "name": "Brae (own site)",
@@ -2171,8 +2171,8 @@
    "zh": "Avani Wines"
   },
   "text": {
-   "en": "Red Hill South winery with an Indian-inspired kitchen and tastings.",
-   "zh": "Red Hill South的酒庄，有印度风味厨房和品酒。"
+   "en": "Family-owned winery at Red Hill with an Indian-inspired restaurant overlooking the vineyard and a cellar door. Open Thursday to Monday, 10 to 5, and daily over the summer holidays.",
+   "zh": "Red Hill的家族酒庄，有俯瞰葡萄园的印度风味餐厅和酒窖门店。周四到周一10点到5点开放，夏季假期每天开放。"
   },
   "source": {
    "name": "Avani Wines (own site)",
@@ -2211,8 +2211,8 @@
    "zh": "Pt Leo Estate"
   },
   "text": {
-   "en": "Merricks estate with the Laura restaurant, a wine terrace and a sculpture park.",
-   "zh": "Merricks的酒庄，有Laura餐厅、葡萄酒露台和雕塑公园。"
+   "en": "Vineyard estate at Merricks with ocean views, a sculpture park, the Laura restaurant, a wine terrace and a cellar door.",
+   "zh": "Merricks看得到海的酒庄，有雕塑公园、Laura餐厅、葡萄酒露台和酒窖门店。"
   },
   "source": {
    "name": "Pt Leo Estate (own site)",
@@ -2249,8 +2249,8 @@
    "zh": "Babaji's Kerala Kitchen"
   },
   "text": {
-   "en": "Home-style Kerala (South Indian) cooking in Belgrave, open since 2014.",
-   "zh": "Belgrave的喀拉拉（南印度）家常菜，2014年开业。"
+   "en": "Home-style Kerala (South Indian) cooking in Belgrave, open since 2014, with a second restaurant in Warburton. The menu runs from sadya feasts to dosa and biryani, with vegan and gluten-free choices.",
+   "zh": "Belgrave的喀拉拉（南印度）家常菜，2014年开业，在Warburton还有一家分店。菜单从sadya宴席到薄饼dosa、香饭biryani都有，也有纯素和无麸质选择。"
   },
   "source": {
    "name": "Babaji's Kerala Kitchen (own site)",
@@ -2289,8 +2289,8 @@
    "zh": "Brown Brothers"
   },
   "text": {
-   "en": "Milawa winery founded in 1889, with a restaurant and cellar door.",
-   "zh": "Milawa的酒庄，1889年创立，有餐厅和酒窖门店。"
+   "en": "Family winery at Milawa, making wine since 1889, with a cellar door and a restaurant that takes bookings for long, slow lunches.",
+   "zh": "Milawa的家族酒庄，1889年起酿酒，有酒窖门店，餐厅可以预订悠闲的长午餐。"
   },
   "source": {
    "name": "Brown Brothers (own site)",
@@ -2329,8 +2329,8 @@
    "zh": "Royal Mail Hotel"
   },
   "text": {
-   "en": "Dunkeld hotel at the foot of the Grampians, with a casual restaurant and a large wine cellar.",
-   "zh": "格兰屏山脚下Dunkeld的酒店，有休闲餐厅和大型酒窖。"
+   "en": "Hotel and restaurant in Dunkeld at the foot of the Grampians. Its cooking follows the small seasonal changes in its own kitchen garden and pastures.",
+   "zh": "格兰屏山脚下Dunkeld的酒店和餐厅，菜品跟着自家菜园和牧场的细微季节变化来做。"
   },
   "source": {
    "name": "Royal Mail Hotel (own site)",
@@ -2367,8 +2367,8 @@
    "zh": "Terrae"
   },
   "text": {
-   "en": "Seasonal modern European cooking in one of Bendigo's original bank buildings.",
-   "zh": "在本迪戈一栋老银行建筑里的现代欧陆菜，按季节换菜单。"
+   "en": "Seasonal modern European cooking in one of Bendigo's original bank buildings on View Street, in the arts precinct near Rosalind Park and a short walk from the station. It serves coffee, lunch and dinner from local and regional produce, and also has rooms.",
+   "zh": "本迪戈View街艺术区的一栋老银行建筑里，靠近Rosalind公园，从火车站走过去不远。用本地和周边产区食材做季节性现代欧陆菜，供应咖啡、午餐和晚餐，也有客房。"
   },
   "source": {
    "name": "Terrae (own site)",
@@ -2405,8 +2405,8 @@
    "zh": "Thousand Pound"
   },
   "text": {
-   "en": "Modern Australian and Asian dining on Main Street, Rutherglen.",
-   "zh": "Rutherglen主街上的现代澳洲和亚洲菜。"
+   "en": "Wine bar and wine store on Main Street, Rutherglen, cooking modern Australian food with Asian flavours. Open Thursday to Saturday from 5pm.",
+   "zh": "Rutherglen主街上的葡萄酒吧兼酒铺，做带亚洲风味的现代澳洲菜。周四到周六下午5点起营业。"
   },
   "source": {
    "name": "Thousand Pound (own site)",
@@ -2445,8 +2445,8 @@
    "zh": "Panny's Phillip Island Chocolate Factory"
   },
   "text": {
-   "en": "Chocolate shop, café and factory tour in Newhaven, open daily.",
-   "zh": "Newhaven的巧克力店、咖啡馆和工厂参观，每天开放。"
+   "en": "Chocolate factory at 930 Phillip Island Road, Newhaven, making more than 100 chocolates on site. The shop and café are free to enter; the factory tour is ticketed.",
+   "zh": "Newhaven菲利普岛路930号的巧克力工厂，现场制作100多种巧克力。商店和咖啡馆免费进入，工厂参观要买票。"
   },
   "source": {
    "name": "Panny's Phillip Island Chocolate Factory (own site)",
@@ -2970,8 +2970,8 @@
    "zh": "Flower Drum"
   },
   "text": {
-   "en": "Cantonese restaurant on Market Lane in the city centre.",
-   "zh": "市中心Market Lane的粤菜餐厅。"
+   "en": "Cantonese fine dining at 17 Market Lane. It opened in 1975 in Chinatown on Little Bourke Street, and its name comes from a traditional Chinese dance.",
+   "zh": "Market Lane 17号的高级粤菜餐厅。1975年在Little Bourke街唐人街开业，店名来自一种中国传统舞蹈。"
   },
   "source": {
    "name": "Flower Drum (own site)",
@@ -3006,8 +3006,8 @@
    "zh": "Gimlet"
   },
   "text": {
-   "en": "Cocktail bar and dining room in Cavendish House, a 1920s building on Russell Street.",
-   "zh": "位于Russell街1920年代Cavendish House里的鸡尾酒吧和餐厅。"
+   "en": "Cocktail bar and dining room on the corner of Russell Street and Flinders Lane, in Cavendish House, a 1920s building. Lunch and dinner seven days, plus weekend brunch.",
+   "zh": "Russell街和Flinders巷转角、1920年代Cavendish House里的鸡尾酒吧和餐厅。每天供应午餐和晚餐，周末还有早午餐。"
   },
   "source": {
    "name": "Gimlet (own site)",
@@ -3046,8 +3046,8 @@
    "zh": "Minamishima"
   },
   "text": {
-   "en": "Edomae-style sushi in Richmond, by reservation.",
-   "zh": "里士满的江户前寿司，需要预订。"
+   "en": "Edomae-style sushi served omakase (chef's choice) at 4 Lord Street, Richmond, by reservation.",
+   "zh": "里士满Lord街4号的江户前寿司，主厨发办（omakase），需要预订。"
   },
   "source": {
    "name": "Minamishima (own site)",
@@ -3086,8 +3086,8 @@
    "zh": "Oakridge Wines"
   },
   "text": {
-   "en": "Coldstream winery with a cellar door and restaurant.",
-   "zh": "Coldstream的酒庄，有酒窖门店和餐厅。"
+   "en": "Yarra Valley winery at 864 Maroondah Highway, Coldstream, with a cellar door and restaurant; its '864' wines are named after the address.",
+   "zh": "雅拉谷Coldstream Maroondah公路864号的酒庄，有酒窖门店和餐厅；旗下'864'系列酒就是以门牌号命名的。"
   },
   "source": {
    "name": "Oakridge Wines (own site)",
@@ -3126,8 +3126,8 @@
    "zh": "TarraWarra Estate"
   },
   "text": {
-   "en": "Yarra Glen estate founded in 1979, with its own wines and a restaurant.",
-   "zh": "Yarra Glen的酒庄，1979年创立，有自产葡萄酒和餐厅。"
+   "en": "Yarra Valley estate near Yarra Glen, founded in 1979, with a restaurant and a gallery of modern and contemporary Australian art, including visible art storage. It also hosts concerts.",
+   "zh": "雅拉谷Yarra Glen附近的酒庄，1979年创立，有餐厅和展出澳洲现当代艺术的美术馆，还有可以参观的藏品库房，也会办音乐会。"
   },
   "source": {
    "name": "TarraWarra Estate (own site)",
