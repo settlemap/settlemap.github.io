@@ -103,6 +103,8 @@ for (const s of todo) {
 }
 if (!only) await writeFile(D('suburbs/vic/index.json'), JSON.stringify({ updated: today, suburbs: index }));
 // Every rated VIC suburb as [rate, band], low to high, for the 'where this sits' strip; shared so pages don't embed it.
+// Seasonal health cards (thunderstorm asthma, hay fever), written from the Better Health Channel pages they cite.
+if (!only) await writeFile(D('suburbs/vic/_health-seasons.json'), await readFile(new URL('../content/vic-health-seasons.json', import.meta.url), 'utf8'));
 if (!only) await writeFile(D('suburbs/vic/_baseline.json'), JSON.stringify(peopleBaseline(subs.map((x) => peopleAnswer(census?.suburbs?.[`${x.name.toLowerCase()}|VIC`], LANG_NAMES)))));
 await writeFile(D('suburbs/vic/_rates.json'), JSON.stringify(subs.filter((x) => x.rate != null).map((x) => [x.rate, x.band]).sort((a, b) => a[0] - b[0])));
 await writeFile(D('suburbs/sources.json'), JSON.stringify({
