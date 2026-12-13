@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- VIC area pages flag suburbs whose centre is inside an Airport Environs Overlay (aircraft noise).
+- VIC and NSW area pages flag suburbs whose centre is inside an aircraft noise planning area (VIC Airport Environs Overlays; NSW council ANEF contours, which do not cover Sydney Airport).
 
 - NSW area pages explain the Loose-fill Asbestos Insulation Register and link to its official address search.
 

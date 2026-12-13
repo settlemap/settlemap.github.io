@@ -1436,21 +1436,25 @@ function hazardBox(s) {
 const noiseCache = {};
 function noiseBox(s) {
   const c = areaCentre(s);
-  if (!c || s.state !== 'VIC') return '';
+  if (!c || !['VIC', 'NSW'].includes(s.state)) return '';
   const k = `${c[0]},${c[1]}`;
   if (!(k in noiseCache)) {
     noiseCache[k] = undefined;
     const b = [c[1] - 0.0005, c[0] - 0.0005, c[1] + 0.0005, c[0] + 0.0005].join(',');
-    fetch(`https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=open-data-platform:plan_overlay&query_layers=open-data-platform:plan_overlay&srs=EPSG:4326&bbox=${b}&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=30`)
-      .then((r) => r.json()).then((d) => { noiseCache[k] = (d.features || []).map((f) => f.properties).find((p) => p.scheme_code === 'MAEO' || p.scheme_code === 'AEO') || null; })
+    // NSW: the ePlanning "Airport Noise" layer (ANEF contours that some councils put in their LEP; Sydney Airport is not in it).
+    const nsw = `https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Protection/MapServer/235/query?geometry=${c[1]},${c[0]}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=ANEF_CODE&returnGeometry=false&f=json`;
+    (s.state === 'NSW'
+      ? fetch(nsw).then((r) => r.json()).then((d) => { const a = (d.features || []).map((f) => f.attributes.ANEF_CODE).filter(Boolean).sort().pop(); noiseCache[k] = a ? { scheme_code: 'ANEF', zone_code: a } : null; })
+      : fetch(`https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=open-data-platform:plan_overlay&query_layers=open-data-platform:plan_overlay&srs=EPSG:4326&bbox=${b}&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=30`)
+      .then((r) => r.json()).then((d) => { noiseCache[k] = (d.features || []).map((f) => f.properties).find((p) => p.scheme_code === 'MAEO' || p.scheme_code === 'AEO') || null; }))
       .catch(() => { noiseCache[k] = null; }).finally(() => { if (areaName === s.name) renderArea(); });
     return '';
   }
   const p = noiseCache[k];
   if (!p) return '';
   const W = t().noise;
-  return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#c2255c"></span><span>${p.scheme_code === 'MAEO' ? W.maeo : W.aeo} <small>(${esc(p.zone_code)})</small></span></div>
-    <p class="s2">${W.what} ${t().hzCentre}</p><p class="note">Vicmap Planning, CC BY 4.0</p></div>`;
+  return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#c2255c"></span><span>${p.scheme_code === 'ANEF' ? W.anef.replace('{c}', esc(p.zone_code)) : `${p.scheme_code === 'MAEO' ? W.maeo : W.aeo} <small>(${esc(p.zone_code)})</small>`}</span></div>
+    <p class="s2">${W.what} ${t().hzCentre}</p><p class="note">${s.state === 'NSW' ? 'NSW Planning Portal' : 'Vicmap Planning'}, CC BY 4.0</p></div>`;
 }
 function hazardHtml() {
   return `<div class="hz"><b>${t().hazards}</b>
