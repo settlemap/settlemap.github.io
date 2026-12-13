@@ -34,3 +34,8 @@ it('refilter drops camera-numbered titles unless they name a place, and roadwork
   expect(refilter({ hero: p('Pimelea axiflora Otway Ranges IMG 4630'), gallery: [p('Lorne pier IMG 1234'), p('Tram track replacement works Plenty Road')] }))
     .toEqual({ hero: p('Lorne pier IMG 1234'), gallery: [] });
 });
+it('refilter drops species shots titled by their Latin name', () => {
+  const p = (title) => ({ title });
+  expect(refilter({ hero: p('Poropterus simsoni'), gallery: [p('Lorne Beach')] })).toEqual({ hero: p('Lorne Beach'), gallery: [] });
+  expect(refilter({ hero: p('Box Hill town hall'), gallery: [] }).hero.title).toBe('Box Hill town hall');
+});
