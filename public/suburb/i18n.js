@@ -45,7 +45,7 @@ export const S = {
     pillOtherIn1: '<b>1</b> other planning flag',
     pillOtherOut: 'Other controls <b>clear</b>',
 
-    rqTitle: 'What people who live here say', rqBody: 'Once 10 residents of {name} have answered, you will see how many say yes to each. {n} of 10 so far.', rqNone: 'No answers yet.',
+    rqTitle: 'Six quick questions', rqYesNo: 'yes / no', rqProg: '{k} more residents of {name} to answer before results show.', rqBody: 'Once 10 residents of {name} have answered, you will see how many say yes to each. {n} of 10 so far.', rqNone: 'No answers yet.',
     rqBtn: 'I live here: answer 6 quick questions', rqHow: 'How this works', rqHowText: 'One answer per device per suburb. We only show results once 10 people have answered, and we never show single answers. No names, no free text.',
     rqSoon: 'Resident answers are coming soon.', rqPct: '{pct}% say yes', rqN: '{n} answers', rqLow: 'Not enough answers yet', rqAria: '{pct}% of {n} residents say yes',
     rqQs: ['Safe to walk at night', 'Quiet', 'Little hooning or dangerous driving', "Doesn't flood after heavy rain", 'Easy to get around by public transport', 'Easy to park'],
@@ -230,7 +230,7 @@ export const S = {
     pillOtherIn1: '<b>1</b> 项其他规划管控',
     pillOtherOut: '其他管控<b>无</b>',
 
-    rqTitle: '住在这里的人怎么说', rqBody: '等 {name} 有 10 位居民回答后，这里会显示每个问题有多少人说“是”。目前 {n}/10。', rqNone: '还没有人回答。',
+    rqTitle: '6 个小问题', rqYesNo: '是 / 否', rqProg: '再有 {k} 位 {name} 居民回答，就会显示结果。', rqBody: '等 {name} 有 10 位居民回答后，这里会显示每个问题有多少人说“是”。目前 {n}/10。', rqNone: '还没有人回答。',
     rqBtn: '我住这里：回答 6 个小问题', rqHow: '怎么运作', rqHowText: '每台设备每个区只能回答一次。满 10 人回答后才显示结果，不会显示任何人的单独回答。不留名字，不写长评。',
     rqSoon: '居民问答即将开放。', rqPct: '{pct}% 说是', rqN: '{n} 个回答', rqLow: '回答还不够', rqAria: '{n} 位居民中 {pct}% 说是',
     rqQs: ['晚上走路安全', '安静', '很少有飙车或危险驾驶', '大雨后不积水', '坐公交方便', '停车方便'],

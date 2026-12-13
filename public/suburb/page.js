@@ -56,12 +56,12 @@ function history(c) {
   const max = Math.max(...c.trend), first = c.trend[0], last = c.trend.at(-1);
   const d = Math.round((last / first - 1) * 100);
   const chg = Math.abs(d) < 3 ? T('same') : T(d > 0 ? 'more' : 'less', { p: Math.abs(d) });
-  const bars = c.trend.map((v, i) => `<div class="${i === c.trend.length - 1 ? 'last' : ''}"><span class="v">${num(v)}</span><i style="height:${((v / max) * 80).toFixed(1)}%"></i><span class="y">'${String(c.trendYears[i]).slice(2)}</span></div>`).join('');
+  const _bars = c.trend.map((v, i) => `<div class="${i === c.trend.length - 1 ? 'last' : ''}"><span class="v">${num(v)}</span><i style="height:${((v / max) * 80).toFixed(1)}%"></i><span class="y">'${String(c.trendYears[i]).slice(2)}</span></div>`).join('');
   const tmax = Math.max(...(c.byType || []).map((x) => x.rate), 1);
   const types = [...(c.byType || [])].sort((a, b) => b.rate - a.rate)
     .map((x) => `<div class="type"><span>${esc(T(`types.${x.key}`))}</span><b>${num(x.rate, 1)}</b><div class="bar"><i style="width:${(x.rate / tmax) * 100}%;background:${BAND[x.band] || NEUTRAL}"></i></div></div>`).join('');
   return sec('suburb', 'hist', T('histEyebrow'), T('histTitle'), T('histSub', { n: num(last), period: period(c.periodEnd, lang), chg, first: c.trendYears[0] }),
-    `<div class="hist"><div class="chart"><div class="bars">${bars}</div><p class="src">${esc(T('histNote'))}</p></div>`
+    `<div class="hist"><div class="chart">${trend('crime-tr', c.trend.map((v, i) => ({ y: c.trendYears[i], v })), (v) => num(v), '')}<p class="src">${esc(T('histNote'))}</p></div>`
     + `<div class="chart"><h3>${esc(T('typesTitle'))}</h3><div class="types">${types}</div><p class="src">${esc(T('typesNote'))}</p></div></div>`);
 }
 
@@ -72,13 +72,15 @@ const RQ_KEYS = ['nightWalk', 'quiet', 'noHooning', 'noFlooding', 'transit', 'pa
 function questions() {
   const r = rec.residents, n = r?.n || 0, min = r?.min || 10, enough = n >= min;
   const item = (k) => r?.items?.find((x) => x.key === k);
+  // Before results open: a checklist of the six questions (dot + line, like the rest of the page) and one progress
+  // bar towards the 10 answers needed. No empty bars pretending to be results.
   const rows = RQ_KEYS.map((k, i) => { const it = item(k), ok = enough && it && it.n >= min, pct = ok ? Math.round((it.yes / it.n) * 100) : null;
-    return `<div class="rq-row"><span class="q">${esc(T('rqQs')[i])}</span>`
-      + `<span class="rq-track"${ok ? ` role="img" aria-label="${esc(T('rqAria', { pct, n: it.n }))}"` : ''}><i style="width:${ok ? pct : 0}%"></i></span>`
-      + `<span class="rq-v">${ok ? esc(T('rqPct', { pct })) : enough ? esc(T('rqLow')) : ''}</span></div>`; }).join('');
-  return `<div class="card rq"><h3>${esc(T('rqTitle'))}</h3>`
-    + (enough ? `<p class="src">${esc(T('rqN', { n }))}</p>` : `<p>${esc(n ? T('rqBody', { name: rec.name, n }) : T('rqNone'))}</p>`)
-    + `<div class="rq-list">${rows}</div>`
+    return `<li class="rq-row${ok ? ' ok' : ''}"><span class="q">${esc(T('rqQs')[i])}</span>`
+      + (ok ? `<span class="rq-track" role="img" aria-label="${esc(T('rqAria', { pct, n: it.n }))}"><i style="width:${pct}%"></i></span><span class="rq-v">${esc(T('rqPct', { pct }))}</span>`
+        : (enough ? `<span class="rq-v wait">${esc(T('rqLow'))}</span>` : '')) + '</li>'; }).join('');
+  const prog = enough ? `<p class="src">${esc(T('rqN', { n }))}</p>`
+    : `<div class="rq-prog"><div class="rq-prog-n"><b>${n}</b> / ${min}</div><div><p>${esc(T('rqProg', { name: rec.name, k: min - n }))}</p><span class="rq-bar"><i style="width:${(n / min) * 100}%"></i></span></div></div>`;
+  return `<div class="card rq"><h3>${esc(T('rqTitle'))}</h3>${prog}<ol class="rq-list">${rows}</ol>`
     + `<div class="rq-acts"><button type="button" class="btn" data-rq>${esc(T('rqBtn'))}</button><details><summary>${esc(T('rqHow'))}</summary><p>${esc(T('rqHowText'))}</p></details></div>`
     + `<p class="rq-soon" hidden role="status">${esc(T('rqSoon'))}</p></div>`;
 }
@@ -93,7 +95,7 @@ function said() {
 function residents() {
   return sec('streets', 'res', T('resEyebrow'), T('resTitle'), T('resNote'),
     said() + `<div class="res">${questions()}`
-    + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p><div class="photos" aria-hidden="true"><div></div><div></div><div></div></div>`
+    + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p>`
     + composer() + `<p class="rules">${esc(T('rules'))}</p></div></div>`
     + shareCard());
 }
@@ -145,12 +147,33 @@ const pct = (x) => (x == null ? null : `${Math.round(x * 100)}%`);
 const meter = (label, val, frac, note = '') => `<div class="mt"><div class="mt-top"><span>${esc(label)}</span><b>${val}</b></div>`
   + (frac != null ? `<span class="mt-bar"><i style="width:${Math.max(2, Math.min(100, frac * 100))}%"></i></span>` : '') + (note ? `<small>${esc(note)}</small>` : '') + '</div>';
 // Rent over the years, as bars, once the record carries a history ([{ period, median }], oldest first).
-function rentHistory(r) {
-  const hs = (r.history || []).filter((x) => x.median); if (hs.length < 2) return '';
-  const mx = Math.max(...hs.map((x) => x.median));
-  return `<p class="lv-h">${esc(T('lvHist'))}</p><div class="lv-hist">${hs.map((x, i) => `<div title="${esc(x.period)} · $${num(x.median)}"><i style="height:${(x.median / mx) * 100}%"${i === hs.length - 1 ? ' class="last"' : ''}></i></div>`).join('')}</div>`
-    + `<div class="lv-hist-x"><span>${esc(hs[0].period)}</span><span>${esc(hs[hs.length - 1].period)}</span></div>`;
+// Past years as a line plus the drag-along timeline under it: drag to a year and its number shows above the line.
+// pts = [{y, v}] (one per year, oldest first). '' on the timeline means "now" (the latest year).
+function trend(id, pts, fmt, label) {
+  if (!pts || pts.length < 2) return '';
+  // Quarterly or long series: the dots get small and only every fifth year is labelled.
+  const W = 600, H = 120, mx = Math.max(...pts.map((p) => p.v)), mn = Math.min(0, ...pts.map((p) => p.v));
+  const xy = pts.map((p, i) => [(i / (pts.length - 1)) * W, H - ((p.v - mn) / (mx - mn || 1)) * (H - 16) - 6]);
+  const line = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const last = pts[pts.length - 1];
+  return `<div class="tr" id="${id}" data-pts="${esc(JSON.stringify(pts.map((p, i) => [p.y, fmt(p.v), xy[i][0] / W * 100, xy[i][1] / H * 100])))}">`
+    + (label ? `<p class="lv-h">${esc(label)}</p>` : '') + `<div class="tr-read"><b>${esc(fmt(last.v))}</b> <span>${esc(String(last.y))}</span></div>`
+    + `<div class="tr-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${W},${H}L${xy[0][0]},${H}Z" class="tr-area"/><path d="${line}" class="tr-line" vector-effect="non-scaling-stroke"/></svg><i class="tr-pin" style="display:block;left:100%;top:${(xy[xy.length - 1][1] / H * 100).toFixed(1)}%"></i></div>`
+    + timeline(`${id}-tl`, pts.map((p) => p.y), [], false) + '</div>';
 }
+document.addEventListener('tl', (e) => {
+  const tr = e.target.closest?.('.tr'); if (!tr) return;
+  const pts = JSON.parse(tr.dataset.pts), q = e.detail ? pts.find((p) => String(p[0]) === String(e.detail)) : null;
+  const shown = q || pts[pts.length - 1];
+  tr.querySelector('.tr-read').innerHTML = `<b>${esc(shown[1])}</b> <span>${esc(String(shown[0]))}</span>`;
+  const pin = tr.querySelector('.tr-pin'); pin.style.display = 'block'; pin.style.left = `${shown[2]}%`; pin.style.top = `${shown[3]}%`;
+});
+// Rent history comes quarterly; keep the last quarter of each year so the timeline has one stop per year.
+function yearly(hist, key = 'median') {
+  const by = new Map(); for (const h of hist || []) if (h[key] != null) by.set(String(h.period || h.year).slice(0, 4), h[key]);
+  return [...by].map(([y, v]) => ({ y, v }));
+}
+function rentHistory(r) { return trend('rent-tr', yearly(r.history), (v) => `$${num(v)}`, T('lvHist')); }
 function living() {
   const r = rec.renting, s = rec.schools, h = rec.health?.nearestEd, p = rec.people;
   let rent = `<div class="card lv"><h3>${esc(T('rentTitle'))}</h3>`;
@@ -429,21 +452,25 @@ function maps() {
 // Crash popup: a big map of the crash points with a year filter, opened from the crash tile or one of its year bars.
 // A timeline you drag along: one dot per year (size = how many that year), "All" at the left end. Arrow keys work
 // (it is a native range input underneath). Fires a 'tl' event with the year, or '' for all years. Reusable.
-function timeline(id, years, counts = []) {
-  const mx = Math.max(1, ...counts);
-  return `<div class="tl" id="${id}" data-years="${years.join(',')}"><div class="tl-track">`
-    + `<span class="tl-dot all" style="left:0%"><i></i><b>${esc(T('allYears'))}</b></span>`
-    + years.map((y, i) => `<span class="tl-dot" style="left:${((i + 1) / years.length) * 100}%"><i style="--s:${0.55 + (counts[i] || 0) / mx * 0.9}"></i><b>${y}</b>${counts[i] != null ? `<small>${counts[i]}</small>` : ''}</span>`).join('')
-    + `</div><input type="range" min="0" max="${years.length}" step="1" value="0" aria-label="${esc(T('allYears'))}" aria-valuetext="${esc(T('allYears'))}"></div>`;
+function timeline(id, years, counts = [], all = true) {
+  // With "all", stop 0 is All years and the years follow; without it (trends) the stops are just the years and it opens on the latest.
+  const mx = Math.max(1, ...counts), n = years.length, at = (k) => (all ? k / n : k / (n - 1)) * 100, start = all ? 0 : n - 1;
+  const lab = all ? esc(T('allYears')) : esc(String(years[n - 1]));
+  return `<div class="tl${all ? '' : ' no-all'}" id="${id}" data-years="${years.join(',')}" data-all="${all ? 1 : 0}" style="--at:${at(start)}%"><div class="tl-track">`
+    + (all ? `<span class="tl-dot all on" style="left:0%"><i></i><b>${esc(T('allYears'))}</b></span>` : '')
+    + years.map((y, i) => `<span class="tl-dot${n > 12 && +y % 5 && i !== 0 ? ' quiet' : ''}${!all && i === n - 1 ? ' on' : ''}${!all && n > 12 && i >= n - 3 && i < n - 1 ? ' near' : ''}" style="left:${at(all ? i + 1 : i)}%"><i style="--s:${counts.length ? 0.55 + (counts[i] || 0) / mx * 0.9 : 1}"></i><b>${y}</b>${counts[i] != null ? `<small>${counts[i]}</small>` : ''}</span>`).join('')
+    + `</div><input type="range" min="0" max="${all ? n : n - 1}" step="1" value="${start}" aria-label="${lab}" aria-valuetext="${lab}"></div>`;
 }
 function setTimeline(el, y) {
-  if (!el) return; const years = el.dataset.years.split(','), i = y ? years.indexOf(String(y)) + 1 : 0, r = el.querySelector('input');
-  r.value = i; r.setAttribute('aria-valuetext', y || T('allYears'));
-  el.style.setProperty('--at', `${(i / years.length) * 100}%`);
-  el.querySelectorAll('.tl-dot').forEach((d, k) => d.classList.toggle('on', k === i));
+  if (!el) return; const years = el.dataset.years.split(','), all = el.dataset.all === '1', n = years.length;
+  const k = y ? years.indexOf(String(y)) + (all ? 1 : 0) : (all ? 0 : n - 1), r = el.querySelector('input');
+  r.value = k; r.setAttribute('aria-valuetext', y || (all ? T('allYears') : years[n - 1]));
+  el.style.setProperty('--at', `${(all ? k / n : k / (n - 1)) * 100}%`);
+  el.querySelectorAll('.tl-dot').forEach((d, j) => { d.classList.toggle('on', j === k); d.classList.toggle('near', n > 12 && j !== k && Math.abs(j - k) <= 2); });
 }
 document.addEventListener('input', (e) => { const r = e.target.closest('.tl input'); if (!r) return;
-  const el = r.closest('.tl'), y = +r.value ? el.dataset.years.split(',')[+r.value - 1] : '';
+  const el = r.closest('.tl'), all = el.dataset.all === '1', v = +r.value, ys = el.dataset.years.split(',');
+  const y = all ? (v ? ys[v - 1] : '') : ys[v];
   setTimeline(el, y); el.dispatchEvent(new CustomEvent('tl', { detail: y, bubbles: true })); });
 
 let popMap = null;
