@@ -30,6 +30,7 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
   writeFileSync(new URL('stats.json', data), JSON.stringify(stats));
 }
 if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.test(f)) cpSync(new URL(f, data), new URL(f, dist));
+if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new URL('suburbs/', dist), { recursive: true });
 // One small file per school zone outline (zones/<i>.json), so a phone loads only the zone it shows.
 mkdirSync(new URL('zones/', dist), { recursive: true });
 for (const f of existsSync(data) ? readdirSync(data) : []) {

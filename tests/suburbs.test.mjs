@@ -1,0 +1,30 @@
+import { describe, it, expect } from 'vitest';
+import { slugs, percentile, crashAnswer, planningAnswers, rentAnswer } from '../scripts/lib/suburbs.mjs';
+
+describe('suburb records', () => {
+  it('makes slugs, adding the postcode only to repeated names', () => {
+    expect(slugs([{ name: "St Kilda East" }, { name: 'Bellfield', postcode: '3081' }, { name: 'Bellfield', postcode: '3381' }, { name: "O'Connor" }]))
+      .toEqual(['st-kilda-east', 'bellfield-3081', 'bellfield-3381', 'oconnor']);
+  });
+  it('gives the share of suburbs with a lower rate', () => {
+    expect(percentile(50, [10, 20, 50, 80, null])).toBe(50);
+    expect(percentile(null, [1, 2])).toBeNull();
+  });
+  it('counts fatal and serious crashes within 500 m only', () => {
+    const at = [-37.8, 145.0];
+    const pts = [[-37.8, 145.001, 2, 2024, 'VIC'], [-37.8, 145.0005, 1, 2023, 'VIC'], [-37.81, 145.0, 2, 2024, 'VIC']];
+    const r = crashAnswer(at, pts, '2022–2026');
+    expect([r.status, r.fatal, r.serious, r.points[0][2]]).toEqual(['some', 1, 1, 'fatal']);
+  });
+  it('reads flood, bushfire and planning flags from the lookups', () => {
+    const r = planningAnswers({ overlays: [{ scheme: 'LSIO', code: 'LSIO' }, { scheme: 'MAEO', code: 'MAEO2' }], zones: ['GRZ1'], bpa: true });
+    expect(r.bushfire.status).toBe('in');
+    expect(r.flood).toMatchObject({ status: 'in', overlays: ['LSIO'] });
+    expect(r.planning.items.find((x) => x.key === 'MAEO')).toEqual({ key: 'MAEO', status: 'in', code: 'MAEO2' });
+    expect(planningAnswers(null).flood.status).toBe('nodata');
+  });
+  it('turns the rent change percent into a fraction', () => {
+    expect(rentAnswer({ f1: [507], f2: [630], h3: [667], all: [630, 5, 2546] }, 'Jun 2026')).toMatchObject({ median: 630, change: 0.05, n: 2546 });
+    expect(rentAnswer(null)).toBeNull();
+  });
+});

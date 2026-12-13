@@ -14,7 +14,7 @@ mkdirSync(data, { recursive: true });
 
 const FILES = ['news.json', 'media.json', 'incidents.json', 'roads.json', 'hotspots.json', 'air.json',
   'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'hospitals.json', 'rents.json', 'firedanger.json', 'eatsafe.json', 'toilets.json', 'toilets-NSW.json', 'toilets-VIC.json', 'toilets-QLD.json', 'toilets-SA.json', 'toilets-WA.json', 'toilets-TAS.json', 'toilets-ACT.json', 'toilets-NT.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
-  'translations.json', 'stats.json', 'areas.geojson', 'places.json', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json'];
+  'translations.json', 'stats.json', 'areas.geojson', 'places.json', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json', 'planning-vic.json'];
 // In CI a run without the live site's files would rebuild every archive from nothing and publish that.
 if (!SITE && process.env.GITHUB_ACTIONS) { console.error('SITE_URL is not set: refusing to rebuild from nothing'); process.exit(1); }
 // A file the site doesn't have yet (404) is built below. A file the site has but we couldn't fetch (network
@@ -72,6 +72,8 @@ const JOBS = [
   ['firedanger.mjs', every(2 * HOUR), ['firedanger.json']], // NSW RFS ratings and fire bans: issued daily, 1 request a run
   ['beaches.mjs', every(3 * HOUR), ['beaches.json']], // Beachwatch NSW: pollution forecast is issued daily, samples weekly
   ['translate.mjs', every(30 * MIN, 'news'), ['translations.json']], // new headlines only, capped by TRANSLATE_BUDGET
+  // Suburb pages: rebuilt every run from the files above (no network) plus a capped batch of month-old planning lookups.
+  ['suburbs.mjs', () => true, ['planning-vic.json']],
   ['health.mjs', () => true, ['health.json']], // no network: notes which sources failed, and for how long
 ];
 let failed = 0;

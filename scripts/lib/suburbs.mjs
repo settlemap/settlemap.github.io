@@ -1,0 +1,87 @@
+// Builds one language-neutral record per suburb for the suburb pages (/vic/<slug>/), from data the other scripts
+// already wrote. Pure functions only; scripts/suburbs.mjs does the reading, the planning lookups and the writing.
+import { km } from '../../public/lib/labels.js';
+
+export const CRASH_RADIUS_M = 500;
+const MAX_POINTS = 200;
+
+/** "Box Hill North" -> "box-hill-north"; names used twice in the state get "-<postcode>". */
+export function slugs(list) {
+  const base = (n) => n.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const seen = new Map();
+  for (const s of list) seen.set(base(s.name), (seen.get(base(s.name)) || 0) + 1);
+  return list.map((s) => (seen.get(base(s.name)) > 1 && s.postcode ? `${base(s.name)}-${s.postcode}` : base(s.name)));
+}
+
+/** Share (0-100) of the other rated suburbs whose rate is lower than this one. */
+export function percentile(rate, rates) {
+  const others = rates.filter((r) => r != null);
+  if (rate == null || others.length < 2) return null;
+  return Math.round((100 * others.filter((r) => r < rate).length) / others.length);
+}
+
+export function crimeAnswer(s, rates, meta) {
+  if (s.rate == null) return { status: 'nodata', source: 'csa-vic' };
+  const band = s.band;
+  const types = ['theft', 'breakin', 'assault', 'damage', 'robbery', 'fraud'];
+  return {
+    status: band >= 4 ? 'higher' : band <= 2 ? 'lower' : 'typical',
+    band, percentile: percentile(s.rate, rates), rate: s.rate, stateMedian: meta.median ?? null,
+    total: s.total, prev: s.prev, periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [],
+    byType: types.filter((k) => s.typeRate?.[k] != null).map((k) => ({ key: k, rate: s.typeRate[k], band: s.typeBand?.[k] ?? null, count: s.groups?.[k] ?? 0 })),
+    counts: s.groups || {}, source: 'csa-vic',
+  };
+}
+
+/** Fatal and serious crashes within the radius of a point. points: [lat, lon, sev, year, state], sev 1 fatal, 2 serious. */
+export function crashAnswer(at, points, years) {
+  const r = CRASH_RADIUS_M / 1000;
+  const near = points.filter((p) => Math.abs(p[0] - at[0]) < 0.01 && Math.abs(p[1] - at[1]) < 0.013 && km(at, p) <= r);
+  return {
+    status: near.length ? 'some' : 'none', radiusM: CRASH_RADIUS_M, years, checkedAt: 'centre',
+    fatal: near.filter((p) => p[2] === 1).length, serious: near.filter((p) => p[2] === 2).length,
+    points: near.sort((a, b) => a[2] - b[2]).slice(0, MAX_POINTS).map((p) => [p[0], p[1], p[2] === 1 ? 'fatal' : 'serious', p[3]]),
+    source: 'vic-crash',
+  };
+}
+
+const FLOOD = ['LSIO', 'FO', 'SBO'];
+const PLAN = ['MAEO', 'AEO', 'EMO', 'HO', 'BMO'];
+/** Planning lookups at the centre: overlays [{scheme, code}], zones [code], bushfire prone true/false/null. */
+export function planningAnswers(p) {
+  if (!p) return { bushfire: { status: 'nodata', checkedAt: 'centre', source: 'vic-bpa' }, flood: { status: 'nodata', checkedAt: 'centre', source: 'vicmap-planning' }, planning: { items: [], checkedAt: 'centre', source: 'vicmap-planning' } };
+  const ov = p.overlays || [];
+  const flood = ov.filter((o) => FLOOD.includes(o.scheme)).map((o) => o.code);
+  if ((p.zones || []).some((z) => /^UFZ/.test(z))) flood.push('UFZ');
+  return {
+    bushfire: { status: p.bpa == null ? 'nodata' : p.bpa ? 'in' : 'out', checkedAt: 'centre', source: 'vic-bpa' },
+    flood: { status: flood.length ? 'in' : 'out', overlays: [...new Set(flood)], checkedAt: 'centre', source: 'vicmap-planning' },
+    planning: { items: PLAN.map((k) => { const hit = ov.find((o) => o.scheme === k); return { key: k, status: hit ? 'in' : 'out', ...(hit ? { code: hit.code } : {}) }; }), checkedAt: 'centre', source: 'vicmap-planning' },
+  };
+}
+
+export function rentAnswer(r, period) {
+  if (!r?.all?.[0]) return null;
+  const v = (x) => x?.[0] ?? null;
+  return { median: r.all[0], change: r.all[1] != null ? Math.round(r.all[1] * 10) / 1000 : null, n: r.all[2] ?? null,
+    byType: { '1br': v(r.f1), '2br': v(r.f2), '3house': v(r.h3) }, period, scope: 'new-lettings-moving-annual', source: 'dffh-rental-report' };
+}
+
+export function peopleAnswer(c, names) {
+  if (!c) return null;
+  const f = (x) => (x == null ? null : Math.round(x * 10) / 1000);
+  return { people: c.people, medianAge: c.age, weeklyIncome: c.income, medianRent2021: c.rent, hhSize: c.hh,
+    englishOnly: f(c.enOnly), rentedShare: f(c.rented), apartments: f(c.flats), seifa: c.seifa ?? null,
+    languages: (c.langs || []).map(([k, v]) => ({ code: k, name: names[k]?.[0] || k, share: f(v) })), source: 'abs-census-2021' };
+}
+
+export function nearestEd(at, hospitals) {
+  const h = hospitals.filter((x) => x.st === 'VIC' && x.at).map((x) => ({ x, d: km(at, x.at) })).sort((a, b) => a.d - b.d)[0];
+  if (!h) return null;
+  return { name: h.x.n, km: Math.round(h.d * 10) / 10, at: h.x.at, medianStayMin: h.x.med ?? null, within4h: h.x.in4 != null ? h.x.in4 / 100 : null, source: 'aihw-myhospitals' };
+}
+
+export function neighbours(s, all, ids, n = 6) {
+  return all.filter((o) => o !== s && o.rate != null && o.c).map((o) => ({ o, d: km(s.c, o.c) })).sort((a, b) => a.d - b.d).slice(0, n)
+    .map(({ o, d }) => ({ id: ids.get(o), name: o.name, crimeBand: o.band, rate: o.rate, km: Math.round(d * 10) / 10 }));
+}

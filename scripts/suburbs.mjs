@@ -1,0 +1,102 @@
+// One JSON file per VIC suburb for the suburb pages: data/suburbs/vic/<slug>.json, plus data/suburbs/vic/index.json
+// and data/suburbs/sources.json. Built from what stats/crashes/rents/census/zones/hospitals already wrote, plus
+// planning lookups at each suburb's centre on Vicmap Planning (CC BY 4.0). The lookups are slow (3 requests a
+// suburb), so they are kept in data/planning-vic.json and reused for 30 days.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { LANG_NAMES } from '../public/lib/labels.js';
+import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, neighbours } from './lib/suburbs.mjs';
+
+const D = (f) => new URL(`../data/${f}`, import.meta.url);
+const read = async (f) => JSON.parse(await readFile(D(f), 'utf8'));
+const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const WMS = 'https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&srs=EPSG:4326&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=50';
+const MONTH = 30 * 864e5;
+
+async function info(layer, [lat, lon]) {
+  const b = [lon - 0.0005, lat - 0.0005, lon + 0.0005, lat + 0.0005].join(',');
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`${WMS}&layers=open-data-platform:${layer}&query_layers=open-data-platform:${layer}&bbox=${b}`, { headers: UA, signal: AbortSignal.timeout(30e3) });
+      if (r.ok) return (await r.json()).features.map((f) => f.properties);
+    } catch {}
+    await new Promise((ok) => setTimeout(ok, 2000 * (i + 1)));
+  }
+  return null;
+}
+async function lookup(at) {
+  const [ov, zn, bpa] = await Promise.all([info('plan_overlay', at), info('plan_zone', at), info('bushfire_prone_area', at)]);
+  if (!ov || !zn) return null;
+  return { overlays: ov.map((p) => ({ scheme: p.scheme_code, code: p.zone_code })), zones: zn.map((p) => p.zone_code), bpa: bpa ? bpa.length > 0 : null, at: Date.now() };
+}
+
+const stats = await read('stats.json');
+const meta = stats.states.VIC;
+// Small localities have counts but no rate and no centre in stats.json: take their centre from the ABS locality list.
+const loc = await read('localities.json').catch(() => ({ items: [] }));
+const locAt = new Map(loc.items.filter((x) => x[1] === 'VIC').map((x) => [x[0].toLowerCase(), [x[2], x[3]]]));
+const subs = stats.suburbs.filter((s) => s.state === 'VIC').map((s) => (s.c ? s : { ...s, c: locAt.get(s.name.toLowerCase()) })).filter((s) => s.c);
+const only = process.argv[2]; // e.g. "Box Hill": build just this one (handy while designing)
+const crashes = await read('crashes.json');
+const vicCrash = crashes.points.filter((p) => p[4] === 'VIC');
+const rents = await read('rents.json').catch(() => null);
+const census = await read('census.json').catch(() => null);
+const zones = await read('zones.json').catch(() => null);
+const hosp = await read('hospitals.json').catch(() => null);
+const geo = await read('areas.geojson').catch(() => null);
+const outline = new Map((geo?.features || []).filter((f) => f.properties.st === 'VIC').map((f) => [f.properties.n.toLowerCase(), f.geometry]));
+const cache = await read('planning-vic.json').catch(() => ({}));
+
+const ids = new Map(slugs(subs).map((sl, i) => [subs[i], `vic/${sl}`]));
+const rates = subs.map((s) => s.rate);
+const todo = subs.filter((s) => !only || s.name.toLowerCase() === only.toLowerCase());
+// Planning lookups, four at a time, only where the cache is missing or a month old.
+// Capped per run (CI has a 15-minute limit per script); the rest are picked up by the next runs.
+const stale = todo.filter((s) => !cache[ids.get(s)] || Date.now() - cache[ids.get(s)].at > MONTH).slice(0, +(process.env.PLANNING_BATCH || 900));
+let done = 0, failed = 0;
+await Promise.all(Array.from({ length: 4 }, async () => {
+  while (stale.length) {
+    const s = stale.shift();
+    const r = await lookup(s.c);
+    if (r) cache[ids.get(s)] = r; else failed++;
+    if (++done % 100 === 0) { console.log(`planning ${done}`); await writeFile(D('planning-vic.json'), JSON.stringify(cache)); }
+  }
+}));
+await writeFile(D('planning-vic.json'), JSON.stringify(cache));
+
+await mkdir(D('suburbs/vic'), { recursive: true });
+const today = new Date().toISOString().slice(0, 10);
+const index = [];
+for (const s of todo) {
+  const id = ids.get(s), key = s.name.toLowerCase();
+  const zoneHits = (zones?.at?.[`${s.name}|VIC`] || []).map((i) => ({ i, z: zones.zones[i] }));
+  const zone = (lv) => { const h = zoneHits.find((x) => x.z[1] === lv); return h ? { name: h.z[2], zoneId: h.i } : null; };
+  const rec = {
+    id, state: 'VIC', name: s.name, postcode: s.postcode || null, centre: s.c, updated: today,
+    checks: { centre: s.c }, outline: outline.get(key) || null,
+    pop: { value: s.pop ?? null, source: 'csa-vic' },
+    flags: { commercialCentre: null, smallPop: s.pop != null && s.pop < 1000 },
+    answers: { crime: crimeAnswer(s, rates, { median: meta.median, periodEnd: '2026-06', labels: meta.labels }), crashes: crashAnswer(s.c, vicCrash, crashes.sources?.VIC || ''), ...planningAnswers(cache[id]) },
+    renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
+    schools: zoneHits.length ? { primary: zone('p'), secondary: zone('s'), source: 'vic-school-zones' } : null,
+    health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
+    people: peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES),
+    neighbours: neighbours(s, subs, ids),
+    residents: null,
+  };
+  await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));
+  index.push([id, s.name, s.postcode || '', s.band ?? null]);
+}
+if (!only) await writeFile(D('suburbs/vic/index.json'), JSON.stringify({ updated: today, suburbs: index }));
+// Every rated VIC suburb as [rate, band], low to high, for the 'where this sits' strip; shared so pages don't embed it.
+await writeFile(D('suburbs/vic/_rates.json'), JSON.stringify(subs.filter((x) => x.rate != null).map((x) => [x.rate, x.band]).sort((a, b) => a[0] - b[0])));
+await writeFile(D('suburbs/sources.json'), JSON.stringify({
+  'csa-vic': { name: 'Crime Statistics Agency Victoria', url: meta.url, licence: 'CC BY 4.0', updated: meta.period },
+  'vic-crash': { name: 'Victoria Road Crash Data (Department of Transport and Planning)', url: 'https://opendata.transport.vic.gov.au/dataset/bb77800e-1857-4edc-bf9e-e188437a1c8e', licence: 'CC BY 4.0', updated: crashes.sources?.VIC || '' },
+  'vicmap-planning': { name: 'Vicmap Planning (planning scheme zones and overlays)', url: 'https://discover.data.vic.gov.au/dataset/vicmap-planning-planning-scheme-overlay-polygon', licence: 'CC BY 4.0', updated: today },
+  'vic-bpa': { name: 'Bushfire Prone Areas (Vicmap)', url: 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa', licence: 'CC BY 4.0', updated: today },
+  'dffh-rental-report': { name: 'Homes Victoria, Rental Report (moving annual median rent, new lettings)', url: 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town', licence: 'CC BY 4.0', updated: rents?.period?.VIC || '' },
+  'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
+  'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period || []).join(' to ') },
+  'abs-census-2021': { name: 'ABS Census of Population and Housing 2021, SEIFA 2021', url: 'https://www.abs.gov.au/census/find-census-data', licence: 'CC BY 4.0', updated: '2021' },
+}, null, 1));
+console.log(`suburbs: ${index.length || todo.length} written, planning lookups failed ${failed}`);
