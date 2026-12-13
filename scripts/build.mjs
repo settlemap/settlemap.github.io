@@ -54,7 +54,7 @@ const SHIP = new Set((process.env.SHIP_STATES || 'VIC').split(','));
   for (const [f, k] of [['air.json', 'points'], ['quakes.json', 'items'], ['incidents.json', 'items'], ['roads.json', 'items'], ['hospitals.json', 'hospitals'], ['schools.json', 'schools'], ['cameras.json', 'points']])
     edit(f, (d) => { d[k] = (d[k] || []).filter(keep); });
   edit('news.json', (d) => { d.items = d.items.filter(keep); d.live = (d.live || []).filter(keep); d.sources = (d.sources || []).filter(keep); d.status = (d.status || []).filter(keep); });
-  edit('places.json', (d) => { d.police = d.police.filter((x) => inBox(x.at)); });
+  drop('places.json'); // police stations came from the public Overpass API; not used (see update.mjs)
   edit('localities.json', (d) => { d.items = d.items.filter((x) => SHIP.has(x[1])); });
   edit('census.json', (d) => { for (const k of Object.keys(d.suburbs)) if (!SHIP.has(k.split('|')[1])) delete d.suburbs[k]; });
   edit('rents.json', (d) => { for (const o of [d.rents, d.period, d.sources, d.status]) for (const k of Object.keys(o || {})) if (!SHIP.has(k)) delete o[k]; });
@@ -92,7 +92,7 @@ const META = {
   live: [`${E.hero.live[0]} · ${E.title}`, 'Current bushfires, floods, storms and other emergency incidents from state emergency services, with warning levels, on one map.'],
   roads: [`${E.hero.roads[0]} · ${E.title}`, 'Road closures, crashes, roadworks and hazards right now, plus serious crash history and speed cameras.'],
   transit: [`${E.hero.transit[0]} · ${E.title}`, 'Train, tram, bus and ferry cancellations, detours and stop closures in Queensland and South Australia, on a map.'],
-  safety: [`${E.hero.safety[0]} · ${E.title}`, 'Recorded crime rates for suburbs in NSW, VIC, QLD, SA and ACT from official statistics, compared with the rest of each state.'],
+  safety: [`${E.hero.safety[0]} · ${E.title}`, 'Recorded crime rates for every Victorian suburb from Crime Statistics Agency Victoria, compared with the rest of the state, with crashes, bushfire, flood and rent.'],
   schools: [`${E.hero.schools[0]} · ${E.title}`, 'Government, Catholic and independent schools in NSW, VIC and QLD from open data, with the crime rate and news around each one.'],
   travel: [`${E.hero.travel[0]} · ${E.title}`, 'Where to go in Australia, month by month: 50 places with their weather, wet and stinger seasons and the best time to visit, on a map.'],
   sources: [`${E.spTitle} · ${E.title}`, E.spLead],
@@ -106,7 +106,7 @@ const META_ZH = {
   live: [`${Z.hero.live[0]} · ${Z.title}`, '各州应急部门发布的山火、洪水、风暴等实时事件和警告级别，集中在一张地图上。'],
   roads: [`${Z.hero.roads[0]} · ${Z.title}`, '现在的封路、车祸、修路和路面隐患，还有严重车祸记录和测速摄像头位置。'],
   transit: [`${Z.hero.transit[0]} · ${Z.title}`, '昆州和南澳的火车、电车、公交和渡轮停运、改道和站点关闭，标在地图上。'],
-  safety: [`${Z.hero.safety[0]} · ${Z.title}`, '新州、维州、昆州、南澳和首都领地各区的官方犯罪率，和本州其他区比较，看看这个区安不安全。'],
+  safety: [`${Z.hero.safety[0]} · ${Z.title}`, '维州每个区的官方犯罪率，和全州其他区比较，另有车祸、山火、洪水和租金。'],
   schools: [`${Z.hero.schools[0]} · ${Z.title}`, '新州、维州和昆州的公立、天主教和私立学校，以及学校附近的犯罪率和新闻。'],
   travel: [`${Z.hero.travel[0]} · ${Z.title}`, '澳洲旅游几月去哪里好：50 个地方每个月的天气、雨季、水母季和最佳出游时间，标在地图上。'],
   sources: [`${Z.spTitle} · ${Z.title}`, Z.spLead],
