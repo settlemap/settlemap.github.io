@@ -192,7 +192,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 // The Travel section of the map (/travel/): every place with its month-by-month verdict, for the list and pins.
 // Places without climate data yet are left out, as on the old index page.
 // One highlight as the list carries it: enough for a month chip or a pin, with its source.
-const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.at ? { at: h.at } : {}), src: h.source?.url || null });
+const seeItem = (id, h) => ({ id, kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.at ? { at: h.at } : {}), src: h.source?.url || null });
 
 export function travelList() {
   const clim = read('climate.json');
