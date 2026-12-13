@@ -3805,5 +3805,82 @@
    -37.28216,
    144.15202
   ]
+ },
+ "eat-sault": {
+  "kind": "restaurant",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.39618,
+   144.12256
+  ],
+  "name": {
+   "en": "Sault",
+   "zh": "Sault"
+  },
+  "text": {
+   "en": "Restaurant at Sailors Falls near Daylesford, named after a lavender town in Provence. Its seasonal menus draw on its own kitchen gardens, which grew from six herb beds to acres, and on regional organic farms.",
+   "zh": "Daylesford附近Sailors Falls的餐厅，名字来自普罗旺斯一个以薰衣草闻名的小镇。季节菜单用自家菜园的出产（从六块香草地发展到好几英亩）和本地有机农场的食材。"
+  },
+  "source": {
+   "name": "Sault (own site)",
+   "url": "https://www.sault.com.au"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+  }
+ },
+ "see-sisko-trentham": {
+  "kind": "attraction",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.38804,
+   144.32166
+  ],
+  "name": {
+   "en": "Sisko Chocolate, Trentham",
+   "zh": "Sisko巧克力（Trentham）"
+  },
+  "text": {
+   "en": "Chocolate maker with shops in Trentham, Kyneton and Daylesford.",
+   "zh": "巧克力作坊，在Trentham、Kyneton和Daylesford都有门店。"
+  },
+  "source": {
+   "name": "Sisko Chocolate (own site)",
+   "url": "https://siskochocolate.com"
+  },
+  "basis": {
+   "name": "Visit Melbourne",
+   "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria",
+   "address": true
+  }
  }
 }
