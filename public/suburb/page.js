@@ -275,6 +275,7 @@ function living() {
       + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '')
       + edHist
       + (eds.length > 1 ? `<p class="lv-h">${esc(T('edOthers'))}</p><ul class="wx-list">${eds.slice(1).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}${x.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(x.medianStayMin, lang))}` : ''}</small></li>`).join('')}</ul>` : '')
+      + (rec.health?.childrensEd ? ((c) => `<p class="lv-h">${esc(T('edKids'))}</p><ul class="wx-list"><li><b>${esc(c.name)}</b><small>${esc(T('lvEdKm', { n: num(c.km, 1) }))}${c.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(c.medianStayMin, lang))}` : ''}</small></li></ul>`)(rec.health.childrensEd) : '')
       + (ucc.length ? `<p class="lv-h">${esc(T('uccTitle'))}</p><p class="lv-sub">${esc(T('uccWhat'))}</p><ul class="wx-list">${ucc.map((x) => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>` : esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}</small></li>`).join('')}</ul>` : '')
       + `<p class="src">${esc(T('edNote'))}</p></div>` : '';
   let ppl = '';
