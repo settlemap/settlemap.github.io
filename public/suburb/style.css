@@ -477,3 +477,10 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 /* The rent card is multi-column: never split a trend or timeline across columns (labels would jump columns). */
 .tr,.tl,.tr-kinds{break-inside:avoid}
 .tr{display:inline-block;width:100%}
+/* Background-map caption: quiet text by the attribution, not a dark pill over the content. */
+.scene{left:auto;right:16px;bottom:30px;background:rgba(255,251,246,.7);color:var(--muted,#5d6b68);padding:3px 10px;font-size:11px;backdrop-filter:blur(6px)}
+@media (max-width:700px){.scene{display:none}}
+/* Cards in the know grid keep their own height. */
+.grid3.know{align-items:start}
+.know-c .wx-list li.more-x{display:none}
+.know-c [data-more-x]{display:block;margin:4px 0 8px}
