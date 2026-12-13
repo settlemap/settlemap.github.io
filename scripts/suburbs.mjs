@@ -55,6 +55,7 @@ const cache = await read('planning-vic.json').catch(() => ({}));
 const photoCache = await read('photos-vic.json').catch(() => ({}));
 const fireCache = await read('fires-vic.json').catch(() => ({}));
 const schoolList = (await read('schools-vic.json').catch(() => null))?.schools || [];
+const civicCache = await read('civic-vic.json').catch(() => ({}));
 const nearbyCache = await read('nearby-vic.json').catch(() => ({}));
 
 const ids = new Map(slugs(subs).map((sl, i) => [subs[i], `vic/${sl}`]));
@@ -96,6 +97,7 @@ for (const s of todo) {
     photos: refilter(photoCache[id]?.photos),
     fires: fireCache[id]?.fires || null,
     nearby: nearbyCache[id]?.nearby || null,
+    civic: civicCache[id]?.civic || null,
     residents: null,
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));
@@ -116,6 +118,7 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
   'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) }, // year-months, so the page can localise them
   'vic-school-locations': { name: 'Department of Education, School Locations (open schools)', url: 'https://discover.data.vic.gov.au/dataset/school-locations-2026', licence: 'CC BY 4.0' },
+  'vicmap-admin': { name: 'Vicmap Admin: council, ward (2024) and state electoral boundaries (2022)', url: 'https://discover.data.vic.gov.au/dataset/vicmap-admin', licence: 'CC BY 4.0' },
   'vicmap-foi': { name: 'Vicmap Features of Interest (DEECA)', url: 'https://discover.data.vic.gov.au/dataset/vicmap-features-of-interest', licence: 'CC BY 4.0' },
   'deeca-fire-history': { name: 'DEECA Fire History Records of Fires across Victoria (bushfires only)', url: 'https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria', licence: 'CC BY 4.0' },
   'abs-census-2016': { name: 'ABS Census of Population and Housing 2016 (State Suburbs), matched to 2021 suburbs by name and area', url: 'https://www.abs.gov.au/census/find-census-data/datapacks', licence: 'CC BY 4.0', updated: '2016' },
