@@ -29,3 +29,8 @@ it('refilter drops cached picks the rule now skips and promotes the next', () =>
     .toEqual({ hero: p('Box Hill Town Hall'), gallery: [] });
   expect(refilter(null)).toBe(null);
 });
+it('refilter drops camera-numbered titles unless they name a place, and roadworks', () => {
+  const p = (title) => ({ title });
+  expect(refilter({ hero: p('Pimelea axiflora Otway Ranges IMG 4630'), gallery: [p('Lorne pier IMG 1234'), p('Tram track replacement works Plenty Road')] }))
+    .toEqual({ hero: p('Lorne pier IMG 1234'), gallery: [] });
+});
