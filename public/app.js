@@ -2339,7 +2339,14 @@ function tabsFade() { const n = $('tabs'); if (n) n.classList.toggle('fade-r', n
 $('tabs')?.addEventListener('scroll', tabsFade, { passive: true }); addEventListener('resize', tabsFade);
 function heroStrip() {
   // (A row of video thumbnails used to sit here; the same clips are in the list below, so it was dropped.)
-  return `<div class="hstrip"><p class="hs-dg"><span>${digest()}</span><span class="vbar" id="vbar" hidden></span></p></div>`;
+  return `${freshLine()}<div class="hstrip"><p class="hs-dg"><span>${digest()}</span><span class="vbar" id="vbar" hidden></span></p></div>`;
+}
+// The lists are refreshed when the site is published, a few times a day: say plainly how old they are.
+function freshLine() {
+  const iso = tab === 'roads' || tab === 'transit' ? roads.updated : tab === 'live' || tab === 'news' ? news.updated : null;
+  if (!iso) return '';
+  const old = Date.now() - Date.parse(iso) > 3600e3;
+  return `<p class="fresh${old ? ' old' : ''}">${t().fresh.at.replace('{t}', updAt(iso)).replace('{r}', rel(iso))}${tab === 'live' ? ` ${t().fresh.sos}` : ''}</p>`;
 }
 // "7 days: 412 reports · busiest: Melbourne 31, Sydney 24, Brisbane 18"
 function digest() {
