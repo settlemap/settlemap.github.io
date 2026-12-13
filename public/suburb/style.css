@@ -523,3 +523,7 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .wx-list li.more-x{display:none}
 [data-more-s]{display:block;margin:6px 0 10px}
 @media (max-width:900px){.know-near{grid-column:auto}.near-cols{grid-template-columns:1fr}}
+.hs-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}
+.lv-one .card.lv.hs{columns:1}
+.hs .wx-list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+@media (max-width:900px){.hs .wx-list{grid-template-columns:1fr}}

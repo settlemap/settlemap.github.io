@@ -400,9 +400,9 @@ function weather() {
       + `<p class="src">${esc(T('clNote', { src: cl.from || '', lic: cl.licence || '' }))}</p></div>`;
   }
   const mo = new Date().getMonth() + 1;
-  const hsCard = hs.length ? `<div class="card lv"><h3>${esc(T('hsTitle'))}</h3><ul class="wx-list">${hs.map((x) => `<li class="${x.months?.includes(mo) ? 'now' : ''}"><b>${esc(lang === 'zh-Hans' ? x.name?.zh : x.name?.en)}${x.months?.includes(mo) ? ` <em>${esc(T('hsNow'))}</em>` : ''}</b><small>${esc(lang === 'zh-Hans' ? x.text?.zh : x.text?.en)}${x.source?.url ? ` <a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.name || '')} ↗</a>` : ''}</small></li>`).join('')}</ul></div>` : '';
+  const hsCard = hs.length ? `<div class="card lv hs"><h3>${esc(T('hsTitle'))}</h3><ul class="wx-list">${hs.map((x) => `<li class="${x.months?.includes(mo) ? 'now' : ''}"><b>${esc(lang === 'zh-Hans' ? x.name?.zh : x.name?.en)}${x.months?.includes(mo) ? ` <em>${esc(T('hsNow'))}</em>` : ''}</b><small>${esc(lang === 'zh-Hans' ? x.text?.zh : x.text?.en)}</small><small class="hs-l">${(x.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')}${x.source?.url ? `<a href="${esc(x.source.url)}" target="_blank" rel="noopener">${esc(x.source.name || '')} ↗</a>` : ''}</small></li>`).join('')}</ul></div>` : '';
   if (!fireCard && !clCard && !hsCard) return '';
-  return sec('suburb', 'wx', T('wxEyebrow'), T('wxTitle'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
+  return sec('suburb', 'wx', T('wxEyebrow'), T(clCard ? 'wxTitle' : 'wxTitle2'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
 }
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
   c.querySelectorAll('[data-fy]').forEach((u) => { u.hidden = u.dataset.fy !== String(e.detail); }); });
@@ -481,7 +481,8 @@ function footer(sources) {
 }
 
 async function main() {
-  const [rates, sources] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json')]);
+  const [rates, sources, hsAll] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json'), getJson('/suburbs/vic/_health-seasons.json').catch(() => null)]);
+  if (!rec.healthSeasons && Array.isArray(hsAll)) rec.healthSeasons = hsAll;
   const v = crimeView(rec), c = v.c;
 
   // The static hero and checks may come from an older build; refresh them from the record.
