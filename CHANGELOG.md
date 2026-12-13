@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NSW and VIC area pages flag landslip land (NSW Landslide Risk Land, VIC Erosion Management Overlay).
+
 - NSW area pages flag suburbs inside a Mine Subsidence District.
 
 - VIC and NSW area pages flag suburbs whose centre is inside an aircraft noise planning area (VIC Airport Environs Overlays; NSW council ANEF contours, which do not cover Sydney Airport).

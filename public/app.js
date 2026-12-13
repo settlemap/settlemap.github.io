@@ -1209,7 +1209,7 @@ function renderArea() {
 // The place page in groups, with a bar of chips that jumps to each. Groups with nothing to show (yet) are left out.
 const AG = ['safety', 'living', 'rent', 'school', 'health', 'near'];
 function agSections(s) {
-  return { safety: crashBox(s) + hazardBox(s) + noiseBox(s) + mineBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
+  return { safety: crashBox(s) + hazardBox(s) + noiseBox(s) + mineBox(s) + slipBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
     school: zonesBox(s), health: edBox(s), near: toiletBox(s) + nearbyHtml(s) };
 }
 const agNav = (sec) => `<nav class="ag-nav" aria-label="${t().ag.label}">${AG.filter((k) => k === 'safety' || sec[k].trim()).map((k) => `<button class="chip" data-ag="${k}">${t().ag[k]}</button>`).join('')}</nav>`;
@@ -1475,6 +1475,27 @@ function mineBox(s) {
   return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#795548"></span><span>${W.in.replace('{n}', esc(n.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())))}</span></div>
     <p class="s2">${W.what} ${t().hzCentre}</p>
     <p class="note"><a href="https://www.nsw.gov.au/departments-and-agencies/subsidence-advisory/mine-subsidence-districts" target="_blank" rel="noopener">Subsidence Advisory NSW ↗</a> · (02) 4908 4300</p></div>`;
+}
+// Land the planning scheme marks for landslip: NSW "Landslide Risk Land" (council LEPs), VIC Erosion Management Overlay.
+const slipCache = {};
+function slipBox(s) {
+  const c = areaCentre(s);
+  if (!c || !['NSW', 'VIC'].includes(s.state)) return '';
+  const k = `${c[0]},${c[1]}`;
+  if (!(k in slipCache)) {
+    slipCache[k] = undefined;
+    const b = [c[1] - 0.0005, c[0] - 0.0005, c[1] + 0.0005, c[0] + 0.0005].join(',');
+    (s.state === 'NSW'
+      ? fetch(`https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Hazard/MapServer/232/query?geometry=${c[1]},${c[0]}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID&returnGeometry=false&f=json`).then((r) => r.json()).then((d) => !!d.features?.length)
+      : fetch(`https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=open-data-platform:plan_overlay&query_layers=open-data-platform:plan_overlay&srs=EPSG:4326&bbox=${b}&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=30`)
+        .then((r) => r.json()).then((d) => (d.features || []).some((f) => f.properties.scheme_code === 'EMO')))
+      .then((v) => { slipCache[k] = v; }).catch(() => { slipCache[k] = null; }).finally(() => { if (areaName === s.name) renderArea(); });
+    return '';
+  }
+  if (!slipCache[k]) return '';
+  const W = t().slip;
+  return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#8d6e63"></span><span>${s.state === 'NSW' ? W.nsw : W.vic}</span></div>
+    <p class="s2">${W.what} ${t().hzCentre}</p><p class="note">${s.state === 'NSW' ? 'NSW Planning Portal' : 'Vicmap Planning'}, CC BY 4.0</p></div>`;
 }
 function hazardHtml() {
   return `<div class="hz"><b>${t().hazards}</b>
