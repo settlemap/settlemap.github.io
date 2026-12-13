@@ -62,6 +62,26 @@ export function pills(rec, lang) {
   return out;
 }
 
+// The same facts as pills(), as label / value / note rows for the dot-and-line list in the map preview.
+export function facts(rec, lang) {
+  const v = crimeView(rec), a = rec.answers || {}, out = [];
+  const G = { fCrime: 'safe', fCrash: 'safe', fFire: 'land', fFlood: 'land', fOther: 'land', fRent: 'live' };
+  const row = (color, label, value, sub = '') => out.push({ g: G[label], color, label: t(lang, label), value, sub, flag: color !== CLEAR && color !== NEUTRAL && color !== BAND[1] && color !== BAND[2] });
+  row(BAND[v.band] || NEUTRAL, 'fCrime', t(lang, v.kind === 'none' ? 'fCrimeNone' : v.kind === 'high' ? 'fCrimeHigh' : v.kind === 'low' ? 'fCrimeLow' : 'fCrimeTypical', { p: v.p }),
+    v.c?.rate != null ? t(lang, 'fCrimeSub', { r: v.c.rate }) : '');
+  if (v.c?.percentile != null) out[0].gauge = Math.max(0, Math.min(100, v.c.percentile));
+  const rt = rec.renting;
+  if (rt?.median) { const ch = rt.change == null ? null : Math.round(rt.change * 100);
+    row(NEUTRAL, 'fRent', t(lang, 'fRentV', { n: num(rt.median) }), ch == null ? '' : t(lang, 'fRentSub', { s: ch > 0 ? '+' : ch < 0 ? '−' : '', p: Math.abs(ch) })); }
+  const cc = crashCount(a.crashes);
+  if (cc != null) row(cc ? BAND[4] : CLEAR, 'fCrash', cc ? String(cc) : t(lang, 'fNone'), t(lang, 'fCrashSub'));
+  if (a.bushfire && a.bushfire.status !== 'nodata') row(a.bushfire.status === 'in' ? BAND[4] : CLEAR, 'fFire', t(lang, a.bushfire.status === 'in' ? 'fFireIn' : 'fFireOut'));
+  if (a.flood && a.flood.status !== 'nodata') row(a.flood.status === 'in' ? '#3b82f6' : CLEAR, 'fFlood', t(lang, a.flood.status === 'in' ? 'fFloodIn' : 'fFloodOut'));
+  const pin = planIn(rec);
+  if (a.planning) row(pin.length ? BAND[3] : CLEAR, 'fOther', t(lang, pin.length === 1 ? 'fOtherIn1' : pin.length ? 'fOtherIn' : 'fOtherOut', { n: pin.length }));
+  return out;
+}
+
 const tile = (cls, color, label, body) => `<article class="tile ${cls}"><h3><i style="background:${color}"></i>${esc(label)}</h3>${body}</article>`;
 const verdict = (s) => `<div class="verdict">${esc(s)}</div>`;
 const small = (s) => `<p class="src">${s}</p>`;

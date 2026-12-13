@@ -1,6 +1,9 @@
 import { LANGS, T } from './i18n.js';
 import { scene } from './scenes.js';
-import { summary as vicSummary, pills as vicPills, crimeView as vicCrime } from './suburb/render.js';
+import { summary as vicSummary, pills as vicPills, facts as vicFacts, crimeView as vicCrime } from './suburb/render.js';
+import { t as vicT } from './suburb/i18n.js';
+import { cover as vicCover } from './suburb/cover.js';
+import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -1067,14 +1070,44 @@ function fillSuggestions() {
   sugg = [...seen, ...more];
   showSuggestions();
 }
+// Our own dropdown instead of the browser's datalist: Victorian suburbs only, each with its crime-level dot, postcode and
+// rate, best matches first, arrow keys + Enter, tap to open. Picking one opens it and zooms the map to it.
+let sugIdx = -1, sugRows = [];
 function showSuggestions() {
-  const q = $('q').value.trim().toLowerCase();
-  if (q.length < 2) { $('suburbs').innerHTML = ''; return; }
-  const starts = [], has = [];
-  for (const v of sugg) { const l = v.toLowerCase(); if (l.startsWith(q)) starts.push(v); else if (starts.length < 30 && l.includes(q)) has.push(v); }
-  $('suburbs').innerHTML = [...starts, ...has].slice(0, 30).map((v) => `<option value="${esc(v)}">`).join('');
+  const box = sugBox(), q = $('q').value.trim().toLowerCase();
+  if (q.length < 1 || !stats) { box.hidden = true; sugRows = []; return; }
+  // Matching (prefix, postcode, typos) lives in lib/suburb-search.js; rows are [id, name, postcode, band].
+  const vic = stats.suburbs.filter((x) => x.state === ONLY);
+  const byName = new Map(vic.map((x) => [x.name, x]));
+  sugRows = searchSuburbs(vic.map((x) => [x.name, x.name, x.postcode || '', x.band || 0]), $('q').value, 8)
+    .map((r) => ({ ...byName.get(r.name), kind: r.kind })).filter((x) => x.name);
+  sugIdx = sugRows.length ? 0 : -1;
+  if (!sugRows.length) { box.innerHTML = `<p class="qs-none">${esc(t().qNone.replace('{q}', $('q').value.trim()))}</p>`; box.hidden = false; return; }
+  // Bold the predicted part (what the reader hasn't typed yet), as search boxes people know do.
+  const hl = (n) => { const [typed, pred] = splitPrediction(n, $('q').value) || [n, '']; return typed && pred ? `${esc(typed)}<mark>${esc(pred)}</mark>` : esc(n); };
+  box.innerHTML = sugRows.map((x, i) => `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
+    <i style="background:var(${BAND_VARS[(x.band || 3) - 1]})${x.band ? '' : ';opacity:.3'}"></i>
+    <span class="qs-n">${hl(x.name)}<small>${esc(x.postcode || '')}${x.pop ? ` · ${t().residents.replace('{n}', num(x.pop))}` : ''}</small></span>
+    <span class="qs-b">${x.band ? esc(t().band[x.band]) : ''}</span></li>`).join('');
+  box.hidden = false; $('q').setAttribute('aria-activedescendant', 'qs-0');
 }
-$('q').addEventListener('input', showSuggestions);
+function sugBox() {
+  let b = $('qsug');
+  if (!b) { b = document.createElement('ul'); b.id = 'qsug'; b.className = 'qsug'; b.setAttribute('role', 'listbox'); b.hidden = true; $('q').parentNode.append(b);
+    $('q').removeAttribute('list'); $('q').setAttribute('role', 'combobox'); $('q').setAttribute('aria-controls', 'qsug'); $('q').setAttribute('aria-autocomplete', 'list');
+    b.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-qs]'); if (!li) return; e.preventDefault(); pickSug(+li.dataset.qs); }); }
+  return b;
+}
+function pickSug(i) { const x = sugRows[i]; if (!x) return; sugBox().hidden = true; $('q').value = ''; pickPlace(x.name, x.state); }
+$('q').addEventListener('input', () => { loadStats().then(showSuggestions); });
+$('q').addEventListener('blur', () => setTimeout(() => { sugBox().hidden = true; }, 120));
+$('q').addEventListener('keydown', (e) => {
+  const b = sugBox(); if (b.hidden || !sugRows.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugRows.length) % sugRows.length;
+    b.querySelectorAll('[data-qs]').forEach((li, i) => li.setAttribute('aria-selected', i === sugIdx)); $('q').setAttribute('aria-activedescendant', 'qs-' + sugIdx); }
+  else if (e.key === 'Enter' && sugIdx >= 0) { e.preventDefault(); e.stopImmediatePropagation(); pickSug(sugIdx); }
+  else if (e.key === 'Escape') b.hidden = true;
+});
 function change(s) {
   if (!s.prev) return null;
   const pct = Math.round(((s.total - s.prev) / s.prev) * 100);
@@ -1105,6 +1138,23 @@ async function loadVic(s) {
   if (!vicRecs.has(id)) vicRecs.set(id, await fetch(`/suburbs/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   if (areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
 }
+// The preview's facts in groups, checklist style: a group heading with how many need a look, then a dot per fact
+// on one line, each fact as label, value and note on their own lines.
+function vicGroups(rec) {
+  const T = (k, v) => vicT(lang, k, v), f = vicFacts(rec, lang);
+  let i = 0;
+  return ['safe', 'land', 'live'].map((g) => { const rows = f.filter((x) => x.g === g); if (!rows.length) return '';
+    const n = rows.filter((x) => x.flag).length;
+    return `<section class="vp-grp"><h4>${T('g' + g[0].toUpperCase() + g.slice(1))}${n ? `<span class="vp-flag">${T('gFlag', { n })}</span>` : ''}</h4>
+      <ol class="vp-line">${rows.map((x) => `<li style="--dot:${x.color};--i:${i++}"><span class="vl-k">${esc(x.label)}</span><b class="vl-v">${esc(x.value)}</b>${x.sub ? `<small class="vl-s">${esc(x.sub)}</small>` : ''}${x.gauge != null ? `<div class="vp-gauge" role="img" aria-label="${esc(T('gAt', { p: Math.round(x.gauge) }))}"><div class="vg-bar"><i style="left:${x.gauge}%;--c:${x.color}"></i></div><div class="vg-ends"><span>0 · ${T('gLo')}</span><span>${T('gHi')} · 100</span></div></div>` : ''}</li>`).join('')}</ol></section>`; }).join('');
+}
+// What the full page adds, listed only when this suburb has it: the reason to tap through.
+function vicMore(rec) {
+  const T = (k) => vicT(lang, k), a = rec.answers || {};
+  const items = [a.crashes && a.crashes.status !== 'nodata' && 'mCrash', a.crime?.status !== 'nodata' && a.crime && 'mTrend', rec.schools && 'mSchool',
+    rec.health && 'mHealth', rec.people && 'mPeople', rec.neighbours?.length && 'mNear', 'mSay'].filter(Boolean);
+  return `<div class="vp-more"><h4>${T('mH')}</h4><ul>${items.map((k) => `<li>${T(k)}</li>`).join('')}</ul></div>`;
+}
 function vicPreview(s) {
   const id = vicId(s), rec = id && vicRecs.get(id), on = watch.some((w) => w.n === s.name && w.st === s.state);
   const bar = `<div class="area-bar"><button class="ghost" data-back>← ${t().back}</button><span class="area-acts"><button class="ghost${inCmp(s) ? ' on' : ''}" data-cmp-add aria-pressed="${inCmp(s)}">${inCmp(s) ? '✓ ' + t().cmp.added : '+ ' + t().cmp.add}</button><button class="ghost${on ? ' on' : ''}" data-watch>${on ? '★ ' + t().watched : '☆ ' + t().watch}</button></span></div>${cmpBar()}`;
@@ -1112,10 +1162,10 @@ function vicPreview(s) {
   const ph = rec.photos?.hero, v = vicCrime(rec), c = v.c;
   const trend = c?.trend?.length ? (() => { const mx = Math.max(...c.trend); return `<div class="vp-trend" aria-hidden="true">${c.trend.map((x, i) => `<i style="height:${(x / mx) * 100}%"${i === c.trend.length - 1 ? ' class="last"' : ''}></i>`).join('')}</div><div class="vp-axis"><span>${c.trendYears[0]}</span><span>${c.trendYears.at(-1)}</span></div>`; })() : '';
   return bar + `<a class="vp" href="${vicUrl(id)}">
-    <div class="vp-photo${ph ? '' : ' none'}">${ph ? `<img src="${esc(ph.thumb)}" alt="" loading="lazy">` : ''}<h2 class="vp-name">${esc(rec.name)}</h2></div>
-    <p class="vp-sum">${esc(vicSummary(rec, lang))}</p>
-    <div class="vp-pills">${vicPills(rec, lang).map((p) => `<span><i style="background:${p.color}"></i>${p.html}</span>`).join('')}</div>
-    ${trend}
+    <div class="vp-photo${ph ? '' : ' none'}">${ph ? `<img src="${esc(ph.thumb)}" alt="" loading="lazy">` : vicCover(rec)}<h2 class="vp-name">${esc(rec.name)}</h2></div>
+    ${vicGroups(rec)}
+    ${trend ? `<p class="vp-th">${esc(lang === 'zh-Hans' ? '近十年犯罪' : 'Crime, last 10 years')}</p>${trend}` : ''}
+    ${vicMore(rec)}
     <span class="btn vp-go">${esc(t().fullPage.replace('{name}', rec.name))} →</span></a>`;
 }
 
@@ -1184,19 +1234,13 @@ function placeHtml(p) {
     ${sec.safety}
     </section>${agRest(sec)}`;
 }
-// Home, before a place is picked: what a place page tells you, examples, and today's warnings in one line.
+// Home, before a place is picked: the slogan, one search, a few suburbs to try. Nothing else.
 function startHtml() {
   const W = t().home;
-  const ex = [['Box Hill', 'VIC'], ['Richmond', 'VIC'], ['Geelong', 'VIC'], ['Ballarat Central', 'VIC'], ['Clayton', 'VIC'], ['Footscray', 'VIC']];
-  const warn = tabCount('live');
-  const fireTop = fdr ? Math.max(0, ...fdr.districts.map((d) => d.today || 0)) : 0;
-  const today = [warn ? W.warn.replace('{n}', warn) : W.noWarn, fireTop >= 2 ? `${W.fire}${t().fd.level[fireTop]}` : ''].filter(Boolean).join(' · ');
+  const ex = ['Box Hill', 'Richmond', 'Geelong', 'Footscray'];
   return `<div class="start">
-    <h3>${W.title}</h3>
-    <div class="start-row"><button class="start-q" data-focusq>${icon('search', 16)}<span>${W.ask}</span></button><button class="start-me" data-scope="me">${icon('pin', 14)} ${t().near}</button></div>
-    <p class="start-what">${W.what.map((x) => `<span>${x}</span>`).join('')}</p>
-    <div class="start-ex"><small>${W.try}</small>${ex.map(([n, st]) => `<button class="chip" data-n="${n}" data-st="${st}">${n} <em>${stName(st)}</em></button>`).join('')}</div>
-    <button class="start-today" data-go="live"><b>${W.today}</b><span>${today}</span><i>→</i></button>
+    <h3>${t().tagline}</h3>
+    <div class="start-ex"><small>${W.try}</small>${ex.map((n) => `<button class="chip" data-n="${n}" data-st="VIC">${n}</button>`).join('')}</div>
   </div>`;
 }
 function renderArea() {
@@ -1706,7 +1750,7 @@ function renderStats() {
         <b>${rateOf(x)}<small>${t().perKShort}</small></b></button>`).join('')}</div>
       <p class="note">${t().rankNote}</p><p class="context">${t().rankContext}</p>`;
   }
-  $('stats').innerHTML = fbar + safeSeg() + gapNote('safety') + (safeView === 'inc' ? incBlock() : quickHtml + summary + list);
+  $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary;
   applyInc();
 }
 // All of Australia: one row per state. States count offences differently, so suburbs are only ranked inside a state.
@@ -1842,7 +1886,9 @@ function tintMap(m = map) {
   }
 }
 function setMapLang() {
-  const field = lang === 'zh-Hans' ? ['coalesce', ['get', 'name:zh-Hans'], ['get', 'name:zh'], ['get', 'name_en'], ['get', 'name']] : ['coalesce', ['get', 'name_en'], ['get', 'name']];
+  // English names in both languages: OSM's Chinese names are mostly Traditional and patchy, and suburb pages, search and
+  // street signs all use the English name.
+  const field = ['coalesce', ['get', 'name_en'], ['get', 'name']];
   // Only the base map's place and road labels; our own label layers (air readings, cameras, schools) keep their text.
   // Road shields (A28, M4 ...) show the route number on a sign: they keep their own `ref` text, or the
   // sign fills with a street name and turns into a white box over the road.
@@ -1993,33 +2039,35 @@ function initMap() {
       'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.55, 10, 0.4, 14, 0.25] } }, firstLabel);
     map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 8, filter: ['==', ['get', 'st'], ONLY],
       paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 13, 1.2] } }, firstLabel);
+    map.addLayer({ id: 'areas-sel-halo', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
+      paint: { 'line-color': '#1f6f68', 'line-width': 9, 'line-opacity': .18, 'line-blur': 3 } }, firstLabel);
     map.addLayer({ id: 'areas-sel', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
-      paint: { 'line-color': '#161c2d', 'line-width': 2.5 } }, firstLabel);
+      paint: { 'line-color': '#1f6f68', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 13, 2.5] } }, firstLabel);
+    // Each suburb's name on the map once zoomed in enough to tell them apart; the base map's own place names hide underneath.
+    map.addLayer({ id: 'areas-label', type: 'symbol', source: 'areas', minzoom: 9.5, filter: ['==', ['get', 'st'], ONLY],
+      layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 9.5, 11, 13, 14], 'text-max-width': 8, 'symbol-placement': 'point', 'text-padding': 4 },
+      paint: { 'text-color': '#16302c', 'text-halo-color': 'rgba(255,251,246,.95)', 'text-halo-width': 1.6 } });
     const tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
     map.on('mousemove', 'areas-fill', (e) => {
       const p = e.features[0].properties;
       map.getCanvas().style.cursor = 'pointer';
+      // No hover label while the card is open, or over the suburb already open: one thing at a time.
+      if (pop.isOpen() || (p.n === areaName && p.st === areaState)) { tip.remove(); return; }
       tip.setLngLat(e.lngLat).setHTML(`<div class="tip"><b>${esc(p.n)}</b> <span>${p.st}</span><br>${t().band[p.b]} · ${p.r} ${t().perK}</div>`).addTo(map);
     });
     map.on('mouseleave', 'areas-fill', () => { map.getCanvas().style.cursor = ''; tip.remove(); });
     map.on('click', 'areas-fill', (e) => {
       if (e.originalEvent.target.closest?.('.pin')) return;
       const p = e.features[0].properties;
-      // Clicking the open suburb again closes it, like the "All areas" button.
-      if (areaName === p.n && areaState === p.st) { closeArea(); return; }
-      openArea(p.n, p.st, false);
-      if (p.st === 'VIC') {
-        // A small card on the map itself, so the step to the suburb page is one tap from where you clicked.
-        loadVic({ name: p.n, state: 'VIC' }).then(() => {
-          const id = vicId({ name: p.n }); if (!id || areaName !== p.n) return;
-          const r = vicRecs.get(id), ph = r?.photos?.hero, cr = r?.answers?.crashes;
-          const fact = (b, s) => `<div><b>${b}</b><small>${esc(s)}</small></div>`;
-          pop.setLngLat(e.lngLat).setHTML(`<a class="vpop" href="${vicUrl(id)}"><div class="vpop-img${ph ? '' : ' none'}">${ph ? `<img src="${esc(ph.thumb)}" alt="">` : ''}<span class="vpop-band" style="--bc:var(${BAND_VARS[(p.b || 3) - 1]})">${p.b ? t().band[p.b] : t().noRate}</span></div>`
-            + `<div class="vpop-body"><b class="vpop-name">${esc(p.n)}</b><span class="vpop-pc">${esc(r?.postcode || '')}</span>`
-            + `<div class="vpop-facts">${p.r != null ? fact(p.r, t().perK) : ''}${r?.renting?.median ? fact('$' + r.renting.median, lang === 'zh-Hans' ? '每周租金' : 'rent a week') : ''}${cr && cr.status !== 'nodata' ? fact((cr.fatal || 0) + (cr.serious || 0), lang === 'zh-Hans' ? '严重车祸' : 'serious crashes') : ''}</div>`
-            + `<span class="vpop-go">${esc(t().fullPage.replace('{name}', p.n))} →</span></div></a>`).addTo(map);
-        });
+      // Clicking the open suburb again deselects it, but the map stays where it is (no zoom out to all of Victoria).
+      if (areaName === p.n && areaState === p.st) {
+        const cam = { center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+        pop?.remove?.(); closeArea();
+        for (const ms of [0, 60, 300]) setTimeout(() => { map.stop(); map.jumpTo(cam); }, ms);
+        return;
       }
+      openArea(p.n, p.st, false);
+      // No card on the map: the panel already shows this suburb, joined to it by the dashed line. One place, no repeats.
     });
     const pop = new maplibregl.Popup({ closeButton: false, offset: 10, className: 'vpop-wrap' });
     applyLayers();
@@ -2048,7 +2096,7 @@ function applyLayers() {
   $('legend').hidden = !showsAreas();
   if (!map?.getLayer('areas-fill')) return;
   if (showsAreas()) areasOnMap();
-  for (const id of ['areas-fill', 'areas-line', 'areas-sel']) map.setLayoutProperty(id, 'visibility', showsAreas() ? 'visible' : 'none');
+  for (const id of ['areas-fill', 'areas-line', 'areas-sel-halo', 'areas-sel', 'areas-label']) map.setLayoutProperty(id, 'visibility', showsAreas() ? 'visible' : 'none');
   // Focus the picked state: other states fade so the colours being compared are only this state's.
   const focusSt = areaName ? areaState : rankState;
   // Colour by the picked crime type (its own band per suburb), or by all crime.
@@ -2238,7 +2286,7 @@ document.addEventListener('mouseover', (e) => { const r = e.target.closest('.rk[
 function drawLink() {
   const svg = $('link'); if (!svg) return;
   if (pinRow && !pinRow.isConnected) { const again = pinRow.dataset.pin && document.querySelector(`[data-pin="${pinRow.dataset.pin}"]`); if (again) { pinRow = again; again.classList.add('pinned'); } else { pinMarker?.remove(); pinMarker = null; pinRow = null; } }
-  if (innerWidth <= 900) { svg.classList.remove('on'); return; } // the card-to-pin line is desktop only
+  if (innerWidth <= 900 || page) { svg.classList.remove('on'); return; } // desktop map only; Sources/About cover the map
   const own = pinRow && pinMarker && !selected;
   let m = own ? pinMarker : selected && markers.find((x) => x.smKey === `${selected.kind}:${selected.i}`);
   let card = own ? pinRow : selected && $('detail').querySelector('.d-head');
@@ -2268,7 +2316,8 @@ addEventListener('mapready', () => map.on('move', drawLink), { once: true });
 $('body')?.addEventListener('scroll', () => requestAnimationFrame(drawLink), { passive: true });
 function highlightArea() {
   if (!map?.getLayer('areas-sel')) return;
-  map.setFilter('areas-sel', ['all', ['==', ['get', 'n'], areaName || ''], ['==', ['get', 'st'], areaState || '']]);
+  const f = ['all', ['==', ['get', 'n'], areaName || ''], ['==', ['get', 'st'], areaState || '']];
+  map.setFilter('areas-sel', f); if (map.getLayer('areas-sel-halo')) map.setFilter('areas-sel-halo', f);
 }
 // Statistics: fit the map to the chosen state.
 const STATE_BOUNDS = { WA: [[112.9, -35.2], [129, -13.7]], TAS: [[143.8, -43.7], [148.5, -39.5]], NT: [[129, -26], [138, -10.9]], QLD: [[138, -29.2], [153.6, -10]], NSW: [[141, -37.6], [153.7, -28.1]], VIC: [[140.9, -39.2], [150, -34]], SA: [[129, -38.1], [141, -26]], ACT: [[148.7, -35.95], [149.4, -35.1]] };
@@ -2609,7 +2658,7 @@ function renderAll() {
   requestAnimationFrame(() => { const n = $('tabs'), on = n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); tabsFade(); });
   const rated = stats ? stats.suburbs.filter((x) => x.band).length : '…';
   const [h1, h2] = tab === 'travel' && tvView === 'use' ? [t().useTitle, ''] : t().hero[tab];
-  $('hero').innerHTML = `<button class="share-btn" data-share>${t().share}</button><button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button><h2>${h1}</h2>${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${heroStrip()}`; vbar();
+  $('hero').innerHTML = `<button class="share-btn" data-share>${t().share}</button><button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${heroStrip()}`; vbar();
   const st = $('state').value || pendingSt;
   $('state').innerHTML = `<option value="">${narrow() ? t().allShort : t().allStates}</option>` + ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'].map((s) => `<option value="${s}">${stName(s)}${lacks(tab, s) ? ` · ${t().noDataShort}` : ''}</option>`).join('');
   $('state').value = st;
@@ -2751,7 +2800,7 @@ function renderSourcesPage() {
   const val = { sources: VSRC.length, suburbs: num(subs), open: '100%', upd: vSources ? rel(Object.values(vSources).map((x) => x.updated).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().at(-1) || new Date().toISOString()) : '…' };
   $('srcpage').innerHTML = `<div class="sp-in vp-page">
     <button class="sp-close icon-btn" data-sp-close aria-label="${t().close}">✕</button>
-    <header class="vp-hero vp-hero-src"><p class="sp-eyebrow">${t().title}</p><h2 id="srcpage-h">${V.title}</h2><p class="sp-lead">${V.lead}</p>
+    <header class="vp-hero vp-hero-src"><img class="vp-mosaic" src="/vic-poly.svg" alt=""><p class="sp-eyebrow">${t().title}</p><h2 id="srcpage-h">${V.title}</h2><p class="sp-lead">${V.lead}</p>
       <dl class="vp-stats">${V.stats.map(([k, l]) => `<div><dd>${val[k]}</dd><dt>${l}</dt></div>`).join('')}</dl>
       <ul class="vp-rules">${V.rules.map((r) => `<li>${r}</li>`).join('')}</ul></header>
     <section class="vp-from"><h3>${V.from}</h3><ul>${[...new Set(VSRC.filter((x) => x[1]).map((x) => x[2].split(/[,(:]/)[0].trim()))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
@@ -2832,6 +2881,7 @@ function showPage(p) {
   document.documentElement.style.setProperty('--toph', `${Math.round(document.querySelector('.top').getBoundingClientRect().bottom)}px`);
   const was = page; page = p;
   $('srcpage').hidden = p !== 'sources'; $('aboutpage').hidden = p !== 'about';
+  document.body.classList.toggle('on-page', !!p); drawLink(); // the header spans the full width on Sources/About, the map only on the map
   document.body.classList.toggle('sp-open', !!p);
   document.querySelectorAll('.toplink').forEach((a) => a.classList.toggle('on', !!p && a.getAttribute('href').replace(/\/$/, '') === `/${p}`));
   // Re-renders (late data, language switch) keep the reader's place; a newly opened page starts at the top,
@@ -2849,7 +2899,11 @@ const showSources = (on) => showPage(on ? 'sources' : null);
 const pageFromUrl = () => ({ '/sources': 'sources', '/about': 'about' })[pathNoLang().replace(/\/$/, '')] || null;
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-sp-open], [data-ab-open]');
-  if (o) { e.preventDefault(); const p = o.matches('[data-ab-open]') ? 'about' : 'sources'; pushUrl(urlFor(p), { page: 1 }); showPage(p); return; }
+  if (o) { e.preventDefault(); const p = o.matches('[data-ab-open]') ? 'about' : 'sources';
+    if (p === page) return; // already here
+    // Sources <-> About swap in place: only one history step ever sits above the map, so X or Back always lands on the map.
+    if (page) history.replaceState({ page: 1 }, '', urlFor(p)); else pushUrl(urlFor(p), { page: 1 });
+    showPage(p); return; }
   if (e.target.closest('[data-sp-close], [data-ab-close]')) { e.preventDefault(); closePage(); }
 });
 addEventListener('popstate', () => { if (!backing) showPage(pageFromUrl()); });
@@ -3334,3 +3388,7 @@ addEventListener('pointerdown', function once() { removeEventListener('pointerdo
 
 // Offline fallback (public/sw.js). Not on the dev server unless localStorage.sw is set, so local edits never come from a cache.
 if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || localStorage.getItem('sw'))) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+// Cross-document view transitions: the browser can abort one (e.g. when opt-in is off for this navigation) and
+// rejects its promises. Nothing here awaits them, so mark them handled instead of leaving uncaught rejections.
+for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const vt = e.viewTransition; if (vt) for (const p of ['ready', 'finished', 'updateCallbackDone']) vt[p]?.catch?.(() => {}); });
