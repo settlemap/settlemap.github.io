@@ -1209,7 +1209,7 @@ function renderArea() {
 // The place page in groups, with a bar of chips that jumps to each. Groups with nothing to show (yet) are left out.
 const AG = ['safety', 'living', 'rent', 'school', 'health', 'near'];
 function agSections(s) {
-  return { safety: crashBox(s) + hazardBox(s) + noiseBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
+  return { safety: crashBox(s) + hazardBox(s) + noiseBox(s) + mineBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
     school: zonesBox(s), health: edBox(s), near: toiletBox(s) + nearbyHtml(s) };
 }
 const agNav = (sec) => `<nav class="ag-nav" aria-label="${t().ag.label}">${AG.filter((k) => k === 'safety' || sec[k].trim()).map((k) => `<button class="chip" data-ag="${k}">${t().ag[k]}</button>`).join('')}</nav>`;
@@ -1455,6 +1455,26 @@ function noiseBox(s) {
   const W = t().noise;
   return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#c2255c"></span><span>${p.scheme_code === 'ANEF' ? W.anef.replace('{c}', esc(p.zone_code)) : `${p.scheme_code === 'MAEO' ? W.maeo : W.aeo} <small>(${esc(p.zone_code)})</small>`}</span></div>
     <p class="s2">${W.what} ${t().hzCentre}</p><p class="note">${s.state === 'NSW' ? 'NSW Planning Portal' : 'Vicmap Planning'}, CC BY 4.0</p></div>`;
+}
+// NSW Mine Subsidence Districts (Subsidence Advisory NSW, via the ePlanning service). Shown only when the centre is inside one.
+const mineCache = {};
+function mineBox(s) {
+  const c = areaCentre(s);
+  if (!c || s.state !== 'NSW') return '';
+  const k = `${c[0]},${c[1]}`;
+  if (!(k in mineCache)) {
+    mineCache[k] = undefined;
+    fetch(`https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Subsidence_Advisory/MapServer/248/query?geometry=${c[1]},${c[0]}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=DISTRICTNAME&returnGeometry=false&f=json`)
+      .then((r) => r.json()).then((d) => { mineCache[k] = d.features?.[0]?.attributes?.DISTRICTNAME || null; })
+      .catch(() => { mineCache[k] = null; }).finally(() => { if (areaName === s.name) renderArea(); });
+    return '';
+  }
+  const n = mineCache[k];
+  if (!n) return '';
+  const W = t().mine;
+  return `<div class="box"><h4>${W.title}</h4><div class="trow"><span class="dot" style="--c:#795548"></span><span>${W.in.replace('{n}', esc(n.toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())))}</span></div>
+    <p class="s2">${W.what} ${t().hzCentre}</p>
+    <p class="note"><a href="https://www.nsw.gov.au/departments-and-agencies/subsidence-advisory/mine-subsidence-districts" target="_blank" rel="noopener">Subsidence Advisory NSW ↗</a> · (02) 4908 4300</p></div>`;
 }
 function hazardHtml() {
   return `<div class="hz"><b>${t().hazards}</b>
