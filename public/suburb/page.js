@@ -360,12 +360,21 @@ function know() {
     + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('')
     + `<p class="src">${nb.source?.url ? `<a href="${esc(nb.source.url)}" target="_blank" rel="noopener">${esc(nb.source.name || '')}</a>` : esc(nb.source?.name || '')}${nb.source?.licence ? ` (${esc(nb.source.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
+  // Food and fun nearby (OpenStreetMap). No ratings are copied from anywhere: each place links to a Google Maps
+  // search so people can read reviews there, and our own resident comments come later.
+  const fd = rec.food, gmaps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.name} ${rec.name} VIC`)}`;
+  const place = (x, lab) => `<li><b>${esc(x.name)}</b><small>${esc([lab, x.km != null ? `${num(x.km, 1)} km` : ''].filter(Boolean).join(' · '))} · <a href="${esc(gmaps(x))}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></small></li>`;
+  const cuisines = fd?.eat?.length ? Object.entries(fd.eat.reduce((m, x) => { if (x.cuisine) m[x.cuisine] = (m[x.cuisine] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5) : [];
+  const eat = fd?.eat?.length ? `<div class="card know-c"><h3>${esc(T('eatTitle'))}</h3>`
+    + (cuisines.length ? `<div class="know-links">${cuisines.map(([c, n]) => `<span class="tv-see">${esc(c.replace(/_/g, ' '))} ${n}</span>`).join('')}</div>` : '')
+    + `<ul class="wx-list">${fd.eat.slice(0, 8).map((x) => place(x, T(`eat_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL). ${esc(T('noRatings'))}</p></div>` : '';
+  const fun = fd?.fun?.length ? `<div class="card know-c"><h3>${esc(T('funTitle'))}</h3><ul class="wx-list">${fd.fun.slice(0, 8).map((x) => place(x, T(`fun_${x.kind}`))).join('')}</ul><p class="src">© OpenStreetMap contributors (ODbL)</p></div>` : '';
   const km = cbdKm(rec.centre);
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
-  if (!civ && !near && !tip && !where) return '';
-  return sec('services', 'know', T('knowEyebrow'), T('knowTitle', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${near}${tip}</div>`);
+  if (!civ && !near && !tip && !where && !eat && !fun) return '';
+  return sec('services', 'know', T('knowEyebrow'), T('knowTitle', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${near}${eat}${fun}${tip}</div>`);
 }
 
 function gallery() {
