@@ -30,7 +30,8 @@ export function crimeAnswer(s, rates, meta) {
     total: s.total, prev: s.prev,
     // Yearly recorded offences. Past rates are left null: there is no yearly suburb population to divide by.
     history: (meta.labels || []).map((y, i) => ({ year: y, total: s.trend?.[i] ?? null, rate: i === (meta.labels.length - 1) ? s.rate : null })), periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [],
-    byType: types.filter((k) => s.typeRate?.[k] != null).map((k) => ({ key: k, rate: s.typeRate[k], band: s.typeBand?.[k] ?? null, count: s.groups?.[k] ?? 0 })),
+    byType: types.filter((k) => s.typeRate?.[k] != null).map((k) => ({ key: k, rate: s.typeRate[k], band: s.typeBand?.[k] ?? null, count: s.groups?.[k] ?? 0,
+      history: s.groupTrend ? (meta.labels || []).map((y, i) => ({ year: y, count: s.groupTrend[k]?.[i] ?? 0 })) : null })),
     counts: s.groups || {}, source: 'csa-vic',
   };
 }

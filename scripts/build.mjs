@@ -47,7 +47,7 @@ const SHIP = new Set((process.env.SHIP_STATES || 'VIC').split(','));
   for (const f of readdirSync(dist)) { const m = f.match(/^(?:toilets|zones)-([A-Z]+)\.json$/); if (m && !SHIP.has(m[1])) drop(f); }
   if (!SHIP.has('NSW')) { drop('beaches.json'); drop('firedanger.json'); drop('cameras.json'); }
   if (!SHIP.has('QLD')) drop('eatsafe.json');
-  edit('stats.json', (d) => { d.suburbs = d.suburbs.filter(keep); for (const k of Object.keys(d.states)) if (!SHIP.has(k)) delete d.states[k]; });
+  edit('stats.json', (d) => { d.suburbs = d.suburbs.filter(keep); for (const s of d.suburbs) delete s.groupTrend; for (const k of Object.keys(d.states)) if (!SHIP.has(k)) delete d.states[k]; });
   edit('areas.geojson', (d) => { d.features = d.features.filter((f) => SHIP.has(f.properties.st)); });
   edit('crashes.json', (d) => { d.points = d.points.filter((p) => SHIP.has(p[4])); for (const k of Object.keys(d.sources || {})) if (!SHIP.has(k)) delete d.sources[k]; });
   edit('hotspots.json', (d) => { d.points = d.points.filter((p) => SHIP.has(p[4])); });

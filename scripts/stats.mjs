@@ -92,6 +92,9 @@ async function vic() {
     const s = newSuburb(map, name, { postcode: String(r.Postcode), trend: new Array(years.length).fill(0) });
     const n = Number(r['Incidents Recorded']) || 0;
     s.trend[years.indexOf(r.Year)] += n;
+    // Per offence group, per year, for the suburb pages' history (dropped from the map's copy at build).
+    const g = vicGroup(r['Offence Subdivision']);
+    ((s.groupTrend ??= {})[g] ??= new Array(years.length).fill(0))[years.indexOf(r.Year)] += n;
     if (r.Year === last) { s.total += n; s.groups[vicGroup(r['Offence Subdivision'])] = (s.groups[vicGroup(r['Offence Subdivision'])] || 0) + n; }
     if (r.Year === prevY) s.prev += n;
   }
