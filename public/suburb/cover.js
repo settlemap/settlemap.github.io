@@ -28,7 +28,7 @@ function inside([x, y], ring) {
   return c;
 }
 
-export function cover(rec) {
+export function cover(rec, { small = false } = {}) {
   let seed = hash(rec?.id || rec?.name);
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const band = rec?.answers?.crime?.band || 0, stops = RAMPS[band] || RAMPS[0];
@@ -46,7 +46,7 @@ export function cover(rec) {
     ring = ring0.map((p) => [ox + (p[0] * kx - x0) * s, oy + (-p[1] - y0) * s]);
   }
   // One jittered triangle grid for the whole picture; facets inside the outline get the bright ramp.
-  const COLS = 36, ROWS = 20, cw = W / COLS, ch = H / ROWS, pt = [];
+  const COLS = small ? 12 : 36, ROWS = small ? 7 : 20, cw = W / COLS, ch = H / ROWS, pt = [];
   for (let j = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) {
     const edge = i === 0 || j === 0 || i === COLS || j === ROWS;
     pt.push([i * cw + (edge ? 0 : (rnd() - 0.5) * cw * 0.8), j * ch + (edge ? 0 : (rnd() - 0.5) * ch * 0.8)]);
@@ -68,7 +68,7 @@ export function cover(rec) {
         ground.push(`<path d="${path(t)}" fill="${rgb([22, 48, 44], k)}"/>`);
         // A few facets near the outline break away from it, drifting outwards.
         const dist = Math.hypot(m[0] - cx0, m[1] - cy0);
-        if (ring && rnd() < 0.09 && dist < Math.min(W, H) * 0.55) {
+        if (ring && !small && rnd() < 0.09 && dist < Math.min(W, H) * 0.55) {
           const dx = (m[0] - cx0) / (dist || 1), dy = (m[1] - cy0) / (dist || 1), push = 10 + rnd() * 18, sc = 0.55 + rnd() * 0.3;
           const sh = t.map((p) => [m[0] + (p[0] - m[0]) * sc + dx * push, m[1] + (p[1] - m[1]) * sc + dy * push]);
           shards.push(`<path d="${path(sh)}" fill="${rgb(ramp(stops, rnd()), 0.95)}" opacity="${(0.55 + rnd() * 0.4).toFixed(2)}"/>`);

@@ -45,6 +45,11 @@ export const S = {
     pillOtherIn1: '<b>1</b> other planning flag',
     pillOtherOut: 'Other controls <b>clear</b>',
 
+    rqTitle: 'What people who live here say', rqBody: 'Once 10 residents of {name} have answered, you will see how many say yes to each. {n} of 10 so far.', rqNone: 'No answers yet.',
+    rqBtn: 'I live here: answer 6 quick questions', rqHow: 'How this works', rqHowText: 'One answer per device per suburb. We only show results once 10 people have answered, and we never show single answers. No names, no free text.',
+    rqSoon: 'Resident answers are coming soon.', rqPct: '{pct}% say yes', rqN: '{n} answers', rqLow: 'Not enough answers yet', rqAria: '{pct}% of {n} residents say yes',
+    rqQs: ['Safe to walk at night', 'Quiet', 'Little hooning or dangerous driving', "Doesn't flood after heavy rain", 'Easy to get around by public transport', 'Easy to park'],
+    saidTitle: 'What people often mention', saidGood: 'Good', saidBad: 'Not so good', saidBasis: 'Summary of public discussions, written in our own words. Checked {date}.',
     tocTitle: 'On this page', tocPhotos: 'Photos', tocTop: 'Back to top',
     checksEyebrow: 'The checks',
     checksTitle: 'Is {name} safe to live in?',
@@ -209,6 +214,11 @@ export const S = {
     pillOtherIn1: '<b>1</b> 项其他规划管控',
     pillOtherOut: '其他管控<b>无</b>',
 
+    rqTitle: '住在这里的人怎么说', rqBody: '等 {name} 有 10 位居民回答后，这里会显示每个问题有多少人说“是”。目前 {n}/10。', rqNone: '还没有人回答。',
+    rqBtn: '我住这里：回答 6 个小问题', rqHow: '怎么运作', rqHowText: '每台设备每个区只能回答一次。满 10 人回答后才显示结果，不会显示任何人的单独回答。不留名字，不写长评。',
+    rqSoon: '居民问答即将开放。', rqPct: '{pct}% 说是', rqN: '{n} 个回答', rqLow: '回答还不够', rqAria: '{n} 位居民中 {pct}% 说是',
+    rqQs: ['晚上走路安全', '安静', '很少有飙车或危险驾驶', '大雨后不积水', '坐公交方便', '停车方便'],
+    saidTitle: '大家常提到的', saidGood: '好的方面', saidBad: '不太好的方面', saidBasis: '根据公开讨论用我们自己的话总结，{date} 核对。',
     tocTitle: '本页内容', tocPhotos: '照片', tocTop: '回到顶部',
     checksEyebrow: '五项检查',
     checksTitle: '{name} 住着安全吗？',

@@ -63,12 +63,33 @@ function history(c) {
 }
 
 // Ratings are one tap per question (yes / sort of / no), every question optional. The store opens later, so the chips are shown but disabled.
+// Six yes/no questions for residents. Results only once 10 people have answered, per question too; until then every
+// question shows an empty track. The answer form is not live yet, so the button says so instead of faking a form.
+const RQ_KEYS = ['nightWalk', 'quiet', 'noHooning', 'noFlooding', 'transit', 'parking'];
+function questions() {
+  const r = rec.residents, n = r?.n || 0, min = r?.min || 10, enough = n >= min;
+  const item = (k) => r?.items?.find((x) => x.key === k);
+  const rows = RQ_KEYS.map((k, i) => { const it = item(k), ok = enough && it && it.n >= min, pct = ok ? Math.round((it.yes / it.n) * 100) : null;
+    return `<div class="rq-row"><span class="q">${esc(T('rqQs')[i])}</span>`
+      + `<span class="rq-track"${ok ? ` role="img" aria-label="${esc(T('rqAria', { pct, n: it.n }))}"` : ''}><i style="width:${ok ? pct : 0}%"></i></span>`
+      + `<span class="rq-v">${ok ? esc(T('rqPct', { pct })) : enough ? esc(T('rqLow')) : ''}</span></div>`; }).join('');
+  return `<div class="card rq"><h3>${esc(T('rqTitle'))}</h3>`
+    + (enough ? `<p class="src">${esc(T('rqN', { n }))}</p>` : `<p>${esc(n ? T('rqBody', { name: rec.name, n }) : T('rqNone'))}</p>`)
+    + `<div class="rq-list">${rows}</div>`
+    + `<div class="rq-acts"><button type="button" class="btn" data-rq>${esc(T('rqBtn'))}</button><details><summary>${esc(T('rqHow'))}</summary><p>${esc(T('rqHowText'))}</p></details></div>`
+    + `<p class="rq-soon" hidden role="status">${esc(T('rqSoon'))}</p></div>`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-rq]'); if (!b) return; const s = b.closest('.rq').querySelector('.rq-soon'); s.hidden = false; });
+// Cold start: what public discussions often say about the suburb, summarised by hand in our own words. Never quotes.
+function said() {
+  const d = rec.said; if (!d || !(d.good?.length || d.bad?.length)) return '';
+  const list = (h, xs, cls) => xs?.length ? `<div class="said-col ${cls}"><h4>${esc(h)}</h4><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return `<div class="card said"><h3>${esc(T('saidTitle'))}</h3><div class="said-cols">${list(T('saidGood'), d.good, 'good')}${list(T('saidBad'), d.bad, 'bad')}</div>`
+    + `<p class="src">${esc(T('saidBasis', { date: d.asOf || '' }))}</p></div>`;
+}
 function residents() {
-  const chips = ['pollYes', 'pollMid', 'pollNo'].map((k) => `<button type="button" disabled>${esc(T(k))}</button>`).join('');
-  const rows = T('polls').map((q) => `<div class="poll-row"><span class="q">${esc(q)}</span><span class="chips">${chips}</span></div>`).join('');
   return sec('streets', 'res', T('resEyebrow'), T('resTitle'), T('resNote'),
-    `<div class="res"><div class="card"><h3>${esc(T('resEmpty', { name: rec.name }))}</h3><div class="poll">${rows}</div>`
-    + `<p class="src">${esc(T('pollHint'))}</p></div>`
+    said() + `<div class="res">${questions()}`
     + `<div class="card"><h3>${esc(T('photosTitle'))}</h3><p>${esc(T('photosAsk'))}</p><div class="photos" aria-hidden="true"><div></div><div></div><div></div></div>`
     + composer() + `<p class="rules">${esc(T('rules'))}</p></div></div>`
     + shareCard());
@@ -177,7 +198,23 @@ function gallery() {
   const g = rec.photos?.gallery || [];
   if (!g.length) return '';
   return sec('suburb', 'gal', T('galEyebrow', { name: rec.name }), T('galTitle'), T('galNote'),
-    `<div class="gallery">${g.map((ph) => `<figure><img loading="lazy" src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}"><figcaption>${esc(ph.title || '')}. ${photoCredit(ph, lang)}</figcaption></figure>`).join('')}</div>`);
+    `<div class="gallery" data-gal tabindex="0" aria-roledescription="carousel">${g.map((ph) => `<figure><img loading="lazy" src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}"><figcaption>${esc(ph.title || '')}. ${photoCredit(ph, lang)}</figcaption></figure>`).join('')}</div>`
+    + (g.length > 1 ? `<div class="gal-dots">${g.map((_, i) => `<button type="button" data-gi="${i}" aria-label="${i + 1} / ${g.length}"></button>`).join('')}</div>` : ''));
+}
+// The landmark photos play as a slow slideshow: one large photo at a time, every 5 s, paused on hover or focus,
+// swipeable, never moving for readers who ask for reduced motion.
+function slideshow() {
+  const g = document.querySelector('[data-gal]'); if (!g || g.children.length < 2) return;
+  const dots = [...document.querySelectorAll('[data-gi]')];
+  const at = () => Math.round(g.scrollLeft / g.clientWidth);
+  const go = (i) => g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' });
+  const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === at()));
+  g.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); mark();
+  dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.gi)));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let hold = false;
+  for (const [ev, v] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false], ['touchstart', true]]) g.addEventListener(ev, () => { hold = v; }, { passive: true });
+  setInterval(() => { if (!hold && !document.hidden && g.getBoundingClientRect().top < innerHeight) go((at() + 1) % g.children.length); }, 5000);
 }
 
 function mapSection() {
@@ -222,6 +259,7 @@ async function main() {
   maps();
   toc();
   fillNeighbours();
+  slideshow();
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.

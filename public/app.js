@@ -1132,11 +1132,11 @@ document.addEventListener('click', (e) => {
 let vicIndex = null; const vicRecs = new Map();
 const vicId = (s) => vicIndex?.find((r) => r[1] === s.name)?.[0];
 const vicUrl = (id) => `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/`;
-async function loadVic(s) {
+async function loadVic(s, redraw = true) {
   vicIndex ??= await fetch('/suburbs/vic/index.json').then((r) => r.json()).then((j) => j.suburbs || j).catch(() => []);
   const id = vicId(s); if (!id) return;
   if (!vicRecs.has(id)) vicRecs.set(id, await fetch(`/suburbs/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
-  if (areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
+  if (redraw && areaName === s.name && areaState === 'VIC') $('area').innerHTML = vicPreview(s);
 }
 // The preview's facts in groups, checklist style: a group heading with how many need a look, then a dot per fact
 // on one line, each fact as label, value and note on their own lines.
@@ -1154,6 +1154,14 @@ function vicMore(rec) {
   const items = [a.crashes && a.crashes.status !== 'nodata' && 'mCrash', a.crime?.status !== 'nodata' && a.crime && 'mTrend', rec.schools && 'mSchool',
     rec.health && 'mHealth', rec.people && 'mPeople', rec.neighbours?.length && 'mNear', 'mSay'].filter(Boolean);
   return `<div class="vp-more"><h4>${T('mH')}</h4><ul>${items.map((k) => `<li>${T(k)}</li>`).join('')}</ul></div>`;
+}
+// Ranked-list thumbnails: the suburb's photo, or its small generated cover. Records load as rows appear.
+function rankThumbs() {
+  document.querySelectorAll('.rk .rk-th:empty').forEach((el) => {
+    const b = el.closest('.rk'), s = { name: b.dataset.n, state: b.dataset.st }; if (s.state !== 'VIC') return;
+    loadVic(s, false).then(() => { const id = vicId(s), r = id && vicRecs.get(id); if (!r || el.childElementCount) return;
+      const ph = r.photos?.hero; el.innerHTML = ph ? `<img src="${esc(ph.thumb)}" alt="" loading="lazy">` : vicCover(r, { small: true }); });
+  });
 }
 function vicPreview(s) {
   const id = vicId(s), rec = id && vicRecs.get(id), on = watch.some((w) => w.n === s.name && w.st === s.state);
@@ -1744,13 +1752,13 @@ function renderStats() {
     const mx = (pool.length && rateOf(pool[0])) || 1;
     list = !pool.length ? `<div class="empty scoped"><p>${t().vNone}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>` : `<div class="rank-head"><h4 class="day">${scope ? t().rankScope.replace('{p}', esc(scopeLabel())).replace('{r}', scope.r) : t().ranking}</h4>
       <div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${t().highest}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${t().lowest}</button></div></div>
-      <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span>
+      <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
         <span class="rn">${esc(x.name)}<small>${t().residents.replace('{n}', num(x.pop))}</small></span>
         <span class="rb"><i style="width:${Math.max(3, (rateOf(x) / mx) * 100)}%;background:var(${BAND_VARS[(bandOf(x) || 3) - 1]})"></i></span>
         <b>${rateOf(x)}<small>${t().perKShort}</small></b></button>`).join('')}</div>
       <p class="note">${t().rankNote}</p><p class="context">${t().rankContext}</p>`;
   }
-  $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary;
+  $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary; rankThumbs();
   applyInc();
 }
 // All of Australia: one row per state. States count offences differently, so suburbs are only ranked inside a state.
