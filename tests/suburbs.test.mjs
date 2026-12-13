@@ -15,6 +15,7 @@ describe('suburb records', () => {
     const pts = [[-37.8, 145.001, 2, 2024, 'VIC'], [-37.8, 145.0005, 1, 2023, 'VIC'], [-37.81, 145.0, 2, 2024, 'VIC']];
     const r = crashAnswer(at, pts, '2022–2026');
     expect([r.status, r.fatal, r.serious, r.points[0][2]]).toEqual(['some', 1, 1, 'fatal']);
+    expect(r.byYear).toEqual([{ year: 2023, fatal: 1, serious: 0 }, { year: 2024, fatal: 0, serious: 1 }]);
   });
   it('reads flood, bushfire and planning flags from the lookups', () => {
     const r = planningAnswers({ overlays: [{ scheme: 'LSIO', code: 'LSIO' }, { scheme: 'MAEO', code: 'MAEO2' }], zones: ['GRZ1'], bpa: true });

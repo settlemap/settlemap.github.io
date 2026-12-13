@@ -33,6 +33,8 @@ export function crimeAnswer(s, rates, meta) {
   };
 }
 
+const yearCache = new WeakMap();
+const yearsOf = (pts) => { if (!yearCache.has(pts)) yearCache.set(pts, [...new Set(pts.map((p) => p[3]))].sort()); return yearCache.get(pts); };
 /** Fatal and serious crashes within the radius of a point. points: [lat, lon, sev, year, state], sev 1 fatal, 2 serious. */
 export function crashAnswer(at, points, years) {
   const r = CRASH_RADIUS_M / 1000;
@@ -40,6 +42,8 @@ export function crashAnswer(at, points, years) {
   return {
     status: near.length ? 'some' : 'none', radiusM: CRASH_RADIUS_M, years, checkedAt: 'centre',
     fatal: near.filter((p) => p[2] === 1).length, serious: near.filter((p) => p[2] === 2).length,
+    // Every year of the dataset, zeros included, so the bars line up across suburbs.
+    byYear: yearsOf(points).map((y) => ({ year: y, fatal: near.filter((p) => p[3] === y && p[2] === 1).length, serious: near.filter((p) => p[3] === y && p[2] === 2).length })),
     points: near.sort((a, b) => a[2] - b[2]).slice(0, MAX_POINTS).map((p) => [p[0], p[1], p[2] === 1 ? 'fatal' : 'serious', p[3]]),
     source: 'vic-crash',
   };
