@@ -13,8 +13,8 @@ const data = new URL('../data/', import.meta.url);
 mkdirSync(data, { recursive: true });
 
 const FILES = ['news.json', 'media.json', 'incidents.json', 'roads.json', 'hotspots.json', 'air.json',
-  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'hospitals.json', 'rents.json', 'firedanger.json', 'eatsafe.json', 'toilets.json', 'toilets-NSW.json', 'toilets-VIC.json', 'toilets-QLD.json', 'toilets-SA.json', 'toilets-WA.json', 'toilets-TAS.json', 'toilets-ACT.json', 'toilets-NT.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
-  'translations.json', 'stats.json', 'areas.geojson', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json', 'planning-vic.json', 'photos-vic.json'];
+  'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'census-2016.json', 'hospitals.json', 'rents.json', 'firedanger.json', 'eatsafe.json', 'toilets.json', 'toilets-NSW.json', 'toilets-VIC.json', 'toilets-QLD.json', 'toilets-SA.json', 'toilets-WA.json', 'toilets-TAS.json', 'toilets-ACT.json', 'toilets-NT.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
+  'translations.json', 'stats.json', 'areas.geojson', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json', 'planning-vic.json', 'photos-vic.json', 'fires-vic.json'];
 // In CI a run without the live site's files would rebuild every archive from nothing and publish that.
 if (!SITE && process.env.GITHUB_ACTIONS) { console.error('SITE_URL is not set: refusing to rebuild from nothing'); process.exit(1); }
 // A file the site doesn't have yet (404) is built below. A file the site has but we couldn't fetch (network
@@ -56,6 +56,7 @@ const JOBS = [
   ['rents.mjs', every(7 * DAY), ['rents.json']], // rental bond reports: quarterly, checked weekly
   ['zones.mjs', every(30 * DAY), ['zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json']], // school zones: once a year; reads localities
   ['census.mjs', every(90 * DAY), ['census.json']], // Census 2021 suburb profiles: fixed until the 2026 Census tables (mid-2027)
+  ['census-history.mjs', every(90 * DAY), ['census-2016.json']], // Census 2016 for suburbs whose boundary held: fixed data
   ['crashes.mjs', every(30 * DAY), ['crashes.json']], // crash datasets: published once a year
   ['schools.mjs', every(30 * DAY), ['schools.json']], // school lists: yearly
   ['cameras.mjs', every(7 * DAY), ['cameras.json']], // speed camera list: changes now and then
@@ -75,6 +76,7 @@ const JOBS = [
   // Suburb pages: rebuilt every run from the files above (no network) plus a capped batch of month-old planning lookups.
   ['suburbs.mjs', () => true, ['planning-vic.json']],
   ['photos.mjs', every(DAY), ['photos-vic.json']], // Commons photos: capped batch a day until all are checked, then monthly per suburb
+  ['fires.mjs', every(DAY), ['fires-vic.json']], // DEECA fire history near each suburb: re-checked every 90 days per suburb
   ['suburbs.mjs', () => true, ['planning-vic.json']], // again, so the new photos land in the records
   ['health.mjs', () => true, ['health.json']], // no network: notes which sources failed, and for how long
 ];

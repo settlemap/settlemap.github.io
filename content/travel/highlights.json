@@ -1380,5 +1380,290 @@
    "name": "Tasmania Parks and Wildlife Service: Ben Lomond National Park",
    "url": "https://parks.tas.gov.au/explore-our-parks/ben-lomond-national-park"
   }
+ },
+ "australian-open": {
+  "kind": "event",
+  "months": [
+   1
+  ],
+  "places": [],
+  "at": [
+   -37.8216,
+   144.9785
+  ],
+  "name": {
+   "en": "Australian Open, Melbourne Park",
+   "zh": "澳网公开赛（墨尔本公园）"
+  },
+  "text": {
+   "en": "Grand Slam tennis at Melbourne Park, in January. Check the official site for this year's dates.",
+   "zh": "一月在墨尔本公园举行的大满贯网球赛。具体日期以官网为准。"
+  },
+  "source": {
+   "name": "Australian Open (official site)",
+   "url": "https://ausopen.com/"
+  }
+ },
+ "f1-albert-park": {
+  "kind": "event",
+  "months": [
+   3
+  ],
+  "places": [],
+  "at": [
+   -37.8497,
+   144.968
+  ],
+  "name": {
+   "en": "Formula 1 Australian Grand Prix, Albert Park",
+   "zh": "F1澳大利亚大奖赛（阿尔伯特公园）"
+  },
+  "text": {
+   "en": "The Formula 1 race on the Albert Park street circuit, usually in March. Check the official page for this year's dates.",
+   "zh": "在阿尔伯特公园赛道举行的F1比赛，通常在三月。具体日期以官方页面为准。"
+  },
+  "source": {
+   "name": "Formula 1: Australian Grand Prix",
+   "url": "https://www.formula1.com/en/racing/2026/australia"
+  }
+ },
+ "food-wine-festival": {
+  "kind": "event",
+  "months": [
+   3
+  ],
+  "places": [
+   "melbourne"
+  ],
+  "name": {
+   "en": "Melbourne Food and Wine Festival",
+   "zh": "墨尔本美食美酒节"
+  },
+  "text": {
+   "en": "Food and drink events across Melbourne and regional Victoria in March. Check the official site for the program.",
+   "zh": "三月在墨尔本和维州各地举办的美食美酒活动。活动安排以官网为准。"
+  },
+  "source": {
+   "name": "Melbourne Food and Wine Festival",
+   "url": "https://melbournefoodandwine.com.au/"
+  }
+ },
+ "royal-melbourne-show": {
+  "kind": "event",
+  "months": [
+   9,
+   10
+  ],
+  "places": [],
+  "at": [
+   -37.7837,
+   144.9118
+  ],
+  "name": {
+   "en": "Royal Melbourne Show, Melbourne Showgrounds",
+   "zh": "墨尔本皇家农展会"
+  },
+  "text": {
+   "en": "An eleven-day show with farm animals, food, rides and entertainment, around the September school holidays. Check the official site for dates.",
+   "zh": "为期十一天的农展会，有农场动物、美食、游乐设施和表演，大约在九月学校假期。具体日期以官网为准。"
+  },
+  "source": {
+   "name": "Royal Melbourne Show",
+   "url": "https://royalshow.com.au/"
+  }
+ },
+ "christmas-fed-square": {
+  "kind": "event",
+  "months": [
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.818,
+   144.9691
+  ],
+  "name": {
+   "en": "Christmas at Federation Square",
+   "zh": "联邦广场圣诞活动"
+  },
+  "text": {
+   "en": "Fed Square runs a free Christmas program from late November to Christmas. Check the official site for this year's program.",
+   "zh": "联邦广场从十一月底到圣诞节有免费的圣诞活动。当年安排以官网为准。"
+  },
+  "source": {
+   "name": "Federation Square",
+   "url": "https://www.fedsquare.com/"
+  }
+ },
+ "state-library-victoria": {
+  "kind": "landmark",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.8098,
+   144.9652
+  ],
+  "name": {
+   "en": "State Library Victoria",
+   "zh": "维多利亚州立图书馆"
+  },
+  "text": {
+   "en": "The state library on Swanston Street, open to everyone every day. Check the official site for opening hours.",
+   "zh": "位于斯旺斯顿街的州立图书馆，每天对公众开放。开放时间以官网为准。"
+  },
+  "source": {
+   "name": "State Library Victoria",
+   "url": "https://www.slv.vic.gov.au/"
+  }
+ },
+ "shrine-of-remembrance": {
+  "kind": "landmark",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.8305,
+   144.9734
+  ],
+  "name": {
+   "en": "Shrine of Remembrance",
+   "zh": "战争纪念馆"
+  },
+  "text": {
+   "en": "Victoria's memorial to Australians who served in war and peacekeeping, open daily.",
+   "zh": "维州纪念参战和维和澳洲人的纪念馆，每天开放。"
+  },
+  "source": {
+   "name": "Shrine of Remembrance",
+   "url": "https://www.shrine.org.au/"
+  }
+ },
+ "queen-victoria-market": {
+  "kind": "landmark",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.8076,
+   144.9568
+  ],
+  "name": {
+   "en": "Queen Victoria Market",
+   "zh": "维多利亚女王市场"
+  },
+  "text": {
+   "en": "A historic open-air market, trading Tuesday to Sunday. Check the official site for hours.",
+   "zh": "历史悠久的露天市场，周二到周日营业。营业时间以官网为准。"
+  },
+  "source": {
+   "name": "Queen Victoria Market",
+   "url": "https://www.qvm.com.au/"
+  }
+ },
+ "melbourne-skydeck": {
+  "kind": "landmark",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.8215,
+   144.9646
+  ],
+  "name": {
+   "en": "Melbourne Skydeck, Eureka Tower",
+   "zh": "尤里卡观景台"
+  },
+  "text": {
+   "en": "An observation deck on level 88 of Eureka Tower in Southbank.",
+   "zh": "位于南岸尤里卡大楼88层的观景台。"
+  },
+  "source": {
+   "name": "Melbourne Skydeck",
+   "url": "https://www.melbourneskydeck.com.au/"
+  }
+ },
+ "puffing-billy": {
+  "kind": "landmark",
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "places": [],
+  "at": [
+   -37.9095,
+   145.3555
+  ],
+  "name": {
+   "en": "Puffing Billy Railway",
+   "zh": "普芬比利蒸汽小火车"
+  },
+  "text": {
+   "en": "A heritage steam railway from Belgrave to Gembrook through the Dandenong Ranges.",
+   "zh": "从Belgrave开往Gembrook、穿过丹德农山脉的老式蒸汽火车。"
+  },
+  "source": {
+   "name": "Puffing Billy Railway",
+   "url": "https://puffingbillyrailway.org.au/"
+  }
  }
 }

@@ -2,12 +2,12 @@
 // Streets, buildings and landscapes only: no people, vehicles, plates, logos, food or screens.
 
 const LICENCE = /^(CC0|CC BY(-SA)? \d(\.\d)?( \w+)?|Public domain|PD\b)/i;
-const SKIP = /\b(bus|buses|kinetic|ventura|skybus|tram\s?\d|train\s?\d|car|cars|truck|vehicle|plate|rego|logo|sign|signage|covid|check-?in|qr|portrait|selfie|people|person|crowd|protest|rally|wedding|noodles?|dumplings?|food|dish|menu|meal|beef|pork|chicken|lamb|soup|rice|cake|coffee|drink|restaurant|interior|screen|seat|cover|broken|cropped|platform \d|map|diagram|chart|document|ticket|poster|advert|stickers?|tiles?|vending|machine|graffiti|bins?|escalator|toilet)/i;
+const SKIP = /\b(bus|buses|kinetic|ventura|skybus|tram\s?\d|train\s?\d|car|cars|truck|vehicle|plate|rego|logo|sign|signage|covid|check-?in|qr|portrait|selfie|people|person|crowd|protest|rally|wedding|noodles?|dumplings?|food|dish|menu|meal|beef|pork|chicken|lamb|soup|rice|cake|coffee|drink|restaurant|interior|screen|seat|cover|broken|cropped|platform \d|map|diagram|chart|document|ticket|poster|advert|stickers?|tiles?|vending|machine|graffiti|bins?|escalator|toilet|celebrations?|festivals?|parades?|events?|concerts?|performers?|dancers?|dance|dragon boat|new year|monitors?|crt|computers?|television|display|close-?up|detail|plaque)/i;
 const LIKE = /\b(street|road|town hall|park|garden|reserve|lake|river|creek|beach|bay|view|skyline|church|library|station|mall|centre|shopping|house|homes|heritage|bridge|hill|aerial|panorama|main)\b/i;
 const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 /** pages: Commons API pages (formatversion 2) with imageinfo + extmetadata. Returns { hero, gallery } or null. */
-export function pickPhotos(pages, max = 5) {
+export function pickPhotos(pages, max = 7) {
   const ok = [];
   for (const p of pages || []) {
     const i = p.imageinfo?.[0], m = i?.extmetadata || {};
@@ -24,4 +24,11 @@ export function pickPhotos(pages, max = 5) {
   // The gallery keeps only photos whose title names a place-type subject; odd details (stickers, tiles) stay out.
   const clean = ({ named, ...x }) => x;
   return out.length ? { hero: clean(out[0]), gallery: out.slice(1).filter((x) => x.named).slice(0, max - 1).map(clean) } : null;
+}
+
+/** Re-applies today's skip rule to an already-cached pick, so a stricter rule takes effect without re-fetching. */
+export function refilter(photos) {
+  if (!photos) return null;
+  const all = [photos.hero, ...(photos.gallery || [])].filter((x) => x && !SKIP.test(x.title) && !/^\d{2,}\b/.test(x.title));
+  return all.length ? { hero: all[0], gallery: all.slice(1) } : null;
 }

@@ -7,12 +7,15 @@ import { pickPhotos } from './lib/photos.mjs';
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
 const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (https://safemapaustralia.github.io; suburb photos with credit)' };
 const MONTH = 30 * 864e5;
-const API = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=geosearch&ggslimit=50&ggsnamespace=6&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl';
+const API = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=geosearch&ggslimit=100&ggsnamespace=6&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl';
 
 async function near([lat, lon], r) {
   const res = await fetch(`${API}&ggscoord=${lat}|${lon}&ggsradius=${r}`, { headers: UA, signal: AbortSignal.timeout(30e3) });
   if (!res.ok) throw new Error(`commons ${res.status}`);
-  return (await res.json()).query?.pages || [];
+  const d = await res.json();
+  // An API error (e.g. "search too busy") is a failure to retry later, not "no photos here".
+  if (d.error) throw new Error(`commons ${d.error.code}`);
+  return d.query?.pages || [];
 }
 
 const idx = JSON.parse(await readFile(D('suburbs/vic/index.json'), 'utf8')).suburbs;
@@ -24,10 +27,13 @@ let n = 0, found = 0, failed = 0;
 for (const [id] of todo) {
   try {
     const rec = JSON.parse(await readFile(D(`suburbs/${id}.json`), 'utf8'));
-    const photos = pickPhotos(await near(rec.centre, 1000)) || pickPhotos(await near(rec.centre, 2000));
+    // 1 km first; widen to 3 km when that gives fewer than a hero and three gallery photos.
+    const close = await near(rec.centre, 1000);
+    let photos = pickPhotos(close);
+    if (!photos || photos.gallery.length < 3) photos = pickPhotos([...close, ...(await near(rec.centre, 3000))].filter((p, i, a) => a.findIndex((q) => q.title === p.title) === i)) || photos;
     cache[id] = { at: Date.now(), photos };
     if (photos) found++;
-  } catch { failed++; }
+  } catch { failed++; await new Promise((ok) => setTimeout(ok, 5000)); } // back off when Commons is busy
   if (++n % 100 === 0) await writeFile(D('photos-vic.json'), JSON.stringify(cache));
   await new Promise((ok) => setTimeout(ok, 300)); // one request at a time, gently
 }

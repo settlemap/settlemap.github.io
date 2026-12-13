@@ -5,6 +5,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { LANG_NAMES } from '../public/lib/labels.js';
 import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, neighbours } from './lib/suburbs.mjs';
+import { peopleBaseline } from './lib/suburbs.mjs';
+import { refilter } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
 const read = async (f) => JSON.parse(await readFile(D(f), 'utf8'));
@@ -40,12 +42,17 @@ const crashes = await read('crashes.json');
 const vicCrash = crashes.points.filter((p) => p[4] === 'VIC');
 const rents = await read('rents.json').catch(() => null);
 const census = await read('census.json').catch(() => null);
+// Earlier Census years, only where the boundary held (scripts/census-history.mjs); languages get 2021 codes so names translate.
+const withHistory = (p, h) => p && { ...p, history: h ? [{ ...h, source: 'abs-census-2016', languages: h.languages.map((l) => ({ code: langCode.get(l.name) ?? null, ...l })) }] : null };
+const census16 = await read('census-2016.json').catch(() => null);
+const langCode = new Map(Object.entries(LANG_NAMES).map(([k, v]) => [v[0], k]));
 const zones = await read('zones.json').catch(() => null);
 const hosp = await read('hospitals.json').catch(() => null);
 const geo = await read('areas.geojson').catch(() => null);
 const outline = new Map((geo?.features || []).filter((f) => f.properties.st === 'VIC').map((f) => [f.properties.n.toLowerCase(), f.geometry]));
 const cache = await read('planning-vic.json').catch(() => ({}));
 const photoCache = await read('photos-vic.json').catch(() => ({}));
+const fireCache = await read('fires-vic.json').catch(() => ({}));
 
 const ids = new Map(slugs(subs).map((sl, i) => [subs[i], `vic/${sl}`]));
 const rates = subs.map((s) => s.rate);
@@ -80,9 +87,10 @@ for (const s of todo) {
     renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
     schools: zoneHits.length ? { primary: zone('p'), secondary: zone('s'), source: 'vic-school-zones' } : null,
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
-    people: peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES),
+    people: withHistory(peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES), census16?.suburbs?.[key]),
     neighbours: neighbours(s, subs, ids),
-    photos: photoCache[id]?.photos || null,
+    photos: refilter(photoCache[id]?.photos),
+    fires: fireCache[id]?.fires || null,
     residents: null,
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));
@@ -90,6 +98,7 @@ for (const s of todo) {
 }
 if (!only) await writeFile(D('suburbs/vic/index.json'), JSON.stringify({ updated: today, suburbs: index }));
 // Every rated VIC suburb as [rate, band], low to high, for the 'where this sits' strip; shared so pages don't embed it.
+if (!only) await writeFile(D('suburbs/vic/_baseline.json'), JSON.stringify(peopleBaseline(subs.map((x) => peopleAnswer(census?.suburbs?.[`${x.name.toLowerCase()}|VIC`], LANG_NAMES)))));
 await writeFile(D('suburbs/vic/_rates.json'), JSON.stringify(subs.filter((x) => x.rate != null).map((x) => [x.rate, x.band]).sort((a, b) => a[0] - b[0])));
 await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'csa-vic': { name: 'Crime Statistics Agency Victoria', url: meta.url, licence: 'CC BY 4.0', updated: meta.period },
@@ -98,7 +107,9 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'vic-bpa': { name: 'Bushfire Prone Areas (Vicmap)', url: 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa', licence: 'CC BY 4.0', updated: today },
   'dffh-rental-report': { name: 'Homes Victoria, Rental Report (moving annual median rent, new lettings)', url: 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town', licence: 'CC BY 4.0', updated: rents?.period?.VIC || '' },
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
-  'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period || []).join(' to ') },
+  'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) }, // year-months, so the page can localise them
+  'deeca-fire-history': { name: 'DEECA Fire History Records of Fires across Victoria (bushfires only)', url: 'https://discover.data.vic.gov.au/dataset/fire-history-records-of-fires-across-victoria', licence: 'CC BY 4.0' },
+  'abs-census-2016': { name: 'ABS Census of Population and Housing 2016 (State Suburbs), matched to 2021 suburbs by name and area', url: 'https://www.abs.gov.au/census/find-census-data/datapacks', licence: 'CC BY 4.0', updated: '2016' },
   'abs-census-2021': { name: 'ABS Census of Population and Housing 2021, SEIFA 2021', url: 'https://www.abs.gov.au/census/find-census-data', licence: 'CC BY 4.0', updated: '2021' },
 }, null, 1));
 console.log(`suburbs: ${index.length || todo.length} written, planning lookups failed ${failed}`);

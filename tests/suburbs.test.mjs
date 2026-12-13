@@ -29,3 +29,37 @@ describe('suburb records', () => {
     expect(rentAnswer(null)).toBeNull();
   });
 });
+
+import { quarterOf, vicRents } from '../scripts/lib/rents.mjs';
+import { rentAnswer as rentA2, crimeAnswer as crimeA2 } from '../scripts/lib/suburbs.mjs';
+it('quarterOf maps sheet headers to quarters', () => {
+  expect(quarterOf('Jun 2026')).toBe('2026-Q2');
+  expect(quarterOf('Mar 2000')).toBe('2000-Q1');
+  expect(quarterOf('Count')).toBe(null);
+});
+it('vicRents keeps every quarter as history, per suburb in a joined row', () => {
+  const rows = [[], ['All properties', null, 'Mar 2025', 'Mar 2025', 'Jun 2025', 'Jun 2025'], [null, null, 'Count', 'Median', 'Count', 'Median'],
+    ['Inner', 'Albert Park-Middle Park', 10, '-', 12, 520]];
+  const { rents } = vicRents({ 'All properties': rows });
+  expect(rents['middle park'].hist.all).toEqual([['2025-Q2', 520]]);
+  const a = rentA2({ ...rents['albert park'], all: [500, null, 10] }, 'Jun 2025');
+  expect(a.history).toEqual([{ period: '2025-Q2', median: 520 }]);
+  expect(a.historyByType['3house']).toEqual([]);
+});
+it('crime history: totals every year, rate only for the latest', () => {
+  const c = crimeA2({ rate: 50, band: 3, total: 9, trend: [7, 8, 9] }, [10, 50, 90], { labels: ['2024', '2025', '2026'] });
+  expect(c.history).toEqual([{ year: '2024', total: 7, rate: null }, { year: '2025', total: 8, rate: null }, { year: '2026', total: 9, rate: 50 }]);
+});
+
+it('crime byType history per year, null without per-type data', () => {
+  const s = { rate: 50, band: 3, total: 9, trend: [7, 9], typeRate: { theft: 10 }, groups: { theft: 4 }, groupTrend: { theft: [3, 4] } };
+  expect(crimeA2(s, [50], { labels: ['2025', '2026'] }).byType[0].history).toEqual([{ year: '2025', count: 3 }, { year: '2026', count: 4 }]);
+  expect(crimeA2({ ...s, groupTrend: undefined }, [50], { labels: ['2025', '2026'] }).byType[0].history).toBe(null);
+});
+import { peopleBaseline } from '../scripts/lib/suburbs.mjs';
+it('baseline is the population-weighted median', () => {
+  const b = peopleBaseline([{ people: 100, medianAge: 30, languages: [{ code: '7104', share: 0.2 }] }, { people: 300, medianAge: 40, languages: [] }, null]);
+  expect(b.medianAge).toBe(40);
+  expect(b.people).toBe(400);
+  expect(b.langShareFloor['7104']).toBe(0.05);
+});

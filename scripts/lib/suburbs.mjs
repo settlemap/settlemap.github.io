@@ -27,8 +27,11 @@ export function crimeAnswer(s, rates, meta) {
   return {
     status: band >= 4 ? 'higher' : band <= 2 ? 'lower' : 'typical',
     band, percentile: percentile(s.rate, rates), rate: s.rate, stateMedian: meta.median ?? null,
-    total: s.total, prev: s.prev, periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [],
-    byType: types.filter((k) => s.typeRate?.[k] != null).map((k) => ({ key: k, rate: s.typeRate[k], band: s.typeBand?.[k] ?? null, count: s.groups?.[k] ?? 0 })),
+    total: s.total, prev: s.prev,
+    // Yearly recorded offences. Past rates are left null: there is no yearly suburb population to divide by.
+    history: (meta.labels || []).map((y, i) => ({ year: y, total: s.trend?.[i] ?? null, rate: i === (meta.labels.length - 1) ? s.rate : null })), periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [],
+    byType: types.filter((k) => s.typeRate?.[k] != null).map((k) => ({ key: k, rate: s.typeRate[k], band: s.typeBand?.[k] ?? null, count: s.groups?.[k] ?? 0,
+      history: s.groupTrend ? (meta.labels || []).map((y, i) => ({ year: y, count: s.groupTrend[k]?.[i] ?? 0 })) : null })),
     counts: s.groups || {}, source: 'csa-vic',
   };
 }
@@ -67,7 +70,8 @@ export function planningAnswers(p) {
 export function rentAnswer(r, period) {
   if (!r?.all?.[0]) return null;
   const v = (x) => x?.[0] ?? null;
-  return { median: r.all[0], change: r.all[1] != null ? Math.round(r.all[1] * 10) / 1000 : null, n: r.all[2] ?? null,
+  const h = (k) => (r.hist?.[k] || []).map(([p, m]) => ({ period: p, median: m }));
+  return { median: r.all[0], history: h('all'), historyByType: { '1br': h('f1'), '2br': h('f2'), '3house': h('h3') }, change: r.all[1] != null ? Math.round(r.all[1] * 10) / 1000 : null, n: r.all[2] ?? null,
     byType: { '1br': v(r.f1), '2br': v(r.f2), '3house': v(r.h3) }, period, scope: 'new-lettings-moving-annual', source: 'dffh-rental-report' };
 }
 
@@ -88,4 +92,27 @@ export function nearestEd(at, hospitals) {
 export function neighbours(s, all, ids, n = 6) {
   return all.filter((o) => o !== s && o.rate != null && o.c).map((o) => ({ o, d: km(s.c, o.c) })).sort((a, b) => a.d - b.d).slice(0, n)
     .map(({ o, d }) => ({ id: ids.get(o), name: o.name, crimeBand: o.band, rate: o.rate, centre: o.c, km: Math.round(d * 10) / 10 }));
+}
+
+/**
+ * Victoria-wide reference values for the "who lives here" tags, from the suburbs' own 2021 profiles
+ * (ABS publishes no state total in the same tables). Each value is the population-weighted median across
+ * suburbs: half of Victorians live in a suburb at or below it. Languages: share of all people counted.
+ */
+export function peopleBaseline(profiles) {
+  const ps = profiles.filter((p) => p?.people > 0);
+  const wmed = (k) => {
+    const xs = ps.filter((p) => p[k] != null).map((p) => [p[k], p.people]).sort((a, b) => a[0] - b[0]);
+    const half = xs.reduce((s, x) => s + x[1], 0) / 2;
+    let run = 0;
+    for (const [v, w] of xs) { run += w; if (run >= half) return v; }
+    return null;
+  };
+  const total = ps.reduce((s, p) => s + p.people, 0), lang = {};
+  for (const p of ps) for (const l of p.languages || []) lang[l.code] = (lang[l.code] || 0) + l.share * p.people;
+  const keys = ['medianAge', 'hhSize', 'weeklyIncome', 'rentedShare', 'apartments', 'englishOnly'];
+  return { method: 'population-weighted median of VIC suburbs, Census 2021', people: total, ...Object.fromEntries(keys.map((k) => [k, wmed(k)])),
+    // Only a suburb's top three languages are kept, so small languages are undercounted state-wide: a floor, not a total.
+    langShareFloor: Object.fromEntries(Object.entries(lang).map(([k, v]) => [k, Math.round((v / total) * 1000) / 1000]).filter(([, v]) => v >= 0.005).sort((a, b) => b[1] - a[1])),
+    source: 'abs-census-2021' };
 }
