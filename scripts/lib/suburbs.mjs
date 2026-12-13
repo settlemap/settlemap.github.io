@@ -83,10 +83,22 @@ export function peopleAnswer(c, names) {
     languages: (c.langs || []).map(([k, v]) => ({ code: k, name: names[k]?.[0] || k, share: f(v) })), source: 'abs-census-2021' };
 }
 
+// Women's and eye-and-ear hospitals run specialist EDs (pregnancy, eyes), not general ones; children's hospitals get their own line.
+const SPECIALIST = /women|eye and ear|eye & ear|dental/i, CHILD = /child/i;
+const edsNear = (at, hospitals, kids = false) => hospitals.filter((x) => x.st === 'VIC' && x.at && !SPECIALIST.test(x.n) && CHILD.test(x.n) === kids).map((x) => ({ x, d: km(at, x.at) })).sort((a, b) => a.d - b.d);
+const edOf = ({ x, d }) => ({ name: x.n, km: Math.round(d * 10) / 10, at: x.at, medianStayMin: x.med ?? null, within4h: x.in4 != null ? x.in4 / 100 : null, source: 'aihw-myhospitals' });
 export function nearestEd(at, hospitals) {
-  const h = hospitals.filter((x) => x.st === 'VIC' && x.at).map((x) => ({ x, d: km(at, x.at) })).sort((a, b) => a.d - b.d)[0];
-  if (!h) return null;
-  return { name: h.x.n, km: Math.round(h.d * 10) / 10, at: h.x.at, medianStayMin: h.x.med ?? null, within4h: h.x.in4 != null ? h.x.in4 / 100 : null, source: 'aihw-myhospitals' };
+  const h = edsNear(at, hospitals)[0];
+  return h ? edOf(h) : null;
+}
+/** The next public emergency departments after the nearest one (straight-line distance). */
+export function otherEds(at, hospitals, n = 2) {
+  return edsNear(at, hospitals).slice(1, 1 + n).map(edOf);
+}
+/** The nearest children's hospital emergency department. */
+export function childrensEd(at, hospitals) {
+  const h = edsNear(at, hospitals, true)[0];
+  return h ? edOf(h) : null;
 }
 
 export function neighbours(s, all, ids, n = 6) {
