@@ -517,3 +517,9 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .pp-leg li i{width:10px;height:10px;border-radius:3px}
 @media (max-width:900px){.pp-stats{grid-template-columns:1fr 1fr}.pp-st:nth-child(3){border-left:0}.pp-st:nth-child(n+3){border-top:1px solid var(--rule)}.pp-cols{grid-template-columns:1fr;gap:20px}.card.pp{padding:18px}}
 .ff-cr a{color:#fff;text-decoration:none}
+
+.know-near{grid-column:span 2}
+.near-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.wx-list li.more-x{display:none}
+[data-more-s]{display:block;margin:6px 0 10px}
+@media (max-width:900px){.know-near{grid-column:auto}.near-cols{grid-template-columns:1fr}}

@@ -265,7 +265,7 @@ function living() {
   const enr = (x) => (x?.history?.length > 1 ? trend(`enr-${x.id || x.name}`.replace(/\W/g, ''), x.history.map((h) => ({ y: h.year, v: h.n })), (v) => T('schStudents', { n: num(v) }), T('schEnrol', { name: x.name })) : '');
   const sch = `<div class="card lv"><h3>${esc(T('schOnly'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
     + `<p><a class="lv-link" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>`
-    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x) => `<li><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>` : '')
+    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x, i) => `<li${i >= 6 ? ' class="more-x"' : ''}><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>${near.length > 6 ? `<button type="button" class="link-btn" data-more-s>${esc(T('schMore', { n: near.length - 6 }))}</button>` : ''}` : '')
     + enr(s?.primary) + enr(s?.secondary)
     + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
   const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];
@@ -415,10 +415,11 @@ function know() {
     + mp(T('civState'), cv.stateSeat) + mp(T('civFed'), cv.federalSeat)
     + `<div class="know-links">${cv.bins?.url ? link(cv.bins.url, T('civBins')) : ''}${cv.events?.url ? link(cv.events.url, T('civEvents')) : ''}</div>`
     + ((cv.stateSeat?.asOf || cv.federalSeat?.asOf) ? `<p class="src">${esc(T('civAsOf', { date: cv.stateSeat?.asOf || cv.federalSeat?.asOf }))}</p>` : '') + '</div>' : '';
-  const groups = [['shops', 'nearMalls'], ['parks', 'nearParks'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['hospitals', 'nearHosp'], ['police', 'nearPolice'], ['stations', 'nearStations']];
-  const near = nb ? `<div class="card know-c"><h3>${esc(T('nearTitle'))}</h3>`
-    + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('')
-    + `<p class="src">${nb.source?.url ? `<a href="${esc(nb.source.url)}" target="_blank" rel="noopener">${esc(nb.source.name || '')}</a>` : esc(nb.source?.name || '')}${nb.source?.licence ? ` (${esc(nb.source.licence)})` : ''}</p></div>` : '';
+  const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
+  const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
+  const near = nb ? `<div class="card know-c know-near"><h3>${esc(T('nearTitle'))}</h3><div class="near-cols">`
+    + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="near-g"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 4).map((x) => `<li>${esc(x.name)}${x.km != null ? ` <small>${num(x.km, 1)} km</small>` : ''}</li>`).join('')}</ul></div>`).join('') + '</div>'
+    + `<p class="src">${esc(T('nearNote'))} ${nbSrc?.url ? `<a href="${esc(nbSrc.url)}" target="_blank" rel="noopener">${esc(nbSrc.name || '')}</a>` : esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
   // Food and fun nearby (OpenStreetMap). No ratings are copied from anywhere: each place links to a Google Maps
   // search so people can read reviews there, and our own resident comments come later.
@@ -500,6 +501,7 @@ async function main() {
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
+  document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
   toc(); pplTags(); famousFood();
   fillNeighbours();
   slideshow();
