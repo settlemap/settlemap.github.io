@@ -263,19 +263,24 @@ function living() {
   const SECT = { gov: 'schGov', cath: 'schCath', ind: 'schInd' };
   const near = s?.near || [];
   const enr = (x) => (x?.history?.length > 1 ? trend(`enr-${x.id || x.name}`.replace(/\W/g, ''), x.history.map((h) => ({ y: h.year, v: h.n })), (v) => T('schStudents', { n: num(v) }), T('schEnrol', { name: x.name })) : '');
-  const sch = `<div class="card lv"><h3>${esc(T('schOnly'))}</h3>${kv(T('primary'), s?.primary?.name)}${kv(T('secondary'), s?.secondary?.name)}`
-    + `<p><a class="lv-link" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>`
-    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><ul class="wx-list">${near.map((x, i) => `<li${i >= 6 ? ' class="more-x"' : ''}><b>${esc(x.name)}</b><small>${esc([T(SECT[x.sector] || 'schOther'), T(`schT_${x.type}`) || '', `${num(x.km, 1)} km`].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>${near.length > 6 ? `<button type="button" class="link-btn" data-more-s>${esc(T('schMore', { n: near.length - 6 }))}</button>` : ''}` : '')
+  const zone = (lab, z) => (z?.name ? `<div class="sv-zone"><span>${esc(lab)}</span><b>${esc(z.name)}</b></div>` : '');
+  const TYPES = [['primary', 'schT_primary'], ['secondary', 'schT_secondary'], ['p12', 'schT_p12'], ['special', 'schT_special'], ['language', 'schT_language']];
+  const grp = TYPES.map(([t, l]) => [l, near.filter((x) => x.type === t)]).filter(([, v]) => v.length);
+  const sch = `<div class="card lv sv"><h3>${esc(T('schOnly'))}</h3>`
+    + ((s?.primary?.name || s?.secondary?.name) ? `<p class="lv-h">${esc(T('schZones'))}</p><div class="sv-zones">${zone(T('primary'), s?.primary)}${zone(T('secondary'), s?.secondary)}</div><p class="sv-small"><a href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>` : '')
+    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><div class="sv-legend">${['gov', 'cath', 'ind'].map((k) => `<span><i class="sec-${k}"></i>${esc(T(SECT[k]))}</span>`).join('')}</div>`
+      + grp.map(([l, v]) => `<div class="sv-g"><span>${esc(T(l))}</span><ul>${v.map((x) => `<li><i class="sec-${esc(x.sector || 'other')}" title="${esc(T(SECT[x.sector] || 'schOther'))}"></i><b>${esc(x.name)}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul></div>`).join('') : '')
     + enr(s?.primary) + enr(s?.secondary)
     + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
   const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];
   const edHist = h?.history?.length > 1 ? trend('ed-tr', h.history.map((x) => ({ y: x.year, v: x.medianStayMin })), (v) => hm(v, lang), T('edHist')) : '';
-  const hlth = h ? `<div class="card lv"><h3>${esc(T('nearestEd'))}</h3><div class="lv-ed"><b>${esc(h.name)}</b><small>${esc(T('lvEdKm', { n: num(h.km, 1) }))}</small></div>`
-      + meter(T('lvStay'), esc(hm(h.medianStayMin, lang)), null)
-      + (h.within4h != null ? meter(T('lvWithin4'), `${Math.round(h.within4h * 100)}%`, h.within4h) : '')
+  const edRow = (x, tag = '') => `<tr><td><b>${esc(x.name.replace(/\s*\[.*\]$/, ''))}</b>${tag ? ` <span class="sv-tag">${esc(tag)}</span>` : ''}<small>${esc((x.name.match(/\[(.*)\]$/) || [])[1] || '')}</small></td><td>${num(x.km, 1)} km</td><td>${x.medianStayMin ? esc(hm(x.medianStayMin, lang)) : '–'}</td></tr>`;
+  const others = [...eds.slice(1).map((x) => edRow(x)), rec.health?.childrensEd ? edRow(rec.health.childrensEd, T('edKidsTag')) : ''].join('');
+  const hlth = h ? `<div class="card lv sv"><h3>${esc(T('nearestEd'))}</h3><p class="lv-h">${esc(T('nearestEd'))}</p>`
+      + `<div class="sv-ed"><b>${esc(h.name.replace(/\s*\[.*\]$/, ''))}</b><small>${esc([(h.name.match(/\[(.*)\]$/) || [])[1], T('lvEdKm', { n: num(h.km, 1) })].filter(Boolean).join(' · '))}</small></div>`
+      + `<div class="sv-big"><div><b>${esc(hm(h.medianStayMin, lang))}</b><span>${esc(T('lvStay'))}</span></div>${h.within4h != null ? `<div><b>${Math.round(h.within4h * 100)}%</b><span>${esc(T('lvWithin4'))}</span></div>` : ''}</div>`
       + edHist
-      + (eds.length > 1 ? `<p class="lv-h">${esc(T('edOthers'))}</p><ul class="wx-list">${eds.slice(1).map((x) => `<li><b>${esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}${x.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(x.medianStayMin, lang))}` : ''}</small></li>`).join('')}</ul>` : '')
-      + (rec.health?.childrensEd ? ((c) => `<p class="lv-h">${esc(T('edKids'))}</p><ul class="wx-list"><li><b>${esc(c.name)}</b><small>${esc(T('lvEdKm', { n: num(c.km, 1) }))}${c.medianStayMin ? ` · ${esc(T('lvStay'))} ${esc(hm(c.medianStayMin, lang))}` : ''}</small></li></ul>`)(rec.health.childrensEd) : '')
+      + (others ? `<p class="lv-h">${esc(T('edOthers'))}</p><table class="sv-t"><thead><tr><th></th><th>${esc(T('edDist'))}</th><th>${esc(T('edHalf'))}</th></tr></thead><tbody>${others}</tbody></table>` : '')
       + (ucc.length ? `<p class="lv-h">${esc(T('uccTitle'))}</p><p class="lv-sub">${esc(T('uccWhat'))}</p><ul class="wx-list">${ucc.map((x) => `<li><b>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)} ↗</a>` : esc(x.name)}</b><small>${esc(T('lvEdKm', { n: num(x.km, 1) }))}</small></li>`).join('')}</ul>` : '')
       + `<p class="src">${esc(T('edNote'))}</p></div>` : '';
   let ppl = '';
