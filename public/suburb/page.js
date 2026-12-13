@@ -639,7 +639,7 @@ function maps() {
       if (!v.length) continue;
       big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, e: x.extra }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
       big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' || k === 'schools' ? 13 : 10, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, minzoom: k === 'places' ? 14 : k === 'schools' ? 13 : 9, layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
       big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.n)}</b>${p.e ? `<br><small>${esc(p.e)}</small>` : ''}`).addTo(big); });
     }
     big.on('click', 'crash', (e) => {
