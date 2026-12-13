@@ -983,6 +983,7 @@ function travelRow(p) {
       <div class="rs"><span>${W.short.replace('{hi}', p.hi[tvMonth]).replace('{r}', p.rain[tvMonth])}</span><span class="muted">${stName(p.state)}</span></div>
       ${(p.see || []).filter((x) => x.months.includes(tvMonth + 1)).slice(0, 3).map((x) => `<span class="tv-see">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>`).join('')}
       ${(() => { const a = (travel.spots || []).filter((x) => x.kind === 'attraction' && x.place === p.slug && x.months.includes(tvMonth + 1)); return a.length ? `<span class="tv-attr">${a.slice(0, 4).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}${a.length > 4 ? ` +${a.length - 4}` : ''}</span>` : ''; })()}
+      ${(() => { const r = (travel.spots || []).filter((x) => x.kind === 'restaurant' && x.place === p.slug); return r.length ? `<span class="tv-attr">${esc(t().tv.eatHere)}${r.slice(0, 3).map((x) => esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)).join(' · ')}</span>` : ''; })()}
       <span class="tv-strip" aria-hidden="true">${p.v.map((x, m) => `<i class="${m === tvMonth ? 'on' : ''}" style="--v:${TV_C[x]}"></i>`).join('')}</span></div>
   </a>`;
 }
