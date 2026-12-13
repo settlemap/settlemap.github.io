@@ -28,6 +28,17 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/xml' });
     return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about'].map((k) => `  <url><loc>${base}/${k}${k ? "/" : ""}</loc></url>`).join('\n')}\n</urlset>\n`);
   }
+  // Suburb pages, rendered on each request the same way build.mjs writes them (template + render.js reloaded each time).
+  const sm = url.match(/^(\/zh)?\/vic\/(?:([\w-]+)\/)?$/);
+  if (sm) {
+    const { loadSuburbKit, suburbPage, suburbIndex } = await import(`./scripts/suburb-pages.mjs?t=${Date.now()}`);
+    const kit = await loadSuburbKit(new URL('.', import.meta.url));
+    const lang = sm[1] ? 'zh-Hans' : 'en';
+    if (kit && (!sm[2] || kit.index.some(([id]) => id === `vic/${sm[2]}`))) {
+      res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
+      return res.end(sm[2] ? suburbPage(kit.record(`vic/${sm[2]}`), lang, kit) : suburbIndex(kit, lang));
+    }
+  }
   // Travel pages are rendered from content/travel/ on each request (build.mjs writes them as files).
   // /travel/ itself is a section of the map (index.html); travel.json is its list, made the same way as in build.mjs.
   // Holiday calendars, made the same way as in build.mjs, and the holiday list behind them.

@@ -9,6 +9,7 @@ import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
+import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -143,6 +144,16 @@ for (const slug of TRAVEL) for (const zh of [false, true]) {
   mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), travelPage(slug, zh ? 'zh' : 'en', { site: SITE }));
 }
 writeFileSync(new URL('travel.json', dist), JSON.stringify(travelList())); // the Travel section's list and pins
+// Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
+const kit = await loadSuburbKit(new URL('../', import.meta.url));
+if (kit) {
+  for (const [id] of kit.index) {
+    const rec = kit.record(id);
+    for (const [lang, z] of [['en', ''], ['zh-Hans', 'zh/']]) { const d = new URL(`${z}${id}/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), suburbPage(rec, lang, kit, SITE)); }
+  }
+  for (const [lang, z] of [['en', ''], ['zh-Hans', 'zh/']]) { const d = new URL(`${z}vic/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), suburbIndex(kit, lang, SITE)); }
+  console.log(`suburb pages: ${kit.index.length * 2}`);
+}
 cpSync(new URL('index.html', pub), new URL('404.html', dist));
 writeFileSync(new URL('.nojekyll', dist), '');
 if (SITE) {
@@ -150,13 +161,15 @@ if (SITE) {
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
     .concat(TRAVEL.map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)).join('\n')}\n</urlset>\n`);
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',
     'Every item links to its original source: police, state emergency services, transport agencies, state crime statistics and education departments, used as their licences allow. The full story is on the source\'s site. Interface in English and Simplified Chinese (澳洲安居地图).', '',
     '## Sections', '', ...['news', 'live', 'roads', 'transit', 'safety', 'schools'].map((k) => `- [${META[k][0].split(' · ')[0]}](${SITE}/${k}/): ${META[k][1]}`), '',
     '## Travel', '', `- [Where to go, month by month](${SITE}/travel/): ${TRAVEL.length} places across Australia, best months first.`,
     ...TRAVEL.map((slug) => { const d = JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')); return `- [When to visit ${d.name.en}](${SITE}/travel/${slug}/): ${d.intro.en}`; }), '',
+    ...(kit ? ['## Victorian suburbs', '', `- [Every Victorian suburb, A–Z](${SITE}/vic/): ${kit.index.length} suburb pages. Each answers: crime rate against other Victorian suburbs, rent, fatal and serious crashes within 500 m, bushfire prone area, flood overlays, other planning controls, school zones and the nearest emergency department. Every figure names its government source, licence and date.`, `- One page per suburb: ${SITE}/vic/<suburb>/ (for example ${SITE}/vic/box-hill/); its data: ${SITE}/suburbs/vic/<suburb>.json`, ''] : []),
     '## About', '', `- [Where the data comes from](${SITE}/sources/): ${E.spLead}`, `- [About](${SITE}/about/): who made it and why, and how to get in touch.`, '',
     '## Data files', '', `Updated with each site update: ${SITE}/news.json (police and emergencies), ${SITE}/media.json (security advisories), ${SITE}/roads.json, ${SITE}/stats.json (crime by suburb).`, ''].join('\n'));
 }
