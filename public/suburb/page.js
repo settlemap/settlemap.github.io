@@ -410,11 +410,18 @@ function know() {
   const cv = rec.civic, nb = rec.nearby, tips = rec.tips || [];
   const link = (u, txt) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));
   const mp = (lab, x) => (x?.member ? `<div class="kv"><span>${esc(lab)}</span><b>${link(x.url, x.member)}<small>${esc([x.party, x.name].filter(Boolean).join(' · '))}</small></b></div>` : '');
-  const civ = cv ? `<div class="card know-c"><h3>${esc(T('civTitle'))}</h3>`
-    + (cv.council?.name ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${link(cv.council.url, cv.council.name)}</b></div>` : '')
-    + mp(T('civState'), cv.stateSeat) + mp(T('civFed'), cv.federalSeat)
-    + `<div class="know-links">${cv.bins?.url ? link(cv.bins.url, T('civBins')) : ''}${cv.events?.url ? link(cv.events.url, T('civEvents')) : ''}</div>`
-    + ((cv.stateSeat?.asOf || cv.federalSeat?.asOf) ? `<p class="src">${esc(T('civAsOf', { date: cv.stateSeat?.asOf || cv.federalSeat?.asOf }))}</p>` : '') + '</div>' : '';
+  const kv = (lab, v, sub = '') => (v ? `<div class="kv"><span>${esc(lab)}</span><b>${esc(v)}${sub ? `<small>${esc(sub)}</small>` : ''}</b></div>` : '');
+  const civ = cv?.council ? `<div class="card know-c"><h3>${esc(T('civTitle'))}</h3>`
+    + kv(T('civCouncil'), cv.council) + kv(T('civWard'), cv.ward, cv.boundaries?.ward ? T('civBound', { y: cv.boundaries.ward }) : '')
+    + kv(T('civDistrict'), cv.stateDistrict, cv.boundaries?.state ? T('civBound', { y: cv.boundaries.state }) : '') + kv(T('civRegion'), cv.stateRegion)
+    + `<div class="know-links"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a></div>`
+    + `<p class="src">Vicmap Admin (CC BY 4.0)</p></div>` : '';
+  const tp = rec.transport;
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card know-c"><h3>${esc(T('tpTitle'))}</h3>`
+    + (tp.train?.length ? `<p class="lv-h">${esc(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p><ul class="wx-list">${tp.train.map((x) => `<li><b>${esc(x.name)}</b><small>${num(x.km, 1)} km</small></li>`).join('')}</ul>` : `<p class="lv-sub">${esc(T('tpNoTrain', { km: tp.radiusKm?.train ?? 1.5 }))}</p>`)
+    + kv(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), tp.tram?.stops ? T('tpStops', { n: tp.tram.stops }) : '', tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) : '')
+    + kv(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), tp.bus?.stops ? T('tpStops', { n: tp.bus.stops }) : '', tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) : '')
+    + `<div class="know-links"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a></div><p class="src">${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
   const near = nb ? `<div class="card know-c know-near"><h3>${esc(T('nearTitle'))}</h3><div class="near-cols">`
@@ -435,7 +442,7 @@ function know() {
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
   if (!civ && !near && !tip && !where && !eat && !fun) return '';
-  return sec('services', 'know', T('knowEyebrow'), T(civ ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${near}${eat}${fun}${tip}</div>`);
+  return sec('services', 'know', T('knowEyebrow'), T(civ ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `<div class="grid3 know">${where}${civ}${trn}${near}${eat}${fun}${tip}</div>`);
 }
 
 function gallery() {
