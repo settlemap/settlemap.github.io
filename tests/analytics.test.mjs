@@ -30,3 +30,20 @@ describe('referrerFallback', () => {
   it('names the in-app browser', () => expect(referrerFallback('', 'Mozilla/5.0 MicroMessenger/8.0', '')).toBe('wechat'));
   it('ignores anything that is not a short plain tag', () => expect(referrerFallback('', mac, '?ref=<script>')).toBe('direct'));
 });
+
+describe('optOutToggle', () => {
+  it('turns counting off, then back on, and says which', async () => {
+    const store = new Map();
+    globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+    globalThis.history = { state: null, replaceState() {} };
+    globalThis.location = { hash: '#toggle-goatcounter', pathname: '/', search: '' };
+    const { optOutToggle } = await import('../public/lib/analytics.js');
+    expect(optOutToggle()).toBe('off');
+    expect(store.get('skipgc')).toBe('t');
+    expect(optOutToggle()).toBe('on');
+    expect(store.has('skipgc')).toBe(false);
+    globalThis.location.hash = '';
+    expect(optOutToggle()).toBe(false);
+    delete globalThis.localStorage; delete globalThis.history; delete globalThis.location;
+  });
+});

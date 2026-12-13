@@ -84,7 +84,19 @@ const tz = 'Australia/Sydney';
 
 // Chinese pages live under /zh/ (/zh/news/, ...) so search engines index both languages. The address
 // decides the language when it says; otherwise the saved choice, then the browser's language.
-optOutToggle(); // #toggle-goatcounter: stop (or restart) counting this browser
+// #toggle-goatcounter: stop (or restart) counting this browser, and say which, so the owner can tell.
+{
+  const now = optOutToggle();
+  if (now) {
+    const n = document.createElement('p');
+    n.setAttribute('role', 'status');
+    n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;margin:0;padding:10px 16px;border-radius:10px;background:#1f2937;color:#fff;font:14px/1.4 system-ui,sans-serif;max-width:90vw;text-align:center';
+    n.textContent = now === 'off' ? '这个浏览器的访问不再计入统计 · Visits from this browser are no longer counted' : '这个浏览器的访问重新计入统计 · Visits from this browser are counted again';
+    document.addEventListener('DOMContentLoaded', () => document.body.append(n), { once: true });
+    if (document.body) document.body.append(n);
+    setTimeout(() => n.remove(), 6000);
+  }
+}
 const ZH_PATH = /^\/zh(\/|$)/;
 const pathNoLang = () => location.pathname.replace(ZH_PATH, '/');
 const saved = localStorage.getItem('lang');

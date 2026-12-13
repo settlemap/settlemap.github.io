@@ -34,12 +34,13 @@ export function looksAutomated(nav = typeof navigator === 'undefined' ? undefine
 }
 
 const SKIP_KEY = 'skipgc'; // the same flag count.js checks
-/** Opening the site with #toggle-goatcounter turns counting off in this browser, or back on. */
+/** Opening the site with #toggle-goatcounter turns counting off in this browser, or back on: 'off', 'on' or false. */
 export function optOutToggle() {
   if (typeof location === 'undefined' || location.hash !== '#toggle-goatcounter') return false;
-  try { if (localStorage.getItem(SKIP_KEY) === 't') localStorage.removeItem(SKIP_KEY); else localStorage.setItem(SKIP_KEY, 't'); } catch {}
+  let now = 'off';
+  try { if (localStorage.getItem(SKIP_KEY) === 't') { localStorage.removeItem(SKIP_KEY); now = 'on'; } else localStorage.setItem(SKIP_KEY, 't'); } catch {}
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
-  return true;
+  return now;
 }
 
 // In-app browsers send no referrer; their user agent names the app.
