@@ -96,7 +96,7 @@ const roadTab = () => tab === 'roads' || tab === 'transit'; // the two tabs draw
 // Each section has its own address (/schools) so search engines can index it; old #hash links still work.
 const tabFromUrl = () => { const h = pathNoLang().slice(1).replace(/\/$/, '') || location.hash.slice(1); return OLD_TABS[h] || h; };
 const h0 = tabFromUrl();
-let tab = 'safety'; // 1.0 is Area safety only; the other sections have no Victorian data yet, so old links land here
+let tab = h0 === 'travel' ? 'travel' : 'safety'; // 1.0 has Area safety and Travel; the other sections have no Victorian data yet, so old links land on safety
 let src = '';
 let watch = JSON.parse(localStorage.getItem('watch') || '[]'); // [{ n, st, at? }] places the user follows
 // Earlier versions let "Near me" be saved as a place named "My location": a frozen GPS point. Drop those.

@@ -1,7 +1,7 @@
 /* Travel pages (/travel/<place>/): the site's Liquid Glass look (style.css) on the Sources/About poly background.
    Only the rules these pages use are copied here, so the map's full stylesheet isn't loaded. */
 :root {
-  --brand: #2f4bd6; --a: #2f4bd6; --ink: #0f1b33; --text: #33405a; --muted: #6f7a90; --line: #e5e8ef; --page: #f6f7fb;
+  --brand: #1f6f68; --a: #1f6f68; --ink: #16302c; --text: #33405a; --muted: #6f7a90; --line: #e5e8ef; --page: #f7f3ec;
   --wash: 255 255 255; --tint: 15 27 51;
   --glass: rgba(255,255,255,.66); --glass-edge: rgba(255,255,255,.75); --glass-blur: blur(26px) saturate(1.8);
   --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(255,255,255,.5), 0 1px 2px rgba(15,27,51,.06), 0 14px 44px rgba(15,27,51,.16);
@@ -10,7 +10,7 @@
   --display: "Bricolage Grotesque", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
 }
 :root[data-theme=dark] {
-  color-scheme: dark; --brand: #8fa0ee; --a: #8fa0ee; --ink: #e7ebf3; --text: #c3cad8; --muted: #98a2b8; --line: #263048; --page: #0f1420;
+  color-scheme: dark; --brand: #7cc4bb; --a: #7cc4bb; --ink: #e7ebf3; --text: #c3cad8; --muted: #98a2b8; --line: #263048; --page: #0f1420;
   --wash: 33 41 60; --tint: 210 220 240;
   --glass: rgba(23,29,43,.74); --glass-edge: rgba(255,255,255,.07);
   --glass-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 2px rgba(0,0,0,.3), 0 14px 44px rgba(0,0,0,.45);
@@ -32,7 +32,7 @@ h1, h2, h3 { font-family: var(--display); color: var(--ink); letter-spacing: -.0
 .fine { font-size: 13px; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 14px; border: 0;
-  background: #2f4bd6; color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(47,75,214,.35); }
+  background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(31,111,104,.3); }
 .btn:hover { text-decoration: none; filter: brightness(1.06); }
 .btn.ghost { background: rgb(var(--wash) / .75); color: var(--ink); border: 1px solid rgb(var(--tint) / .08); box-shadow: none; }
 
