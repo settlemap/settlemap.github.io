@@ -468,3 +468,9 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .lv-rules summary{cursor:pointer;font-weight:600}
 .lv-rules ul{margin:8px 0;padding-left:18px}
 .lv-rules li{margin:4px 0}
+.wx-list li.big b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:#c2410c;vertical-align:middle}
+.hist .tr-kinds .seg{margin-bottom:10px}
+.ppl-tags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.ppl-tags .src{flex-basis:100%;margin:2px 0 0}
+.ppl-tag{display:grid;padding:8px 12px;border-radius:14px;background:rgba(31,111,104,.08);font-weight:600;font-size:14px;color:var(--ink,#16302c)}
+.ppl-tag small{font-weight:400;font-size:12px;color:var(--muted,#5d6b68)}
