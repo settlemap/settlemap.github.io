@@ -28,14 +28,43 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
     centre.set(`${f.properties.n}|${f.properties.st}`, [r(pts.reduce((a, p) => a + p[1], 0) / pts.length), r(pts.reduce((a, p) => a + p[0], 0) / pts.length)]);
   }
   for (const x of stats.suburbs) { const c = centre.get(`${x.name}|${x.state}`); if (c) x.c = c; }
+  // The suburb page each VIC area links to (/vic/<slug>/), so the map needs no extra lookup file.
+  const subIdx = new URL('suburbs/vic/index.json', data);
+  if (existsSync(subIdx)) { const ids = new Map(JSON.parse(readFileSync(subIdx, 'utf8')).suburbs.map(([id, name]) => [name, id])); for (const x of stats.suburbs) if (x.state === 'VIC' && ids.has(x.name)) x.id = ids.get(x.name); }
   writeFileSync(new URL('stats.json', data), JSON.stringify(stats));
 }
 if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.test(f)) cpSync(new URL(f, data), new URL(f, dist));
 if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new URL('suburbs/', dist), { recursive: true });
+// VIC only for now (product decision, 2026-12-13): the data scripts still fetch every state, but only Victoria is
+// published. Each file keeps its shape; items outside VIC are dropped, and state-only files are not shipped.
+const SHIP = new Set((process.env.SHIP_STATES || 'VIC').split(','));
+{
+  const VIC_BOX = [140.9, -39.3, 150.1, -33.9];
+  const inBox = (at) => Array.isArray(at) && at[1] >= VIC_BOX[0] && at[1] <= VIC_BOX[2] && at[0] >= VIC_BOX[1] && at[0] <= VIC_BOX[3];
+  const keep = (x) => { const st = x?.state ?? x?.st ?? (Array.isArray(x) ? x.find((v) => /^[A-Z]{2,3}$/.test(v)) : undefined); return st ? SHIP.has(st) : inBox(x?.at); };
+  const edit = (f, fn) => { const u = new URL(f, dist); if (existsSync(u)) { const d = JSON.parse(readFileSync(u, 'utf8')); fn(d); writeFileSync(u, JSON.stringify(d)); } };
+  const drop = (f) => rmSync(new URL(f, dist), { force: true });
+  for (const f of readdirSync(dist)) { const m = f.match(/^(?:toilets|zones)-([A-Z]+)\.json$/); if (m && !SHIP.has(m[1])) drop(f); }
+  if (!SHIP.has('NSW')) { drop('beaches.json'); drop('firedanger.json'); drop('cameras.json'); }
+  if (!SHIP.has('QLD')) drop('eatsafe.json');
+  edit('stats.json', (d) => { d.suburbs = d.suburbs.filter(keep); for (const k of Object.keys(d.states)) if (!SHIP.has(k)) delete d.states[k]; });
+  edit('areas.geojson', (d) => { d.features = d.features.filter((f) => SHIP.has(f.properties.st)); });
+  edit('crashes.json', (d) => { d.points = d.points.filter((p) => SHIP.has(p[4])); for (const k of Object.keys(d.sources || {})) if (!SHIP.has(k)) delete d.sources[k]; });
+  edit('hotspots.json', (d) => { d.points = d.points.filter((p) => SHIP.has(p[4])); });
+  for (const [f, k] of [['air.json', 'points'], ['quakes.json', 'items'], ['incidents.json', 'items'], ['roads.json', 'items'], ['hospitals.json', 'hospitals'], ['schools.json', 'schools'], ['cameras.json', 'points']])
+    edit(f, (d) => { d[k] = (d[k] || []).filter(keep); });
+  edit('news.json', (d) => { d.items = d.items.filter(keep); d.live = (d.live || []).filter(keep); d.sources = (d.sources || []).filter(keep); d.status = (d.status || []).filter(keep); });
+  edit('places.json', (d) => { d.police = d.police.filter((x) => inBox(x.at)); });
+  edit('localities.json', (d) => { d.items = d.items.filter((x) => SHIP.has(x[1])); });
+  edit('census.json', (d) => { for (const k of Object.keys(d.suburbs)) if (!SHIP.has(k.split('|')[1])) delete d.suburbs[k]; });
+  edit('rents.json', (d) => { for (const o of [d.rents, d.period, d.sources, d.status]) for (const k of Object.keys(o || {})) if (!SHIP.has(k)) delete o[k]; });
+  edit('zones.json', (d) => { for (const k of Object.keys(d.at)) if (!SHIP.has(k.split('|')[1])) delete d.at[k]; for (const k of Object.keys(d.sources)) if (!SHIP.has(k)) delete d.sources[k]; });
+  edit('toilets.json', (d) => { for (const k of Object.keys(d.counts || {})) if (!SHIP.has(k)) delete d.counts[k]; });
+}
 // One small file per school zone outline (zones/<i>.json), so a phone loads only the zone it shows.
 mkdirSync(new URL('zones/', dist), { recursive: true });
 for (const f of existsSync(data) ? readdirSync(data) : []) {
-  if (!/^zones-[A-Z]+\.json$/.test(f)) continue;
+  if (!/^zones-[A-Z]+\.json$/.test(f) || !SHIP.has(f.slice(6, -5))) continue;
   for (const [i, rings] of Object.entries(JSON.parse(readFileSync(new URL(f, data), 'utf8')).geo)) writeFileSync(new URL(`zones/${i}.json`, dist), JSON.stringify(rings));
 }
 // Only outlets we still read are published: a removed feed must not come back through an old data file
@@ -156,21 +185,23 @@ if (kit) {
 }
 cpSync(new URL('index.html', pub), new URL('404.html', dist));
 writeFileSync(new URL('.nojekyll', dist), '');
+// Sections in the sitemap and llms.txt: VIC 1.0 lists only what has VIC content; the rest stay reachable, unlisted.
+const LISTED = new Set(['safety', 'sources', 'about']);
 if (SITE) {
   writeFileSync(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
-  writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
-    .concat(TRAVEL.map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
+  writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS.filter((k) => LISTED.has(k))].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
+    .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',
     'Every item links to its original source: police, state emergency services, transport agencies, state crime statistics and education departments, used as their licences allow. The full story is on the source\'s site. Interface in English and Simplified Chinese (澳洲安居地图).', '',
-    '## Sections', '', ...['news', 'live', 'roads', 'transit', 'safety', 'schools'].map((k) => `- [${META[k][0].split(' · ')[0]}](${SITE}/${k}/): ${META[k][1]}`), '',
-    '## Travel', '', `- [Where to go, month by month](${SITE}/travel/): ${TRAVEL.length} places across Australia, best months first.`,
-    ...TRAVEL.map((slug) => { const d = JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')); return `- [When to visit ${d.name.en}](${SITE}/travel/${slug}/): ${d.intro.en}`; }), '',
+    '## Sections', '', ...['news', 'live', 'roads', 'transit', 'safety', 'schools'].filter((k) => LISTED.has(k)).map((k) => `- [${META[k][0].split(' · ')[0]}](${SITE}/${k}/): ${META[k][1]}`), '',
+    ...(LISTED.has('travel') ? ['## Travel', '', `- [Where to go, month by month](${SITE}/travel/): ${TRAVEL.length} places across Australia, best months first.`] : []),
+    ...TRAVEL.filter(() => LISTED.has('travel')).map((slug) => { const d = JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')); return `- [When to visit ${d.name.en}](${SITE}/travel/${slug}/): ${d.intro.en}`; }), '',
     ...(kit ? ['## Victorian suburbs', '', `- [Every Victorian suburb, A–Z](${SITE}/vic/): ${kit.index.length} suburb pages. Each answers: crime rate against other Victorian suburbs, rent, fatal and serious crashes within 500 m, bushfire prone area, flood overlays, other planning controls, school zones and the nearest emergency department. Every figure names its government source, licence and date.`, `- One page per suburb: ${SITE}/vic/<suburb>/ (for example ${SITE}/vic/box-hill/); its data: ${SITE}/suburbs/vic/<suburb>.json`, ''] : []),
     '## About', '', `- [Where the data comes from](${SITE}/sources/): ${E.spLead}`, `- [About](${SITE}/about/): who made it and why, and how to get in touch.`, '',
-    '## Data files', '', `Updated with each site update: ${SITE}/news.json (police and emergencies), ${SITE}/media.json (security advisories), ${SITE}/roads.json, ${SITE}/stats.json (crime by suburb).`, ''].join('\n'));
+    '## Data files', '', `Updated with each site update: ${SITE}/stats.json (crime by Victorian suburb), ${SITE}/suburbs/vic/index.json (every suburb page and its data file).`, ''].join('\n'));
 }
 console.log(`dist ready: ${readdirSync(dist).length} entries`);

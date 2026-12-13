@@ -45,6 +45,7 @@ const hosp = await read('hospitals.json').catch(() => null);
 const geo = await read('areas.geojson').catch(() => null);
 const outline = new Map((geo?.features || []).filter((f) => f.properties.st === 'VIC').map((f) => [f.properties.n.toLowerCase(), f.geometry]));
 const cache = await read('planning-vic.json').catch(() => ({}));
+const photoCache = await read('photos-vic.json').catch(() => ({}));
 
 const ids = new Map(slugs(subs).map((sl, i) => [subs[i], `vic/${sl}`]));
 const rates = subs.map((s) => s.rate);
@@ -81,6 +82,7 @@ for (const s of todo) {
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals) } : null,
     people: peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES),
     neighbours: neighbours(s, subs, ids),
+    photos: photoCache[id]?.photos || null,
     residents: null,
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));

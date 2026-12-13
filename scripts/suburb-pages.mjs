@@ -64,10 +64,11 @@ export function suburbIndex(kit, lang, site = '') {
   const title = zh ? '维州各区安全查询 · SettleMap' : 'Is it safe? Every Victorian suburb · SettleMap';
   const rows = [...kit.index].sort((a, b) => a[1].localeCompare(b[1]));
   const groups = Object.entries(Object.groupBy(rows, (r) => r[1][0].toUpperCase()));
-  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!DOCTYPE html><html lang="${lang}" data-lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; script-src 'self'; object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${esc(title)}</title><meta name="description" content="${esc(zh ? `维州 ${rows.length} 个区的犯罪、车祸、山火、洪水和租金，数据来自政府公开数据。` : `Crime, crashes, bushfire, flood and rent for ${rows.length} Victorian suburbs, from government open data.`)}">
 ${site ? `<link rel="canonical" href="${site}${zh ? '/zh' : ''}/vic/">` : ''}<link rel="stylesheet" href="/suburb/style.css"></head>
-<body class="az"><main><h1>${esc(zh ? '维州各区' : 'Victorian suburbs')}</h1>
+<body class="az"><header class="az-top"><a href="${zh ? '/zh/' : '/'}">SettleMap</a> <a href="${zh ? '/vic/' : '/zh/vic/'}" hreflang="${zh ? 'en' : 'zh-Hans'}">${zh ? 'English' : '中文'}</a></header><main><h1>${esc(zh ? '维州各区' : 'Victorian suburbs')}</h1>
 ${groups.map(([k, list]) => `<section><h2>${k}</h2><ul>${list.map(([id, name, pc]) => `<li><a href="${zh ? '/zh' : ''}/${id}/">${esc(name)}</a>${pc ? ` <small>${pc}</small>` : ''}</li>`).join('')}</ul></section>`).join('\n')}
 </main></body></html>`;
 }

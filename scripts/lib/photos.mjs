@@ -1,0 +1,27 @@
+// Picks openly licensed Wikimedia Commons photos for a suburb page from a geosearch result.
+// Streets, buildings and landscapes only: no people, vehicles, plates, logos, food or screens.
+
+const LICENCE = /^(CC0|CC BY(-SA)? \d(\.\d)?( \w+)?|Public domain|PD\b)/i;
+const SKIP = /\b(bus|buses|kinetic|ventura|skybus|tram\s?\d|train\s?\d|car|cars|truck|vehicle|plate|rego|logo|sign|signage|covid|check-?in|qr|portrait|selfie|people|person|crowd|protest|rally|wedding|noodles?|dumplings?|food|dish|menu|meal|beef|pork|chicken|lamb|soup|rice|cake|coffee|drink|restaurant|interior|screen|seat|cover|broken|cropped|platform \d|map|diagram|chart|document|ticket|poster|advert|stickers?|tiles?|vending|machine|graffiti|bins?|escalator|toilet)/i;
+const LIKE = /\b(street|road|town hall|park|garden|reserve|lake|river|creek|beach|bay|view|skyline|church|library|station|mall|centre|shopping|house|homes|heritage|bridge|hill|aerial|panorama|main)\b/i;
+const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+/** pages: Commons API pages (formatversion 2) with imageinfo + extmetadata. Returns { hero, gallery } or null. */
+export function pickPhotos(pages, max = 5) {
+  const ok = [];
+  for (const p of pages || []) {
+    const i = p.imageinfo?.[0], m = i?.extmetadata || {};
+    const lic = strip(m.LicenseShortName?.value);
+    const title = p.title.replace(/^File:/, '').replace(/\.\w+$/, '');
+    if (!i || i.width < 1400 || i.width < i.height || !LICENCE.test(lic) || SKIP.test(title) || /^\d{2,}\b/.test(title) || !/\.(jpe?g|png|webp)$/i.test(p.title)) continue;
+    ok.push({ title, thumb: String(i.thumburl || '').replace(/\?.*$/, ''), author: strip(m.Artist?.value).slice(0, 120) || 'Unknown', licence: lic,
+      licenceUrl: m.LicenseUrl?.value || '', page: i.descriptionurl, score: (LIKE.test(title) ? 2 : 0) + (i.width >= 2400 ? 1 : 0), d: p.index ?? 0 });
+  }
+  // Best named subjects first, then the nearest; one photo per distinct title stem so a set of 10 near-identical shots counts once.
+  ok.sort((a, b) => b.score - a.score || a.d - b.d);
+  const seen = new Set(), out = [];
+  for (const x of ok) { const k = x.title.replace(/[\d\s()_,.-]+$/g, '').toLowerCase(); if (seen.has(k)) continue; seen.add(k); const { score, d, ...rest } = x; out.push({ ...rest, named: score >= 2 }); }
+  // The gallery keeps only photos whose title names a place-type subject; odd details (stickers, tiles) stay out.
+  const clean = ({ named, ...x }) => x;
+  return out.length ? { hero: clean(out[0]), gallery: out.slice(1).filter((x) => x.named).slice(0, max - 1).map(clean) } : null;
+}
