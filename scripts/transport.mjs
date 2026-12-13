@@ -7,6 +7,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { writeBoth } from './lib/derived.mjs';
 import { join } from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -87,6 +88,6 @@ try {
   out.commute = { day, to: CITY, stations: commute };
   console.log(`commute: ${Object.keys(commute).length} stations reach ${CITY} on ${day}`);
     if (out.train.length < 150 || out.bus.length < 10000) throw new Error(`too few stops: ${out.train.length} train, ${out.bus.length} bus`);
-  await writeFile(new URL('../data/transport-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), ...out }));
+  await writeBoth('transport-vic.json', JSON.stringify({ updated: new Date().toISOString(), ...out }));
   console.log(`transport: ${out.train.length} stations, ${out.tram.length} tram stops, ${out.bus.length} bus stops`);
 } finally { await rm(dir, { recursive: true, force: true }); }

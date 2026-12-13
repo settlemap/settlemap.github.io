@@ -6,6 +6,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { writeBoth } from './lib/derived.mjs';
 import { join } from 'node:path';
 import { parsePlaces } from './lib/food.mjs';
 
@@ -26,6 +27,6 @@ try {
   execFileSync('osmium', ['export', '-O', '-f', 'geojsonseq', '-x', 'print_record_separator=false', '-o', geo, cut]);
   const places = parsePlaces((await readFile(geo, 'utf8')).trim().split('\n').map((l) => JSON.parse(l)));
   if (places.length < 10000) throw new Error(`too few places: ${places.length}`);
-  await writeFile(new URL('../data/food-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), places }));
+  await writeBoth('food-vic.json', JSON.stringify({ updated: new Date().toISOString(), places }));
   console.log(`food: ${places.length} places`);
 } finally { await rm(dir, { recursive: true, force: true }); }

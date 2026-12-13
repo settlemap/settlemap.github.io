@@ -5,7 +5,7 @@
 // so feeds are read as often as their data changes, however often or rarely the workflow itself runs.
 // A file that is missing (first deploy, or the live site was down) is always rebuilt.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readdirSync, readFileSync, copyFileSync } from 'node:fs';
 import { nightFactor } from './lib/schedule.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
@@ -35,6 +35,12 @@ if (SITE) await Promise.all(FILES.map(async (f) => {
 }));
 if (unreachable.length) { console.error(`live site files unreachable: ${unreachable.join(', ')}; nothing published`); process.exit(1); }
 const have = (f) => existsSync(new URL(f, data));
+// Files built only on a laptop (huge downloads, or tools CI lacks) are committed in content/derived:
+// a newer committed copy replaces the live one, so CI never rebuilds them or publishes an older shape.
+for (const f of readdirSync(new URL('../content/derived/', import.meta.url))) {
+  const seed = new URL(`../content/derived/${f}`, import.meta.url), at = (u) => { try { return JSON.parse(readFileSync(u, 'utf8')).updated || ''; } catch { return ''; } };
+  if (!have(f) || at(seed) > at(new URL(f, data))) copyFileSync(seed, new URL(f, data));
+}
 
 // How often each feed is read, in minutes. Set from how fast the data really changes and what each
 // provider allows: a 15-minute cron with everything every run would use up free quotas.
@@ -44,6 +50,8 @@ let runs = {}; try { runs = JSON.parse((await import('node:fs')).readFileSync(ru
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 // Due when never run, or when the last successful run is at least this old (a few minutes' slack for timer drift).
 const every = (ms, kind = 'urgent') => (script) => force || !runs[script] || Date.now() - runs[script] >= ms * nightFactor(kind) - 5 * MIN;
+// Laptop-only jobs (see content/derived): never run in CI, where their committed output is used instead.
+const local = (due) => (script) => !process.env.GITHUB_ACTIONS && due(script);
 
 // [script, due now, files it writes]; order matters: areas reads stats, media reads both, translate reads the rest.
 // Intervals follow how often each source publishes:
@@ -78,10 +86,10 @@ const JOBS = [
   ['photos.mjs', every(DAY), ['photos-vic.json']], // Commons photos: capped batch a day until all are checked, then monthly per suburb
   ['fires.mjs', every(DAY), ['fires-vic.json']],
   ['schools-vic.mjs', every(30 * DAY), ['schools-vic.json']], // DE school list: once a year, checked monthly
-  ['transport.mjs', every(30 * DAY), ['transport-vic.json']], // PTV stops (300 MB download): monthly
-  ['air-vic.mjs', every(30 * DAY), ['air-vic.json']], // EPA yearly workbook (~90 MB): monthly check
+  ['transport.mjs', local(every(30 * DAY)), ['transport-vic.json']], // PTV stops (300 MB download): monthly
+  ['air-vic.mjs', local(every(30 * DAY)), ['air-vic.json']], // EPA yearly workbook (~90 MB): monthly check
   ['area.mjs', every(30 * DAY), ['area-vic.json']], // Vicmap open space, main roads, rail shares: monthly
-  ['food.mjs', every(30 * DAY), ['food-vic.json']], // OSM places (250 MB download, needs osmium): monthly
+  ['food.mjs', local(every(30 * DAY)), ['food-vic.json']], // OSM places (250 MB download, needs osmium): monthly
   ['civic.mjs', every(DAY), ['civic-vic.json']], // council, ward and electorates per suburb: re-checked every 90 days
   ['nearby.mjs', every(DAY), ['nearby-vic.json']], // Vicmap FOI near each suburb: re-checked every 90 days per suburb // DEECA fire history near each suburb: re-checked every 90 days per suburb
   ['suburbs.mjs', () => true, ['planning-vic.json']], // again, so the new photos land in the records

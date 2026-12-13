@@ -5,6 +5,7 @@ import { createWriteStream } from 'node:fs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { tmpdir } from 'node:os';
+import { writeBoth } from './lib/derived.mjs';
 import { join } from 'node:path';
 import XLSX from 'xlsx';
 import { parseSites, pm25Year } from './lib/air-vic.mjs';
@@ -30,6 +31,6 @@ try {
     if (pm) s.pm25 = pm;
   }
   if (sites.length < 8) throw new Error(`too few sites: ${sites.length}`);
-  await writeFile(new URL('../data/air-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), year, sites }));
+  await writeBoth('air-vic.json', JSON.stringify({ updated: new Date().toISOString(), year, sites }));
   console.log(`air-vic: ${sites.length} sites, ${sites.filter((s) => s.pm25).length} with PM2.5 for ${year}`);
 } finally { await rm(dir, { recursive: true, force: true }); }
