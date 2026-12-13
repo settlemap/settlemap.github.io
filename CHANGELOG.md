@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NSW area pages explain the Loose-fill Asbestos Insulation Register and link to its official address search.
+
 - Today, Getting around and News say when their data was last updated, and that it is not live.
 
 - Redesign: the home page starts with "Look up a place" (what a place page shows, examples, today's warnings in one line); place pages are grouped (Safety, Living, Renting, Schools, Health, Nearby) with a bar that jumps to each; Today has a plain title, a one-line summary and is ordered by urgency; Travel splits into "Where to go" and "Practical" (driving rules, who to call, toilets near me, Eat Safe); Roads and Trains & buses share one "Getting around" tab.

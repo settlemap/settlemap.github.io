@@ -1209,7 +1209,7 @@ function renderArea() {
 // The place page in groups, with a bar of chips that jumps to each. Groups with nothing to show (yet) are left out.
 const AG = ['safety', 'living', 'rent', 'school', 'health', 'near'];
 function agSections(s) {
-  return { safety: crashBox(s) + hazardBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s),
+  return { safety: crashBox(s) + hazardBox(s) + hazardHtml(), living: sunBox(s) + censusBox(s), rent: rentBox(s) + rightsBox(s) + asbestosBox(s),
     school: zonesBox(s), health: edBox(s), near: toiletBox(s) + nearbyHtml(s) };
 }
 const agNav = (sec) => `<nav class="ag-nav" aria-label="${t().ag.label}">${AG.filter((k) => k === 'safety' || sec[k].trim()).map((k) => `<button class="chip" data-ag="${k}">${t().ag[k]}</button>`).join('')}</nav>`;
@@ -1355,6 +1355,16 @@ function rightsBox(s) {
   return `<details class="box vr"><summary><h4>${W.title}</h4><small>${W.sub}</small></summary>
     <ul>${W.items.map((x) => `<li>${x}</li>`).join('')}</ul>
     <p class="note">${W.note} <a href="${VIC_RIGHTS_URL}" target="_blank" rel="noopener">Consumer Affairs Victoria ↗</a></p></details>`;
+}
+
+// NSW Loose-fill Asbestos Insulation Register: we only explain it and link to the official address search on nsw.gov.au.
+const LFAI_URL = 'https://www.nsw.gov.au/housing-and-construction/safety-home/loose-fill-asbestos-insulation/loose-fill-asbestos-insulation-register';
+function asbestosBox(s) {
+  if (s.state !== 'NSW') return '';
+  const W = t().lfai;
+  return `<details class="box vr"><summary><h4>${W.title}</h4><small>${W.sub}</small></summary>
+    <ul>${W.items.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <p class="note"><a href="${LFAI_URL}" target="_blank" rel="noopener">${W.link} ↗</a> · NSW Fair Trading <a href="tel:133220">13 32 20</a></p></details>`;
 }
 
 // Nearest public toilets to the suburb's centre (National Public Toilet Map), one file per state, loaded on first use.
