@@ -269,7 +269,7 @@ function living() {
   const sch = `<div class="card lv sv"><h3>${esc(T('schOnly'))}</h3>`
     + ((s?.primary?.name || s?.secondary?.name) ? `<p class="lv-h">${esc(T('schZones'))}</p><div class="sv-zones">${zone(T('primary'), s?.primary)}${zone(T('secondary'), s?.secondary)}</div><p class="sv-small"><a href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>` : '')
     + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><div class="sv-legend">${['gov', 'cath', 'ind'].map((k) => `<span><i class="sec-${k}"></i>${esc(T(SECT[k]))}</span>`).join('')}</div>`
-      + grp.map(([l, v]) => `<div class="sv-g"><span>${esc(T(l))}</span><ul>${v.map((x) => `<li><i class="sec-${esc(x.sector || 'other')}" title="${esc(T(SECT[x.sector] || 'schOther'))}"></i><b>${esc(x.name)}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul></div>`).join('') : '')
+      + grp.map(([l, v]) => `<div class="sv-g"><span>${esc(T(l))}</span><ul>${v.map((x) => `<li><i class="sec-${esc(x.sector || 'other')}" title="${esc(T(SECT[x.sector] || 'schOther'))}"></i><b>${esc(x.name)}</b><em>${num(x.km, 1)} km${x.enrolled ? ` · ${esc(T('schStudents', { n: num(x.enrolled) }))}` : ''}</em></li>`).join('')}</ul></div>`).join('') : '')
     + enr(s?.primary) + enr(s?.secondary)
     + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
   const eds = [h, ...(rec.health?.otherEds || [])].filter(Boolean), ucc = rec.health?.urgentCare || [];

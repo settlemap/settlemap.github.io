@@ -10,3 +10,14 @@ describe('schools near', () => {
     expect(schoolsNear([-37.745, 145.0], s).map((x) => x.name)).toEqual(['Preston, North PS']);
   });
 });
+
+import { parseEnrolments } from '../scripts/lib/schools-near.mjs';
+describe('parseEnrolments', () => {
+  const csv = 'Education_Sector,School_No,School_Name,"""Primary Total""","""Grand Total""",Year\nCatholic,20,Parade College,0,1789.6,2026\nGovernment,8241,Preston High School,0,1350,2026\nGovernment,9999,Closed,0,0,2026\n';
+  it('reads Grand Total by school number, rounded, skipping zero', () => {
+    expect(parseEnrolments(csv)).toEqual({ 20: 1790, 8241: 1350 });
+  });
+  it('fails loudly when the columns change', () => {
+    expect(() => parseEnrolments('A,B\n1,2')).toThrow(/missing/);
+  });
+});

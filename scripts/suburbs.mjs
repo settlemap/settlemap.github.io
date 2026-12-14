@@ -59,7 +59,7 @@ const outline = new Map((geo?.features || []).filter((f) => f.properties.st === 
 const cache = await read('planning-vic.json').catch(() => ({}));
 const photoCache = await read('photos-vic.json').catch(() => ({}));
 const fireCache = await read('fires-vic.json').catch(() => ({}));
-const schoolList = (await read('schools-vic.json').catch(() => null))?.schools || [];
+const schoolFile = await read('schools-vic.json').catch(() => null), schoolList = schoolFile?.schools || [], schoolEnrolYear = schoolFile?.enrolYear || null;
 const stops = await read('transport-vic.json').catch(() => null);
 const food = await read('food-vic.json').catch(() => null);
 const airVic = await read('air-vic.json').catch(() => null);
@@ -102,7 +102,7 @@ for (const s of todo) {
     flags: { commercialCentre: null, smallPop: s.pop != null && s.pop < 1000 },
     answers: { crime: crimeAnswer(s, rates, { median: meta.median, periodEnd: '2026-06', labels: meta.labels }), crashes: crashAnswer(s.c, vicCrash, crashes.sources?.VIC || ''), ...planningAnswers(cache[id]) },
     renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
-    schools: zoneHits.length || near.length ? { primary: zoneHits.length ? zone('p') : null, secondary: zoneHits.length ? zone('s') : null, near, source: 'vic-school-zones', nearSource: 'vic-school-locations' } : null,
+    schools: zoneHits.length || near.length ? { primary: zoneHits.length ? zone('p') : null, secondary: zoneHits.length ? zone('s') : null, near, source: 'vic-school-zones', nearSource: 'vic-school-locations', ...(schoolEnrolYear ? { enrolYear: schoolEnrolYear, enrolSource: 'vic-school-enrolments' } : {}) } : null,
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals), otherEds: otherEds(s.c, hosp.hospitals), childrensEd: childrensEd(s.c, hosp.hospitals) } : null,
     people: withHistory(peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES), census16?.suburbs?.[key]),
     neighbours: neighbours(s, subs, ids),
@@ -135,6 +135,7 @@ await writeFile(D('suburbs/sources.json'), JSON.stringify({
   'dffh-rental-report': { name: 'Homes Victoria, Rental Report (moving annual median rent, new lettings)', url: 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-moving-annual-rents-by-suburb-and-town', licence: 'CC BY 4.0', updated: rents?.period?.VIC || '' },
   'vic-school-zones': { name: zones?.sources?.VIC?.name || 'Victorian Department of Education, school zones', url: zones?.sources?.VIC?.link || '', licence: 'CC BY 4.0', updated: '2027 zones' },
   'aihw-myhospitals': { name: 'AIHW MyHospitals, emergency department times', url: 'https://www.aihw.gov.au/myhospitals', licence: 'CC BY 4.0', updated: (hosp?.period?.[1] || '').slice(0, 7), periodStart: (hosp?.period?.[0] || '').slice(0, 7) }, // year-months, so the page can localise them
+  'vic-school-enrolments': { name: 'Department of Education, All Schools FTE Enrolments (February census)', url: 'https://discover.data.vic.gov.au/dataset?q=all-schools-fte-enrolments', licence: 'CC BY 4.0' },
   'vic-school-locations': { name: 'Department of Education, School Locations (open schools)', url: 'https://discover.data.vic.gov.au/dataset/school-locations-2026', licence: 'CC BY 4.0' },
   'vicmap-transport': { name: 'Vicmap Transport: freeways, highways, arterial roads and open railways', url: 'https://discover.data.vic.gov.au/dataset/vicmap-transport', licence: 'CC BY 4.0', updated: 'monthly' },
   'veac-open-space': { name: 'VEAC Metropolitan Melbourne Open Space Inventory (public open space, utilities excluded)', url: 'https://discover.data.vic.gov.au/dataset/veac-metropolitan-melbourne-open-space-inventory', licence: 'CC BY 4.0' },

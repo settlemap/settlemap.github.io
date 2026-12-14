@@ -27,8 +27,18 @@ export function parseSchools(text) {
     .map((r) => [r[iNo], r[iName].trim(), SECTOR[r[iSec]] || 'other', TYPE[r[iType]] || 'other', +(+r[iY]).toFixed(5), +(+r[iX]).toFixed(5)]);
 }
 
+/** Enrolments CSV text -> { [School_No]: Grand Total } (FTE, rounded). */
+export function parseEnrolments(text) {
+  const [head, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const cols = csvLine(head).map((c) => c.replace(/"/g, '').trim()), iNo = cols.indexOf('School_No'), iTot = cols.indexOf('Grand Total');
+  if (iNo < 0 || iTot < 0) throw new Error('enrolments: School_No or Grand Total column missing');
+  const out = {};
+  for (const r of lines.map(csvLine)) { const n = Math.round(+r[iTot]); if (r[iNo] && n > 0) out[r[iNo]] = n; }
+  return out;
+}
+
 /** Schools within SCHOOL_RADIUS_KM of `at`, nearest first. */
 export function schoolsNear(at, schools) {
   return schools.map((s) => ({ s, d: km(at, [s[4], s[5]]) })).filter((x) => x.d <= SCHOOL_RADIUS_KM).sort((a, b) => a.d - b.d).slice(0, MAX_SCHOOLS)
-    .map(({ s, d }) => ({ id: s[0], name: s[1], sector: s[2], type: s[3], km: Math.round(d * 10) / 10, at: [s[4], s[5]] }));
+    .map(({ s, d }) => ({ id: s[0], name: s[1], sector: s[2], type: s[3], km: Math.round(d * 10) / 10, at: [s[4], s[5]], ...(s[6] ? { enrolled: s[6] } : {}) }));
 }

@@ -1,7 +1,8 @@
 // Every open Victorian school with its sector, type and position: the Department of Education's School Locations
-// list on data.vic (CC BY 4.0), newest year. Writes data/schools-vic.json { year, schools: [[no, name, sector, type, lat, lng]] }.
-import { writeFile } from 'node:fs/promises';
-import { parseSchools } from './lib/schools-near.mjs';
+// list on data.vic (CC BY 4.0), newest year, plus each school's February FTE enrolments (same publisher, CC BY 4.0).
+// Writes data/schools-vic.json { year, enrolYear, schools: [[no, name, sector, type, lat, lng, enrolled?]] }.
+import { writeBoth } from './lib/derived.mjs';
+import { parseSchools, parseEnrolments } from './lib/schools-near.mjs';
 
 const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
 const pkgs = (await (await fetch('https://discover.data.vic.gov.au/api/3/action/package_search?q=name:school-locations-*&rows=20', { headers: UA })).json()).result.results
@@ -12,5 +13,17 @@ const res = await fetch(pkg.resources.find((r) => /csv/i.test(r.format)).url, { 
 if (!res.ok) throw new Error(`school locations ${res.status}`);
 const schools = parseSchools(await res.text());
 if (schools.length < 1500) throw new Error(`only ${schools.length} schools parsed`);
-await writeFile(new URL('../data/schools-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), year: pkg.name.slice(-4), schools }));
-console.log(`schools: ${schools.length} open schools (${pkg.name})`);
+const epkg = (await (await fetch('https://discover.data.vic.gov.au/api/3/action/package_search?q=name:all-schools-fte-enrolments-*&rows=30', { headers: UA })).json()).result.results
+  .map((p) => ({ p, y: (p.name.match(/(\d{4})-victoria$/) || [])[1] })).filter((x) => x.y).sort((a, b) => b.y - a.y)[0];
+let enrolYear = null;
+if (epkg) {
+  const r = epkg.p.resources.find((x) => /csv/i.test(x.format));
+  const er = r && await fetch(r.url, { headers: UA, signal: AbortSignal.timeout(120e3) });
+  if (er?.ok) {
+    const enrol = parseEnrolments(await er.text()), hit = schools.filter((s) => enrol[s[0]]).length;
+    if (hit > schools.length * 0.8) { for (const s of schools) if (enrol[s[0]]) s.push(enrol[s[0]]); enrolYear = epkg.y; }
+    else console.warn(`enrolments: only ${hit} of ${schools.length} schools matched, left out`);
+  } else console.warn(`enrolments: download failed ${er?.status}`);
+}
+await writeBoth('schools-vic.json', JSON.stringify({ updated: new Date().toISOString(), year: pkg.name.slice(-4), enrolYear, schools }));
+console.log(`schools: ${schools.length} open schools (${pkg.name}), enrolments ${enrolYear || 'none'}`);
