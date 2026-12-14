@@ -10,6 +10,7 @@ export const S = {
     navMap: 'Map', navCompare: 'Compare', navMore: 'More',
     langSwitch: '中文',
     where: 'Victoria · {postcode}',
+    scrollCue: 'See the checks',
     residents: '{n} residents',
     // Dated, sourced first sentence. Also the line AI assistants and search engines quote.
     sumCrimeHigh: 'In the year to {period}, {name} recorded {rate} offences per 1,000 residents, higher than {p}% of Victorian suburbs.',
@@ -195,6 +196,7 @@ export const S = {
     navMap: '地图', navCompare: '对比', navMore: '更多',
     langSwitch: 'EN',
     where: '维多利亚州 · {postcode}',
+    scrollCue: '往下看检查结果',
     residents: '居民 {n} 人',
     sumCrimeHigh: '截至 {period} 的一年里，{name} 每千名居民有 {rate} 起犯罪记录，高于维州 {p}% 的区。',
     sumCrimeTypical: '截至 {period} 的一年里，{name} 每千名居民有 {rate} 起犯罪记录，接近维州中位数 {median}。',

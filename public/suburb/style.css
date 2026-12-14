@@ -37,7 +37,7 @@ h2{font:760 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.025em;color
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,22,.55) 0%,rgba(10,15,22,0) 28%,rgba(10,15,22,.15) 50%,rgba(10,15,22,.88) 100%)}
 .hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:40px}
-.hero .where{font-size:15px;opacity:.9;margin:0 0 6px}
+.hero .where{font-size:15px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.45);margin:0 0 6px}
 .hero h1{font:820 clamp(56px,11vw,148px)/.88 var(--display);letter-spacing:-.045em;margin:0 0 22px}
 .hero .lede{font-size:clamp(18px,1.8vw,22px);line-height:1.45;max-width:40ch;margin:0 0 26px}
 .pills{display:flex;flex-wrap:wrap;gap:10px}
@@ -731,3 +731,13 @@ body{--muted:#56614f}
 /* Reduce Transparency (and the local preview's "opaque" switch): solid white, no blur. */
 @media (prefers-reduced-transparency:reduce){:root:not(.force-glass) :is(.tile,.card,.chart,.toc,#map-sec .sec-head){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 :root.preview-rt :is(.tile,.card,.chart,.toc,#map-sec .sec-head){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* The hero fills the first screen on every screen size, so the next section never peeks in under the photo.
+   A left-side shade keeps the name and summary readable over busy street photos; the cue points to what's below. */
+.hero{min-height:100vh;min-height:100svh}
+.hero::after{background:linear-gradient(90deg,rgba(10,15,22,.5) 0%,rgba(10,15,22,.2) 45%,transparent 70%),linear-gradient(180deg,rgba(10,15,22,.55) 0%,rgba(10,15,22,0) 28%,rgba(10,15,22,.25) 50%,rgba(10,15,22,.9) 100%)}
+.hero .cue{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero .cue:hover{background:rgba(255,255,255,.24)}
+.hero .cue span{display:inline-block;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.hero .cue span{animation:none}}

@@ -149,14 +149,23 @@ export function checksHtml(rec, lang, sources = {}) {
   return crime + crash + fire + flood + other;
 }
 
+// Wikimedia thumbnails come in fixed widths; offer the smaller ones so a phone doesn't download the 1920px photo.
+// Only widths below the stored one, which is known to exist for this file.
+function heroSrcset(url) {
+  const m = /\/(\d+)px-[^/]+$/.exec(url || ''); if (!m) return '';
+  const w = +m[1], ws = [960, 1280, w].filter((x, i, a) => x <= w && a.indexOf(x) === i);
+  return ` srcset="${ws.map((x) => `${esc(url.replace(/\/\d+px-/, `/${x}px-`))} ${x}w`).join(', ')}"`;
+}
+
 // Static HTML for crawlers and no-JS visitors: hero, verdict pills and the five checks. page.js upgrades it in place.
 export function ssr(rec, lang, sources = {}) {
   const ph = rec.photos?.hero;
   const where = t(lang, 'where', { postcode: rec.postcode || '' }) + (rec.pop?.value ? ` · ${t(lang, 'residents', { n: num(rec.pop.value) })}` : '');
   const hero = `<div class="hero${ph ? '' : ' no-photo'}" data-slot="hero">`
-    + (ph ? `<img src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}" fetchpriority="high">` : '')
+    + (ph ? `<img src="${esc(ph.thumb)}"${heroSrcset(ph.thumb)} sizes="100vw" alt="${esc(ph.title || rec.name)}" fetchpriority="high">` : '')
     + `<div class="wrap"><p class="where">${esc(where)}</p><h1>${esc(rec.name)}</h1>`
     + `<p class="lede">${esc(summary(rec, lang, sources))}</p>`
+    + `<a class="cue" href="#checks">${esc(t(lang, 'scrollCue'))}<span aria-hidden="true">↓</span></a>`
     + '</div>' // the five checks below say what the pills used to; the hero keeps only the one-line summary
     + (ph ? `<span class="credit">${photoCredit(ph, lang)}</span>` : '') + '</div>';
   const checks = `<section id="checks" data-scene="checks" aria-labelledby="checks-h"><div class="wrap">`
