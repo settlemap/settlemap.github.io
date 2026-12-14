@@ -22,7 +22,7 @@ export const S = {
     sumBoth: 'Its centre is in a bushfire prone area and under a flood control.',
     sumSource: 'Source: {src}.',
 
-    fCrime: 'Crime', fCrimeHigh: 'Higher than {p}% of suburbs', fCrimeTypical: 'About average', fCrimeLow: 'Lower than {p}% of suburbs', fCrimeNone: 'No suburb data', fCrimeSub: '{r} per 1,000 residents a year',
+    fCrime: 'Crime', fCrimeHigh: 'Higher than {p}% of suburbs', fCrimeTypical: 'About average', fCrimeLow: 'Lower than {p}% of suburbs', fCrimeNone: 'No suburb data', fCrimeQuiet: 'No incidents recorded in 2 years', fCrimeSub: '{r} per 1,000 residents a year',
     fRent: 'Rent', fRentV: '${n} a week', fRentSub: '{s}{p}% on a year ago',
     fCrash: 'Serious crashes', fCrashSub: 'within 500 m, last 5 years', fNone: 'None',
     fFire: 'Bushfire', fFireIn: 'Bushfire prone area', fFireOut: 'Not in a prone area',
@@ -206,7 +206,7 @@ export const S = {
     sumBoth: '区中心位于山火易发区，并且有洪水管控。',
     sumSource: '来源：{src}。',
 
-    fCrime: '犯罪', fCrimeHigh: '高于 {p}% 的区', fCrimeTypical: '接近平均', fCrimeLow: '低于 {p}% 的区', fCrimeNone: '没有区级数据', fCrimeSub: '每年每千人 {r} 起',
+    fCrime: '犯罪', fCrimeHigh: '高于 {p}% 的区', fCrimeTypical: '接近平均', fCrimeLow: '低于 {p}% 的区', fCrimeNone: '没有区级数据', fCrimeQuiet: '最近两年没有记录的案件', fCrimeSub: '每年每千人 {r} 起',
     fRent: '租金', fRentV: '每周 ${n}', fRentSub: '比一年前 {s}{p}%',
     fCrash: '严重车祸', fCrashSub: '500 米内，近 5 年', fNone: '无',
     fFire: '山火', fFireIn: '山火易发区', fFireOut: '不在易发区',

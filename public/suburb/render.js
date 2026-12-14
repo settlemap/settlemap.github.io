@@ -67,7 +67,7 @@ export function facts(rec, lang) {
   const v = crimeView(rec), a = rec.answers || {}, out = [];
   const G = { fCrime: 'safe', fCrash: 'safe', fFire: 'land', fFlood: 'land', fOther: 'land', fRent: 'live' };
   const row = (color, label, value, sub = '') => out.push({ g: G[label], color, label: t(lang, label), value, sub, flag: color !== CLEAR && color !== NEUTRAL && color !== BAND[1] && color !== BAND[2] });
-  row(BAND[v.band] || NEUTRAL, 'fCrime', t(lang, v.kind === 'none' ? 'fCrimeNone' : v.kind === 'high' ? 'fCrimeHigh' : v.kind === 'low' ? 'fCrimeLow' : 'fCrimeTypical', { p: v.p }),
+  row(BAND[v.band] || NEUTRAL, 'fCrime', t(lang, v.kind === 'none' ? (a.crime?.noIncidents ? 'fCrimeQuiet' : 'fCrimeNone') : v.kind === 'high' ? 'fCrimeHigh' : v.kind === 'low' ? 'fCrimeLow' : 'fCrimeTypical', { p: v.p }),
     v.c?.rate != null ? t(lang, 'fCrimeSub', { r: v.c.rate }) : '');
   if (v.c?.percentile != null) out[0].gauge = Math.max(0, Math.min(100, v.c.percentile));
   const rt = rec.renting;
