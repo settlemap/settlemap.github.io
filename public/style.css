@@ -1116,7 +1116,7 @@ a.sr[href]:hover b { color: var(--sc); }
 /* wide list */
 .wide-btn { position: absolute; top: 16px; right: 16px; z-index: 2; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
 .wide-btn:hover { border-color: var(--brand); color: var(--brand); }
-.share-btn { position: absolute; top: 16px; right: 120px; z-index: 2; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+.share-btn { position: absolute; top: 16px; right: 16px; z-index: 2; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
 .share-btn:hover { border-color: var(--brand); color: var(--brand); }
 .applied { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-left: 6px; vertical-align: middle; }
 .achip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent); background: var(--brand-soft, #eef); color: var(--ink); font: inherit; font-size: 11.5px; font-weight: 600; padding: 1px 4px 1px 8px; border-radius: 999px; cursor: pointer; }
@@ -1471,7 +1471,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 @media (min-width: 901px) {
   body.wide .panel.has-detail > .hero { padding-right: calc(min(560px, 45%) + 250px); }
   body.wide .panel.has-detail .hero .wide-btn { right: calc(min(560px, 45%) + 16px); }
-  body.wide .panel.has-detail .hero .share-btn { right: calc(min(560px, 45%) + 120px); }
+  body.wide .panel.has-detail .hero .share-btn { right: calc(min(560px, 45%) + 16px); }
 }
 /* Section tab for a state with no open data in that section. */
 .secnav .tab-nd { font-style: normal; font-weight: 600; font-size: 11px; opacity: .7; background: none !important; }
@@ -2076,3 +2076,9 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tv-sumlist{list-style:none;padding:0;margin:10px 0;display:grid;gap:2px}.tv-sumlist li{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;cursor:pointer}.tv-sumlist li:hover{background:rgba(31,111,104,.08)}
 .hub-switch{margin:4px 0 8px;font-size:.88rem}
 .linkish{background:none;border:0;padding:0;color:var(--brand,#1f6f68);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tv-busy { margin: .4rem 0 0; font-size: .85rem; line-height: 1.5; }
+.tv-busy a { font-size: .8rem; }
+/* No title (safety and travel views): one slim row, map-scope note left, Share right. */
+.hero:not(:has(h2)) { padding: 10px 16px 8px; }
+.hero:not(:has(h2)) .share-btn { top: 50%; transform: translateY(-50%); }
+.hero:not(:has(h2)) .hstrip { padding-right: 70px; min-height: 30px; display: flex; align-items: center; }

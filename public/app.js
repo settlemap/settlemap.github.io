@@ -7,6 +7,7 @@ import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
+import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
 const HUB_NAMES = Object.keys(HUBS).map((id) => id.slice(4).replace(/(^|-)([a-z])/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase()));
@@ -1030,13 +1031,20 @@ $('wcnear').addEventListener('click', (e) => {
     renderTravelUse(); map?.flyTo({ center: [c[1], c[0]], zoom: 14 });
   }, () => { wcHere = { err: true }; renderTravelUse(); }, { timeout: 10000 });
 });
+// Public and school holidays in the next six weeks: popular places get crowded and stays book out.
+function busyLine(W) {
+  const Z = lang === 'zh-Hans', b = busyAhead();
+  if (!b.length) return '';
+  const it = b.slice(0, 5).map((x) => x.school ? `${esc(W.busySchool)} ${busyDate(x.from, Z)}–${busyDate(x.to, Z)}` : `${esc(Z ? x.zh : x.en)} ${busyDate(x.from, Z)}`);
+  return `<p class="tv-busy" title="${esc(W.busyTip)}"><b>${esc(W.busyHead)}</b> ${it.join(' · ')} <a href="${BUSY_SOURCES[1].url}" target="_blank" rel="noopener">${esc(W.busySrc)}</a></p>`;
+}
 function renderTravel() {
   if (tab !== 'travel') return;
   if (tvView === 'use') return renderTravelUse();
   if (!travel) { loadTravel(); $('travelf').innerHTML = ''; $('travel').innerHTML = skeleton(6); return; }
   const W = t().tv, list = travelFiltered();
   $('travelf').innerHTML = `<div class="tv-tl" aria-label="${W.month}">${timeline('tv-tl', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], { labels: tvMonths(), at: tvMonth })}</div>
-    <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>`;
+    <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>${busyLine(W)}`;
   renderTravelList();
 }
 // Every spot, the ones listed under a destination included (with that destination's name).
@@ -2803,7 +2811,7 @@ function renderAll() {
   requestAnimationFrame(() => { const n = $('tabs'), on = n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); tabsFade(); });
   const rated = stats ? stats.suburbs.filter((x) => x.band).length : '…';
   const [h1, h2] = tab === 'travel' && tvView === 'use' ? [t().useTitle, ''] : t().hero[tab];
-  $('hero').innerHTML = `<button class="share-btn" data-share>${t().share}</button><button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${heroStrip()}`; vbar();
+  $('hero').innerHTML = `<button class="share-btn" data-share>${t().share}</button><button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' || tab === 'travel' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${heroStrip()}`; vbar();
   const st = $('state').value || pendingSt;
   $('state').innerHTML = `<option value="">${narrow() ? t().allShort : t().allStates}</option>` + ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'].map((s) => `<option value="${s}">${stName(s)}${lacks(tab, s) ? ` · ${t().noDataShort}` : ''}</option>`).join('');
   $('state').value = st;
