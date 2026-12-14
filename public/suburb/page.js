@@ -597,6 +597,26 @@ async function hubNote(c) {
   const el = tile.querySelector('[data-hub-rank]'); if (el) el.textContent = T('hubRank', { r: at + 1, n: rated.length });
 }
 
+// Page backdrop: the suburb's own boundary, drawn large and fixed behind the page as a hairline with four inner
+// echoes, like contour lines, plus a faint glow in the crime-band hue. Every page gets its own shape. It shows in the
+// gaps between cards and gives way to the live map in the map section.
+function backdrop() {
+  const o = rec.outline; if (!o) return;
+  const rings = o.type === 'MultiPolygon' ? o.coordinates.map((pg) => pg[0]) : o.type === 'Polygon' ? [o.coordinates[0]] : [];
+  const pts = rings.flat(); if (pts.length < 4) return;
+  const k = Math.cos(((rec.centre?.[0] ?? pts[0][1]) * Math.PI) / 180);
+  const xs = pts.map((q) => q[0] * k), ys = pts.map((q) => -q[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, s = 1000 / Math.max(w, h);
+  const cx = (w * s) / 2, cy = (h * s) / 2;
+  // Keep about 400 points a ring: enough for the shape, small enough for the page.
+  const path = (f) => rings.map((r) => { const step = Math.max(1, Math.floor(r.length / 400));
+    return r.filter((_, i) => i % step === 0).map((q, i) => { const x = cx + ((q[0] * k - x0) * s - cx) * f, y = cy + ((-q[1] - y0) * s - cy) * f; return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('') + 'Z'; }).join('');
+  const el = document.createElement('div'); el.className = 'backdrop'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<svg viewBox="-40 -40 ${(w * s + 80).toFixed(0)} ${(h * s + 80).toFixed(0)}" preserveAspectRatio="xMidYMid meet"><path class="b0" d="${path(1)}"/>${[0.84, 0.68, 0.52, 0.36].map((f, i) => `<path class="e e${i + 1}" d="${path(f)}"/>`).join('')}</svg>`;
+  document.querySelector('.wash')?.after(el);
+  document.body.style.setProperty('--band-c', BAND[rec.answers?.crime?.band] || NEUTRAL);
+}
+
 async function main() {
   const [rates, sources, hsAll] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json'), getJson('/suburbs/vic/_health-seasons.json').catch(() => null)]);
   if (!rec.healthSeasons && Array.isArray(hsAll)) rec.healthSeasons = hsAll;
@@ -606,6 +626,7 @@ async function main() {
   // No photo: our own low-poly cover from the suburb's outline. The page's ground colour follows its crime level.
   const nh = $('.hero.no-photo'); if (nh && !nh.querySelector('.cover')) nh.insertAdjacentHTML('afterbegin', cover(rec));
   document.body.dataset.band = String(rec.answers?.crime?.band || 0);
+  backdrop();
   const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
 
   const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});
