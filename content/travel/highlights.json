@@ -1611,7 +1611,11 @@
    "name": "Victorian Heritage Register",
    "id": "H0734",
    "url": "http://vhd.heritage.vic.gov.au/places/1211"
-  }
+  },
+  "aka": [
+   "Queen Vic Market",
+   "QVM"
+  ]
  },
  "melbourne-skydeck": {
   "kind": "landmark",
@@ -1645,7 +1649,11 @@
   "source": {
    "name": "Melbourne Skydeck",
    "url": "https://www.melbourneskydeck.com.au/"
-  }
+  },
+  "aka": [
+   "Eureka Tower",
+   "Eureka Skydeck"
+  ]
  },
  "puffing-billy": {
   "kind": "landmark",

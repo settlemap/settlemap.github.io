@@ -15,8 +15,22 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Driver_%26_Wipers_Memorial_by_Charles_Sargeant_Jagger,_in_Shrine_of_Remembrance,_Melbourne.jpg"
  },
- "queen-victoria-market": null,
- "melbourne-skydeck": null,
+ "queen-victoria-market": {
+  "title": "Aerial photograph of Queen Victoria Market",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Aerial_photograph_of_Queen_Victoria_Market.jpg/1920px-Aerial_photograph_of_Queen_Victoria_Market.jpg",
+  "author": "Bob T",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_Queen_Victoria_Market.jpg"
+ },
+ "melbourne-skydeck": {
+  "title": "Eureka Tower and Yarra River - Melbourne",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Eureka_Tower_and_Yarra_River_-_Melbourne.jpg/1920px-Eureka_Tower_and_Yarra_River_-_Melbourne.jpg",
+  "author": "Donaldytong",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Eureka_Tower_and_Yarra_River_-_Melbourne.jpg"
+ },
  "puffing-billy": {
   "title": "Puffing Billy Railway DH59 at Belgrave - July 2017",
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Puffing_Billy_Railway_DH59_at_Belgrave_-_July_2017.jpg/1920px-Puffing_Billy_Railway_DH59_at_Belgrave_-_July_2017.jpg",
@@ -72,7 +86,14 @@
   "page": "https://commons.wikimedia.org/wiki/File:Miettas_at_Queenscliff_-_panoramio.jpg"
  },
  "eat-shamrock": null,
- "eat-craigs-royal": null,
+ "eat-craigs-royal": {
+  "title": "Craig's royal hotel Australia",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Craig%27s_royal_hotel_Australia.jpg/1920px-Craig%27s_royal_hotel_Australia.jpg",
+  "author": "Johntorcasio",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Craig%27s_royal_hotel_Australia.jpg"
+ },
  "eat-george-ballarat": {
   "title": "Ballarat George Hotel 001",
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ballarat_George_Hotel_001.JPG/1920px-Ballarat_George_Hotel_001.JPG",
@@ -95,5 +116,13 @@
  "eat-bar-carolina": null,
  "eat-navi": null,
  "eat-yiaga": null,
- "eat-tamura-sake-bar": null
+ "eat-tamura-sake-bar": null,
+ "eat-hogget": null,
+ "eat-du-fermier": null,
+ "eat-shared-table": null,
+ "eat-doot-doot-doot": null,
+ "see-chocolaterie-mornington": null,
+ "see-chocolate-mill": null,
+ "eat-sault": null,
+ "see-sisko-trentham": null
 }
