@@ -713,3 +713,12 @@ body{transition:--sec-c .6s ease}
 /* Cards: white on the cool off-white page, with a soft shadow so they lift off the colour field. */
 .card,.tile{box-shadow:0 1px 2px rgba(15,23,32,.04),0 8px 24px -12px rgba(15,23,32,.12)}
 @media print{.backdrop{display:none}}
+/* Phones: the level (Primary/Secondary) becomes a small heading over its group, and distance and enrolments sit
+   under each name, so names get the full width instead of wrapping in a narrow column. */
+@media (max-width:600px){
+  .sv-g{grid-template-columns:1fr;gap:4px}
+  .sv-g>span{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+  .sv-g li{grid-template-columns:9px 1fr;row-gap:1px;align-items:start}
+  .sv-g li i{margin-top:7px}
+  .sv-g li em{grid-column:2;text-align:left}
+}
