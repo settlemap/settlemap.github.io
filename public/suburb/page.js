@@ -4,6 +4,7 @@ import { cover } from './cover.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
 import { T as MAIN } from '../i18n.js';
+import { HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL, isHub } from '../lib/hubs.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -549,6 +550,21 @@ function footer(sources) {
     + `</ul></details><p>${esc(T('places'))}</p></div>`;
 }
 
+// Suburbs that hold a major shopping and business centre (lib/hubs.js): say so on the crime tile, why the
+// per-resident rate runs high there, and where it sits among those centres. The all-VIC figures stay as they are.
+async function hubNote(c) {
+  const tile = $('#checks .tile.crime'); if (!tile) return;
+  const M = (k) => MAIN[lang]?.[k] || MAIN.en[k] || '';
+  const regional = ['vic/geelong', 'vic/ballarat-central', 'vic/bendigo'].includes(rec.id), src = regional ? HUB_SOURCE_REGIONAL : HUB_SOURCE;
+  tile.querySelector('.note')?.insertAdjacentHTML('afterend', `<p class="hub-n" title="${esc(M('hubWhy'))}"><span class="hub-tag">${esc(M('hubTag'))}</span> <span data-hub-rank></span> `
+    + `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(regional ? M('hubSrc2') : M('hubSrc'))}</a></p>`);
+  const ids = Object.keys(HUBS);
+  const recs = await Promise.all(ids.map((id) => (id === rec.id ? rec : getJson(`/suburbs/${id}.json`).catch(() => null))));
+  const rated = recs.map((x) => x?.answers?.crime?.rate).filter((v) => v != null).sort((a, b) => b - a);
+  const at = rated.indexOf(c.rate); if (at < 0) return;
+  const el = tile.querySelector('[data-hub-rank]'); if (el) el.textContent = T('hubRank', { r: at + 1, n: rated.length });
+}
+
 async function main() {
   const [rates, sources, hsAll] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json'), getJson('/suburbs/vic/_health-seasons.json').catch(() => null)]);
   if (!rec.healthSeasons && Array.isArray(hsAll)) rec.healthSeasons = hsAll;
@@ -563,6 +579,7 @@ async function main() {
   const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
+  if (c && isHub(rec.id)) hubNote(c);
   if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
 
   const L = living(), K = know();
