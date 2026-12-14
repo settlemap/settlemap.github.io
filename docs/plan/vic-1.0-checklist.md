@@ -24,7 +24,7 @@ source, dated, no scraping, no copied ratings, no invented dates or numbers.
 | Food and things to do | done | done (1a7297f) | OpenStreetMap via a Geofabrik extract (public Overpass rules out bulk use); review links, never copied ratings |
 | Public transport stops and lines | done | done (fd3b079) | PTV GTFS; lines per station, routes per stop |
 | Schools within 3 km, enrolments | done (schools) | schools done; enrolments open | enrolments only if CC BY on data.vic | DE Victoria; not ACARA |
-| Other EDs, urgent care centres, ED history | done (EDs) | EDs done; urgent care: licence check | AIHW, health.vic |
+| Other EDs, urgent care centres, ED history | done (EDs) | EDs done; urgent care won't do: no open list (Better Health terms need written permission) | AIHW, health.vic |
 | Local facts (e.g. market days) | ready | fact tips only; 'local' tips need the owner's input | official pages only |
 | Photos and landmark slideshow | done | photo run | own low-poly art when no licensed photo |
 | Residents' questions and comments | UI done | store later | results only after 10 answers |
