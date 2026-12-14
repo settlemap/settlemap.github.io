@@ -29,7 +29,9 @@ export function startMosaic(tone = document.body.dataset.bgTone, density = +(doc
   body.prepend(canvas);
   body.classList.add('has-mosaic');
   state = { canvas, ctx: canvas.getContext('2d'), seed: hash(seed), colour, target: density, pts: [], tris: [], cols: 0, rows: 0 };
-  addEventListener('resize', () => { build(); draw(); }, { passive: true });
+  // Phones fire resize whenever the address bar slides; rebuild only when the width really changes.
+  let lastW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; build(); draw(); } }, { passive: true });
   let queued = false;
   addEventListener('scroll', () => { if (!queued && !stillMotion()) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } }, { passive: true });
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
@@ -39,9 +41,11 @@ export function startMosaic(tone = document.body.dataset.bgTone, density = +(doc
 
 // A jittered grid split into triangles; each corner keeps its own phase so it can drift on scroll.
 function build() {
-  const s = state, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  // Tall enough for the screen with the address bar hidden; a soft background needs no more than 1.5x pixels.
+  const s = state, W = innerWidth, H = Math.max(innerHeight, screen.height || 0), dpr = Math.min(1.5, devicePixelRatio || 1);
+  s.canvas.style.height = H + 'px'; s.H = H;
   s.canvas.width = W * dpr; s.canvas.height = H * dpr; s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cell = 96 - 28 * Math.max(0, Math.min(1, s.target)) - (W < 600 ? 22 : 0); // busier data, smaller facets
+  const cell = 150 - 40 * Math.max(0, Math.min(1, s.target)) - (W < 600 ? 20 : 0); // busier data, smaller facets
   s.cols = Math.ceil(W / cell) + 1; s.rows = Math.ceil(H / cell) + 1;
   let r = s.seed; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
   s.cw = W / (s.cols - 1); s.ch = H / (s.rows - 1);
@@ -70,8 +74,8 @@ const along = ([a, b, c], t) => (t < .5 ? mixc(a, b, t * 2) : mixc(b, c, (t - .5
 
 function draw() {
   const s = state; if (!s) return;
-  const W = innerWidth, H = innerHeight, ctx = s.ctx;
-  const max = Math.max(1, document.documentElement.scrollHeight - H);
+  const W = innerWidth, H = s.H, ctx = s.ctx;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const p = stillMotion() ? 0 : Math.min(1, scrollY / max); // 0 at the top of the page, 1 at the bottom
   const dark = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   const st = stops(s.colour, dark);
@@ -91,6 +95,6 @@ function draw() {
     ctx.fillStyle = `rgb(${col.join(',')})`;
     ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = .8; ctx.stroke();
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.14)'; ctx.lineWidth = .6; ctx.stroke();
   }
 }

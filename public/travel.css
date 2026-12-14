@@ -23,7 +23,7 @@ body::before, body::after { content: ''; position: fixed; inset: 0; pointer-even
 /* A soft wash with faint topographic contours at the top, fading out by mid-page (teal here, blue on travel pages). */
 /* The low-poly mosaic (lib/mosaic.js) fills the screen behind the glass cards once the script runs;
    until then, and without JS, a soft wash with contours stands in. --bg-tint is the page's data colour. */
-.bg-mosaic { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+.bg-mosaic { position: fixed; top: 0; left: 0; width: 100vw; height: 100lvh; z-index: -1; pointer-events: none; }
 body.has-mosaic::before, body.has-mosaic::after { display: none; }
 body { --bg-tint: #1f6f68; }
 body::before { background: radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--bg-tint) 22%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--bg-tint) 11%, #f4f6f6) 0%, color-mix(in srgb, var(--bg-tint) 5%, #f3f5f6) 40%, #f2f4f5 100%); transition: background .4s; }
