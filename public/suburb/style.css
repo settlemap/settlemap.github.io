@@ -882,3 +882,45 @@ body{--muted:#56614f}
 @media (prefers-reduced-motion: reduce) { .top { transition: none; } }
 @media (max-width: 480px) { .top .beta { display: none; } }
 :root[data-top=clear] .top .beta { color: #fff; border-color: rgb(255 255 255 / .6); }
+/* Commute check */
+.cm { margin-bottom: 14px; }
+.cm h3 { margin: 0 0 10px; }
+.cm-sel { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.cm-sel select { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--line); padding: 0 12px; font: 600 15px var(--sans, inherit); background: var(--card-solid, #fff); color: var(--ink); }
+.cm-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 14px 0 6px; }
+.cm-main b { font-family: var(--display, inherit); font-size: 28px; letter-spacing: -.01em; }
+.cm-main span { color: var(--text); font-size: 14.5px; }
+.cm-how { flex-basis: 100%; font-weight: 600; color: var(--ink) !important; }
+.cm-all summary { cursor: pointer; font-weight: 600; color: var(--brand); margin: 8px 0; }
+.cm-all ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cm-all button { width: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr auto; align-items: center; gap: 10px; border: 0; background: none; padding: 6px 8px; border-radius: 10px; text-align: left; font: 14px var(--sans, inherit); color: var(--ink); cursor: pointer; }
+.cm-all button:hover, .cm-all button[aria-pressed=true] { background: rgb(0 0 0 / .045); }
+.cm-all button[aria-pressed=true] span { font-weight: 700; }
+.cm-all i { display: block; height: 6px; width: var(--w, 0); border-radius: 3px; background: var(--brand, #1f6f68); opacity: .55; }
+.cm-all em { font-style: normal; color: var(--muted); white-space: nowrap; font-size: 13px; }
+:root[data-theme=dark] .cm-sel select { background: #1b2232; }
+:root[data-theme=dark] .cm-all button:hover, :root[data-theme=dark] .cm-all button[aria-pressed=true] { background: rgb(255 255 255 / .06); }
+/* Spot check popup */
+.spot-pop .maplibregl-popup-content { padding: 12px 14px; border-radius: 14px; }
+.spot { display: grid; gap: 5px; font-size: 13.5px; min-width: 240px; }
+.spot-h { font-size: 15px; margin-bottom: 2px; }
+.sp-r { display: grid; grid-template-columns: 112px 1fr; gap: 8px; align-items: baseline; }
+.sp-r > span { color: var(--muted, #5b6577); font-size: 12.5px; }
+.sp-r b { font-weight: 600; color: var(--ink, #16302c); }
+.sp-r b small { display: block; font-weight: 500; color: var(--muted, #5b6577); font-size: 12px; }
+.sp-r b em { font-style: normal; color: var(--muted, #5b6577); font-weight: 500; }
+.sp-r.bad b { color: #b0401a; }
+.spot-src { margin: 4px 0 0; font-size: 11.5px; color: var(--muted, #5b6577); line-height: 1.4; }
+.spot-hint { margin: 8px 2px 4px; font-size: 12.5px; color: var(--muted); }
+:root[data-theme=dark] .spot-pop .maplibregl-popup-content { background: #1b2232; color: var(--ink); }
+:root[data-theme=dark] .sp-r.bad b { color: #f39b6e; }
+.cm-map { display: inline-block; margin: 6px 0 4px; font-weight: 700; color: var(--brand); }
+/* Right now nearby */
+.lvn { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lvn li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lvn-tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgb(0 0 0 / .06); white-space: nowrap; }
+.lvn-warn .lvn-tag { background: #fde6d4; color: #9a3d0b; } .lvn-road .lvn-tag { background: #fff2c2; color: #6b4f00; } .lvn-police .lvn-tag { background: #dfe8f7; color: #22406f; }
+.lvn b { font-weight: 600; font-size: 15px; } .lvn b a { color: var(--ink); }
+.lvn small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.lvn-none { font-size: 16px; margin: 4px 0 8px; }
+:root[data-theme=dark] .lvn-warn .lvn-tag { background: #5a2a10; color: #ffcfae; } :root[data-theme=dark] .lvn-road .lvn-tag { background: #4a3d0a; color: #ffe59a; } :root[data-theme=dark] .lvn-police .lvn-tag { background: #1f3354; color: #c7dbff; }

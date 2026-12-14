@@ -1,6 +1,8 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
 import { cover } from './cover.js';
+import { spotUrl, spotAnswers, nearest, walkMin } from '../lib/spot.js';
+import { liveNear, ago } from '../lib/live-near.js';
 import { startMosaic, redrawMosaic } from '../lib/mosaic.js';
 import { startPreview } from '../lib/preview.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
@@ -439,6 +441,86 @@ function weather() {
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
   // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
   c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
+// Right now nearby: the site's live feeds within 5 km of the centre (updated every 15 minutes on the server).
+function liveShell() {
+  return sec('suburb', 'nearnow', T('lvEyebrow'), T('lvTitle', { name: rec.name }), T('lvNote'), '<div class="card lv-card" id="lv-list"><p class="mut">' + esc(T('lvLoading')) + '</p></div>');
+}
+async function liveFill() {
+  const box = document.getElementById('lv-list'); if (!box || !rec.centre) return;
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [news, roads, incidents] = await Promise.all([get('/news.json'), get('/roads.json'), get('/incidents.json')]);
+  const items = liveNear({ news, roads, incidents }, rec.centre, { r: 5, n: 8 }), now = Date.now();
+  const words = { min: T('lvMin'), h: T('lvH'), d: T('lvD') };
+  const upd = [news?.updated, roads?.updated].filter(Boolean).sort().pop();
+  box.innerHTML = (items.length ? `<ul class="lvn">${items.map((x) => `<li class="lvn-${x.kind}"><span class="lvn-tag">${esc(T(`lvK_${x.kind}`))}</span><div><b>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>` : esc(x.title)}</b>`
+    + `<small>${esc([x.sub, T('spKm', { km: num(x.km, 1) }), x.date ? ago(x.date, now, words) : ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>`
+    : `<p class="lvn-none">${esc(T('lvNone'))}</p>`)
+    + `<p class="src">${esc(T('lvSrc', { t: upd ? new Date(upd).toLocaleString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–' }))}</p>`;
+}
+
+// Commute check: to a common destination by 9 am on a weekday, from the timetable (scripts/commute-to.mjs). The
+// choice is kept in the browser and shared with the compare page.
+const CM_KEY = 'cm-dest';
+const cmDest = () => { try { return localStorage.getItem(CM_KEY) || 'cbd'; } catch { return 'cbd'; } };
+const zhUI = () => lang === 'zh-Hans';
+function cmHow(x) {
+  if (x.kind === 'walk') return T('cmWalk');
+  const ride = x.kind === 'train' ? T('rtLineN', { r: x.route }) : T(x.kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: x.route });
+  return x.legs > 1 ? T('cmFirst', { r: ride, n: x.legs - 1 }) : T('cmDirect', { r: ride });
+}
+function commuteCard() {
+  const c = rec.commute; if (!c?.to?.length) return '';
+  const pick = c.to.find((x) => x.id === cmDest()) || c.to[0];
+  const name = (x) => (zhUI() ? x.zh : x.en);
+  const max = Math.max(...c.to.map((x) => x.min || 0), 1);
+  const main = pick.min != null
+    ? `<div class="cm-main"><b>${esc(T('cmMin', { n: pick.min }))}</b><span>${esc(T('cmLeave', { t: pick.leave }))}</span><span class="cm-how">${esc(cmHow(pick))}</span></div>`
+    : `<div class="cm-main"><b>${esc(T('cmNone'))}</b></div>`;
+  const rows = [...c.to].sort((a, b) => (a.min ?? 999) - (b.min ?? 999)).map((x) => `<li><button type="button" data-cm="${esc(x.id)}" aria-pressed="${x.id === pick.id}"><span>${esc(name(x))}</span>`
+    + (x.min != null ? `<i style="--w:${Math.max(4, (x.min / max) * 100).toFixed(0)}%"></i><em>${esc(T('cmShort', { n: x.min }))}</em>` : `<i></i><em>${esc(T('cmNoShort'))}</em>`) + '</button></li>').join('');
+  return `<div class="card cm" id="cm-card"><h3>${esc(T('cmTitle'))}</h3><label class="cm-sel"><span>${esc(T('cmTo'))}</span><select data-cm-sel>${c.to.map((x) => `<option value="${esc(x.id)}"${x.id === pick.id ? ' selected' : ''}>${esc(name(x))}</option>`).join('')}</select></label>`
+    + main + `<details class="cm-all"><summary>${esc(T('cmAll'))}</summary><ul>${rows}</ul></details>`
+    + `<a class="cm-map" href="${base}/commute/?to=${esc(pick.id)}&in=45">${esc(T('cmMapLink', { to: name(pick) }))} →</a>`
+    + `<p class="src">${esc(T('cmNote', { d: c.day ? `${c.day.slice(6, 8)}/${c.day.slice(4, 6)}/${c.day.slice(0, 4)}` : '' }))}</p></div>`;
+}
+function setCm(id) {
+  try { localStorage.setItem(CM_KEY, id); } catch { /* private mode */ }
+  const old = document.getElementById('cm-card'), open = old?.querySelector('details')?.open;
+  if (!old) return;
+  old.outerHTML = commuteCard();
+  if (open) document.querySelector('#cm-card details').open = true;
+}
+document.addEventListener('change', (e) => { if (e.target.matches('[data-cm-sel]')) { setCm(e.target.value); document.querySelector('[data-cm-sel]')?.focus(); } });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-cm]'); if (b) setCm(b.dataset.cm); });
+
+// The spot-check popup: planning answers (null while loading), then what is nearest.
+function spotHtml(at, a, done) {
+  const tp = rec.transport || {}, h = rec.health || {};
+  const yn = (v, yes, no) => (v == null ? `<em>${esc(T(done ? 'spNoData' : 'spLoading'))}</em>` : esc(T(v ? yes : no)));
+  const row = (lab, val, bad) => `<div class="sp-r${bad ? ' bad' : ''}"><span>${esc(lab)}</span><b>${val}</b></div>`;
+  const stop = (kind, lab) => { const x = nearest((tp[kind]?.all || []).map((s) => ({ name: s[0], at: [s[1], s[2]], rs: s[4] || [] })), at)[0];
+    if (!x || x.km > 1.5) return '';
+    const best = x.rs.map((r) => tp.routes?.[`${kind}:${r}`]?.[0]).filter((v) => v?.every).sort((p, q) => p.every - q.every)[0];
+    return row(lab, `${esc(x.name)}<small>${esc(T('spWalk', { n: walkMin(x.km) }))}${best ? ` · ${esc(T('spEvery', { n: best.every }))}` : ''}</small>`); };
+  // Stops and stations are only stored near the suburb centre: far from it, a nearer stop may exist, so say so instead.
+  const far = rec.centre && nearest([{ at: rec.centre }], at)[0].km > 0.8;
+  const st = far ? null : nearest((tp.train || []).map((x) => ({ name: x.name, at: x.at })), at)[0];
+  const sc = nearest(rec.schools?.near || [], at)[0];
+  const ed = nearest([h.nearestEd, ...(h.otherEds || [])].filter(Boolean), at)[0];
+  const zone = a?.kind ? T(`spZone_${a.kind}`) + (a.zone ? ` (${a.zone})` : '') : null;
+  return `<div class="spot"><b class="spot-h">${esc(T('spTitle'))}</b>`
+    + row(T('spFlood'), a ? yn(a.flood ? a.flood.length > 0 : null, 'spYesFlood', 'spNo') : yn(null), a?.flood?.length)
+    + row(T('spFire'), a ? yn(a.bushfire, 'spYesFire', 'spNo') : yn(null), a?.bushfire)
+    + (a?.landslip ? row(T('spSlip'), esc(T('spYes')), true) : '') + (a?.airport ? row(T('spAir'), esc(T('spYes')), true) : '')
+    + (a?.heritage ? row(T('spHeritage'), esc(T('spYes'))) : '')
+    + (a ? row(T('spZone'), zone ? esc(zone) : yn(null)) : '')
+    + (st ? row(T('spStation'), `${esc(st.name.replace(/ Station$/, ''))}<small>${esc(T('spKm', { km: num(st.km, 1) }))}</small>`) : '')
+    + (far ? row(T('spBus'), `<em>${esc(T('spFar'))}</em>`) : stop('tram', T('spTram')) + stop('bus', T('spBus')))
+    + (sc ? row(T('spSchool'), `${esc(sc.name)}<small>${esc(T('spKm', { km: num(sc.km, 1) }))}</small>`) : '')
+    + (ed ? row(T('spEd'), `${esc(ed.name)}<small>${esc(T('spKm', { km: num(ed.km, 1) }))}</small>`) : '')
+    + `<p class="spot-src">${esc(T('spSrc'))}</p></div>`;
+}
+
 // Routes: every train line, tram and bus route at the stops near the centre, as buttons. Each opens a window with
 // where it runs, how often on a weekday, its first and last service, and the nearby stops it calls at.
 const byNum = (a, b) => a.localeCompare(b, 'en', { numeric: true });
@@ -579,7 +661,7 @@ function know() {
     + `</div><p class="src">${esc([gr?.openSpaceShare != null ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
   const rest = [tip].filter(Boolean).join('');
   return {
-    trn: trn ? sec('services', 'go', T('tpEyebrow'), T('tpSecTitle', { name: rec.name }), '', trn) : '',
+    trn: trn || rec.commute ? sec('services', 'go', T('tpEyebrow'), T('tpSecTitle', { name: rec.name }), '', commuteCard() + trn) : '',
     food: sec('services', 'eat', T('fdEyebrow'), T('fdSecTitle'), '', '<div id="spots-near"></div>', 'data-empty'),
     know: strip || near || env || rest ? sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${near}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`) : '',
   };
@@ -673,7 +755,7 @@ function mapSection() {
     + box('crash', BAND[5], T('layerCrash'), true, a.crashes?.points?.length ? num(a.crashes.points.length) : T('lyNone'), !a.crashes?.points?.length)
     + box('bpa', BAND[4], T('layerFire'), true, inOut(a.bushfire)) + box('flood', FLOOD_COLOR, T('layerFlood'), true, inOut(a.flood))
     + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? num(v.length) : T('lyNone'), !v.length)).join('')
-    + '</div><ol class="ly-list" aria-label="' + esc(T('lyListLabel')) + '"></ol></div>'
+    + '</div><p class="spot-hint">' + esc(T('spHint')) + '</p><ol class="ly-list" aria-label="' + esc(T('lyListLabel')) + '"></ol></div>'
     + '</div></section>';
 }
 
@@ -739,7 +821,7 @@ async function main() {
   if (ct?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(ct)}</div>`; }
 
   const L = living(), K = know();
-  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + L.rent + L.svc + K.trn + K.food + weather() + residents() + L.ppl + K.know + neighbours(c) + gallery());
+  $('#checks').insertAdjacentHTML('afterend', liveShell() + mapSection() + history(c) + L.rent + L.svc + K.trn + K.food + weather() + residents() + L.ppl + K.know + neighbours(c) + gallery());
   $('#foot').innerHTML = footer(sources);
   // Sections below the fold rise in as they arrive, so the page flows instead of snapping.
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
@@ -748,7 +830,7 @@ async function main() {
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
   pplTags(); await spotsNear(); toc();
   fillNeighbours();
-  slideshow();
+  slideshow(); liveFill();
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.
@@ -851,6 +933,19 @@ function maps() {
       big.on('mouseenter', `pt-${k}`, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', `pt-${k}`, () => { big.getCanvas().style.cursor = ''; });
       big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<div class="pt-pop"><b>${p.path ? `<a href="${esc(base + p.path)}">${esc(p.n)}</a>` : esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`).addTo(big); });
     }
+    // Spot check: a tap on the map away from any point asks the planning map about that exact spot and lists the
+    // nearest stops, school and emergency department to it.
+    let spotMk = null;
+    big.on('click', (e) => {
+      const hits = big.queryRenderedFeatures(e.point, { layers: ['crash', ...Object.keys(PS).map((k) => `pt-${k}`)].filter((l) => big.getLayer(l)) });
+      if (hits.length) return;
+      const at = [e.lngLat.lat, e.lngLat.lng];
+      spotMk?.remove(); spotMk = new ml.Marker({ color: '#16302c' }).setLngLat(e.lngLat).addTo(big);
+      const pop = new ml.Popup({ closeButton: true, maxWidth: '320px', className: 'spot-pop' }).setLngLat(e.lngLat).setHTML(spotHtml(at, null)).addTo(big);
+      pop.on('close', () => { spotMk?.remove(); spotMk = null; });
+      const get = (l) => fetch(spotUrl(l, at)).then((r) => (r.ok ? r.json() : null)).then((j) => j?.features?.map((f) => f.properties) ?? null).catch(() => null);
+      Promise.all([get('plan_overlay'), get('plan_zone'), get('bushfire_prone_area')]).then(([ov, zn, bp]) => { if (pop.isOpen()) pop.setHTML(spotHtml(at, spotAnswers(ov, zn, bp), true)); });
+    });
     big.on('click', 'crash', (e) => {
       const p = e.features[0].properties;
       new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) })).addTo(big);

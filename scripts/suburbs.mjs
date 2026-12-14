@@ -62,6 +62,9 @@ const photoCache = await read('photos-vic.json').catch(() => ({}));
 const fireCache = await read('fires-vic.json').catch(() => ({}));
 const schoolFile = await read('schools-vic.json').catch(() => null), schoolList = schoolFile?.schools || [], schoolEnrolYear = schoolFile?.enrolYear || null;
 const stops = await read('transport-vic.json').catch(() => null);
+// Arrive-by-9-am times to common destinations (scripts/commute-to.mjs).
+const reach = await read('commute-vic.json').catch(() => null);
+const reachOf = (id) => { const v = reach?.suburbs?.[id]; return v ? { day: reach.day, arriveBy: reach.arriveBy, source: 'ptv-gtfs', to: reach.dests.map((d, i) => (v[i] ? { id: d.id, en: d.en, zh: d.zh, min: v[i][0], leave: v[i][1], kind: v[i][2], route: v[i][3], legs: v[i][4] } : { id: d.id, en: d.en, zh: d.zh, min: null })) } : null; };
 const food = await read('food-vic.json').catch(() => null);
 const airVic = await read('air-vic.json').catch(() => null);
 const areaVic = await read('area-vic.json').catch(() => null);
@@ -120,6 +123,7 @@ for (const s of todo) {
     nearby: nearbyCache[id]?.nearby || null,
     civic: civicCache[id]?.civic || null,
     transport: stops && s.c ? transportAnswer(s.c, stops) : null,
+    commute: reachOf(String(id).split('/').pop()),
     noise: areaVic?.[key] ? { ...areaVic[key].noise, metres: 200, source: 'vicmap-transport' } : null,
     green: areaVic?.[key] && areaVic[key].openSpace != null ? { openSpaceShare: areaVic[key].openSpace, canopy: null, source: 'veac-open-space' } : null,
     air: airVic && s.c ? airAnswer(s.c, airVic) : null,

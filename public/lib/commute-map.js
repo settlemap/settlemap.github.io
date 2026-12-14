@@ -1,0 +1,37 @@
+// Commute map (/commute/): suburbs by public transport time to one place, arriving by 9 am on a weekday.
+// Pure; public/commute.js draws the page from /commute-vic.json (scripts/commute-to.mjs).
+
+/** Time limits a reader can pick, in minutes, and the colour each band is drawn in (shortest first). */
+export const LIMITS = [30, 45, 60, 90];
+export const COLOURS = ['#1a7f5a', '#7cb342', '#e2b32f', '#e0783a'];
+export const FAR = '#c4cad3';
+
+/** Minutes -> band index into LIMITS (0 = up to 30 min), or -1 when longer than the last or unknown. */
+export function band(min) {
+  if (min == null) return -1;
+  const i = LIMITS.findIndex((l) => min <= l);
+  return i;
+}
+
+/**
+ * Suburbs reachable within `limit` minutes of destination column `col`, shortest first.
+ * data: commute-vic.json; names: Map id -> [name, postcode].
+ * -> [{ id, name, postcode, min, leave, kind, route, legs }]
+ */
+export function within(data, col, limit, names) {
+  const out = [];
+  for (const [id, v] of Object.entries(data?.suburbs || {})) {
+    const x = v[col];
+    if (!x || x[0] > limit) continue;
+    const [name, postcode] = names.get(id) || [id, ''];
+    out.push({ id, name, postcode, min: x[0], leave: x[1], kind: x[2], route: x[3], legs: x[4] });
+  }
+  return out.sort((a, b) => a.min - b.min || a.name.localeCompare(b.name));
+}
+
+/** Destination id from the address (?to=monash), or the saved choice, or null. */
+export function destFrom(search, saved, ids) {
+  const q = new URLSearchParams(search).get('to');
+  if (q && ids.includes(q)) return q;
+  return saved && ids.includes(saved) ? saved : null;
+}

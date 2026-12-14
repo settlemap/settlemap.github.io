@@ -9,7 +9,7 @@ export function comparePage(lang, { site = '' } = {}) {
   const zh = lang === 'zh', L = T[zh ? 'zh-Hans' : 'en'], W = L.cpg;
   const body = `
     <div class="tv-wrap dr cpg">
-      <header class="dr-head"><h1>${esc(W.h1)}</h1><p>${esc(W.intro)}</p></header>
+      <header class="dr-head"><h1>${esc(W.h1)}</h1><p>${esc(W.intro)}</p><p class="cpg-cm"><a href="${zh ? '/zh' : ''}/commute/">${esc(W.commuteLink)} →</a></p></header>
       <section class="tv-box cpg-pick" id="cpg-pick"><div class="cpg-chips" id="cpg-chips"></div>
         <div class="cpg-add"><input type="search" id="cpg-q" placeholder="${esc(W.search)}" aria-label="${esc(W.search)}" autocomplete="off" aria-controls="cpg-sug"><ul class="cpg-sug" id="cpg-sug" role="listbox"></ul></div>
         <p class="mut fine" id="cpg-msg" aria-live="polite"></p></section>

@@ -1,0 +1,149 @@
+{
+  "note": "Places people commute to, for the 'arrive by 9 am' times on suburb and compare pages. at: [lat, lng] of the place's centre or main entrance; stops within 1 km count as arriving. Melbourne Airport is left out: SkyBus is not in the PTV timetable, so times there would be wrong.",
+  "dests": [
+    {
+      "id": "cbd",
+      "en": "Melbourne CBD (Bourke St Mall)",
+      "zh": "墨尔本市中心（Bourke St Mall）",
+      "at": [
+        -37.8136,
+        144.9645
+      ]
+    },
+    {
+      "id": "unimelb",
+      "en": "University of Melbourne, Parkville",
+      "zh": "墨尔本大学 Parkville 校区",
+      "at": [
+        -37.7983,
+        144.961
+      ]
+    },
+    {
+      "id": "monash",
+      "en": "Monash University, Clayton",
+      "zh": "莫纳什大学 Clayton 校区",
+      "at": [
+        -37.9105,
+        145.1335
+      ]
+    },
+    {
+      "id": "rmit",
+      "en": "RMIT University, City",
+      "zh": "皇家墨尔本理工大学 City 校区",
+      "at": [
+        -37.8083,
+        144.9637
+      ]
+    },
+    {
+      "id": "deakin",
+      "en": "Deakin University, Burwood",
+      "zh": "迪肯大学 Burwood 校区",
+      "at": [
+        -37.8474,
+        145.1148
+      ]
+    },
+    {
+      "id": "latrobe",
+      "en": "La Trobe University, Bundoora",
+      "zh": "乐卓博大学 Bundoora 校区",
+      "at": [
+        -37.721,
+        145.048
+      ]
+    },
+    {
+      "id": "swinburne",
+      "en": "Swinburne University, Hawthorn",
+      "zh": "斯威本科技大学 Hawthorn 校区",
+      "at": [
+        -37.8221,
+        145.0389
+      ]
+    },
+    {
+      "id": "rmh",
+      "en": "Royal Melbourne Hospital, Parkville",
+      "zh": "皇家墨尔本医院（Parkville）",
+      "at": [
+        -37.7989,
+        144.9559
+      ]
+    },
+    {
+      "id": "alfred",
+      "en": "The Alfred hospital, Prahran",
+      "zh": "Alfred 医院（Prahran）",
+      "at": [
+        -37.8459,
+        144.9828
+      ]
+    },
+    {
+      "id": "mmc",
+      "en": "Monash Medical Centre, Clayton",
+      "zh": "莫纳什医疗中心（Clayton）",
+      "at": [
+        -37.9208,
+        145.1225
+      ]
+    },
+    {
+      "id": "austin",
+      "en": "Austin Hospital, Heidelberg",
+      "zh": "Austin 医院（Heidelberg）",
+      "at": [
+        -37.7563,
+        145.0588
+      ]
+    },
+    {
+      "id": "boxhill",
+      "en": "Box Hill centre",
+      "zh": "Box Hill 中心",
+      "at": [
+        -37.8191,
+        145.1218
+      ]
+    },
+    {
+      "id": "chadstone",
+      "en": "Chadstone Shopping Centre",
+      "zh": "Chadstone 购物中心",
+      "at": [
+        -37.8862,
+        145.0829
+      ]
+    },
+    {
+      "id": "docklands",
+      "en": "Docklands",
+      "zh": "Docklands 港区",
+      "at": [
+        -37.8162,
+        144.9466
+      ]
+    },
+    {
+      "id": "footscray",
+      "en": "Footscray",
+      "zh": "Footscray",
+      "at": [
+        -37.8007,
+        144.8995
+      ]
+    },
+    {
+      "id": "dandenong",
+      "en": "Dandenong",
+      "zh": "Dandenong",
+      "at": [
+        -37.9875,
+        145.2151
+      ]
+    }
+  ]
+}

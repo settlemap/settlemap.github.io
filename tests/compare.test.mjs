@@ -75,3 +75,13 @@ describe('area and big suburbs', () => {
     expect(BIG_KM2).toBe(10);
   });
 });
+
+import { shareRows } from '../public/lib/compare.js';
+describe('shareRows', () => {
+  it('keeps the asked-about rows that have values, with the best marked', () => {
+    const rec = (rate, rent) => ({ answers: { crime: { rate } }, renting: { median: rent } });
+    const r = shareRows([rec(20, 500), rec(30, 450)]);
+    expect(r.map((x) => x.k)).toEqual(['crimeRate', 'rent']);
+    expect(r[0].best).toEqual([0]); expect(r[1].best).toEqual([1]);
+  });
+});

@@ -57,6 +57,7 @@ export const GROUPS = [
     { k: 'seifa', get: (r) => r.people?.seifa ?? null, better: 'high', unit: 'decile' },
   ]],
   ['around', [
+    { k: 'toDest', get: (r, o) => r.commute?.to?.find((x) => x.id === (o?.dest || 'cbd'))?.min ?? null, better: 'low', unit: 'min', centre: true },
     { k: 'commute', get: (r) => r.transport?.commute?.minutes ?? null, better: 'low', unit: 'min', centre: true },
     { k: 'train', get: (r) => r.transport?.train?.[0]?.km ?? null, better: 'low', unit: 'km', centre: true },
     { k: 'tram', get: (r) => r.transport?.tram?.stops ?? null, better: 'high', centre: true },
@@ -119,19 +120,29 @@ function gap(values, i, better) {
 }
 
 /** Values to rank on: centre-based figures of big suburbs are left out (shown, never marked). */
-export function markable(records, row) {
-  return records.map((r) => (row.centre && areaKm2(r.outline) > BIG_KM2 ? null : row.get(r)));
+export function markable(records, row, o) {
+  return records.map((r) => (row.centre && areaKm2(r.outline) > BIG_KM2 ? null : row.get(r, o)));
 }
 
 /** Per suburb: what it is best at (wins) and what to watch (flags), largest margins first, records: suburb records in column order. Rows with hl: false are left out. */
-export function standouts(records, n = 3) {
+export function standouts(records, n = 3, o) {
   const out = records.map(() => ({ wins: [], flags: [] }));
   for (const [, rows] of GROUPS) for (const row of rows) {
     if (!row.better || row.hl === false) continue;
-    const vals = markable(records, row);
+    const vals = markable(records, row, o);
     for (const i of best(vals, row.better)) out[i].wins.push({ k: row.k, gap: gap(vals, i, row.better) });
     for (const i of worst(vals, row.better)) out[i].flags.push({ k: row.k, gap: gap(vals, i, row.better === 'low' ? 'high' : row.better === 'high' ? 'low' : 'out') });
   }
   const top = (a) => a.sort((x, y) => y.gap - x.gap).slice(0, n);
   return out.map((o) => ({ wins: top(o.wins), flags: top(o.flags).slice(0, 2) }));
+}
+
+/** The handful of rows for the share image: the ones people ask about first, with the best column marked. */
+export const SHARE_KEYS = ['crimeRate', 'rent', 'house', 'toDest', 'commute', 'schools', 'edKm'];
+export function shareRows(records, o) {
+  const all = GROUPS.flatMap(([, rows]) => rows);
+  return SHARE_KEYS.map((k) => all.find((r) => r.k === k)).filter(Boolean).map((row) => {
+    const vals = records.map((r) => row.get(r, o));
+    return { k: row.k, unit: row.unit, vals, best: best(markable(records, row, o), row.better) };
+  }).filter((x) => x.vals.some((v) => v != null));
 }

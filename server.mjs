@@ -72,6 +72,11 @@ createServer(async (req, res) => {
     const { comparePage } = await import(`./scripts/compare-page.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(comparePage(cpm[1] ? 'zh' : 'en'));
   }
+  const cmm = url.match(/^(\/zh)?\/commute\/?$/);
+  if (cmm) {
+    const { commutePage } = await import(`./scripts/commute-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(commutePage(cmm[1] ? 'zh' : 'en'));
+  }
   const dm = url.match(/^(\/zh)?\/driving\/?$/);
   if (dm) {
     const { drivingPage } = await import(`./scripts/driving.mjs?t=${Date.now()}`);

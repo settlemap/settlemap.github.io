@@ -1,18 +1,24 @@
 // /compare/: pick up to five suburbs; the table lines up the same figures as their pages (public/lib/compare.js).
 // The chosen suburbs live in the address (?s=brunswick,coburg), so a comparison can be shared or bookmarked.
 import { T } from './i18n.js';
-import { GROUPS, MAX, BIG_KM2, best, worst, differs, standouts, idsFromQuery, areaKm2, markable } from './lib/compare.js';
+import { shareRows, GROUPS, MAX, BIG_KM2, best, worst, differs, standouts, idsFromQuery, areaKm2, markable } from './lib/compare.js';
 import { searchSuburbs } from './lib/suburb-search.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
 import { BAND } from './suburb/render.js';
+import { liveNear } from './lib/live-near.js';
 
 const zh = location.pathname.startsWith('/zh/'), lang = zh ? 'zh-Hans' : 'en', W = T[lang].cpg, base = zh ? '/zh' : '';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const num = (n, d = 0) => (+n).toLocaleString('en-AU', { maximumFractionDigits: d });
 
-let ids = idsFromQuery(location.search), index = [], diffOnly = false;
+// Your suburbs: kept in the browser, so this page doubles as a list of the suburbs you are weighing up.
+const SAVE = 'cpg-ids';
+let ids = idsFromQuery(location.search), index = [], diffOnly = false, feeds = null;
+if (!ids.length) { try { ids = idsFromQuery(`?s=${localStorage.getItem(SAVE) || ''}`); } catch { /* private mode */ } }
+// Destination for the commute row, shared with the suburb pages' commute check.
+let dest = (() => { try { return localStorage.getItem('cm-dest') || 'cbd'; } catch { return 'cbd'; } })();
 // One colour per suburb, the same on its chip, card, column and bars.
 const HUE = ['#0f766e', '#c2410c', '#6d28d9', '#1d4ed8', '#a16207'];
 const recs = new Map();
@@ -41,6 +47,7 @@ function fmt(v, unit) {
 function setUrl() {
   const u = new URL(location.href);
   if (ids.length) u.search = '?s=' + ids.join(','); else u.search = '';
+  try { localStorage.setItem(SAVE, ids.join(',')); } catch { /* private mode */ }
   history.replaceState(null, '', u);
 }
 
@@ -51,12 +58,25 @@ function chips() {
   $('#cpg-msg').textContent = ids.length >= MAX ? W.full : '';
 }
 
+function destPicker(list) {
+  const to = list.find((r) => r.commute?.to)?.commute.to || [];
+  return `${esc(W.r.toDest)} <select class="cpg-dest" data-dest aria-label="${esc(W.r.toDest)}">${to.map((x) => `<option value="${esc(x.id)}"${x.id === dest ? ' selected' : ''}>${esc(lang === 'zh-Hans' ? x.zh : x.en)}</option>`).join('')}</select>`;
+}
+document.addEventListener('change', (e) => { if (e.target.matches('[data-dest]')) { dest = e.target.value; try { localStorage.setItem('cm-dest', dest); } catch { /* private mode */ } table(); $('[data-dest]')?.focus(); } });
+
+// One line per card: what the live feeds report within 5 km right now.
+function live(r) {
+  if (!feeds || !r.centre) return '';
+  const items = liveNear(feeds, r.centre, { r: 5, n: 20 });
+  return `<p class="cpg-live${items.length ? ' on' : ''}">${esc(items.length ? W.liveN.replace('{n}', items.length) : W.live0)}${items[0] ? `<small>${esc(items[0].title)}</small>` : ''}</p>`;
+}
+
 function cards(list) {
-  const so = standouts(list);
+  const so = standouts(list, 3, { dest });
   const item = (x, set, cls) => `<li class="${cls}">${esc(W[set][x.k])}</li>`;
   const vic = (r) => { const c = r.answers?.crime; return c?.percentile == null ? '' : `<p class="cpg-vic"><i style="background:${BAND[c.band] || '#888'}"></i>${esc(W.vicLine.replace('{n}', Math.round(c.percentile)))}</p>`; };
   return `<div class="cpg-cards">${list.map((r, i) => `<article class="cpg-card" style="--c:${HUE[i]}">
-    <h2><a href="${base}/vic/${r.id.split('/')[1]}/">${esc(r.name)}</a><small>${esc(r.postcode || '')}</small></h2>${vic(r)}
+    <h2><a href="${base}/vic/${r.id.split('/')[1]}/">${esc(r.name)}</a><small>${esc(r.postcode || '')}</small></h2>${vic(r)}${live(r)}
     ${so[i].wins.length ? `<h3>${esc(W.standH)}</h3><ul>${so[i].wins.map((x) => item(x, 'hi', 'up')).join('')}</ul>` : ''}
     ${so[i].flags.length ? `<h3>${esc(W.watchH)}</h3><ul>${so[i].flags.map((x) => item(x, 'lo', 'down')).join('')}</ul>` : ''}
     ${!so[i].wins.length && !so[i].flags.length ? `<p class="mut fine">${esc(W.noStand)}</p>` : ''}</article>`).join('')}</div>`;
@@ -68,13 +88,13 @@ function table() {
   const head = `<tr><th scope="col"></th>${list.map((r, i) => `<th scope="col" style="--c:${HUE[i]}"><a href="${base}/vic/${r.id.split('/')[1]}/">${esc(r.name)}</a><small>${esc(r.postcode || '')}</small></th>`).join('')}</tr>`;
   const body = GROUPS.map(([g, rows]) => {
     const lines = rows.map((row) => {
-      const vals = list.map((r) => row.get(r));
+      const vals = list.map((r) => row.get(r, { dest }));
       if (vals.every((v) => v == null) || (diffOnly && !differs(vals))) return '';
-      const mk = markable(list, row), top = best(mk, row.better), low = worst(mk, row.better);
+      const mk = markable(list, row, { dest }), top = best(mk, row.better), low = worst(mk, row.better);
       const rough = (i) => row.centre && areaKm2(list[i].outline) > BIG_KM2;
       const nums = vals.filter((v) => typeof v === 'number'), max = Math.max(...nums.map(Math.abs), 0);
       const bar = (v, i) => (typeof v === 'number' && max > 0 && row.unit !== 'change' && row.unit !== 'decile' ? `<i class="cpg-bar" style="--w:${Math.max(3, Math.abs(v) / max * 100).toFixed(1)}%;--c:${HUE[i]}"></i>` : '');
-      return `<tr><th scope="row">${esc(W.r[row.k])}${row.centre ? `<small class="cpg-c">${esc(W.fromCentre)}</small>` : ''}</th>${vals.map((v, i) => {
+      return `<tr><th scope="row">${row.k === 'toDest' ? destPicker(list) : esc(W.r[row.k])}${row.centre ? `<small class="cpg-c">${esc(W.fromCentre)}</small>` : ''}</th>${vals.map((v, i) => {
         const cls = top.includes(i) ? 'is-best' : low.includes(i) ? 'is-worst' : '';
         const mark = top.includes(i) ? `<span class="cpg-tick" title="${esc(W.best)}" aria-label="${esc(W.best)}">✓</span>` : low.includes(i) ? `<span class="cpg-warn" title="${esc(W.worstL)}" aria-label="${esc(W.worstL)}">!</span>` : '';
         return `<td${cls ? ` class="${cls}"` : ''}><span class="cpg-v${row.unit === 'text' ? ' txt' : ''}">${rough(i) && v != null ? `<span class="cpg-rough" title="${esc(W.roughT)}">~</span>` : ''}${fmt(v, row.unit)}${mark}</span>${bar(v, i)}</td>`;
@@ -85,7 +105,8 @@ function table() {
   $('#cpg-out').innerHTML = cards(list)
     + `<label class="cpg-diff"><input type="checkbox" data-diff${diffOnly ? ' checked' : ''}> ${esc(W.diffOnly)}</label>`
     + `<div class="cpg-scroll"><table class="cpg-t" style="--n:${list.length}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
-    + `<p class="mut fine">${esc(W.bestNote)} ${esc(W.bars)} ${esc(W.roughNote.replace('{n}', BIG_KM2))} <button type="button" class="cpg-copy" data-copy>${esc(W.share)}</button></p>`;
+    + `<p class="mut fine">${esc(W.bestNote)} ${esc(W.bars)} ${esc(W.roughNote.replace('{n}', BIG_KM2))} <button type="button" class="cpg-copy" data-copy>${esc(W.share)}</button></p>`
+    + `<button type="button" class="cpg-img" data-img>${esc(W.img)}</button>`;
   backdrop(list);
 }
 
@@ -97,6 +118,49 @@ function backdrop(list) {
   if (key === lastBg) return; lastBg = key;
   document.body.dataset.bgSeed = '/compare/' + key;
   startMosaic('#1f6f68', Math.min(.8, .3 + list.length * .1));
+}
+
+// Share image: a portrait card of the main rows with the site's name and link, for chat apps. Drawn on a canvas
+// in the browser; nothing is uploaded. Phones get the share sheet, computers a download.
+const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c));
+async function shareImage() {
+  const list = ids.map((id) => recs.get(id)).filter(Boolean); if (list.length < 2) return;
+  const rows = shareRows(list, { dest }), n = list.length, Wd = 1080, colL = 300, pad = 48;
+  const colW = (Wd - pad * 2 - colL) / n, rowH = 104, H = 300 + rows.length * rowH + 150;
+  const cv = document.createElement('canvas'); cv.width = Wd; cv.height = H;
+  const g = cv.getContext('2d'), F = '"Figtree", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+  const grd = g.createLinearGradient(0, 0, Wd, H); grd.addColorStop(0, '#0f5c55'); grd.addColorStop(1, '#1f6f68');
+  g.fillStyle = grd; g.fillRect(0, 0, Wd, H);
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(28, 200, Wd - 56, H - 200 - 110, 28); g.fill();
+  g.fillStyle = '#fff'; g.font = `700 54px ${F}`; g.fillText(W.h1, pad, 96);
+  g.font = `500 28px ${F}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(list.map((r) => r.name).join(' · ').slice(0, 70), pad, 146);
+  list.forEach((r, i) => {
+    const x = pad + colL + i * colW; g.fillStyle = HUE[i]; g.fillRect(x, 236, colW - 16, 6);
+    g.font = `700 ${n > 3 ? 24 : 30}px ${F}`; g.fillText(r.name.length > 14 ? r.name.slice(0, 13) + '…' : r.name, x, 282);
+  });
+  rows.forEach((row, j) => {
+    const y = 300 + j * rowH;
+    if (j % 2 === 0) { g.fillStyle = '#f3f6f6'; g.fillRect(40, y + 8, Wd - 80, rowH - 8); }
+    g.fillStyle = '#4a5468'; g.font = `500 24px ${F}`;
+    const label = row.k === 'toDest' ? `${W.r.toDest} ${(list[0].commute?.to?.find((x) => x.id === dest) || {})[lang === 'zh-Hans' ? 'zh' : 'en'] || ''}` : W.r[row.k];
+    wrap(g, label, pad + 8, y + 48, colL - 24, 28);
+    row.vals.forEach((v, i) => {
+      const x = pad + colL + i * colW, top = row.best.includes(i);
+      g.fillStyle = top ? '#1d6b47' : '#16302c'; g.font = `${top ? 800 : 600} ${n > 3 ? 28 : 34}px ${F}`;
+      g.fillText(plain(fmt(v, row.unit)) + (top ? ' ✓' : ''), x, y + 64);
+    });
+  });
+  g.fillStyle = '#fff'; g.font = `700 30px ${F}`; g.fillText(T[lang].title, pad, H - 64);
+  g.font = `500 24px ${F}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(`safemapaustralia.github.io${base}/compare/?s=${ids.join(',')}`.slice(0, 80), pad, H - 28);
+  const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+  const file = new File([blob], `compare-${ids.join('-')}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: W.h1 }); return; } catch { /* cancelled */ } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function wrap(g, text, x, y, w, lh) {
+  let line = '', yy = y;
+  for (const ch of text.split(/(?<=\s)|(?=[\u4e00-\u9fff])/)) { if (g.measureText(line + ch).width > w && line) { g.fillText(line.trim(), x, yy); line = ch; yy += lh; } else line += ch; }
+  g.fillText(line.trim(), x, yy);
 }
 
 async function load(id) {
@@ -126,6 +190,7 @@ document.addEventListener('click', (e) => {
   const del = e.target.closest('[data-del]');
   if (del) { ids = ids.filter((x) => x !== del.dataset.del); refresh(); return; }
   if (e.target.matches('[data-diff]')) { diffOnly = e.target.checked; table(); $('[data-diff]')?.focus(); return; }
+  if (e.target.closest('[data-img]')) { shareImage(); return; }
   const cp = e.target.closest('[data-copy]');
   if (cp) navigator.clipboard?.writeText(location.href).then(() => { cp.textContent = W.copied; setTimeout(() => { cp.textContent = W.share; }, 2000); }).catch(() => {});
 });
@@ -136,3 +201,5 @@ startPreview(redrawMosaic);
 startMosaic();
 fetch('/suburbs/vic/index.json').then((r) => r.json()).then((d) => { index = d.suburbs || []; chips(); suggest(); }).catch(() => {});
 refresh();
+const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+Promise.all([getJ('/news.json'), getJ('/roads.json'), getJ('/incidents.json')]).then(([news, roads, incidents]) => { feeds = { news, roads, incidents }; table(); });

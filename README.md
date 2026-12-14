@@ -35,6 +35,8 @@ How often each source is read, its limits and the API keys: [docs/data-sources.m
 
 ## Logo and artwork
 
+The commute map (`/commute/?to=monash&in=45`) reads `commute-vic.json`, built by `scripts/commute-to.mjs` from the PTV timetable with a reverse connection scan (`scripts/lib/reach.mjs`).
+
 The compare page (`/compare/?s=brunswick,coburg`) lines up to five suburbs; which figures it shows, and how it picks the best and weakest, is in `public/lib/compare.js` (tested in `tests/compare.test.mjs`).
 
 Detail pages draw their background in the browser: `public/lib/mosaic.js` paints a low-poly mosaic coloured by the page's data and shifts it as you scroll. Its colours are checked by `tests/mosaic-colours.test.mjs`. On `localhost` a small switch (bottom right, `public/lib/preview.js`) turns the glass and the motion on or off, to check the page as someone with Reduce Transparency or Reduce Motion sees it.

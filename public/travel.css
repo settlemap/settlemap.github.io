@@ -429,3 +429,49 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 @media (prefers-reduced-motion: reduce) { .top { transition: none; } }
 @media (max-width: 480px) { .top .beta { display: none; } }
 :root[data-top=clear] .top .beta { color: #fff; border-color: rgb(255 255 255 / .6); }
+.cpg-dest { display: block; margin-top: 4px; max-width: 100%; height: 32px; border-radius: 8px; border: 1px solid rgb(var(--tint) / .18); background: rgb(var(--wash) / .9); color: var(--ink); font: 600 13px inherit; }
+
+/* Commute map (/commute/): large, plain controls so anyone can use it. */
+.cmp { max-width: 1180px; }
+.cmp > * { grid-column: 1 / -1; }
+.cmp .dr-head { padding: 22px 24px; border-radius: var(--r-xl); border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+:root:not([data-theme="dark"]) body.has-mosaic .cmp .dr-head { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.8)); }
+.cmp .dr-head h1 { margin: 0 0 8px; }
+.cmp .dr-head p { margin: 0; font-size: 17px; line-height: 1.55; }
+.cmp-step h2, .cmp-out h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 21px; }
+.cmp-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brand, #1f6f68); color: #fff; font-size: 17px; }
+.cmp-dests, .cmp-lims { display: flex; flex-wrap: wrap; gap: 10px; }
+.cmp-dests button, .cmp-lims button { min-height: 52px; padding: 10px 18px; border-radius: 14px; border: 2px solid rgb(var(--tint) / .18); background: rgb(var(--wash) / .85); color: var(--ink); font: 600 17px/1.25 var(--sans, inherit); cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 10px; }
+.cmp-dests button:hover, .cmp-lims button:hover { border-color: var(--brand); }
+.cmp-dests button[aria-pressed=true], .cmp-lims button[aria-pressed=true] { background: var(--brand, #1f6f68); border-color: var(--brand, #1f6f68); color: #fff; }
+.cmp-dests button:focus-visible, .cmp-lims button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cmp-lims i, .cmp-key i, .cmp-list i { flex: none; width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+.cmp-lims button[aria-pressed=true] i { box-shadow: 0 0 0 2px #fff; }
+.cmp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.cmp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 640px; overflow: auto; }
+.cmp-list a { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "dot name min" ". how how"; gap: 2px 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: rgb(var(--wash) / .75); border: 1px solid rgb(var(--tint) / .08); color: var(--ink); text-decoration: none; }
+.cmp-list a:hover { border-color: var(--brand); }
+.cmp-list i { grid-area: dot; }
+.cmp-name { grid-area: name; font-weight: 700; font-size: 18px; }
+.cmp-name small { margin-left: 8px; font-weight: 500; font-size: 14px; color: var(--muted); }
+.cmp-list b { grid-area: min; font-size: 18px; white-space: nowrap; }
+.cmp-how { grid-area: how; font-size: 15px; color: var(--text); }
+.cmp-none { padding: 16px; font-size: 17px; }
+.cmp-mapbox { position: sticky; top: 84px; }
+.cmp-map { height: 560px; border-radius: 18px; overflow: hidden; border: 1px solid rgb(var(--tint) / .1); }
+.cmp-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 15px; font-weight: 600; }
+.cmp-key span { display: inline-flex; align-items: center; gap: 7px; }
+@media (max-width: 860px) {
+  .cmp-grid { grid-template-columns: 1fr; }
+  .cmp-mapbox { position: static; order: -1; }
+  .cmp-map { height: 340px; }
+  .cmp-list { max-height: none; }
+}
+:root[data-theme=dark] .cmp-dests button, :root[data-theme=dark] .cmp-lims button, :root[data-theme=dark] .cmp-list a { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .12); }
+:root[data-theme=dark] .cmp-dests button[aria-pressed=true], :root[data-theme=dark] .cmp-lims button[aria-pressed=true] { background: #2f8f86; border-color: #2f8f86; }
+.cpg-live { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.cpg-live.on { color: #9a3d0b; font-weight: 600; }
+.cpg-live small { display: block; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme=dark] .cpg-live.on { color: #f0a35e; }
+.cpg .dr-head p.cpg-cm { margin-top: 8px; } .cpg-cm a { font-weight: 700; color: var(--brand); }
+.cpg-img { margin-top: 6px; border: 0; border-radius: 999px; padding: 11px 18px; background: var(--brand, #1f6f68); color: #fff; font: 700 15px var(--sans, inherit); cursor: pointer; }
