@@ -78,7 +78,6 @@ section{padding:64px 0 0}
 .layers b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .layers label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.fullmap{position:absolute;right:16px;top:16px;z-index:2;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:9px 16px;font-size:14px}
 
 /* history */
 .hist{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
@@ -155,7 +154,6 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
   .crash-row{grid-template-columns:1fr}
   .search{display:none}
   .layers{left:10px;top:10px;padding:10px 12px}
-  .fullmap{right:10px;top:auto;bottom:34px}
   .bars{gap:4px}
   .bars span.v{display:none}
 }
@@ -167,14 +165,14 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
 main,footer{position:relative;z-index:2}
 .hero{z-index:3}
 /* --m (0–1) follows the scroll: the wash thins and the neighbouring sections fade as the map section arrives, and come back as it leaves. */
-main section:not(#map-sec), footer{opacity:calc(1 - var(--m,0) * .9)}
+/* Other sections fade only in the last stretch, when the map nearly fills the screen; earlier they would look washed out. */
+main section:not(#map-sec), footer{opacity:calc(1 - clamp(0, (var(--m,0) - .85) * 6.67, 1) * .9)}
 body.mapmode main section:not(#map-sec), body.mapmode footer{pointer-events:none}
 #map-sec{min-height:150vh;pointer-events:none}
 #map-sec .wrap{position:sticky;top:88px}
-#map-sec .sec-head, #map-sec .layers, #map-sec .fullmap{pointer-events:auto}
+#map-sec .sec-head, #map-sec .layers{pointer-events:auto}
 #map-sec .sec-head{display:inline-flex;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:16px;padding:14px 18px}
 #map-sec .layers{position:static;display:inline-grid;margin-top:12px}
-#map-sec .fullmap{position:static;display:inline-block;margin:12px 0 0 12px;vertical-align:top}
 .scene{position:fixed;left:16px;bottom:16px;z-index:4;background:rgba(15,23,32,.86);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
 .scene.on{opacity:1}
 

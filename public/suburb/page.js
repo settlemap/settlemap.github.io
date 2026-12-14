@@ -550,7 +550,7 @@ function mapSection() {
     + (a.crashes?.points?.length ? box('crash', BAND[5], T('layerCrash'), true) : '')
     + box('bpa', BAND[4], T('layerFire'), false) + box('flood', '#3b82f6', T('layerFlood'), false)
     + Object.entries(pointSets()).filter(([, v]) => v.length).map(([k]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false)).join('') + '</div>'
-    + `<a class="fullmap" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('fullMap'))}</a></div></section>`;
+    + '</div></section>';
 }
 
 function footer(sources) {
@@ -775,6 +775,12 @@ for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const
 
 // Desktop section menu: a fixed list in the left margin naming every section on the page, the one being read
 // highlighted as you scroll, a click scrolls to it. Phones skip it (CSS hides it under 1280px).
+// The section being read: the last one whose top has passed 40% of the screen.
+function current(secs) {
+  let id = secs[0]?.id || '';
+  for (const s of secs) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) id = s.id; else break; }
+  return id;
+}
 function toc() {
   const secs = [...document.querySelectorAll('main section[id]')].filter((s) => s.querySelector('h2'));
   if (secs.length < 3) return;
@@ -787,10 +793,8 @@ function toc() {
     const el = a.dataset.toc ? document.getElementById(a.dataset.toc) : document.body;
     (a.dataset.toc ? el : document.documentElement).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
   const on = (id) => nav.querySelectorAll('[data-toc]').forEach((a) => a.classList.toggle('on', a.dataset.toc === id));
-  const io = new IntersectionObserver((es) => { const v = es.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) on(v.target.id); }, { rootMargin: '-35% 0px -55% 0px' });
-  secs.forEach((s) => io.observe(s));
-  nav.classList.toggle('shown', scrollY > innerHeight * .6);
-  addEventListener('scroll', () => nav.classList.toggle('shown', scrollY > innerHeight * .6), { passive: true });
+  const sync = () => { nav.classList.toggle('shown', scrollY > innerHeight * .6); on(current(secs)); };
+  sync(); addEventListener('scroll', sync, { passive: true });
   chips(secs, label);
 }
 
@@ -808,8 +812,6 @@ function chips(secs, label) {
   let cur = '';
   const on = (id) => { if (id === cur) return; cur = id;
     bar.querySelectorAll('[data-chip]').forEach((a) => { const me = a.dataset.chip === id; a.classList.toggle('on', me); if (me) { a.setAttribute('aria-current', 'true'); row.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); }); };
-  const io = new IntersectionObserver((es) => { const v = es.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) on(v.target.id); }, { rootMargin: '-35% 0px -55% 0px' });
-  secs.forEach((s) => io.observe(s));
-  const show = () => bar.classList.toggle('shown', scrollY > innerHeight * .6);
+  const show = () => { bar.classList.toggle('shown', scrollY > innerHeight * .6); on(current(secs)); };
   show(); addEventListener('scroll', show, { passive: true });
 }
