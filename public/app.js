@@ -1111,7 +1111,8 @@ function renderTravelList() {
   const pageRow = (x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX[x.kind] || SPOT_HEX.attraction}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy">` : `<i class="tv-ph tv-tile k-${esc(x.kind)}" aria-hidden="true"></i>`}<span><b class="tv-pg">${esc(Z ? x.name.zh : x.name.en)}</b><small class="tv-intro">${esc(x.kind === 'restaurant' ? W.kindEat : x.kind === 'cafe' ? W.kindCafe : W.kindSee)}</small></span></li>`;
   const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
   // The month's ranked destinations come first; the long spot lists follow, folded.
-  $('travel').innerHTML = spotHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  const monthName = lang === 'zh-Hans' ? `${tvMonth + 1}月` : new Date(2000, tvMonth, 1).toLocaleString('en-AU', { month: 'long' });
+  $('travel').innerHTML = spotHtml + `<p class="meta">${(list.length === 1 ? W.places1 : W.places).replace('{n}', num(list.length)).replace('{m}', monthName)}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + alwaysHtml + seeHtml
     + `<p class="note">${W.why}</p>`
@@ -2783,6 +2784,7 @@ function onView() {
 function vbar() {
   const el = $('vbar'); if (!el) return;
   el.hidden = !view;
+  el.parentElement.classList.contains('mode-vbar') && (el.parentElement.hidden = !view);
   el.innerHTML = view ? (follow ? `${t().vOn} · <button data-vfollow="0">${t().vAll}</button>` : `<button data-vfollow="1">${t().vOnly}</button>`) : '';
 }
 // Cards open with Enter or Space as well as a click, so the lists work from the keyboard.
@@ -2860,7 +2862,12 @@ function renderAll() {
   requestAnimationFrame(() => { const n = $('tabs'), on = n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); tabsFade(); });
   const rated = stats ? stats.suburbs.filter((x) => x.band).length : '…';
   const [h1, h2] = tab === 'travel' && tvView === 'use' ? [t().useTitle, ''] : t().hero[tab];
-  $('hero').innerHTML = `${tab === 'safety' || tab === 'travel' ? '' : `<button class="share-btn" data-share>${t().share}</button>`}<button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' || tab === 'travel' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${heroStrip()}`; vbar();
+  const mapTab = tab === 'safety' || tab === 'travel';
+  $('hero').innerHTML = `${tab === 'safety' || tab === 'travel' ? '' : `<button class="share-btn" data-share>${t().share}</button>`}<button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' || tab === 'travel' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${mapTab ? '' : heroStrip()}`;
+  // On the two map modes the "only what's on the map" line sits under the mode switch, next to the list it filters.
+  $('vslot').innerHTML = mapTab ? '<p class="hs-dg mode-vbar"><span class="vbar" id="vbar" hidden></span></p>' : '';
+  $('hero').hidden = mapTab && !scope;
+  vbar();
   const st = $('state').value || pendingSt;
   $('state').innerHTML = `<option value="">${narrow() ? t().allShort : t().allStates}</option>` + ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'].map((s) => `<option value="${s}">${stName(s)}${lacks(tab, s) ? ` · ${t().noDataShort}` : ''}</option>`).join('');
   $('state').value = st;
