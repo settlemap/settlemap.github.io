@@ -51,7 +51,7 @@ function strip(rates, c) {
 }
 
 function minibars(c) {
-  const max = Math.max(...c.trend);
+  const max = Math.max(1, ...c.trend);
   return c.trend.map((v, i) => `<i style="height:${((v / max) * 100).toFixed(0)}%" class="${i === c.trend.length - 1 ? 'last' : ''}" title="${c.trendYears[i]}: ${num(v)}"></i>`).join('')
     + `</div><div class="axis"><span>${c.trendYears[0]}</span><span>${esc(T('yearsAxis'))}</span><span>${c.trendYears.at(-1)}</span>`;
 }
@@ -592,7 +592,9 @@ async function main() {
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c && isHub(rec.id)) hubNote(c);
-  if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
+  // Places with no recent incidents still show their yearly counts (that is where "last recorded in 2023" comes from).
+  const ct = c || (rec.answers?.crime?.noIncidents && rec.answers.crime.trend?.some((x) => x > 0) ? rec.answers.crime : null);
+  if (ct?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(ct)}</div>`; }
 
   const L = living(), K = know();
   $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + L.rent + L.svc + K.trn + K.food + weather() + residents() + L.ppl + K.know + neighbours(c) + gallery());
