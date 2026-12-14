@@ -11,3 +11,17 @@ export function nightFactor(kind, now = new Date()) {
   if (kind === 'roads') return p.weekday === 'Sat' || p.weekday === 'Sun' ? 1 : 2; // Sat/Sun 1–6am = Fri/Sat nights
   return 4; // 'news'
 }
+
+/**
+ * Whether a script must rerun because what produced its data changed, not because time passed.
+ * runs._code holds each script's last code fingerprint, runs._tag its last rerun tag (both updated
+ * by the caller after a successful run). A first sighting only records the fingerprint, so adopting
+ * this rule does not rerun every job at once; a tag in `rerun` forces exactly one rerun.
+ */
+export function codeDue(runs, script, hash, rerun = {}) {
+  runs._code ??= {}; runs._tag ??= {};
+  if (rerun[script] && runs._tag[script] !== rerun[script]) return true;
+  const was = runs._code[script];
+  if (!was) { runs._code[script] = hash; return false; }
+  return was !== hash;
+}

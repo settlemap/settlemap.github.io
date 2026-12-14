@@ -88,7 +88,7 @@ for (const state of Object.keys(stats.states).filter((st) => stats.states[st].le
     used.add(f);
     matched++;
     s.pop = f.properties.urp;
-    if (s.pop >= MIN_POP) s.rate = Math.round((s.total / s.pop) * 10000) / 10; // per 1,000, one decimal
+    if (s.pop >= MIN_POP && !s.noIncidents) s.rate = Math.round((s.total / s.pop) * 10000) / 10; // per 1,000, one decimal
     f.properties._s = s;
   }
   // Bands: quintiles of the rate among this state's suburbs.
