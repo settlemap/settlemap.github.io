@@ -2094,3 +2094,10 @@ body[data-mode="travel"] .tv-see { background: var(--mode-soft); color: var(--mo
 body[data-mode="travel"] .tv-spots li i { border-color: var(--mode); }
 body[data-mode="travel"] .linkish, body[data-mode="travel"] .tv-busy a, body[data-mode="travel"] .vbar button { color: var(--mode); }
 body[data-mode="travel"] .vpop-go, body[data-mode="travel"] .vpop:hover .vpop-go { background: var(--mode) !important; }
+/* Dark theme: lighter feature colours so links stay readable; the selected segment is a soft lift, not a white slab. */
+:root[data-theme=dark] body { --mode: #7cc4bb; --mode-soft: rgba(124,196,187,.14); }
+:root[data-theme=dark] body[data-mode="travel"] { --mode: #8fb6e6; --mode-soft: rgba(143,182,230,.14); }
+:root[data-theme=dark] .mode-seg { background: rgba(255,255,255,.06); }
+:root[data-theme=dark] .mode-seg button.on { background: rgba(255,255,255,.12); }
+:root[data-theme=dark] .mode-seg button[data-mode="safety"].on { color: #7cc4bb; box-shadow: inset 0 -3px 0 #7cc4bb; }
+:root[data-theme=dark] .mode-seg button[data-mode="travel"].on { color: #8fb6e6; box-shadow: inset 0 -3px 0 #8fb6e6; }
