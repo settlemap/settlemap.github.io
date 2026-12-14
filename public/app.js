@@ -1402,7 +1402,7 @@ function renderArea() {
     <h2 class="area-name">${esc(s.name)}</h2>
     <div class="area-sub">${s.kind === 'lga' ? t().councilArea + ' · ' : s.kind === 'region' ? t().policeRegion + ' · ' : ''}${stName(s.state)}${s.postcode ? ' ' + esc(s.postcode) : ''}${s.pop ? ` · ${t().residents.replace('{n}', num(s.pop))}` : ''}</div>
     ${saferLine(s)}
-    ${s.band ? `<div class="band-pill" style="--bc:var(${BAND_VARS[s.band - 1]})"><i></i>${t().band[s.band]}</div>` : s.kind === 'region' ? '<div style="height:10px"></div>' : `<div class="band-pill" style="--bc:#cbd2dc"><i></i>${t().noRate}</div>`}
+    ${s.band ? `<div class="band-pill" style="--bc:var(${BAND_VARS[s.band - 1]})"><i></i>${t().band[s.band]}</div>` : s.kind === 'region' ? '<div style="height:10px"></div>' : `<div class="band-pill" style="--bc:#cbd2dc"><i></i>${s.noIncidents ? t().noInc : t().noRate}</div>`}
     ${agNav(sec)}
     <section class="ag" id="ag-safety">
     <div class="stats">
