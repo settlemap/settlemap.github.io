@@ -4,6 +4,7 @@ import { km, zhStatus } from './lib/labels.js';
 import { sendContact } from './lib/contact.js';
 import { countPage } from './lib/analytics.js';
 import { T } from './i18n.js';
+import { paintBackground } from './lib/contours.js';
 
 document.documentElement.classList.add('js');
 countPage(location.pathname, document.title);
@@ -11,13 +12,20 @@ countPage(location.pathname, document.title);
 // ---------- month picker ----------
 const show = (m) => {
   for (const el of document.querySelectorAll('.tv-m, .tv-month')) el.classList.toggle('on', el.dataset.m === String(m));
+  monthBackground();
 };
+// A destination's background follows the chosen month: its verdict colour, and more lines in a wetter month.
+function monthBackground() {
+  const on = document.querySelector('.tv-m.on');
+  if (on) paintBackground(on.dataset.v, Math.min(1, (+on.dataset.rain || 0) / 160));
+}
 const fromHash = () => { const m = /^#m(\d{1,2})$/.exec(location.hash)?.[1]; if (m && +m >= 1 && +m <= 12) show(+m); };
 document.querySelector('.tv-ribbon')?.addEventListener('click', (e) => {
   const a = e.target.closest('.tv-m'); if (!a) return;
   e.preventDefault(); show(a.dataset.m);
   history.replaceState(null, '', `#m${a.dataset.m}`); // a link to the month, without jumping down the page
 });
+if (document.querySelector('.tv-m')) monthBackground(); else paintBackground();
 fromHash(); addEventListener('hashchange', fromHash);
 
 // ---------- warnings near the place now ----------
