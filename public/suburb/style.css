@@ -644,3 +644,7 @@ body.mapmode main{pointer-events:none}
 .tile .rule summary{cursor:pointer;width:max-content;text-decoration:underline;text-underline-offset:3px}
 .tile .rule summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .tile .rule p{margin:6px 0 0;line-height:1.55}
+
+/* A card title with a small action on the right, e.g. "Show on map" */
+.card h3.has-act,.card .lv-h.has-act{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.card .has-act .on-map{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;white-space:nowrap}
