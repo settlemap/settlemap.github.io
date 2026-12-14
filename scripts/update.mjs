@@ -5,8 +5,9 @@
 // so feeds are read as often as their data changes, however often or rarely the workflow itself runs.
 // A file that is missing (first deploy, or the live site was down) is always rebuilt.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync, readdirSync, readFileSync, copyFileSync } from 'node:fs';
-import { nightFactor } from './lib/schedule.mjs';
+import { nightFactor, codeDue } from './lib/schedule.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const data = new URL('../data/', import.meta.url);
@@ -49,7 +50,16 @@ const runsUrl = new URL('runs.json', data);
 let runs = {}; try { runs = JSON.parse((await import('node:fs')).readFileSync(runsUrl, 'utf8')); } catch {}
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 // Due when never run, or when the last successful run is at least this old (a few minutes' slack for timer drift).
-const every = (ms, kind = 'urgent') => (script) => force || !runs[script] || Date.now() - runs[script] >= ms * nightFactor(kind) - 5 * MIN;
+const every = (ms, kind = 'urgent') => (script) => force || !runs[script] || Date.now() - runs[script] >= ms * nightFactor(kind) - 5 * MIN || changed(script);
+// A script whose code (or a ./lib module it imports) changed since its last run is due now too, so a fix
+// reaches the site with the next deploy instead of waiting out the interval. With no fingerprint stored yet
+// (first run of this rule) the current one is only recorded, so nothing reruns just for that.
+const codeOf = (script) => { const u = new URL(script, import.meta.url), src = readFileSync(u, 'utf8');
+  const libs = [...src.matchAll(/from '\.\/(lib\/[\w.-]+\.mjs)'/g)].map((m) => readFileSync(new URL(m[1], import.meta.url), 'utf8'));
+  return createHash('sha1').update([src, ...libs].join('\0')).digest('hex').slice(0, 12); };
+// A fix to data a script already wrote: bump its tag here and it reruns once on the next deploy.
+const RERUN = { 'stats.mjs': '2026-12-14 main postcode per suburb' };
+const changed = (script) => codeDue(runs, script, codeOf(script), RERUN);
 // Laptop-only jobs (see content/derived): never run in CI, where their committed output is used instead.
 const local = (due) => (script) => !process.env.GITHUB_ACTIONS && due(script);
 
@@ -102,7 +112,7 @@ for (const [script, due, out] of JOBS) {
   try {
     execFileSync(process.execPath, [new URL(script, import.meta.url).pathname], { stdio: ['ignore', 'ignore', 'inherit'], maxBuffer: 1 << 26, timeout: 15 * 60e3 });
     console.log(`${script} ${((Date.now() - t) / 1000).toFixed(0)}s`);
-    runs[script] = Date.now(); writeFileSync(runsUrl, JSON.stringify(runs));
+    runs[script] = Date.now(); (runs._code ??= {})[script] = codeOf(script); if (RERUN[script]) (runs._tag ??= {})[script] = RERUN[script]; writeFileSync(runsUrl, JSON.stringify(runs));
   } catch (e) {
     // One broken feed must not stop the rest; the previous file (downloaded above) stays in place.
     failed++; console.log(`${script} FAILED: ${String(e.message).split('\n')[0]}`);
