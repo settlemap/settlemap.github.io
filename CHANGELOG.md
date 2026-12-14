@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0-beta (2026-12-15)
+
+- Detail pages (suburbs, travel destinations, attractions, restaurants, schools, emergency departments) open with a full-screen hero: the photo where there is one, otherwise the page's own mosaic, and a button down to the content. Suburb photos load at the size the screen needs.
+- New page background: a low-poly mosaic coloured by the page's data (crime level, month verdict, place type, school sector, emergency wait). Shapes drift and colours shift as you scroll; seams are clear at the edges and faint behind the text. A test checks every colour for text contrast (WCAG AAA headings, AA notes) and for glare, in light and dark.
+- Frosted-glass cards on every detail page, with solid cards for Reduce Transparency.
+- Suburb pages: dark mode (with the theme button and a dark map), and the same top bar as the rest of the site.
+- Suburb pages: Follow and Compare buttons, shared with the map; with two or more picked, "Compare side by side" opens the comparison.
+- Travel: "Good this weekend" ranks the month's destinations by the coming weekend's forecast (Open-Meteo).
+- Travel pages: weather facts in an even grid, seasonal risks as tinted cards.
+
 ## Unreleased
 
 - NSW and VIC area pages flag landslip land (NSW Landslide Risk Land, VIC Erosion Management Overlay).

@@ -612,6 +612,33 @@ function backdrop() {
   startPreview(redrawMosaic);
 }
 
+// Follow and Compare, shared with the map (public/app.js keeps the same lists in localStorage 'watch' and 'cmp'),
+// so a suburb followed or picked here shows up there. Buttons sit under the hero's summary.
+const WATCH_MAX = 10, CMP_MAX = 3;
+const readList = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const isMe = (x) => x?.n === rec.name && x?.st === 'VIC';
+function heroActs() {
+  const box = $('.hero .acts') || (() => { const d = document.createElement('div'); d.className = 'acts'; $('.hero .cue')?.after(d); return d; })();
+  const W = MAIN[lang] || MAIN.en, C = W.cmp || MAIN.en.cmp;
+  const on = readList('watch').some(isMe), cmp = readList('cmp'), inCmp = cmp.some(isMe);
+  box.innerHTML = `<button type="button" class="act${on ? ' on' : ''}" data-follow aria-pressed="${on}">${on ? '★ ' + esc(W.watched) : '☆ ' + esc(W.watch)}</button>`
+    + `<button type="button" class="act${inCmp ? ' on' : ''}" data-cmp aria-pressed="${inCmp}">${inCmp ? '✓ ' + esc(C.added) : '+ ' + esc(C.add)}</button>`
+    + (cmp.length > 1 ? `<a class="act go" href="${base}/?cmp=1">${esc(C.open)} (${cmp.length}) →</a>` : '');
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-follow]')) {
+    const w = readList('watch'), has = w.some(isMe), at = rec.checks?.centre;
+    const next = has ? w.filter((x) => !isMe(x)) : [...w, { n: rec.name, st: 'VIC', ...(at ? { at: [at[0], at[1]] } : {}) }].slice(-WATCH_MAX);
+    try { localStorage.setItem('watch', JSON.stringify(next)); } catch { /* storage off */ }
+    heroActs();
+  } else if (e.target.closest('[data-cmp]')) {
+    const c = readList('cmp'), has = c.some(isMe);
+    const next = has ? c.filter((x) => !isMe(x)) : [...c, { n: rec.name, st: 'VIC' }].slice(-CMP_MAX);
+    try { localStorage.setItem('cmp', JSON.stringify(next)); } catch { /* storage off */ }
+    heroActs();
+  }
+});
+
 async function main() {
   const [rates, sources, hsAll] = await Promise.all([getJson('/suburbs/vic/_rates.json'), getJson('/suburbs/sources.json'), getJson('/suburbs/vic/_health-seasons.json').catch(() => null)]);
   if (!rec.healthSeasons && Array.isArray(hsAll)) rec.healthSeasons = hsAll;
@@ -622,6 +649,7 @@ async function main() {
   const nh = $('.hero.no-photo'); if (nh && !nh.querySelector('.cover')) nh.insertAdjacentHTML('afterbegin', cover(rec));
   document.body.dataset.band = String(rec.answers?.crime?.band || 0);
   backdrop();
+  heroActs();
   const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
 
   const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});

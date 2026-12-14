@@ -804,3 +804,9 @@ body{--muted:#56614f}
 :root[data-theme=dark] .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
 :root[data-theme=dark] .maplibregl-ctrl-attrib{background:rgba(15,20,32,.7);color:var(--muted)}
 :root[data-theme=dark] .maplibregl-ctrl-attrib a{color:var(--text)}
+/* Follow / Compare under the hero summary: quiet glass pills, filled when on. */
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hero .act{display:inline-flex;align-items:center;gap:6px;font:600 14px var(--sans);color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero .act:hover{background:rgba(255,255,255,.2)}
+.hero .act.on{background:rgba(255,255,255,.92);color:#16302c;border-color:transparent}
+.hero .act.go{background:#1f6f68;border-color:transparent}

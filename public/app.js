@@ -5,6 +5,7 @@ import { t as vicT } from './suburb/i18n.js';
 import { cover as vicCover } from './suburb/cover.js';
 import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
+import { weekendDates, weekendPicks } from './lib/weekend.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
@@ -1061,6 +1062,32 @@ const spotGroup = (x) => (x.kind === 'restaurant' ? 'eat' : x.kind === 'cafe' ? 
 const allSpots = () => [...(travel?.spots || []).map((x) => ({ ...x, ...nearPlace(x) })), ...(travel?.places || []).flatMap((p) => (p.see || []).filter((x) => x.kind !== 'highlight').map((x) => ({ ...x, place: p.slug, placeName: tvName(p) })))];
 // The pin an open summary last flew to: redraws (after every pan or zoom) must not pull the map back to it.
 let tvFlown = null;
+// "Good this weekend" at the top of the current month's list: one Open-Meteo request for every listed destination,
+// kept an hour in localStorage (docs/data-sources.md). Only for the month we are in; any other month has no forecast.
+let wkd = null, wkdKey = '';
+function loadWeekend(list) {
+  const dates = weekendDates(), key = dates.join() + '|' + list.map((p) => p.slug).join();
+  if (wkdKey === key) return; wkdKey = key; wkd = null;
+  let cached = null; try { cached = JSON.parse(localStorage.getItem('tv-wkd')); } catch { /* private mode */ }
+  if (cached?.key === key && Date.now() - cached.t < 3600e3) { wkd = cached.d; return; }
+  const q = (i) => list.map((p) => p.at[i].toFixed(3)).join(',');
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q(0)}&longitude=${q(1)}&daily=temperature_2m_max,precipitation_probability_max,weather_code&timezone=Australia%2FSydney&forecast_days=8`)
+    .then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || wkdKey !== key) return;
+      wkd = (Array.isArray(j) ? j : [j]).map((x) => x.daily);
+      try { localStorage.setItem('tv-wkd', JSON.stringify({ key, t: Date.now(), d: wkd })); } catch { /* full or private */ }
+      if (tab === 'travel' && !tvSpot && !tvPlace) renderTravelList();
+    }).catch(() => {});
+}
+function weekendHtml(list) {
+  if (tvMonth !== new Date().getMonth() || list.length < 2) return '';
+  loadWeekend(list);
+  if (!wkd) return '';
+  const W = t().tv, dates = weekendDates(), picks = weekendPicks(list, wkd, dates, 3);
+  if (!picks.length) return '';
+  const day = (d) => new Date(d + 'T12:00').toLocaleDateString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { weekday: 'short' });
+  return `<section class="tv-wkd"><h4>${esc(W.wkdTitle)}</h4><ol>${picks.map(({ place: p, days }) => `<li><button type="button" data-tvplace="${esc(p.slug)}"><i class="tv-dot" style="--v:${TV_C[p.v[tvMonth]]}"></i><b>${esc(tvName(p))}</b><span>${days.map((x) => `${esc(day(x.date))} ${Math.round(x.hi)}°${x.rain != null ? ` · ${esc(W.wkdRain.replace('{p}', x.rain))}` : ''}`).join(' <em>/</em> ')}</span></button></li>`).join('')}</ol><p class="note">${esc(W.wkdNote)} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></p></section>`;
+}
 function renderTravelList() {
   const W = t().tv, list = travelFiltered();
   // One spot open: its summary replaces the list, joined to its pin by the line; "Details" opens its own page.
@@ -1115,7 +1142,7 @@ function renderTravelList() {
   const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
   // The month's ranked destinations come first; the long spot lists follow, folded.
   const monthName = lang === 'zh-Hans' ? `${tvMonth + 1}月` : new Date(2000, tvMonth, 1).toLocaleString('en-AU', { month: 'long' });
-  $('travel').innerHTML = spotHtml + `<p class="meta">${(list.length === 1 ? W.places1 : W.places).replace('{n}', num(list.length)).replace('{m}', monthName)}</p>`
+  $('travel').innerHTML = weekendHtml(list) + spotHtml + `<p class="meta">${(list.length === 1 ? W.places1 : W.places).replace('{n}', num(list.length)).replace('{m}', monthName)}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + alwaysHtml + seeHtml
     + `<p class="note">${W.why}</p>`
@@ -1148,6 +1175,8 @@ function showSpot(x) {
   tvPlace = null; openSpot(x.id); if (map && x.at) map.flyTo({ center: [x.at[1], x.at[0]], zoom: Math.max(map.getZoom(), 12), duration: 900 });
 }
 $('travel').addEventListener('click', (e) => {
+  const wk = e.target.closest('[data-tvplace]');
+  if (wk) { tvPlace = wk.dataset.tvplace; tvSpot = null; renderTravelList(); return; }
   const card = e.target.closest('.tvrow');
   if (card && !e.target.closest('[data-spot]') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); tvPlace = card.dataset.tv; tvSpot = null; renderTravelList(); return; }
   if (card && e.target.closest('[data-spot]')) e.preventDefault();
@@ -1313,7 +1342,8 @@ function vicPreview(s) {
 // The list is kept in this browser only (localStorage 'cmp').
 const CMP_MAX = 3;
 let cmp = (() => { try { const v = JSON.parse(localStorage.getItem('cmp') || '[]'); return Array.isArray(v) ? v.filter((x) => x?.n && x?.st).slice(0, CMP_MAX) : []; } catch { return []; } })();
-let cmpOpen = false;
+// /?cmp=1 (from a suburb page's "Compare side by side") opens the comparison straight away.
+let cmpOpen = new URLSearchParams(location.search).has('cmp') && cmp.length > 1;
 const inCmp = (s) => cmp.some((x) => x.n === s.name && x.st === s.state);
 const saveCmp = () => localStorage.setItem('cmp', JSON.stringify(cmp));
 function cmpBar() {
@@ -3005,7 +3035,7 @@ const VSRC = [
   ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
   ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],
   ['extra', '', 'Geoscience Australia: satellite hotspots and earthquakes', { en: 'Fire hotspots and recent earthquakes', zh: '卫星火点和近期地震' }, 'CC BY 4.0', 'https://www.ga.gov.au'],
-  ['extra', '', 'Open-Meteo', { en: 'Weather and UV forecast', zh: '天气和紫外线预报' }, 'CC BY 4.0', 'https://open-meteo.com'],
+  ['extra', '', 'Open-Meteo', { en: 'Weather and UV forecast; the weekend forecast for travel destinations', zh: '天气和紫外线预报；旅行目的地的周末天气预报' }, 'CC BY 4.0', 'https://open-meteo.com'],
 ];
 let vSources;
 function renderSourcesPage() {

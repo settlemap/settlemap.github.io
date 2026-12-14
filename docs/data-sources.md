@@ -32,6 +32,7 @@ Every hosted run (GitHub Actions, on each push or by hand) calls only what is du
 | `crashes.mjs`, `schools.mjs`, `cameras.mjs` | State open data | none | weekly | a few | Published yearly. ICSEA is not kept: it is ACARA's and not under the state data's licence. |
 | `travel-climate.mjs` (by hand) | Open-Meteo historical weather API (ERA5), `archive-api.open-meteo.com/v1/archive` | none | once per new travel destination | 0 | CC BY 4.0, non-commercial free tier: 600 calls a minute, 5,000 an hour, 10,000 a day, where every 2 weeks of data counts as a call (7 years ≈ 180). The script waits 25 s between places; `LIMIT=n` stops after n places. Writes `content/travel/climate.json`. |
 | `public/travel.js` (in the visitor's browser) | Open-Meteo forecast, air-quality (CAMS) and marine APIs | none | when a travel page is opened, kept 1 hour in `localStorage` | 0 from our side | 3 small requests per visitor per hour at most (2 inland). Limits apply per visitor, so they don't add up across visitors. |
+| `public/app.js` "Good this weekend" (in the visitor's browser) | Open-Meteo forecast API, `api.open-meteo.com/v1/forecast` with every listed destination's coordinates in one request | none | when the travel list for the current month is shown, kept 1 hour in `localStorage` (`tv-wkd`) | 0 from our side | 1 request per visitor per hour at most; Open-Meteo counts a multi-location request as one call per location (8 Victorian destinations, so about 8). Limits apply per visitor. CC BY 4.0, credited under the list. |
 
 ## Sources we removed (Dec 2026)
 
