@@ -1059,6 +1059,8 @@ let tvKind = 'all', tvSeeOpen = false, tvSpot = null, tvPlace = null; // tvSpot:
 const SPOT_HEX = { restaurant: '#c46a3a', cafe: '#7a5230', landmark: '#2b3a67', event: '#c2410c', attraction: '#1f6f68' }; // the list's filter: all, see (things to do), eat (places to eat) or cafe
 const spotGroup = (x) => (x.kind === 'restaurant' ? 'eat' : x.kind === 'cafe' ? 'cafe' : 'see');
 const allSpots = () => [...(travel?.spots || []).map((x) => ({ ...x, ...nearPlace(x) })), ...(travel?.places || []).flatMap((p) => (p.see || []).filter((x) => x.kind !== 'highlight').map((x) => ({ ...x, place: p.slug, placeName: tvName(p) })))];
+// The pin an open summary last flew to: redraws (after every pan or zoom) must not pull the map back to it.
+let tvFlown = null;
 function renderTravelList() {
   const W = t().tv, list = travelFiltered();
   // One spot open: its summary replaces the list, joined to its pin by the line; "Details" opens its own page.
@@ -1078,7 +1080,7 @@ function renderTravelList() {
         <div class="tv-sumact"><a class="btn" href="${Z ? '/zh' : ''}/travel/${pl.slug}/#m${tvMonth + 1}">${esc(W.details)} →</a></div>
       </article>`;
     tvPick(pl.slug, false);
-    requestAnimationFrame(() => { const c = document.querySelector('.tv-sumcard'); if (c?.dataset.pin) rowPin(c, true); });
+    requestAnimationFrame(() => { const c = document.querySelector('.tv-sumcard'); if (c?.dataset.pin) { rowPin(c, tvFlown !== c.dataset.pin); tvFlown = c.dataset.pin; } });
     return;
   }
   const sp = tvSpot && allSpots().find((x) => x.id === tvSpot);
@@ -1095,9 +1097,10 @@ function renderTravelList() {
         <p class="tv-sumwhen"><b>${esc(W.when)}</b> ${esc(when)}</p>
         <div class="tv-sumact">${sp.page ? `<a class="btn" href="${urlFor(`see/${sp.page}`)}">${esc(W.details)} →</a>` : ''}${sp.src ? `<a class="ghost" href="${esc(sp.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</div>
       </article>`;
-    requestAnimationFrame(() => { const c = document.querySelector('.tv-sumcard'); if (c?.dataset.pin) rowPin(c, true); });
+    requestAnimationFrame(() => { const c = document.querySelector('.tv-sumcard'); if (c?.dataset.pin) { rowPin(c, tvFlown !== c.dataset.pin); tvFlown = c.dataset.pin; } });
     return;
   }
+  tvFlown = null;
   const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
   const always = (travel.spots || []).filter((x) => x.kind === 'landmark' && inScope(x.at)); // follow the map like the destinations do
   const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX.landmark}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span><b class="tv-pg">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</b>${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
