@@ -31,7 +31,7 @@ source, dated, no scraping, no copied ratings, no invented dates or numbers.
 | Travel mode on the VIC map | done | - | month line |
 | Seasonal highlights per place | done | done (c711b37, place.see) | from highlights.json |
 | Events and festivals | done | partly (dfa361f): 5 in; 11 wait for an official page that loads | months only + official "check dates" link |
-| Landmarks and attractions | done (landmarks; attractions ready) | partly: 4 landmarks in; attractions per region next | e.g. Puffing Billy, Yarra Valley Chocolaterie, Rochford |
+| Landmarks and attractions | done (landmarks; attractions ready) | 5 landmarks; 28 attractions across 8 regions (Visit Victoria region pages + own sites), each with its own page | e.g. Puffing Billy, Yarra Valley Chocolaterie, Rochford |
 | Renter rules (what you must be told) | done | - | Victorian law summary already on the map |
 | Distance to the CBD | done | - | straight line, our own geometry |
 
