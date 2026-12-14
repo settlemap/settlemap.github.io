@@ -12,7 +12,7 @@ export const TONES = {
   best: '#2b9a66', good: '#c48a00', hot: '#e8590c', cool: '#5f7399', wet: '#3f72c9',
   attraction: '#0f766e', restaurant: '#c2410c', cafe: '#8a5a2b', landmark: '#2a5f9e', event: '#7048e8',
   gov: '#1f6f68', cath: '#7048e8', ind: '#b45309',
-  wait1: '#2b9a66', wait2: '#c48a00', wait3: '#e8590c',
+  wait1: '#2b9a66', wait2: '#d08a3c', wait3: '#e8590c',
 };
 
 let state = null;
@@ -69,7 +69,7 @@ function build() {
 const END = {
   '#2b9a66': '#2a8a8c', '#c48a00': '#b8703a', '#e8590c': '#c0564f', '#5f7399': '#3f7f8f', '#3f72c9': '#2f8f9d',
   '#0f766e': '#3a8a4f', '#c2410c': '#b7791f', '#8a5a2b': '#7d6a3a', '#2a5f9e': '#5a5aa0', '#7048e8': '#3f6fb8',
-  '#1f6f68': '#2f7f9a', '#b45309': '#9c6b2e',
+  '#1f6f68': '#2f7f9a', '#b45309': '#9c6b2e', '#d08a3c': '#c27a55',
   // Suburb crime bands (render.js BAND): green, light green, gold, orange, red.
   '#2e7d5b': '#2a8a8c', '#8cbf7a': '#4f9e86', '#e9c46a': '#d9945a', '#e8834a': '#c76a58', '#c8443c': '#b0605a',
 };
@@ -84,6 +84,8 @@ function calm([r, g, b]) {
   let sat = d / (1 - Math.abs(2 * l - 1));
   const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   sat = Math.min(sat, .4); l = Math.min(.6, Math.max(.38, l));
+  // Yellows and ambers turn olive when they are dark, so they keep a lighter floor (h is in sixths of the wheel).
+  if (h >= .55 && h <= 1.25) l = Math.max(l, .52);
   const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h % 2) - 1)), m = l - c / 2;
   const [R, G, B] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
   return [(R + m) * 255, (G + m) * 255, (B + m) * 255];

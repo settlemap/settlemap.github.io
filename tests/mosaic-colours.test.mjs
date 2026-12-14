@@ -40,3 +40,25 @@ describe('mosaic colours', () => {
     });
   }
 });
+
+// Dark theme: light text on dark glass cards (travel.css: --glass rgba(23,29,43,.74), --ink, --muted).
+describe('mosaic colours, dark theme', () => {
+  const INK_D = hex('#e7ebf3'), MUTED_D = hex('#98a2b8'), GLASS_D = [23, 29, 43];
+  for (const tone of tones) {
+    it(`${tone}: readable on dark cards`, () => {
+      let ink = 99, muted = 99;
+      for (let p = 0; p <= 1.001; p += .1) {
+        const [a, b, c] = palette(tone, p, true);
+        for (let t = 0; t <= 1.001; t += .1) {
+          const col = t < .5 ? mix(a, b, t * 2) : mix(b, c, (t - .5) * 2);
+          for (const sh of [.92, 1.08]) {
+            const card = mix(col.map((v) => Math.min(255, v * sh)), GLASS_D, .74);
+            ink = Math.min(ink, contrast(INK_D, card)); muted = Math.min(muted, contrast(MUTED_D, card));
+          }
+        }
+      }
+      expect(ink).toBeGreaterThanOrEqual(7);
+      expect(muted).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});

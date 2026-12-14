@@ -758,3 +758,49 @@ body{--muted:#56614f}
 .hero .cue span{display:inline-block;animation:cue 1.8s ease-in-out infinite}
 @keyframes cue{50%{transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.hero .cue span{animation:none}}
+
+/* ---------- Dark theme ----------
+   Set by /lib/theme.js on <html data-theme>: dark when chosen, or when the device is dark and Auto is on.
+   Same palette as the travel pages (travel.css): night-blue ground, light ink, dark glass cards. */
+.theme-btn{flex:none;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--ink);background:rgba(118,128,150,.14)}
+.theme-btn:hover{background:rgba(118,128,150,.24)}
+.theme-btn svg{width:17px;height:17px;display:block}
+@media (max-width:640px){.theme-btn{width:26px;height:38px;border-radius:10px;background:none}}
+:root[data-theme=dark]{color-scheme:dark;
+  --ground:#0f1420; --surface:#171d2b; --ink:#e7ebf3; --text:#c3cad8; --muted:#98a2b8; --rule:#263048;
+  --accent:#7cc4bb; --accent-soft:#16302c; --good:#4cc38a; --warn:#f08c5a}
+:root[data-theme=dark] body{--muted:#98a2b8}
+:root[data-theme=dark] .wash{background:radial-gradient(60% 55% at 86% 18%,color-mix(in srgb,var(--sec-c) 18%,transparent),transparent 72%),#0f1420}
+:root[data-theme=dark] .bg-mosaic{opacity:calc((1 - var(--wash,0)) * .55)}
+/* Top bar */
+:root[data-theme=dark] .top{background:rgba(23,29,43,.72);border-color:rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+:root[data-theme=dark] .brand-text small,:root[data-theme=dark] .toplink,:root[data-theme=dark] .secnav a,:root[data-theme=dark] .top .lang a{color:var(--muted)}
+:root[data-theme=dark] .secnav a.on,:root[data-theme=dark] .top .lang a.on{background:rgba(255,255,255,.12);color:var(--ink);box-shadow:none}
+:root[data-theme=dark] .secnav a:hover,:root[data-theme=dark] .toplink:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+:root[data-theme=dark] .beta{color:#7cc4bb}
+/* Glass cards and panels */
+:root[data-theme=dark] :is(.tile,.card,.chart,.toc,#map-sec .sec-head){background:linear-gradient(180deg,rgba(28,35,52,.86),rgba(23,29,43,.8));border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -22px rgba(0,0,0,.6)}
+:root[data-theme=dark] .card .tp-cm{background:color-mix(in srgb,var(--sec-c) 14%,#171d2b);border-color:color-mix(in srgb,var(--sec-c) 26%,#171d2b)}
+:root[data-theme=dark] .card .tp-c+.tp-c{border-color:var(--rule)}
+:root[data-theme=dark] .chips{background:rgba(15,20,32,.9);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme=dark] :is(.nb-seg button[aria-selected="true"],.sp-seg button.on){background:#263048;color:var(--ink)}
+:root[data-theme=dark] :is(.tl-dot i,ol.rq-list .rq-row::before){background:#171d2b}
+:root[data-theme=dark] .ff-c{background:#171d2b;border-color:var(--rule)}
+:root[data-theme=dark] .note{background:#2a1a14;color:#f4b48f}
+:root[data-theme=dark] :is(.minimap,.mapbox){background:#1a2130}
+:root[data-theme=dark] .ly-c[aria-pressed=true]{background:#16302c}
+:root[data-theme=dark] .scene{background:rgba(23,29,43,.7)}
+:root[data-theme=dark] dialog.pop{background:#171d2b;color:var(--text)}
+@media (prefers-reduced-transparency:reduce){:root[data-theme=dark]:not(.force-glass) :is(.top,.tile,.card,.chart,.toc,#map-sec .sec-head){background:#171d2b;-webkit-backdrop-filter:none;backdrop-filter:none}}
+:root[data-theme=dark].preview-rt :is(.top,.tile,.card,.chart,.toc,#map-sec .sec-head){background:#171d2b;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=dark] .bars i{background:#3a4660}
+:root[data-theme=dark] .bars div.last i{background:#c3cad8}
+:root[data-theme=dark] .minibars i{background:#3a4660}
+:root[data-theme=dark] .minibars i.last{background:#c3cad8}
+:root[data-theme=dark] .gallery figure{background:#1a2130}
+@media (max-width:900px){:root[data-theme=dark] #map-sec .layers{background:rgba(15,20,32,.94)}}
+:root[data-theme=dark] .maplibregl-ctrl-group{background:#171d2b}
+:root[data-theme=dark] .maplibregl-ctrl-group button+button{border-top-color:var(--rule)}
+:root[data-theme=dark] .maplibregl-ctrl-group .maplibregl-ctrl-icon{filter:invert(1)}
+:root[data-theme=dark] .maplibregl-ctrl-attrib{background:rgba(15,20,32,.7);color:var(--muted)}
+:root[data-theme=dark] .maplibregl-ctrl-attrib a{color:var(--text)}

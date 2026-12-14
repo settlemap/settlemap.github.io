@@ -332,3 +332,5 @@ body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { paddi
    school sector) is the picture; a dark fade at the bottom keeps the white title readable. */
 body.has-mosaic .tv-hero.sp-nophoto { background: none; }
 body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg, transparent 35%, rgba(6,18,30,.55) 100%), linear-gradient(90deg, rgba(6,18,30,.3), transparent 60%); }
+/* Section headings inside a facility card: '.tv-box h2' would zero their top margin and jam them against the list above. */
+.tv-box .sp-h { margin: 1.6rem 0 .5rem; }

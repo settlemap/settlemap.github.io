@@ -669,6 +669,7 @@ function maps() {
   try { cam = JSON.parse(sessionStorage.getItem('cam') || 'null'); sessionStorage.removeItem('cam'); } catch {}
   if (!cam || Date.now() - cam.at > 30000) cam = null;
   const big = new ml.Map({ container: 'bg', style, center: cam ? cam.c : [ln, la], zoom: cam ? cam.z : 14.4, attributionControl: { compact: true }, scrollZoom: false, dragPan: false, doubleClickZoom: false, touchZoomRotate: false });
+  window.__map = big; // /lib/theme.js darkens the base map in dark mode
   // MapLibre opens the compact attribution once on load; keep it folded to its (i) button so it never covers the page.
   big.on('load', () => document.querySelector('#bg .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   big.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
