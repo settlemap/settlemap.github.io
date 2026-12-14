@@ -126,7 +126,7 @@ export function checksHtml(rec, lang, sources = {}) {
   const crash = tile('crash', NEUTRAL, t(lang, 'crashes'), cc == null ? verdict(t(lang, 'crashNoData'))
     : `<div class="crash-row"><div>${verdict(t(lang, cc ? 'crashVerdict' : 'crashVerdictNone', { n: cc }))}`
       + small(esc(t(lang, 'crashSub', { f: cr.fatal || 0, s: cr.serious || 0, years: cr.years || '' })))
-      + `</div><div class="minimap" data-slot="minimap" aria-hidden="true"></div></div>`
+      + '</div></div>' // the crash points are on the page's one map, further down
       + crashYears(cr, lang));
 
   const fireIn = a.bushfire?.status === 'in';
@@ -152,7 +152,7 @@ export function ssr(rec, lang, sources = {}) {
     + (ph ? `<img src="${esc(ph.thumb)}" alt="${esc(ph.title || rec.name)}" fetchpriority="high">` : '')
     + `<div class="wrap"><p class="where">${esc(where)}</p><h1>${esc(rec.name)}</h1>`
     + `<p class="lede">${esc(summary(rec, lang, sources))}</p>`
-    + `<div class="pills">${pills(rec, lang).map((p) => `<a class="pill" href="#checks"><i style="background:${p.color}"></i><span>${p.html}</span></a>`).join('')}</div></div>`
+    + '</div>' // the five checks below say what the pills used to; the hero keeps only the one-line summary
     + (ph ? `<span class="credit">${photoCredit(ph, lang)}</span>` : '') + '</div>';
   const checks = `<section id="checks" data-scene="checks" aria-labelledby="checks-h"><div class="wrap">`
     + `<div class="sec-head"><div><p class="eyebrow">${esc(t(lang, 'checksEyebrow'))}</p><h2 id="checks-h">${esc(t(lang, 'checksTitle', { name: rec.name }))}</h2></div><p>${esc(t(lang, 'checksNote'))}</p></div>`

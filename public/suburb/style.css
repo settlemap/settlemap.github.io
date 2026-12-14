@@ -52,7 +52,7 @@ section{padding:64px 0 0}
 .sec-head p{margin:0;color:var(--muted);max-width:46ch}
 
 /* bento of checks */
-.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .tile{background:var(--surface);border-radius:var(--r);padding:24px;border:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile.crime{grid-column:span 2;grid-row:span 3}
 .tile.crash{grid-column:span 2}
@@ -67,7 +67,7 @@ section{padding:64px 0 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--rule)}
 .kpis b{display:block;font:760 24px/1.1 var(--display);color:var(--ink)}
 .kpis span{font-size:12.5px;color:var(--muted)}
-.crash-row{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:center;height:100%}
+.crash-row{display:grid;grid-template-columns:1fr;gap:10px}
 .minimap{height:150px;border-radius:14px;overflow:hidden;background:#e5eaee}
 .ok{color:var(--good)}
 
@@ -163,7 +163,7 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
 
 /* Living background: one fixed map of the suburb sits behind the whole page and follows the section in view. */
 #bg{position:fixed;inset:0;z-index:0}
-.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 50% at 85% 10%,rgba(243,201,165,.55),transparent 70%),radial-gradient(60% 50% at 5% 95%,rgba(31,111,104,.16),transparent 70%),linear-gradient(180deg,rgba(245,237,227,.82),rgba(245,237,227,.94));opacity:calc(1 - var(--wash,0))}
+.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 50% at 85% 10%,rgba(243,201,165,.55),transparent 70%),radial-gradient(60% 50% at 5% 95%,rgba(31,111,104,.16),transparent 70%),linear-gradient(180deg,#f5ede3,#f3eadf);opacity:calc(1 - var(--wash,0))}
 main,footer{position:relative;z-index:2}
 .hero{z-index:3}
 /* --m (0–1) follows the scroll: the wash thins and the neighbouring sections fade as the map section arrives, and come back as it leaves. */

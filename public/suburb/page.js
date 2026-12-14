@@ -4,7 +4,7 @@ import { cover } from './cover.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
 import { T as MAIN } from '../i18n.js';
-import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, pills, summary, photoCredit, rankIndex, hm } from './render.js';
+import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
 const rec = JSON.parse(document.getElementById('rec').textContent);
@@ -551,7 +551,7 @@ async function main() {
   const nh = $('.hero.no-photo'); if (nh && !nh.querySelector('.cover')) nh.insertAdjacentHTML('afterbegin', cover(rec));
   document.body.dataset.band = String(rec.answers?.crime?.band || 0);
   const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
-  const pl = $('.hero .pills'); if (pl) pl.innerHTML = pills(rec, lang).map((p) => `<a class="pill" href="#checks"><i style="background:${p.color}"></i><span>${p.html}</span></a>`).join('');
+
   const bento = $('#checks .bento'); if (bento) bento.innerHTML = checksHtml(rec, lang, sources || {});
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
@@ -587,8 +587,6 @@ function maps() {
     m.addSource('crash', { type: 'geojson', data: crashFC });
     m.addLayer({ id: 'crash', type: 'circle', source: 'crash', paint: { 'circle-radius': big ? 7 : 4, 'circle-color': ['match', ['get', 'sev'], 'fatal', '#0f1720', BAND[5]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
   };
-  const mm = $('[data-slot="minimap"]');
-  if (mm) { const mini = new ml.Map({ container: mm, style, center: [ln, la], zoom: 14.2, interactive: false, attributionControl: false }); mini.on('load', () => addBase(mini, false)); }
 
   // Arriving from the map: start where the map was and ease in, so the two pages read as one map.
   let cam = null;
@@ -726,7 +724,7 @@ function openCrashes(year) {
   }
 }
 document.addEventListener('click', (e) => {
-  const o = e.target.closest('[data-crash-open], .cy[data-year], .tile.crash .minimap');
+  const o = e.target.closest('[data-crash-open], .cy[data-year]');
   if (o) openCrashes(o.dataset.year || '');
 });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.cy[data-year]')) { e.preventDefault(); openCrashes(e.target.dataset.year); } });
