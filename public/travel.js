@@ -62,10 +62,10 @@ const wxBox = document.getElementById('wx');
 if (wxBox) {
   const [lat, lon] = wxBox.dataset.at.split(','), zh = wxBox.dataset.lang === 'zh', coast = !!wxBox.dataset.coast;
   const W = zh
-    ? { now: '现在', feels: '体感', uv: '今天紫外线', rain: '今天下雨', air: '空气 PM2.5', sea: '水温', waves: '浪高', sun: '日出–日落', fail: '天气数据暂时读不到，稍后再试。',
+    ? { now: '现在', feels: '体感', uv: '今天紫外线', rain: '今天降雨概率', air: '空气 PM2.5', sea: '水温', waves: '浪高', sun: '日出–日落', fail: '天气数据暂时读不到，稍后再试。',
       code: [[0, '晴'], [2, '少云'], [3, '阴'], [48, '雾'], [57, '毛毛雨'], [67, '雨'], [77, '雪'], [82, '阵雨'], [86, '阵雪'], [99, '雷雨']],
       uvCat: ['低', '中等', '高', '很高', '极高'], airCat: ['', '良好', '一般', '差', '很差', '极差'], day: (d) => `${d.getMonth() + 1}/${d.getDate()}`, wd: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], today: '今天' }
-    : { now: 'Now', feels: 'feels like', uv: 'UV today', rain: 'Rain today', air: 'Air (PM2.5)', sea: 'Sea', waves: 'Waves', sun: 'Sunrise–sunset', fail: 'The weather isn’t available right now. Try again later.',
+    : { now: 'Now', feels: 'feels like', uv: 'UV today', rain: 'Rain chance', air: 'Air (PM2.5)', sea: 'Sea', waves: 'Waves', sun: 'Sunrise–set', fail: 'The weather isn’t available right now. Try again later.',
       code: [[0, 'Sunny'], [2, 'Fair'], [3, 'Cloudy'], [48, 'Fog'], [57, 'Drizzle'], [67, 'Rain'], [77, 'Snow'], [82, 'Showers'], [86, 'Snow showers'], [99, 'Storms']],
       uvCat: ['Low', 'Moderate', 'High', 'Very high', 'Extreme'], airCat: ['', 'Good', 'Fair', 'Poor', 'Very poor', 'Extremely poor'], day: (d) => d.getDate(), wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], today: 'Today' };
   const sky = (c) => (W.code.find(([max]) => c <= max) || W.code.at(-1))[1]; // WMO weather codes, grouped
