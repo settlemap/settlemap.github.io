@@ -34,7 +34,7 @@ const planIn = (rec) => (rec?.answers?.planning?.items || []).filter((i) => i.st
 export function summary(rec, lang, sources = {}) {
   const v = crimeView(rec), n = rec.name;
   const per = period(v.c?.periodEnd, lang);
-  const first = v.kind === 'none' ? t(lang, 'sumCrimeNone', { name: n })
+  const first = v.kind === 'none' ? t(lang, rec.answers?.crime?.noIncidents ? 'sumCrimeQuiet' : 'sumCrimeNone', { name: n })
     : t(lang, v.kind === 'high' ? 'sumCrimeHigh' : v.kind === 'low' ? 'sumCrimeLow' : 'sumCrimeTypical',
       { name: n, period: per, rate: num(v.c.rate, 1), p: v.p, median: num(v.c.stateMedian, 1) });
   const fire = rec.answers?.bushfire?.status === 'in', flood = rec.answers?.flood?.status === 'in';
@@ -114,7 +114,9 @@ export function checksHtml(rec, lang, sources = {}) {
   const c = v.c;
   const chg = c && c.prev ? Math.round((c.total / c.prev - 1) * 100) : null;
   const crime = v.kind === 'none'
-    ? tile('crime', NEUTRAL, t(lang, 'crime'), verdict(t(lang, 'crimeNone')) + `<p>${esc(t(lang, 'crimeNoneSub'))}</p>`)
+    ? (a.crime?.noIncidents
+      ? tile('crime', NEUTRAL, t(lang, 'crime'), verdict(t(lang, 'crimeQuiet')) + `<p>${esc(t(lang, a.crime.lastSeen ? 'crimeQuietSub' : 'crimeQuietSub0', { y: a.crime.lastSeen, p: period(a.crime.periodEnd, lang) }))}</p>` + '<div class="minibars" data-slot="minibars"></div>' + rule(lang, 'srcCrime'))
+      : tile('crime', NEUTRAL, t(lang, 'crime'), verdict(t(lang, 'crimeNone')) + `<p>${esc(t(lang, 'crimeNoneSub'))}</p>`))
     : tile('crime', BAND[v.band], t(lang, 'crime'),
       `<div class="huge">${esc(t(lang, 'crimeBig', { p: c.percentile }))}<small>${esc(t(lang, 'crimeBigSub'))}</small></div>`
       + verdict(t(lang, v.kind === 'high' ? 'crimeVerdictHigh' : v.kind === 'low' ? 'crimeVerdictLow' : 'crimeVerdictTypical'))
