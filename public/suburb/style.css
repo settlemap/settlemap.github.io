@@ -698,16 +698,11 @@ body.mapmode main{pointer-events:none}
 
 /* The section colour (--sec-c) eases from one section to the next; registered so the colour itself transitions. */
 @property --sec-c{syntax:'<color>';inherits:true;initial-value:#94a3b8}
-/* The neighbourhood mosaic behind the page: every suburb a light fill in its crime-band colour with a white seam,
-   this suburb stronger with a dark edge. Neighbours brighten from pale to their colour as --p passes their --d. */
-.backdrop{position:fixed;z-index:1;inset:0;pointer-events:none;opacity:calc(1 - var(--wash,0));--p:0}
-.backdrop svg{width:100%;height:100%;display:block}
-.backdrop path{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.backdrop .n{fill-opacity:calc(.035 + .125 * clamp(0, (var(--p) * 1.25 - var(--d)) * 5 + 1, 1));transition:fill-opacity .35s}
-.backdrop .me{fill-opacity:.3;stroke:#1f2a2a;stroke-opacity:.55;stroke-width:2}
+/* The page mosaic (lib/mosaic.js) sits above the plain wash and fades out with it under a photo hero. */
+.bg-mosaic{position:fixed;top:0;left:0;width:100vw;height:100lvh;z-index:1;pointer-events:none;opacity:calc(1 - var(--wash,0))}
 /* Cards: white on the cool off-white page, with a soft shadow so they lift off the colour field. */
 .card,.tile{box-shadow:0 1px 2px rgba(15,23,32,.04),0 8px 24px -12px rgba(15,23,32,.12)}
-@media print{.backdrop{display:none}}
+@media print{.bg-mosaic{display:none}}
 /* Phones: the level (Primary/Secondary) becomes a small heading over its group, and distance and enrolments sit
    under each name, so names get the full width instead of wrapping in a narrow column. */
 @media (max-width:600px){
@@ -717,3 +712,9 @@ body.mapmode main{pointer-events:none}
   .sv-g li i{margin-top:7px}
   .sv-g li em{grid-column:2;text-align:left}
 }
+/* Localhost-only preview switch (lib/preview.js), same as on travel.css. */
+.preview-pill { position: fixed; right: 12px; bottom: 12px; z-index: 50; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 14px;
+  background: rgba(20,24,32,.86); color: #fff; font: 600 12px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.preview-pill span { opacity: .7; padding: 0 4px; }
+.preview-pill button { border: 0; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; background: rgba(255,255,255,.14); color: #fff; }
+.preview-pill button[aria-pressed="true"] { background: #fff; color: #14181f; }

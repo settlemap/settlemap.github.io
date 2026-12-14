@@ -17,11 +17,11 @@ export const TONES = {
 
 let state = null;
 
-/** Starts or recolours the mosaic. tone: a key of TONES; density 0..1 makes the triangles smaller. */
+/** Starts or recolours the mosaic. tone: a key of TONES or a '#rrggbb' colour; density 0..1 makes the triangles smaller. */
 export function startMosaic(tone = document.body.dataset.bgTone, density = +(document.body.dataset.bgDensity ?? .5)) {
   const body = document.body, seed = body.dataset.bgSeed;
   if (!seed) return;
-  const colour = hex(TONES[tone] || (body.dataset.mode === 'travel' ? '#2a5f9e' : '#1f6f68'));
+  const colour = hex((tone?.[0] === '#' ? tone : TONES[tone]) || (body.dataset.mode === 'travel' ? '#2a5f9e' : '#1f6f68'));
   body.style.setProperty('--bg-tint', `rgb(${colour.join(',')})`);
   if (state) { state.colour = colour; state.target = density; build(); draw(); return; }
   const canvas = document.createElement('canvas');

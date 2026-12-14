@@ -1,6 +1,8 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
 import { cover } from './cover.js';
+import { startMosaic, redrawMosaic } from '../lib/mosaic.js';
+import { startPreview } from '../lib/preview.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
 import { T as MAIN } from '../i18n.js';
@@ -597,22 +599,15 @@ async function hubNote(c) {
   const el = tile.querySelector('[data-hub-rank]'); if (el) el.textContent = T('hubRank', { r: at + 1, n: rated.length });
 }
 
-// Page backdrop: the suburb and every suburb around it as a full-screen mosaic, each piece filled lightly in its own
-// crime-band colour (the build pre-projects and simplifies it). As you scroll down, the colour spreads outward from
-// this suburb ring by ring: each neighbour carries its distance rank --d, and --p is how far down the page you are.
+// Page backdrop: the same full-screen low-poly mosaic as the other detail pages (lib/mosaic.js), in this suburb's
+// crime-band colour; its facets drift and the colour runs toward warm as you scroll.
 function backdrop() {
-  document.body.style.setProperty('--sec-c', BAND[rec.answers?.crime?.band] || '#94a3b8');
-  const m = rec.backdrop; if (!m?.me) return;
-  const el = document.createElement('div'); el.className = 'backdrop'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid slice">`
-    + m.n.map(([b, d, path]) => `<path class="n" style="--d:${d};fill:${BAND[b] || NEUTRAL}" d="${path}"/>`).join('')
-    + `<path class="me" style="fill:${BAND[rec.answers?.crime?.band] || NEUTRAL}" d="${m.me}"/></svg>`;
-  document.querySelector('.wash')?.after(el);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.style.setProperty('--p', '1'); return; }
-  let raf = 0;
-  const set = () => { raf = 0; const max = document.documentElement.scrollHeight - innerHeight;
-    el.style.setProperty('--p', Math.min(1, scrollY / Math.max(1, max * 0.6)).toFixed(3)); };
-  set(); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
+  const tone = BAND[rec.answers?.crime?.band] || '#1f6f68';
+  document.body.style.setProperty('--sec-c', tone);
+  document.body.dataset.bgSeed = location.pathname;
+  startMosaic(tone, .5);
+  const cv = document.querySelector('.bg-mosaic'); if (cv) document.querySelector('.wash')?.after(cv);
+  startPreview(redrawMosaic);
 }
 
 async function main() {
