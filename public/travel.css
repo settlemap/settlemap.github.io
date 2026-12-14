@@ -258,3 +258,11 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
 .sp-big span{font-size:.88rem;color:#6b6b6b}
 .sp-call{background:#fdecea;color:#9b1c1c;font-weight:600;padding:.6rem .9rem;border-radius:10px;margin:0 0 .6rem}
 @media (max-width:520px){.sp-list li{flex-direction:column;gap:.1rem}.sp-list li span{text-align:left}}
+/* Travel and spot pages carry the travel colour (coast blue); school and ED pages keep the area teal. */
+body[data-mode="travel"] { --brand: #2a5f9e; --a: #2a5f9e; --ink: #14253d; }
+body[data-mode="travel"] .sp-nophoto { background: url(/poly-banner.svg) center / cover, linear-gradient(135deg, #2a5f9e, #0f2440); }
+:root[data-theme=dark] body[data-mode="travel"] { --brand: #8fb6e6; --a: #8fb6e6; --ink: #e7ebf3; }
+/* Travel pages read as a trip planner: a sky-to-sea wash behind the cards, blue section rules. */
+body[data-mode="travel"]::before { background: linear-gradient(180deg, rgba(225,236,250,.7), rgba(240,245,252,.92) 45%, rgba(247,249,253,.97)), url(/poly-banner.svg) center top / cover no-repeat; }
+:root[data-theme=dark] body[data-mode="travel"]::before { background: linear-gradient(180deg, #0e1a2e, #0f1420 60%); }
+body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { padding-left: 12px; border-left: 4px solid var(--brand); }

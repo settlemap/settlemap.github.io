@@ -2781,6 +2781,7 @@ function render() {
 }
 function renderAll() {
   kw = kws[tab] || '';
+  document.body.dataset.mode = tab === 'travel' ? 'travel' : 'safety';
   document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const root = document.documentElement;
   root.lang = lang;

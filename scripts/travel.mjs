@@ -249,7 +249,7 @@ export function shell({ lang, title, desc, path, site, jsonLd, img, script, body
   <script defer data-goatcounter="https://safemapaustralia.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' src="/count.js"></script>
   <script type="module" src="${script}"></script>
 </head>
-<body>
+<body data-mode="${nav === 'travel' ? 'travel' : 'safety'}">
   <header class="top">
     <a class="brand" href="${base}/"><img class="logo" src="/logo.svg" alt="" width="34" height="34"><span class="brand-text"><span class="brand-row"><strong>${esc(TT.title)}</strong><em class="beta">Beta</em></span><small>${esc(TT.tagline)}</small></span></a>
     <nav class="secnav" aria-label="Sections"><a href="${base}/"${nav === 'safety' ? ' class="on" aria-current="page"' : ''}>${esc(TT.modeSafe || TT.tabs.safety)}</a><a href="${base}/travel/"${nav === 'travel' ? ' class="on" aria-current="page"' : ''}>${esc(TT.tvGo)}</a></nav>
