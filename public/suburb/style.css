@@ -693,3 +693,5 @@ body.mapmode main{pointer-events:none}
   .ly-list{display:none}
   .ly-row::after{content:"";flex:none;width:1px}
 }
+/* Phones: the section chips above already say "Map", so the map's title card steps aside and the map gets the room. */
+@media (max-width:900px){#map-sec .sec-head{display:none}#map-sec .layers{margin-top:0}}
