@@ -1799,6 +1799,7 @@ function nearbyHtml(s) {
 // Area safety overview: pick a state (chips), then one summary card, then a ranked list with bars.
 let rankDir = 'high', rankHub = false;
 // Suburb finder: filters on the ranking list. safer: share of the state's suburbs with a higher rate (0, 50 or 75).
+let fqMatch = null; // names of the state's suburbs that pass the finder, for the map; null when it is off
 let fq = { ...FINDER_DEFAULT }, fqOpen = false, finder = null, finderLoading = null;
 function loadFinder() { finderLoading ??= getData('/suburbs/vic/_finder.json', []).then((d) => { const r = finderRows(d); if (!r.length) { finderLoading = null; return; } finder = new Map(r.map((x) => [x.id, x])); renderStats(); }); return finderLoading; }
 const fqOn = () => activeKeys(fq).length > 0;
@@ -1886,6 +1887,10 @@ function renderStats() {
     let fr = null;
     if (fqOn()) { if (!finder) loadFinder(); else fr = runFinder(pool.map((x) => ({ ...finder.get(x.id), x })).filter((r) => r.id), fq); }
     const found = fr ? fr.found.map((r) => r.x) : fqOn() ? [] : null;
+    // The map shades the whole state, not only what is on screen.
+    const stAll = fr ? stats.suburbs.filter((x) => x.state === rankState && x.pop >= 1000 && rateOf(x) != null && !!isHub(x.id) === !!showHub) : [];
+    const match = fr ? runFinder(stAll.map((x) => ({ ...finder.get(x.id), x })).filter((r) => r.id), fq).found.map((r) => r.x.name) : null;
+    if (JSON.stringify(match) !== JSON.stringify(fqMatch)) { fqMatch = match; requestAnimationFrame(() => applyLayers()); }
     const rows = found ? found.slice(0, 30) : rankDir === 'high' ? pool.slice(0, 15) : pool.slice(-15).reverse();
     const mx = (pool.length && rateOf(pool[0])) || 1;
     list = !pool.length ? `<div class="empty scoped"><p>${t().vNone}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>` : `<div class="rank-head"><h4 class="day">${scope ? t().rankScope.replace('{p}', esc(scopeLabel())).replace('{r}', scope.r) : t().ranking}</h4>
@@ -2304,7 +2309,9 @@ function applyLayers() {
   const on = focusSt ? ['==', ['get', 'st'], focusSt] : true;
   // Suburbs holding a major shopping and business centre (lib/hubs.js) are drawn lighter: their per-resident rate also counts visitors.
   const hub = ['in', ['get', 'n'], ['literal', HUB_NAMES]];
-  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', ['all', on, hub], 0.22, on, 0.62, 0.12], 10, ['case', ['all', on, hub], 0.16, on, 0.42, 0.1], 14, ['case', ['all', on, hub], 0.1, on, 0.25, 0.06]]);
+  // Finder on: suburbs that fail it fade right back, so the matches stand out on the map.
+  const miss = fqMatch && tab === 'safety' && !areaName ? ['!', ['in', ['get', 'n'], ['literal', fqMatch]]] : false;
+  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', miss, 0.05, ['all', on, hub], 0.22, on, 0.62, 0.12], 10, ['case', miss, 0.04, ['all', on, hub], 0.16, on, 0.42, 0.1], 14, ['case', miss, 0.03, ['all', on, hub], 0.1, on, 0.25, 0.06]]);
   const key = tab === 'safety' && !areaName && !scope ? rankState : '';
   if (key && key !== lastFit) fitState(key);
   lastFit = key;
