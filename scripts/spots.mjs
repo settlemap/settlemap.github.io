@@ -47,7 +47,7 @@ const L = {
     title: (n, k) => `${n}: what it is, where, and the official site · ${k}`,
     desc: (n, t) => `${n}. ${t}`.slice(0, 300),
     all: 'Where to go', when: 'When', allYear: 'All year', months: (m) => m, where: 'Where', inSub: (s, d) => `${s}, ${d} km from the suburb centre`,
-    subPage: (s) => `About living in ${s}`, map: 'Open in OpenStreetMap', site: 'Official site', basis: 'Why it’s listed', listed: (n) => `Listed by ${n}`, pick: 'Our own pick: not on an official list',
+    subPage: (s) => `About living in ${s}`, map: 'Open in OpenStreetMap', site: 'Official site', basis: 'Why it’s listed', listed: (n) => `Listed by ${n}`, mStyle: { restaurant: 'Food and style', other: 'What you’ll see' }, mBest: 'Best time to go', mHours: 'Opening hours', mTips: 'Good to know', pick: 'Our own pick: not on an official list',
     region: (n) => `When to visit ${n}`, check: 'Opening hours, prices and bookings change: check the official site before you go.',
     noRatings: 'We don’t copy ratings or reviews from other sites.', photo: 'Photo', sources: 'Sources', approx: 'approximate location',
   },
@@ -55,7 +55,7 @@ const L = {
     title: (n, k) => `${n}：介绍、位置和官网 · ${k}`,
     desc: (n, t) => `${n}。${t}`.slice(0, 200),
     all: '去哪玩', when: '什么时候去', allYear: '全年', months: (m) => m, where: '在哪里', inSub: (s, d) => `${s}，离区中心 ${d} 公里`,
-    subPage: (s) => `${s} 这个区怎么样`, map: '在 OpenStreetMap 上看', site: '官网', basis: '为什么收录', listed: (n) => `${n} 收录`, pick: '站长推荐，不在官方榜单上',
+    subPage: (s) => `${s} 这个区怎么样`, map: '在 OpenStreetMap 上看', site: '官网', basis: '为什么收录', listed: (n) => `${n} 收录`, mStyle: { restaurant: '风味和特色', other: '看点' }, mBest: '什么时候去最好', mHours: '开放时间', mTips: '实用信息', pick: '站长推荐，不在官方榜单上',
     region: (n) => `什么时候去${n}`, check: '开放时间、价格和预订会变，出发前请看官网。',
     noRatings: '我们不搬运别的网站的评分和评价。', photo: '图片', sources: '资料来源', approx: '大概位置',
   },
@@ -84,7 +84,8 @@ export function spotPage(slug, lang, { site = '' } = {}) {
       <section class="tv-box sp-main">
         <p class="sp-text">${esc(text)}</p>
         <dl class="sp-facts">
-          <div><dt>${t.when}</dt><dd>${esc(months)}</dd></div>
+          ${[[h.kind === 'restaurant' ? t.mStyle.restaurant : t.mStyle.other, h.more?.style], [t.mBest, h.more?.best], [t.mHours, h.more?.hours], [t.mTips, h.more?.tips]].filter(([, v]) => v?.[lang === 'zh' ? 'zh' : 'en']).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v[zh ? 'zh' : 'en'])}</dd></div>`).join('')}
+          ${months === t.allYear && h.more?.best ? '' : `<div><dt>${t.when}</dt><dd>${esc(months)}</dd></div>`}
           ${h.at ? `<div><dt>${t.where}</dt><dd>${sub ? `${esc(t.inSub(sub.name, Math.round(sub.d * 10) / 10))}${h.approx ? ` (${t.approx})` : ''}<br><a href="${base}/vic/${sub.slug}/">${esc(t.subPage(sub.name))} →</a>` : ''}
             <br><a href="https://www.openstreetmap.org/?mlat=${h.at[0]}&amp;mlon=${h.at[1]}#map=16/${h.at[0]}/${h.at[1]}" target="_blank" rel="noopener">${t.map} ↗</a></dd></div>` : ''}
           ${place ? `<div><dt>${esc(place.name[lang])}</dt><dd><a href="${base}/travel/${h.places[0]}/">${esc(t.region(place.name[lang]))} →</a></dd></div>` : ''}

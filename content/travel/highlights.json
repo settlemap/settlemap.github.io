@@ -1533,6 +1533,24 @@
       "name": "Victorian Heritage Register",
       "id": "H1497",
       "url": "http://vhd.heritage.vic.gov.au/places/812"
+    },
+    "more": {
+      "style": {
+        "en": "Walk through the domed La Trobe Reading Room, the Ian Potter Queen's Hall and free exhibitions such as World of the Book and Ned Kelly's armour. Guided tours cover the building's history and some spaces normally closed to the public.",
+        "zh": "可以参观穹顶下的 La Trobe 阅览室、Ian Potter Queen's Hall，以及《书的世界》、Ned Kelly 铠甲等免费展览。导览团会讲建筑历史，还会带你去平时不开放的区域。"
+      },
+      "best": {
+        "en": "Good any time of year and a handy rainy-day stop. Weekday mornings soon after opening are quietest, and that is also when the Reading Room dome looks best for photos.",
+        "zh": "一年四季都适合，下雨天也是好去处。工作日刚开门的上午人最少，这时拍阅览室穹顶也最好看。"
+      },
+      "hours": {
+        "en": "Daily 10am-6pm; closed New Year's Day, Good Friday, Christmas Day and Boxing Day.",
+        "zh": "每天上午 10 点到下午 6 点；元旦、耶稣受难日、圣诞节和节礼日闭馆。"
+      },
+      "tips": {
+        "en": "General entry and exhibitions are free; some events are paid. It is on Swanston Street next to Melbourne Central station, inside the Free Tram Zone. There is a café (Biblio) and a bookshop on site.",
+        "zh": "普通入馆和展览免费，部分活动收费。位于 Swanston Street，紧挨 Melbourne Central 车站，在免费电车区内。馆内有 Biblio 咖啡馆和书店。"
+      }
     }
   },
   "shrine-of-remembrance": {
@@ -1572,6 +1590,24 @@
       "name": "Victorian Heritage Register",
       "id": "H0848",
       "url": "http://vhd.heritage.vic.gov.au/places/806"
+    },
+    "more": {
+      "style": {
+        "en": "A large stone memorial in the Kings Domain gardens, with a sanctuary, galleries of changing war-history exhibitions, and balconies looking over the gardens and city. The Last Post Service runs every Sunday at 4:45pm, with bugle calls and a wreath laid at the Eternal Flame.",
+        "zh": "位于国王领地花园的大型石砌纪念建筑，内有圣殿和定期更换的战争历史展览，阳台可以俯瞰花园和城市。每周日下午4:45有熄灯号仪式，吹号并在长明火前献花圈。"
+      },
+      "best": {
+        "en": "Good all year; spring and autumn are the most pleasant for the gardens. Come on a Sunday afternoon to stay for the Last Post Service, or a weekday morning when it is quiet.",
+        "zh": "全年都适合，春秋两季逛花园最舒服。想看熄灯号仪式就周日下午来；想安静参观就选工作日上午。"
+      },
+      "hours": {
+        "en": "Daily 10am-5pm, last entry 4:30pm.",
+        "zh": "每天上午10点至下午5点，最后入场4:30。"
+      },
+      "tips": {
+        "en": "Entry is free; guided tours are available. It is on St Kilda Road, a short tram ride south of Flinders Street Station; allow about an hour.",
+        "zh": "免费参观，有导览。位于圣基尔达路，从弗林德斯街车站坐电车往南几站即到，参观约一小时。"
+      }
     }
   },
   "queen-victoria-market": {
@@ -1615,7 +1651,25 @@
     "aka": [
       "Queen Vic Market",
       "QVM"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A large working market under heritage sheds: fresh meat, seafood and deli halls, fruit and vegetable stalls, plus general merchandise, clothing and souvenir traders. Many people come for breakfast or a snack and wander the aisles.",
+        "zh": "在老式棚顶下营业的大型市场：有肉类、海鲜和熟食大厅，蔬果摊位，还有日用品、衣物和纪念品摊。很多人来吃早餐或小吃，顺便慢慢逛。"
+      },
+      "best": {
+        "en": "Any time of year; go early in the morning for the freshest produce and fewer crowds, or near closing for bargains. In summer and in the run-up to Christmas there are evening night markets (check the market's site for dates).",
+        "zh": "一年四季都可以去。想买最新鲜的食材、避开人流就早上去，快收市时常有便宜货。夏天和圣诞前有夜市（日期见市场官网）。"
+      },
+      "hours": {
+        "en": "Tue, Thu, Fri 6am-3pm; Sat 6am-4pm; Sun 9am-4pm; closed Monday and Wednesday (except night market events). Specialty shops open from 9am.",
+        "zh": "周二、周四、周五早6点到下午3点；周六早6点到下午4点；周日早9点到下午4点；周一、周三休市（夜市活动除外）。特色商店9点开门。"
+      },
+      "tips": {
+        "en": "Free entry. Walk from the CBD or take a tram along Elizabeth or William Street; there is a paid car park on site. Bring a bag for shopping.",
+        "zh": "免费入场。从市中心步行即可，或坐沿 Elizabeth 街、William 街行驶的电车；市场有收费停车场。记得带购物袋。"
+      }
+    }
   },
   "melbourne-skydeck": {
     "kind": "landmark",
@@ -1653,7 +1707,21 @@
     "aka": [
       "Eureka Tower",
       "Eureka Skydeck"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "From level 88 you get 360-degree views over the city, bay and Dandenongs, day or night. The Edge glass cube (extra cost) slides out from the building, and there is a 6D Voyager Theatre ride and Bar 88 for drinks.",
+        "zh": "在88层可360度俯瞰市区、海湾和丹德农山，白天夜晚都能看。另付费的The Edge玻璃盒会伸出楼外，还有6D飞行影院和88酒吧。"
+      },
+      "best": {
+        "en": "Clear days any season; arrive about an hour before sunset to see the city in daylight, at dusk and lit up. Weekday daytime is quieter.",
+        "zh": "一年四季晴天都好；建议日落前约一小时到，白天、黄昏和夜景一次看全。工作日白天人少。"
+      },
+      "tips": {
+        "en": "Booking online is cheaper than at the door (up to 15% off per the site). It is at Riverside Quay, Southbank, a short walk from Flinders Street Station.",
+        "zh": "官网说网上订票最多便宜15%。位于Southbank的Riverside Quay，从Flinders Street车站步行几分钟。"
+      }
+    }
   },
   "puffing-billy": {
     "kind": "landmark",
@@ -1687,6 +1755,24 @@
     "source": {
       "name": "Puffing Billy Railway",
       "url": "https://puffingbillyrailway.org.au/"
+    },
+    "more": {
+      "style": {
+        "en": "A heritage steam train runs along the original mountain line through forest and fern gullies, crossing the timber Monbulk Creek trestle bridge. You can ride Belgrave to Lakeside any day, or go further to Menzies Creek and Gembrook on Friday to Sunday.",
+        "zh": "保留下来的蒸汽小火车沿原有山区铁路穿过森林和蕨类山谷，途经木结构的 Monbulk Creek 栈桥。Belgrave 到 Lakeside 每天都开，周五到周日还能坐到 Menzies Creek 和 Gembrook。"
+      },
+      "best": {
+        "en": "Autumn and spring are mild and the forest looks its best; winter is quieter. Take a morning train on a weekday to avoid school-holiday and weekend crowds.",
+        "zh": "春秋两季气温舒服、森林最好看，冬天人少。尽量选工作日上午的车次，避开周末和学校假期的人潮。"
+      },
+      "hours": {
+        "en": "Belgrave–Lakeside trains run daily; longer runs to Menzies Creek and Gembrook run Friday to Sunday. Closed Christmas Day.",
+        "zh": "Belgrave–Lakeside 每天运行；去 Menzies Creek 和 Gembrook 的线路周五至周日运行。圣诞节停运。"
+      },
+      "tips": {
+        "en": "Pre-booking is essential, as trains sell out. Take the Belgrave line train to the end of the line and walk a few minutes to the station, or drive about an hour east of Melbourne.",
+        "zh": "必须提前订票，常常售罄。可坐 Belgrave 线火车到终点站再步行几分钟，或从墨尔本向东开车约一小时。"
+      }
     }
   },
   "eat-florentino": {
@@ -1732,6 +1818,24 @@
       "name": "Victorian Heritage Register",
       "id": "H0493",
       "url": "http://vhd.heritage.vic.gov.au/places/702"
+    },
+    "more": {
+      "style": {
+        "en": "Classic Italian in three rooms: the formal Dining Room, the more casual Café Florentino and the Cellar Bar downstairs. The site lists a Menu del Giorno, a Sunday roast in the Dining Room and aperitivo hour in the Cellar Bar.",
+        "zh": "正统意大利菜，分三个空间：正式的 Dining Room、更随意的 Café Florentino 和楼下的 Cellar Bar。官网有每日套餐 Menu del Giorno、Dining Room 的周日烤肉，以及 Cellar Bar 的餐前酒时段。"
+      },
+      "best": {
+        "en": "Year-round. Lunch midweek is the easiest way to get a table; book ahead for Friday and Saturday dinner. The Cellar Bar suits a quick drink before a show.",
+        "zh": "全年都适合。工作日午餐最容易订到位；周五周六晚餐要提前订。看演出前去 Cellar Bar 喝一杯很合适。"
+      },
+      "hours": {
+        "en": "Dining Room: lunch Wed-Sun from 12pm, dinner daily from 5:30pm. Café: daily lunch from 12pm, dinner from 5pm. Cellar Bar: Mon-Fri from 12pm, Sat-Sun from 11am, until late.",
+        "zh": "Dining Room：周三至周日中午 12 点起午餐，每天 5:30 起晚餐。Café：每天 12 点起午餐、5 点起晚餐。Cellar Bar：周一至周五 12 点起，周末 11 点起，营业到很晚。"
+      },
+      "tips": {
+        "en": "Book online through the website. It is at 80 Bourke Street near Parliament, in the Free Tram Zone. The Dining Room is the pricier option; the Café and bar cost less.",
+        "zh": "可在官网订位。地址 80 Bourke Street，靠近议会大厦，在免费电车区内。Dining Room 价格偏高，Café 和酒吧便宜一些。"
+      }
     }
   },
   "eat-ishizuka": {
@@ -1772,7 +1876,25 @@
     "at": [
       -37.81271,
       144.96914
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Kaiseki: a Japanese multi-course dinner built around fresh seasonal produce, with the menu changing through the year. It is served at a small counter, so the meal is quiet and close to the chefs.",
+        "zh": "日式怀石料理，以当季新鲜食材为主的多道式晚餐，菜单随季节变化。在小吧台用餐，安静，离厨师很近。"
+      },
+      "best": {
+        "en": "Any season, since the menu changes with it. Seats are few, so book well ahead, especially for Friday and Saturday.",
+        "zh": "四季都可以，菜单本身随季节换。座位很少，要提前很久订，周五周六尤其紧张。"
+      },
+      "hours": {
+        "en": "Wednesday to Sunday, 5:30pm-10pm; closed on public holidays.",
+        "zh": "周三至周日 下午5:30至晚上10点，公众假期休息。"
+      },
+      "tips": {
+        "en": "Booking is essential, through the website, by phone (03 8594 0895) or email. Expect fine-dining prices. It is in the city centre near Bourke Street, easy by tram or train.",
+        "zh": "必须预订，可在官网、电话（03 8594 0895）或邮件订位。价格属高级餐厅档次。位于市中心 Bourke 街附近，坐电车或火车都方便。"
+      }
+    }
   },
   "eat-cote-basque": {
     "kind": "restaurant",
@@ -1812,7 +1934,25 @@
     "at": [
       -37.81141,
       144.971
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Basque-inspired cooking from a wood-fired grill and oven, built around seafood, quality meats and seasonal produce, with a European-leaning wine list and classic cocktails. You can order à la carte, snacks at the bar, or a set menu.",
+        "zh": "巴斯克风格菜，用柴火烤架和烤炉烹制，以海鲜、好肉和应季食材为主，酒单偏欧洲，也有经典鸡尾酒。可以单点、在吧台吃小食，或选套餐。"
+      },
+      "best": {
+        "en": "Year-round. Lunch or an early weeknight dinner is calmer; book ahead for Friday and Saturday nights.",
+        "zh": "全年都适合。午餐或工作日早一点的晚餐比较安静；周五周六晚上要提前订位。"
+      },
+      "hours": {
+        "en": "Open seven days, noon until late.",
+        "zh": "每天营业，中午12点到深夜。"
+      },
+      "tips": {
+        "en": "Book online or by phone. It is in the CBD at 25 Crossley Street, a short walk from Parliament Station and Bourke Street trams. Fine-dining price level.",
+        "zh": "可网上或电话订位。位于市中心 Crossley 街25号，从 Parliament 火车站或 Bourke 街电车站步行几分钟。价格属高档餐厅水平。"
+      }
+    }
   },
   "eat-attica": {
     "kind": "restaurant",
@@ -1852,7 +1992,25 @@
     "at": [
       -37.87698,
       144.99733
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A set tasting menu built on native Australian ingredients. Dishes shown on the site include King George whiting shaped like Australia, and marron with wattle soy.",
+        "zh": "只做套餐，以澳洲本土食材为核心。官网展示过澳洲形状的King George鳕鱼、配金合欢籽酱油的淡水龙虾等菜。"
+      },
+      "best": {
+        "en": "Any time of year, as the menu follows the seasons. Mid-week tables and bookings for four or more are easier to get than weekends.",
+        "zh": "全年都可以，菜单随季节变。工作日和4人以上的桌比周末好订。"
+      },
+      "hours": {
+        "en": "Dinner Tuesday to Saturday, seated 6pm-8pm; lunch Friday and Saturday from noon.",
+        "zh": "晚餐周二至周六，6点至8点入座；午餐周五、周六中午起。"
+      },
+      "tips": {
+        "en": "Book well ahead online; if your date is full you can join the waiting list. It is in Ripponlea, near Ripponlea station on the Sandringham line.",
+        "zh": "需提前在官网订位，订满可排候补。位于Ripponlea，靠近Sandringham线Ripponlea站。"
+      }
+    }
   },
   "eat-kazukis": {
     "kind": "restaurant",
@@ -1892,7 +2050,21 @@
     "at": [
       -37.80415,
       144.96608
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Japanese cooking with European technique, served in a calm dining room with attentive, omotenashi-style service.",
+        "zh": "融合欧式手法的日本料理，用餐环境安静，服务讲究日式待客之道。"
+      },
+      "best": {
+        "en": "Good year-round for dinner or a special occasion; book ahead for Friday and Saturday nights.",
+        "zh": "全年都适合晚餐或纪念日用餐；周五周六晚上请提前订位。"
+      },
+      "tips": {
+        "en": "Reservations are taken through the website. It is on Lygon Street in Carlton, reachable by tram from the city.",
+        "zh": "可在官网预订。位于 Carlton 的 Lygon Street，从市区坐电车即可到达。"
+      }
+    }
   },
   "eat-estelle": {
     "kind": "restaurant",
@@ -1932,7 +2104,21 @@
     "at": [
       -37.77324,
       144.99801
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Seasonal modern Australian cooking. Recent dishes on the site include cured snapper with nectarine and shiso, mulloway with parsley sauce and pickled mussels, and a baked cheesecake crémeux with mango and passionfruit.",
+        "zh": "以当季食材为主的现代澳洲菜。官网近期菜品有油桃紫苏腌鲷鱼、配欧芹酱和腌青口的 mulloway 鱼，以及芒果百香果烤芝士蛋糕奶霜。"
+      },
+      "best": {
+        "en": "Any season; the menu changes with produce. Weeknights are easier to book, and weekend dinners fill up, so reserve ahead.",
+        "zh": "四季都可以，菜单随时令变化。平日晚上好订，周末晚餐容易满，最好提前订。"
+      },
+      "tips": {
+        "en": "Book online or call (03) 9489 4609. You can come for a glass and a few plates or the full tasting menu. It is on High Street, Northcote; tram 86 runs along High Street from the city.",
+        "zh": "可网上订位或致电 (03) 9489 4609。可以只喝一杯配几道小菜，也可以吃完整套品鉴菜单。位于 Northcote 的 High Street，从市区坐 86 路电车可直达。"
+      }
+    }
   },
   "eat-smith-daughters": {
     "kind": "restaurant",
@@ -1972,7 +2158,25 @@
     "at": [
       -37.80351,
       144.98504
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A fully plant-based (vegan) restaurant in Collingwood, cooking for dinner only.",
+        "zh": "位于 Collingwood 的全素（纯植物）餐厅，只做晚餐。"
+      },
+      "best": {
+        "en": "Any time of year. Book for Friday and Saturday nights; earlier weeknights are easier for walk-ins.",
+        "zh": "全年皆可。周五周六晚上建议订位，平日早一点去比较容易有位。"
+      },
+      "hours": {
+        "en": "Tuesday to Saturday, from 5:30pm until late.",
+        "zh": "周二至周六，下午5:30营业到深夜。"
+      },
+      "tips": {
+        "en": "Book through the website's reservations link. It is at 107 Cambridge Street, Collingwood, a short tram ride from the city (Smith Street or Victoria Parade trams).",
+        "zh": "通过官网的订位链接预订。地址 Collingwood 区 Cambridge 街107号，从市区坐电车（Smith 街或 Victoria Parade 线路）很快就到。"
+      }
+    }
   },
   "eat-donovans": {
     "kind": "restaurant",
@@ -2012,7 +2216,25 @@
     "at": [
       -37.86665,
       144.97399
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Mediterranean-inspired food served in a relaxed beach-house dining room right on the St Kilda foreshore, with views over the bay.",
+        "zh": "地中海风格菜，餐厅像一间轻松的海边小屋，就在圣基尔达海滨，可以看海湾景色。"
+      },
+      "best": {
+        "en": "Late spring to early autumn for long light evenings over the bay; a sunset dinner or a weekday lunch is the pick. Book well ahead for weekends and summer.",
+        "zh": "晚春到初秋最好，傍晚天亮得久，可以边吃边看海。推荐日落时的晚餐或工作日午餐。周末和夏天要早点订位。"
+      },
+      "hours": {
+        "en": "Tuesday to Sunday, lunch and dinner; closed Mondays.",
+        "zh": "周二至周日供应午餐和晚餐；周一休息。"
+      },
+      "tips": {
+        "en": "Book through the website or by phone. It is at 40 Jacka Boulevard, St Kilda; take tram 96 or 16 to the foreshore. Street parking nearby is paid and busy in summer.",
+        "zh": "通过官网或电话订位。地址是圣基尔达 Jacka Boulevard 40号，可乘96或16路电车到海滨。附近街边停车收费，夏天很难找位。"
+      }
+    }
   },
   "eat-tulum": {
     "kind": "restaurant",
@@ -2052,7 +2274,25 @@
     "at": [
       -37.86897,
       144.99394
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Refined Anatolian (Turkish) cooking, with à la carte and set menus. A dish the site highlights is duck shish kebab with smoked date jam; Kismet at the back is a casual mezze bar.",
+        "zh": "精致的安纳托利亚（土耳其）菜，可单点也有套餐。官网提到的招牌有烟熏椰枣酱配鸭肉串；后面的Kismet是轻松的小食酒吧。"
+      },
+      "best": {
+        "en": "Good year-round; Saturday lunch is the easiest way in, and Friday and Saturday dinners should be booked ahead.",
+        "zh": "全年都适合；周六午餐最好订，周五周六晚餐要提前订。"
+      },
+      "hours": {
+        "en": "Dinner Tuesday to Saturday from 5pm; lunch Saturday 12pm-3pm; closed Sunday and Monday.",
+        "zh": "晚餐周二至周六下午5点起；周六午餐12点至3点；周日周一休息。"
+      },
+      "tips": {
+        "en": "Book online or on 03 9525 9127. 217 Carlisle Street, Balaclava, a short walk from Balaclava station and the route 3 and 16 trams.",
+        "zh": "可网上或致电03 9525 9127订位。地址Balaclava区Carlisle街217号，离Balaclava火车站和3、16路电车很近。"
+      }
+    }
   },
   "eat-park-street-pasta": {
     "kind": "restaurant",
@@ -2092,7 +2332,25 @@
     "at": [
       -37.83542,
       144.96008
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Handmade pasta with a wine list and dessert menu, plus a chef's selection menu. Wednesday is pasta night and Thursday is steak night.",
+        "zh": "主打手工意面，配有酒单和甜品单，也有主厨精选菜单。周三是意面之夜，周四是牛排之夜。"
+      },
+      "best": {
+        "en": "Weekday lunch is the quietest; book for weekend dinners and the Wednesday pasta night.",
+        "zh": "工作日午餐最清静；周末晚餐和周三意面之夜建议订位。"
+      },
+      "hours": {
+        "en": "Tuesday to Sunday, lunch 12–3pm and dinner 5:30–9pm; closed Mondays.",
+        "zh": "周二至周日，午餐 12–3 点，晚餐 5:30–9 点；周一休息。"
+      },
+      "tips": {
+        "en": "Book online or by phone; groups have a separate booking page. It is at 268 Park Street, South Melbourne, a short tram ride from the city.",
+        "zh": "可网上或电话订位，团体另有预订页面。地址 268 Park Street, South Melbourne，从市区坐电车不远。"
+      }
+    }
   },
   "eat-amaru": {
     "kind": "restaurant",
@@ -2132,7 +2390,25 @@
     "at": [
       -37.85588,
       145.02467
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Fine-dining restaurant whose menu draws on the land and waters of the region. It serves set menus rather than walk-in dining; check the website menu page for the current one.",
+        "zh": "高级餐厅，菜单以本地陆地和海洋食材为灵感，以套餐形式为主，当前菜单见官网。"
+      },
+      "best": {
+        "en": "Year-round; good for a special-occasion dinner. Friday and Saturday lunch is a quieter alternative to dinner. Book well ahead for weekends.",
+        "zh": "全年适合，适合纪念日晚餐。想安静些可以选周五周六的午餐。周末要早订。"
+      },
+      "hours": {
+        "en": "Dinner Tue-Thu 5:45-8pm and Fri-Sat 5:45-9pm (last seatings); lunch Fri-Sat 12-1pm. Sunday lunch runs 29 November to 17 January only.",
+        "zh": "晚餐周二至周四 5:45-8 点、周五周六 5:45-9 点（入座时间）；午餐周五周六 12-1 点。周日午餐仅 11 月 29 日至 1 月 17 日供应。"
+      },
+      "tips": {
+        "en": "Bookings through OpenTable on the website or +61 3 9822 0144. It is on High Street, Armadale; Armadale station on the Frankston line and tram 6 are nearby. Expect fine-dining prices.",
+        "zh": "通过官网的 OpenTable 订位，或电话 +61 3 9822 0144。位于 Armadale 的 High Street，附近有 Frankston 线 Armadale 车站和 6 路电车。价格属高档。"
+      }
+    }
   },
   "eat-brae": {
     "kind": "restaurant",
@@ -2168,6 +2444,24 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+    },
+    "more": {
+      "style": {
+        "en": "A seasonal set menu cooked from produce picked daily on Brae's own farm, plus ingredients from nearby growers. The menu shifts with the weather and seasons.",
+        "zh": "套餐式料理，食材来自 Brae 自家农场每天采摘的蔬果和周边农户，菜单随天气和季节变化。"
+      },
+      "best": {
+        "en": "Late spring to autumn shows the farm at its best. Lunch lets you see the gardens and hills in daylight; book weeks to months ahead.",
+        "zh": "晚春到秋天农场景色最好。选午餐可以在白天看到菜园和山景；需要提前几周甚至几个月订。"
+      },
+      "hours": {
+        "en": "Dinner Thursday 5pm-10pm; lunch Friday to Sunday 12pm-6pm. Closed 24 December to 3 January for Christmas.",
+        "zh": "周四晚餐 下午5点至晚上10点；周五至周日午餐 中午12点至下午6点。12月24日至1月3日圣诞休业。"
+      },
+      "tips": {
+        "en": "Bookings are required (website or +61 3 5236 2226); the guest suites can only be booked together with a restaurant booking. Birregurra is about 1 hour 45 minutes' drive from Melbourne, so driving is the practical option.",
+        "zh": "必须预订（官网或电话 +61 3 5236 2226）；客房只能和餐厅订位一起订。Birregurra 离墨尔本开车约1小时45分钟，自驾最方便。"
+      }
     }
   },
   "eat-avani": {
@@ -2208,7 +2502,25 @@
     "at": [
       -38.37375,
       145.0553
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "An Indian-inspired seasonal menu that mixes French technique with native Australian ingredients and Mornington Peninsula produce, served overlooking the vines. The cellar door runs seated tastings of five current-release wines; the winery is known for its Syrah.",
+        "zh": "印度风格的应季菜单，结合法式手法、澳洲本土食材和莫宁顿半岛农产，在葡萄园边用餐。酒窖提供五款当季酒的坐式品鉴，酒庄以西拉（Syrah）出名。"
+      },
+      "best": {
+        "en": "Spring to autumn, ideally a sunny weekday for a long lunch with the vineyard view; summer weekends are busiest.",
+        "zh": "春季到秋季最好，挑个晴天工作日来吃一顿悠闲午餐看葡萄园；夏天周末最忙。"
+      },
+      "hours": {
+        "en": "Thursday to Monday 10am-5pm; daily 10am-5pm from 17 December to 10 January; closed Christmas Day.",
+        "zh": "周四至周一上午10点到下午5点；12月17日至1月10日每天营业；圣诞节休息。"
+      },
+      "tips": {
+        "en": "Bookings recommended, walk-ins welcome. The menu is gluten-, vegetarian- and vegan-friendly. Red Hill is about 1 hour 15 minutes' drive from Melbourne; there is no practical public transport, so drive or take a tour and plan a non-drinking driver.",
+        "zh": "建议订位，也接待散客。菜单可照顾无麸质、素食和纯素需求。红山距墨尔本约1小时15分钟车程，公共交通不方便，建议自驾或参团，并安排一位不喝酒的司机。"
+      }
+    }
   },
   "eat-pt-leo": {
     "kind": "restaurant",
@@ -2248,7 +2560,25 @@
     "at": [
       -38.40299,
       145.0739
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A winery with several places to eat: Laura (two-hatted fine dining), Pt. Leo Restaurant, and a Wine Terrace, all cooking seasonal Mornington Peninsula produce. The sculpture park has large outdoor works on lawns running to the sea.",
+        "zh": "酒庄内有多家餐厅：两顶厨师帽的Laura、Pt. Leo Restaurant和葡萄园露台，都用半岛当季食材。雕塑公园的大型作品沿草坪一路摆到海边。"
+      },
+      "best": {
+        "en": "Late spring to autumn for walking the sculpture park in good weather; a weekday lunch is calmer than weekends.",
+        "zh": "晚春到秋天天气好，适合逛雕塑公园；工作日午餐比周末清静。"
+      },
+      "hours": {
+        "en": "Sculpture park and cellar door daily from 11am (last entry 4:30pm). Pt. Leo Restaurant lunch daily; Laura lunch Thursday to Monday, dinner Saturday.",
+        "zh": "雕塑公园和品酒室每天11点开（4:30最后入场）。Pt. Leo餐厅每天午餐；Laura周四至周一午餐、周六晚餐。"
+      },
+      "tips": {
+        "en": "Book the restaurants online or on 03 5989 9011. It is about 1 hour 15 minutes' drive from Melbourne; a car is the practical way there.",
+        "zh": "餐厅可网上或致电03 5989 9011预订。从墨尔本开车约1小时15分钟，基本需要自驾。"
+      }
+    }
   },
   "eat-babajis": {
     "kind": "restaurant",
@@ -2286,7 +2616,25 @@
     "at": [
       -37.91005,
       145.35332
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Home-style Kerala cooking. The menu includes a 13-dish sadya banana-leaf feast, beef fry with Kerala parotta, goat curry on the bone and dum-style Kerala biryani.",
+        "zh": "家常喀拉拉菜。菜单有 13 道菜的芭蕉叶 sadya 宴、牛肉干煸配喀拉拉千层饼、带骨羊肉咖喱和焖制喀拉拉香饭。"
+      },
+      "best": {
+        "en": "Good after a Dandenongs outing or a Puffing Billy ride; book for weekend lunches, when walk-ins may be turned away.",
+        "zh": "适合游完丹德农山或坐完蒸汽小火车后来吃；周末午餐建议订位，忙时可能不接待散客。"
+      },
+      "hours": {
+        "en": "Belgrave: Monday, Tuesday, Thursday and Sunday 12–8pm, Friday and Saturday 12–9pm; open public holidays.",
+        "zh": "Belgrave 店：周一、周二、周四、周日 12–8 点，周五周六 12–9 点；公众假期营业。"
+      },
+      "tips": {
+        "en": "Bookings are online only. The Belgrave restaurant is on Burwood Highway, near Belgrave station at the end of the train line.",
+        "zh": "只接受网上预订。Belgrave 店在 Burwood Highway 上，靠近火车线终点 Belgrave 站。"
+      }
+    }
   },
   "eat-brown-brothers": {
     "kind": "restaurant",
@@ -2326,7 +2674,25 @@
     "at": [
       -36.45422,
       146.43031
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A large family winery with a seasonal restaurant using local produce and a casual space, The Arbour, for sharing plates. Wines include Cienna, Prosecco, Moscato, Tarrango and the Patricia range.",
+        "zh": "大型家族酒庄，有使用本地食材的时令餐厅，还有更随意的 The Arbour 供应分享小盘。酒款有 Cienna、Prosecco、Moscato、Tarrango 以及 Patricia 系列。"
+      },
+      "best": {
+        "en": "Autumn (March-May) for vineyard colour and harvest, or spring for mild weather. Weekday lunches are calmer than weekends; it pairs well with a trip to Bright.",
+        "zh": "秋天（3-5 月）葡萄园变色、正值采收，春天天气温和也不错。工作日午餐比周末安静，适合和 Bright 一起安排。"
+      },
+      "hours": {
+        "en": "Restaurant lunch Thursday to Monday, 12-3:30pm; The Arbour is open seven days; Prosecco brunch daily 9-11am.",
+        "zh": "餐厅午餐周四至周一 12 点到 3:30；The Arbour 每天营业；Prosecco 早午餐每天 9-11 点。"
+      },
+      "tips": {
+        "en": "Book the restaurant online or call (03) 5720 5500; walk-ins are welcome at The Arbour. Milawa is about 3 hours' drive from Melbourne via the Hume Freeway; a car is needed.",
+        "zh": "餐厅可网上订位或致电 (03) 5720 5500；The Arbour 可直接去。Milawa 距墨尔本约 3 小时车程（走 Hume 高速），需要自驾。"
+      }
+    }
   },
   "eat-royal-mail-hotel": {
     "kind": "restaurant",
@@ -2366,7 +2732,21 @@
     "at": [
       -37.64913,
       142.34121
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Two places to eat: Wickens, a fine-dining degustation that follows the seasons and the kitchen garden, and Parker St Project, a relaxed à la carte option with a dog-friendly courtyard.",
+        "zh": "有两处用餐：Wickens 是随季节和自家菜园变化的高级品鉴套餐；Parker St Project 是轻松的单点餐厅，庭院可以带狗。"
+      },
+      "best": {
+        "en": "Spring and autumn are good for walking in the Grampians by day and dining at night. Book Wickens well ahead, especially for weekends.",
+        "zh": "春秋两季白天爬格兰屏、晚上吃饭最合适。Wickens 要早订，周末更紧。"
+      },
+      "tips": {
+        "en": "Book via the website, +61 3 5577 2241 or email. Dunkeld is about 3 hours' drive west of Melbourne; most people stay overnight.",
+        "zh": "通过官网、电话 +61 3 5577 2241 或邮件预订。Dunkeld 离墨尔本向西开车约3小时，大多数人会住一晚。"
+      }
+    }
   },
   "eat-terrae": {
     "kind": "restaurant",
@@ -2404,7 +2784,25 @@
     "at": [
       -36.75869,
       144.27776
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Seasonal modern European cooking in a former bank on View Street, with house-made pasta, charcuterie and cheese and a menu that changes with local produce.",
+        "zh": "在 View 街一座旧银行大楼里做应季现代欧洲菜，有自制意面、冷切肉和奶酪，菜单随本地食材变化。"
+      },
+      "best": {
+        "en": "Year-round; pairs well with a day at the Bendigo Art Gallery nearby. Book for weekend dinners; the afternoon menu between lunch and dinner needs no booking.",
+        "zh": "全年都适合，可以和附近的本迪戈美术馆一起安排。周末晚餐要订位；午餐和晚餐之间的下午时段不用订位。"
+      },
+      "hours": {
+        "en": "Lunch Tue-Sun 11:30am-2:30pm; dinner Mon-Sat 5:30pm-8:30pm; limited menu daily 3pm-5:30pm.",
+        "zh": "午餐周二至周日11:30-14:30；晚餐周一至周六17:30-20:30；每天15:00-17:30供应简餐。"
+      },
+      "tips": {
+        "en": "Book online or by phone. Bendigo is about 2 hours from Melbourne by V/Line train or car, and the restaurant is a short walk from Bendigo Station.",
+        "zh": "可网上或电话订位。从墨尔本坐 V/Line 火车或开车约2小时到本迪戈，餐厅离本迪戈火车站步行不远。"
+      }
+    }
   },
   "eat-thousand-pound": {
     "kind": "restaurant",
@@ -2442,7 +2840,25 @@
     "at": [
       -36.05517,
       146.46082
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Modern Australian food with flavours from China, Thailand, Vietnam and Nepal, using produce from its own gardens and local growers. There is à la carte, a 'Feed Me' menu and a wine list.",
+        "zh": "现代澳洲菜，融入中国、泰国、越南和尼泊尔风味，食材来自自家菜园和本地农户。可单点，也有“Feed Me”套餐和酒单。"
+      },
+      "best": {
+        "en": "Autumn (harvest) and winter are good times to visit Rutherglen wineries; book for Friday and Saturday nights.",
+        "zh": "秋天采收季和冬天适合去Rutherglen逛酒庄；周五周六晚上要订位。"
+      },
+      "hours": {
+        "en": "Thursday to Saturday, 5pm to late.",
+        "zh": "周四至周六，下午5点至深夜。"
+      },
+      "tips": {
+        "en": "Bookings recommended via the website, walk-ins welcome; phone (02) 6032 8179. Rutherglen is about 3 hours' drive from Melbourne.",
+        "zh": "建议官网订位，也接受散客；电话(02) 6032 8179。Rutherglen离墨尔本约3小时车程。"
+      }
+    }
   },
   "eat-pannys": {
     "kind": "restaurant",
@@ -2482,7 +2898,25 @@
     "at": [
       -38.51519,
       145.34553
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A free chocolate shop with more than 100 kinds made on site, a café serving Indian and Malaysian meals and hot chocolate, and a ticketed interactive factory tour where you can make your own chocolate design.",
+        "zh": "免费进入的巧克力店，现场制作 100 多种巧克力；咖啡馆供应印度和马来西亚餐点及热巧克力；另有收费的互动工厂参观，可以自己做巧克力造型。"
+      },
+      "best": {
+        "en": "Good on a rainy day or on the way to the evening penguin parade. Arrive early on weekends, school holidays and public holidays.",
+        "zh": "适合雨天或去看傍晚企鹅归巢的路上顺路来。周末、学校假期和公众假期请早点到。"
+      },
+      "hours": {
+        "en": "Daily 10am–5pm, last tour 4pm; opens 11:30am on Anzac Day; closed Christmas Eve and Christmas Day.",
+        "zh": "每天 10am–5pm，最后一场参观 4 点；澳新军团日 11:30 开门；平安夜和圣诞节休息。"
+      },
+      "tips": {
+        "en": "No booking needed for the café; tour tickets are sold on site only. It is on Phillip Island Road in Newhaven, about 1.5–2 hours' drive from Melbourne, with on-site parking.",
+        "zh": "咖啡馆无需预订，参观门票只在现场出售。位于 Newhaven 的 Phillip Island Road，从墨尔本开车约 1.5–2 小时，有停车场。"
+      }
+    }
   },
   "eat-all-saints": {
     "kind": "restaurant",
@@ -2521,7 +2955,25 @@
     "at": [
       -36.00418,
       146.41217
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Historic Rutherglen winery known for fortified wines such as Rutherglen Muscat and Muscadelle, plus Durif and Shiraz. It has two restaurants: Bonnie for pizza and wine, and KIN for estate dining using produce from its own garden.",
+        "zh": "Rutherglen 历史酒庄，以 Rutherglen Muscat、Muscadelle 等加强型甜酒闻名，也有 Durif 和 Shiraz。园内有两家餐厅：吃披萨配酒的 Bonnie，和用自家菜园食材的 KIN。"
+      },
+      "best": {
+        "en": "Autumn and spring are most pleasant; summer can be very hot. Go for lunch, since the restaurants serve lunch only, and book for weekends.",
+        "zh": "春秋两季最舒服，夏天可能很热。餐厅只做午餐，建议午餐时去，周末要订位。"
+      },
+      "hours": {
+        "en": "Cellar door daily 10am-5pm. Bonnie: lunch Wed-Sun. KIN: lunch Thu-Sun.",
+        "zh": "酒窖每天 10 点到 5 点。Bonnie：周三至周日午餐。KIN：周四至周日午餐。"
+      },
+      "tips": {
+        "en": "Book dining via the website (OpenTable) or 1800 021 621. Wahgunyah is about 3 hours' drive from Melbourne; you need a car. Agree on a designated driver if tasting.",
+        "zh": "可在官网（OpenTable）订位或拨 1800 021 621。Wahgunyah 距墨尔本约 3 小时车程，需要自驾。品酒请安排好不喝酒的司机。"
+      }
+    }
   },
   "eat-hotel-windsor": {
     "kind": "restaurant",
@@ -2562,7 +3014,21 @@
     "at": [
       -37.81199,
       144.97292
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Best known for afternoon tea in the heritage dining room: finger sandwiches, freshly baked scones and sweets, with a choice of speciality teas. Cocktails are also served.",
+        "zh": "以在老式餐厅里的下午茶闻名：手指三明治、现烤司康和甜点，可选各种特色茶，也有鸡尾酒。"
+      },
+      "best": {
+        "en": "Good year-round, and a cosy choice on cold or rainy days. Weekend sittings fill quickly, so book ahead.",
+        "zh": "全年都合适，冷天雨天来特别舒服。周末场次很快订满，要提前预订。"
+      },
+      "tips": {
+        "en": "Book online or on +61 3 9633 6000. It is on Spring Street opposite Parliament, next to Parliament Station and the free City Circle tram.",
+        "zh": "可在线或致电 +61 3 9633 6000 预订。位于 Spring 街国会大厦对面，紧邻 Parliament 车站和免费的城市环线电车。"
+      }
+    }
   },
   "eat-john-curtin": {
     "kind": "restaurant",
@@ -2603,7 +3069,21 @@
     "at": [
       -37.806,
       144.96492
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A heritage Carlton pub with a front bar, a band room upstairs for local and touring acts, and a kitchen run by Sonny's Fried Chicken & Burgers.",
+        "zh": "卡尔顿区的老牌酒吧，前厅可以喝酒，楼上演出厅有本地和巡演乐队，厨房由 Sonny's 炸鸡汉堡经营。"
+      },
+      "best": {
+        "en": "Evenings, especially when a band is on; check the gig list first. Weekday afternoons are quiet for a beer and burger.",
+        "zh": "晚上最好，尤其有乐队演出的时候，先查演出表。工作日下午来喝杯啤酒吃汉堡比较清静。"
+      },
+      "tips": {
+        "en": "Gig tickets are sold through the pub's Oztix page; some front-bar shows are free. Tables can be booked online. On Lygon Street opposite Melbourne Uni, served by trams along Swanston Street. Most gigs are 18+.",
+        "zh": "演出票在酒吧的 Oztix 页面购买，部分前厅演出免费。可网上订桌。位于 Lygon 街、墨尔本大学对面，坐沿 Swanston 街的电车可到。多数演出限18岁以上。"
+      }
+    }
   },
   "eat-duke-of-wellington": {
     "kind": "restaurant",
@@ -2644,7 +3124,25 @@
     "at": [
       -37.81646,
       144.97004
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A historic pub with a public bar for pub classics and beer, a more polished dining room, Arthur's cocktail bar and a rooftop.",
+        "zh": "老牌酒馆：公共酒吧供应经典酒馆菜和啤酒，另有更讲究的餐厅、Arthur's鸡尾酒吧和天台。"
+      },
+      "best": {
+        "en": "Rooftop is best on warm spring and summer evenings; weekday lunch is quieter than Friday and Saturday nights.",
+        "zh": "春夏暖和的傍晚最适合上天台；工作日午餐比周五周六晚人少。"
+      },
+      "hours": {
+        "en": "Public bar from 11am daily (to 1am Thursday-Saturday); dining room daily from noon; rooftop from noon, to 1am Friday and Saturday.",
+        "zh": "公共酒吧每天11点起（周四至周六营业到凌晨1点）；餐厅每天中午起；天台中午起，周五周六到凌晨1点。"
+      },
+      "tips": {
+        "en": "Book tables online or on (03) 9810 0066. Corner of Flinders and Russell Streets, near Flinders Street Station and the free tram zone.",
+        "zh": "可网上或致电(03) 9810 0066订位。位于Flinders街与Russell街交角，近Flinders Street车站，在免费电车区内。"
+      }
+    }
   },
   "eat-grace-darling": {
     "kind": "restaurant",
@@ -2685,7 +3183,25 @@
     "at": [
       -37.80486,
       144.98352
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A historic bluestone pub with a dining room, bar and live music venue.",
+        "zh": "历史悠久的蓝石老酒馆，有餐厅、酒吧和现场音乐演出。"
+      },
+      "best": {
+        "en": "Weeknight evenings for a quieter meal; weekends for music and a livelier crowd.",
+        "zh": "想安静吃饭选平日晚上；想听音乐、热闹点就周末来。"
+      },
+      "hours": {
+        "en": "Tuesday to Thursday from 4pm, Friday to Sunday from 12pm, until late.",
+        "zh": "周二至周四下午 4 点起，周五至周日中午 12 点起，营业到很晚。"
+      },
+      "tips": {
+        "en": "Walk-ins are welcome, and tables can be booked online. Take the 86 tram along Smith Street, Collingwood.",
+        "zh": "欢迎直接到店，也可网上订位。坐 86 路电车沿 Collingwood 的 Smith Street 即到。"
+      }
+    }
   },
   "eat-queenscliff-hotel": {
     "kind": "restaurant",
@@ -2724,7 +3240,25 @@
     "at": [
       -38.26646,
       144.66251
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A grand 1887 hotel with several places to eat: Miettas for lunch and dinner, The Conservatory for all-day meals, Cafe 1888, and The Boat Bar for drinks. The setting and old dining rooms are a large part of the appeal.",
+        "zh": "1887 年的老酒店，有多个用餐空间：午晚餐的 Miettas、全天供餐的 The Conservatory、Cafe 1888，以及喝酒的 The Boat Bar。老建筑和餐厅氛围是一大看点。"
+      },
+      "best": {
+        "en": "Summer for seaside weather, though book ahead over Christmas. Off-season weekdays are quiet and relaxed; lunch lets you walk the town afterwards.",
+        "zh": "夏天海边天气最好，但圣诞季要提前订。淡季工作日很清静；吃午餐的话饭后还能逛逛小镇。"
+      },
+      "hours": {
+        "en": "Miettas: lunch Fri-Sun 12-3pm, dinner Fri-Sat 6-9pm (longer in summer). The Conservatory: daily breakfast, lunch and dinner. Cafe 1888: daily 7am-3pm. The Boat Bar: daily from 11:30am.",
+        "zh": "Miettas：周五至周日午餐 12-3 点，周五周六晚餐 6-9 点（夏季更长）。The Conservatory：每天早午晚餐。Cafe 1888：每天 7 点到 3 点。The Boat Bar：每天 11:30 起。"
+      },
+      "tips": {
+        "en": "Reserve Miettas and The Conservatory online or call (03) 5220 4292. Queenscliff is about 1.5 hours' drive from Melbourne, or take the Searoad ferry from Sorrento.",
+        "zh": "Miettas 和 The Conservatory 可网上订位或致电 (03) 5220 4292。Queenscliff 距墨尔本约 1.5 小时车程，也可从 Sorrento 坐 Searoad 渡轮过来。"
+      }
+    }
   },
   "eat-shamrock": {
     "kind": "restaurant",
@@ -2763,7 +3297,25 @@
     "at": [
       -36.75867,
       144.28062
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A pub bistro in a grand 1897 hotel in central Bendigo, serving breakfast, lunch and dinner, with separate bistro, sports bar, seniors' and kids' menus.",
+        "zh": "位于本迪戈市中心一栋1897年的气派老酒店里的酒馆餐厅，供应早午晚餐，另有运动酒吧、长者和儿童菜单。"
+      },
+      "best": {
+        "en": "Spring and autumn are the nicest months to walk around Bendigo. Book dinner on weekends.",
+        "zh": "春秋季逛本迪戈最舒服。周末晚餐建议订位。"
+      },
+      "hours": {
+        "en": "Bistro daily: breakfast 7am-11:30am, lunch 11:30am-2:30pm, dinner 5:30pm-8:30pm.",
+        "zh": "餐厅每天营业：早餐7点至11:30，午餐11:30至下午2:30，晚餐5:30至8:30。"
+      },
+      "tips": {
+        "en": "Book online or on (03) 5443 0333. Bendigo is about 2 hours from Melbourne by car or V/Line train, and the hotel is a short walk from the station.",
+        "zh": "可在线或致电 (03) 5443 0333 订位。本迪戈离墨尔本开车或坐 V/Line 火车约2小时，酒店离车站步行不远。"
+      }
+    }
   },
   "eat-craigs-royal": {
     "kind": "restaurant",
@@ -2802,7 +3354,25 @@
     "at": [
       -37.56284,
       143.85713
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A grand 19th-century hotel where The Atrium serves breakfast, lunch, dinner and all-day coffee and cake, alongside public and corner bars. A high tea is held on the first Sunday of each month.",
+        "zh": "一座气派的19世纪酒店，Atrium 餐厅供应早餐、午餐、晚餐和全天咖啡蛋糕，另有酒吧。每月第一个周日有下午茶。"
+      },
+      "best": {
+        "en": "Any season; autumn and winter suit the heritage rooms. Combine with a day in Ballarat, and book the monthly high tea early.",
+        "zh": "四季都可以，秋冬去更有老酒店的气氛。可以和巴拉瑞特一日游一起安排，每月的下午茶要早订。"
+      },
+      "hours": {
+        "en": "The Atrium: breakfast Mon-Fri 7-10am, Sat-Sun 7-11am; lunch from 11:30am; dinner from 5:30pm. Bars: Thu 4-8pm, Fri-Sat 12-10pm, Sun 12-5pm.",
+        "zh": "Atrium 餐厅：早餐周一至周五7-10点，周末7-11点；午餐11:30起；晚餐17:30起。酒吧：周四16-20点，周五周六12-22点，周日12-17点。"
+      },
+      "tips": {
+        "en": "High tea is $75 per adult and $30 for children 4-12, prepaid and non-refundable. On Lydiard Street, a short walk from Ballarat Station (about 1.5 hours from Melbourne by V/Line).",
+        "zh": "下午茶成人75澳元，4-12岁儿童30澳元，需预付且不退款。位于 Lydiard 街，离巴拉瑞特火车站步行不远（从墨尔本坐 V/Line 约1.5小时）。"
+      }
+    }
   },
   "eat-george-ballarat": {
     "kind": "restaurant",
@@ -2841,7 +3411,25 @@
     "at": [
       -37.56082,
       143.85741
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Bistro with contemporary dishes and pub classics, a laneway café for breakfast and lunch, and a wine bar with tapas, wood-fired pizza and Pyrenees and Grampians wines. Devonshire tea with house-made scones is served daily.",
+        "zh": "餐馆供应现代菜和经典酒馆菜，巷子咖啡馆做早午餐，酒吧有西班牙小吃、柴火披萨和Pyrenees、Grampians产区葡萄酒。每天供应自制司康的德文郡下午茶。"
+      },
+      "best": {
+        "en": "Any season; it pairs well with a winter day exploring Ballarat's heritage streets. Weekly specials run midweek, so Wednesday or Thursday dinner is good value.",
+        "zh": "四季皆可，冬天逛巴拉瑞特老街时顺路很合适。周中有特价，周三周四晚餐划算。"
+      },
+      "hours": {
+        "en": "Lane Café daily from 8am; bistro dinner Wednesday to Saturday 5pm-8:30pm; wine bar Friday and Saturday from 5pm; Devonshire tea daily 10am-5pm.",
+        "zh": "巷子咖啡馆每天8点起；晚餐周三至周六5点至8:30；酒吧周五周六5点起；下午茶每天10点至5点。"
+      },
+      "tips": {
+        "en": "Book online or on 03 5333 4866. Lydiard Street is a short walk from Ballarat station, about 1.5 hours from Melbourne by V/Line or car.",
+        "zh": "可网上或致电03 5333 4866订位。Lydiard街离巴拉瑞特火车站步行几分钟，从墨尔本坐V/Line或开车约1.5小时。"
+      }
+    }
   },
   "eat-tanswells": {
     "kind": "restaurant",
@@ -2882,7 +3470,25 @@
     "at": [
       -36.36053,
       146.6863
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A heritage country pub serving breakfast, lunch, afternoon snacks and dinner, with a wine list and regular live gigs.",
+        "zh": "乡村老酒馆，供应早餐、午餐、下午小食和晚餐，有酒单，常有现场演出。"
+      },
+      "best": {
+        "en": "Autumn, when the North East's trees turn, is the prettiest time in Beechworth. Book dinner on Friday and Saturday.",
+        "zh": "秋天东北部树叶变色时 Beechworth 最美。周五周六晚餐建议订位。"
+      },
+      "hours": {
+        "en": "Lunch daily 12–2pm and dinner daily 5:30–8:30pm; breakfast Saturday to Monday 8–11am.",
+        "zh": "午餐每天 12–2 点，晚餐每天 5:30–8:30；早餐周六至周一 8–11 点。"
+      },
+      "tips": {
+        "en": "Book via OpenTable or by phone. Beechworth is about 3 hours' drive from Melbourne.",
+        "zh": "可通过 OpenTable 或电话订位。Beechworth 离墨尔本开车约 3 小时。"
+      }
+    }
   },
   "eat-continental-sorrento": {
     "kind": "restaurant",
@@ -2927,6 +3533,20 @@
     "basis2": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+    },
+    "more": {
+      "style": {
+        "en": "A restored limestone hotel. Its main restaurant, Ember, is a steakhouse cooking over fire, and there is also a pub bar and a cocktail bar.",
+        "zh": "修复过的石灰岩老酒店。主餐厅 Ember 是用明火烹饪的牛排馆，另外还有酒吧和鸡尾酒吧。"
+      },
+      "best": {
+        "en": "Summer is busiest in Sorrento; book Ember ahead for weekend nights. Outside school holidays it is much quieter. Sunset drinks before dinner work well.",
+        "zh": "夏天 Sorrento 最热闹，周末晚上的 Ember 要提前订。避开学校假期会安静很多。晚饭前喝一杯看日落很不错。"
+      },
+      "tips": {
+        "en": "Book Ember online (SevenRooms) or call (03) 5935 1200. It is at 1-21 Ocean Beach Road, about 1.5 hours' drive from Melbourne, or reach Sorrento by the Searoad ferry from Queenscliff.",
+        "zh": "Ember 可网上订位（SevenRooms）或致电 (03) 5935 1200。地址 1-21 Ocean Beach Road，距墨尔本约 1.5 小时车程，也可从 Queenscliff 坐 Searoad 渡轮到 Sorrento。"
+      }
     }
   },
   "see-chocolaterie-yarra-valley": {
@@ -2967,7 +3587,25 @@
     "at": [
       -37.64449,
       145.40161
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Free chocolate tastings, a self-guided discovery map and farm animals to visit, plus a café with handmade chocolates, desserts and ice cream. Paid classes let you make a chocolate treat to take home.",
+        "zh": "可以免费试吃巧克力、按探索地图自助参观、看农场动物，还有卖手工巧克力、甜点和冰淇淋的咖啡馆。付费课程可以自己做巧克力带走。"
+      },
+      "best": {
+        "en": "Fits into any Yarra Valley day trip. Weekday mornings are quieter; school holidays and December weekends are busiest.",
+        "zh": "适合放进任何雅拉河谷一日游。工作日上午人少，学校假期和12月周末最挤。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm, closed Christmas Day.",
+        "zh": "每天上午9点至下午5点，圣诞节休息。"
+      },
+      "tips": {
+        "en": "Entry and tastings are free; some classes need booking. It is at 35 Old Healesville Road, Yarra Glen, about an hour's drive from Melbourne; pets are welcome.",
+        "zh": "入场和试吃免费，部分课程需预约。地址 Yarra Glen 的 Old Healesville 路35号，离墨尔本开车约1小时，可带宠物。"
+      }
+    }
   },
   "eat-flower-drum": {
     "kind": "restaurant",
@@ -3003,6 +3641,20 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants"
+    },
+    "more": {
+      "style": {
+        "en": "Long-running Cantonese fine dining with formal table service. The à la carte menu includes Peking duck in pancakes, crispy-skin chicken, Wagyu striploin and, with two days' notice, whole roast suckling pig; lunch and dinner banquets are also offered.",
+        "zh": "老字号高档粤菜，服务正式。单点菜单有北京烤鸭卷饼、脆皮炸子鸡、和牛西冷，提前两天预订还可以点整只烤乳猪；午餐和晚餐也有宴席套餐。"
+      },
+      "best": {
+        "en": "Year-round; good for a special-occasion dinner. Book ahead, particularly for weekends and around Lunar New Year.",
+        "zh": "全年都适合，适合庆祝场合的晚餐。最好提前订位，周末和农历新年前后更要早订。"
+      },
+      "tips": {
+        "en": "Book online or call. Upper price range. It is in Market Lane off Little Bourke Street in the CBD, a short walk from Parliament Station or Swanston Street trams.",
+        "zh": "可网上或电话订位，价格偏高。位于市中心 Little Bourke 街旁的 Market Lane，从 Parliament 火车站或 Swanston 街电车站步行几分钟。"
+      }
     }
   },
   "eat-gimlet": {
@@ -3043,7 +3695,21 @@
     "at": [
       -37.81595,
       144.96925
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A cocktail bar and dining room in a 1920s building, suited to a drink at the bar or a full meal.",
+        "zh": "位于1920年代老楼里的鸡尾酒吧兼餐厅，可以只喝一杯，也可以正式用餐。"
+      },
+      "best": {
+        "en": "Weekend brunch or a weekday lunch are easier to book than Friday and Saturday dinner; good on a cold winter night.",
+        "zh": "周末早午餐或工作日午餐比周五周六晚餐好订；冬天晚上去很合适。"
+      },
+      "tips": {
+        "en": "Book through SevenRooms on the website. Corner of Russell Street and Flinders Lane, in the free tram zone near Flinders Street Station.",
+        "zh": "通过官网SevenRooms订位。位于Russell街与Flinders Lane交角，免费电车区内，近Flinders Street车站。"
+      }
+    }
   },
   "eat-minamishima": {
     "kind": "restaurant",
@@ -3083,7 +3749,21 @@
     "at": [
       -37.81976,
       145.00497
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "An omakase counter where the chef serves a sequence of Edomae-style sushi and small dishes.",
+        "zh": "板前主厨发办，依次上江户前寿司和小菜。"
+      },
+      "best": {
+        "en": "Good for a special occasion at any time of year; seats are few, so book well ahead.",
+        "zh": "全年都适合庆祝场合；座位少，要提早很久预订。"
+      },
+      "tips": {
+        "en": "Reservation only, via the website. It is at 4 Lord Street, Richmond, a short walk from Victoria Street trams.",
+        "zh": "仅接受预约，在官网预订。地址 4 Lord Street, Richmond，离 Victoria Street 电车站步行不远。"
+      }
+    }
   },
   "eat-oakridge": {
     "kind": "restaurant",
@@ -3123,7 +3803,21 @@
     "at": [
       -37.68371,
       145.45672
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Yarra Valley winery best known for Chardonnay, with single-vineyard '864' wines such as the Henk Aqueduct Block Chardonnay and Close Planted Syrah. Food is served in the restaurant beside the cellar door.",
+        "zh": "Yarra Valley 酒庄，以霞多丽最有名，有单一园的 '864' 系列，如 Henk Aqueduct Block Chardonnay 和 Close Planted Syrah。酒窖旁设有餐厅。"
+      },
+      "best": {
+        "en": "Autumn for harvest colour or spring for mild days. Weekday lunch is quieter; weekend lunch should be booked ahead.",
+        "zh": "秋季看采收和红叶，春天天气温和。工作日午餐人少，周末午餐要提前订。"
+      },
+      "tips": {
+        "en": "Book through the website or call (03) 9738 9900. Coldstream is about an hour's drive from Melbourne on the Maroondah Highway; public transport is limited, so drive or join a tour.",
+        "zh": "可官网订位或致电 (03) 9738 9900。Coldstream 距墨尔本约 1 小时车程（Maroondah 公路），公共交通不便，建议自驾或跟团。"
+      }
+    }
   },
   "eat-tarrawarra": {
     "kind": "restaurant",
@@ -3159,6 +3853,20 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+    },
+    "more": {
+      "style": {
+        "en": "A winery with a restaurant whose seasonal menu uses produce from the estate's kitchen garden, served with TarraWarra wines. Next door is a museum of modern and contemporary Australian art with visible art storage.",
+        "zh": "酒庄附设餐厅，季节菜单使用庄园菜园的食材，搭配 TarraWarra 自家葡萄酒。旁边是澳洲现当代艺术博物馆，还能看到开放式藏品库。"
+      },
+      "best": {
+        "en": "Autumn (March-May) for vineyard colours and harvest; spring is also lovely. Lunch on a weekday is calmer; book weekends ahead.",
+        "zh": "秋天（3-5月）葡萄园变色、正值采收；春天也很美。工作日午餐更清静，周末要提前订。"
+      },
+      "tips": {
+        "en": "Book through the website. It is near Yarra Glen, about an hour's drive from Melbourne; driving or a winery tour is easiest, and plan a designated driver.",
+        "zh": "通过官网预订。位于 Yarra Glen 附近，离墨尔本开车约1小时，自驾或参加酒庄团最方便，记得安排不喝酒的司机。"
+      }
     }
   },
   "eat-embla": {
@@ -3199,7 +3907,25 @@
     "at": [
       -37.81341,
       144.96867
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A friendly city wine bar and restaurant with a short, changing menu cooked partly over fire and a wine list with plenty of small-producer bottles.",
+        "zh": "气氛轻松的市区葡萄酒吧兼餐厅，菜单不长、常换，部分菜用明火烹制，酒单有不少小酒庄的酒。"
+      },
+      "best": {
+        "en": "Weekday lunch or an early evening is easiest for walk-ins; later on Friday and Saturday it fills up. Good in any season.",
+        "zh": "工作日午餐或傍晚早些时候最容易直接入座；周五周六晚上人很多。四季都适合。"
+      },
+      "hours": {
+        "en": "Monday to Saturday from midday until late; closed Sunday. Closed 20 December to 5 January.",
+        "zh": "周一至周六中午到深夜营业，周日休息。12月20日至1月5日休息。"
+      },
+      "tips": {
+        "en": "Bookings available, but much of the room is kept for walk-ins. At 122 Russell Street in the CBD, near Bourke Street trams.",
+        "zh": "可以订位，但大部分座位留给散客。位于市中心 Russell 街122号，靠近 Bourke 街电车站。"
+      }
+    }
   },
   "eat-osteria-ilaria": {
     "kind": "restaurant",
@@ -3239,7 +3965,25 @@
     "at": [
       -37.81359,
       144.96191
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Modern Italian with seasonal dishes, served from midday through dinner. Choose à la carte, a business lunch or the chef's selection, with a wine list that includes older cellar vintages.",
+        "zh": "现代意大利菜，按季节出菜，从中午一直供应到晚餐。可单点、商务午餐或主厨精选，酒单有自家酒窖的老年份酒。"
+      },
+      "best": {
+        "en": "Year-round; weekday business lunch is the quick, cheaper option, and weekend evenings need a booking.",
+        "zh": "全年都可；工作日商务午餐快且便宜，周末晚上需订位。"
+      },
+      "hours": {
+        "en": "Monday to Saturday, noon until late.",
+        "zh": "周一至周六，中午至深夜。"
+      },
+      "tips": {
+        "en": "Book online (2-hour sittings) or walk in; groups email eat@osteriailaria.com or call 03 9642 2287. Little Bourke Street is in the free tram zone.",
+        "zh": "网上订位（每桌2小时）或直接去；多人请邮件eat@osteriailaria.com或致电03 9642 2287。Little Bourke街在免费电车区内。"
+      }
+    }
   },
   "eat-movida-aqui": {
     "kind": "restaurant",
@@ -3279,7 +4023,21 @@
     "at": [
       -37.81525,
       144.95894
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A large upstairs Spanish dining room serving tapas, raciones and Spanish wine.",
+        "zh": "位于楼上的大型西班牙餐厅，供应 tapas、分享菜和西班牙葡萄酒。"
+      },
+      "best": {
+        "en": "Good for weekday lunch or group dinners; book ahead for Friday and Saturday nights.",
+        "zh": "适合工作日午餐或聚餐；周五周六晚上请提前订位。"
+      },
+      "tips": {
+        "en": "Book through the website (OpenTable). It is in the CBD inside the Free Tram Zone; enter from Little Bourke Street.",
+        "zh": "通过官网（OpenTable）订位。位于市中心免费电车区内，从 Little Bourke Street 一侧进入。"
+      }
+    }
   },
   "eat-pascale": {
     "kind": "restaurant",
@@ -3319,7 +4077,25 @@
     "at": [
       -37.81332,
       144.96806
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "European-style grill with a Melbourne slant, focused on produce, plus a bar known for its signature cocktail. It is a dinner venue inside the QT hotel.",
+        "zh": "偏欧式的烧烤餐厅，带点墨尔本风格，注重食材，酒吧有招牌鸡尾酒。位于 QT 酒店内，只做晚餐。"
+      },
+      "best": {
+        "en": "Year-round. Good before or after a show in the theatre district; book ahead for Friday and Saturday nights.",
+        "zh": "全年适合。剧院区看演出前后来很方便；周五周六晚上要提前订。"
+      },
+      "hours": {
+        "en": "Dinner Tuesday to Saturday from 5:30pm.",
+        "zh": "周二至周六 5:30 起供应晚餐。"
+      },
+      "tips": {
+        "en": "Book online (SevenRooms) or call (03) 8636 8800; private dining for 10-45 people. It is at 133 Russell Street in the Free Tram Zone. Expect upper-mid to high prices.",
+        "zh": "可网上订位（SevenRooms）或致电 (03) 8636 8800；可包间，容纳 10-45 人。地址 133 Russell Street，在免费电车区内。价格中高到高档。"
+      }
+    }
   },
   "eat-longrain": {
     "kind": "restaurant",
@@ -3355,6 +4131,24 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/regions/melbourne/eat-and-drink/restaurants/best-restaurants"
+    },
+    "more": {
+      "style": {
+        "en": "Modern Thai food that mixes traditional recipes with local Australian produce, served as shared dishes at communal tables. Upstairs is Longsong, a bar.",
+        "zh": "现代泰国菜，把传统做法和澳洲本地食材结合，菜品共享，坐长桌。楼上是酒吧 Longsong。"
+      },
+      "best": {
+        "en": "Any time of year. Weekday lunch is easiest; book for weekend dinners, or take a pre-theatre sitting before a show.",
+        "zh": "全年都行。工作日午餐最容易有位；周末晚餐要订，看演出前可以订剧前场。"
+      },
+      "hours": {
+        "en": "Lunch daily 12pm-3pm; dinner from 5:30pm Monday-Tuesday and from 5pm Wednesday-Sunday, until late.",
+        "zh": "午餐每天中午12点至3点；晚餐周一周二5:30起，周三至周日5点起，营业到深夜。"
+      },
+      "tips": {
+        "en": "Walk-ins are welcome; book online or on 03 9653 1600. Pre-theatre sittings last 75 minutes. It is at 44 Little Bourke Street near Parliament Station and the theatre district.",
+        "zh": "可以直接去，也可在线或致电 03 9653 1600 订位。剧前场用餐75分钟。地址 Little Bourke 街44号，靠近 Parliament 车站和剧院区。"
+      }
     }
   },
   "eat-carlton-wine-room": {
@@ -3395,7 +4189,25 @@
     "at": [
       -37.79859,
       144.9686
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A neighbourhood bistro and bar serving a seasonal menu designed to go with wine, in a two-level building off Lygon Street.",
+        "zh": "社区小酒馆兼酒吧，应季菜单专为配酒设计，位于 Lygon 街附近的一栋两层小楼。"
+      },
+      "best": {
+        "en": "Year-round. A weekend lunch or a weeknight dinner is relaxed; book for Friday and Saturday evenings.",
+        "zh": "全年都适合。周末午餐或工作日晚餐比较轻松；周五周六晚上建议订位。"
+      },
+      "hours": {
+        "en": "Mon and Fri-Sun 12pm-11pm; Tue-Thu 4pm-11pm.",
+        "zh": "周一和周五至周日12点到23点；周二至周四16点到23点。"
+      },
+      "tips": {
+        "en": "Book via OpenTable; reservations are for full meals. At 172-174 Faraday Street, Carlton, a short walk from trams on Swanston Street or Lygon Street buses.",
+        "zh": "通过 OpenTable 订位，订位仅限正餐。地址卡尔顿区 Faraday 街172-174号，从 Swanston 街电车站步行几分钟。"
+      }
+    }
   },
   "eat-bar-carolina": {
     "kind": "restaurant",
@@ -3435,7 +4247,21 @@
     "at": [
       -37.83867,
       144.98801
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Italian food drawing on north and south, with cicchetti, antipasti, house-made pasta and larger plates. The wine list leans Italian with a focus on Barolo, and cocktails are twists on Italian classics.",
+        "zh": "融合意大利南北风味：小食、前菜、自制意面和大菜。酒单以意大利酒为主，尤其Barolo，鸡尾酒是意式经典的改版。"
+      },
+      "best": {
+        "en": "Early evening for aperitivo; book ahead for weekend dinners.",
+        "zh": "傍晚适合来喝开胃酒；周末晚餐建议提前订。"
+      },
+      "tips": {
+        "en": "Book online or on (03) 9820 9774. 44 Toorak Road, South Yarra, near South Yarra station and the route 58 tram.",
+        "zh": "可网上或致电(03) 9820 9774订位。地址South Yarra区Toorak路44号，近South Yarra火车站和58路电车。"
+      }
+    }
   },
   "eat-navi": {
     "kind": "restaurant",
@@ -3476,7 +4302,21 @@
     "at": [
       -37.81033,
       144.88997
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A small dining room serving a set contemporary Australian tasting menu.",
+        "zh": "小餐厅，供应当代澳洲风格的套餐品鉴菜单。"
+      },
+      "best": {
+        "en": "Best for a planned evening out; book well ahead, as seating is limited.",
+        "zh": "适合提前安排的晚餐；座位有限，务必早订。"
+      },
+      "tips": {
+        "en": "Booking needed. Yarraville is about 15 minutes by train from the city on the Williamstown or Werribee line.",
+        "zh": "需要预订。Yarraville 从市区坐 Williamstown 或 Werribee 线火车约 15 分钟。"
+      }
+    }
   },
   "eat-yiaga": {
     "kind": "restaurant",
@@ -3518,7 +4358,17 @@
       -37.81295,
       144.98046
     ],
-    "approx": true
+    "approx": true,
+    "more": {
+      "best": {
+        "en": "Spring and autumn are nicest for the Fitzroy Gardens setting; lunch lets you walk the gardens before or after. Book ahead for weekends.",
+        "zh": "春秋两季的 Fitzroy Gardens 最美；吃午餐可以顺便逛公园。周末要提前订。"
+      },
+      "tips": {
+        "en": "Bookings are through OpenTable via the website, including the separate Yiaga Sessions events. It is inside the Fitzroy Gardens, a short walk from Parliament station or the City Circle tram.",
+        "zh": "通过官网链接的 OpenTable 订位，Yiaga Sessions 活动另外预订。位于 Fitzroy Gardens 内，从 Parliament 车站或 City Circle 电车步行几分钟。"
+      }
+    }
   },
   "eat-tamura-sake-bar": {
     "kind": "restaurant",
@@ -3559,7 +4409,21 @@
     "at": [
       -37.80541,
       144.9757
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A small bar pouring a curated range of sake, with Japanese small plates. It suits a relaxed drink for one or two.",
+        "zh": "小酒吧，提供精选清酒和日式小菜，适合一两个人轻松喝一杯。"
+      },
+      "best": {
+        "en": "Evenings, any time of year; weeknights are quieter than weekends.",
+        "zh": "全年晚上都适合，平日晚上比周末清静。"
+      },
+      "tips": {
+        "en": "Book through OpenTable. It is at 43 Gertrude Street, Fitzroy, a short tram ride (route 86) from the city.",
+        "zh": "通过 OpenTable 订位。地址 Fitzroy 区 Gertrude 街43号，从市区坐86路电车很快就到。"
+      }
+    }
   },
   "eat-hogget": {
     "kind": "restaurant",
@@ -3597,7 +4461,21 @@
     "at": [
       -38.1961,
       145.92565
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Produce-led cooking from the Baw Baw and wider Gippsland region, paired with wines from the owners' local vineyards. Seasonal menus have included Noojee trout tartare, rabbit liver parfait and Gippsland Angus beef with mash.",
+        "zh": "以 Baw Baw 和吉普斯兰地区食材为主的菜，配合店主家酒庄的葡萄酒。应季菜单出现过 Noojee 鳟鱼塔塔、兔肝冻糕和吉普斯兰安格斯牛肉配薯泥。"
+      },
+      "best": {
+        "en": "Any season; a weekend lunch works well on a drive through Gippsland. Book ahead for weekends.",
+        "zh": "四季都适合；周末午餐很适合自驾吉普斯兰时顺路去。周末要提前订位。"
+      },
+      "tips": {
+        "en": "Book online or by phone. At 6 Farrington Close, Warragul, on the edge of town; about 1 hour 15 minutes' drive from Melbourne, with on-site parking. Warragul also has a V/Line station, but you will need a taxi from there.",
+        "zh": "可网上或电话订位。地址 Warragul 镇 Farrington Close 6号，在镇边；从墨尔本开车约1小时15分钟，有停车位。Warragul 有 V/Line 火车站，但下车后需要打车。"
+      }
+    }
   },
   "eat-du-fermier": {
     "kind": "restaurant",
@@ -3635,7 +4513,21 @@
     "at": [
       -37.38861,
       144.32216
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Classic French farmhouse cooking on a menu written each weekend from the garden harvest, with some dishes plated and others shared.",
+        "zh": "经典法式农家菜，每个周末按菜园收成写菜单，部分分盘上菜，部分共享。"
+      },
+      "best": {
+        "en": "Weekends only; autumn and winter suit the hearty cooking and the Macedon Ranges scenery. Book well ahead.",
+        "zh": "只在周末营业；秋冬最适合这种暖胃的菜和马其顿山区风景。要早点订。"
+      },
+      "tips": {
+        "en": "Reserve through the website. Trentham is about 1 hour 20 minutes' drive from Melbourne; a car is easiest.",
+        "zh": "通过官网预订。Trentham离墨尔本约1小时20分钟车程，开车最方便。"
+      }
+    }
   },
   "eat-shared-table": {
     "kind": "restaurant",
@@ -3673,7 +4565,21 @@
     "at": [
       -37.65067,
       143.88425
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Seasonal dishes built around local growers and makers, offered as a tasting menu or à la carte.",
+        "zh": "以本地农户和生产者的应季食材做菜，可选品鉴套餐或单点。"
+      },
+      "best": {
+        "en": "Pair it with a Ballarat day trip; autumn and winter suit its hearty regional cooking. Book for weekends.",
+        "zh": "可以和巴拉瑞特一日游一起安排；秋冬最适合这类地方风味。周末请订位。"
+      },
+      "tips": {
+        "en": "Book online. It is at 317 Learmonth Street, Buninyong, about 15 minutes south of Ballarat and about 1.5 hours' drive from Melbourne.",
+        "zh": "可网上订位。地址 317 Learmonth Street, Buninyong，在巴拉瑞特以南约 15 分钟，离墨尔本开车约 1.5 小时。"
+      }
+    }
   },
   "eat-doot-doot-doot": {
     "kind": "restaurant",
@@ -3713,7 +4619,25 @@
     "at": [
       -38.34464,
       145.10074
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A multi-course tasting menu that changes by season and can be adjusted. The summer menu on the site includes corn chawanmushi with shiitake and dashi, bluefin tuna with tomatoes, crispy snapper with yuzu beurre blanc and caviar, and venison with grapes.",
+        "zh": "按季节更换的多道品鉴菜单，可按需调整。官网夏季菜单有香菇高汤玉米茶碗蒸、番茄蓝鳍金枪鱼、柚子黄油汁配鱼子酱脆皮鲷鱼，以及葡萄鹿肉。"
+      },
+      "best": {
+        "en": "Summer and autumn suit a peninsula weekend; dinner only, so pair it with an afternoon at wineries. Book well ahead for Friday and Saturday.",
+        "zh": "夏秋两季最适合半岛周末游；只做晚餐，可以下午先逛酒庄。周五周六要早订。"
+      },
+      "hours": {
+        "en": "Dinner nightly from 6pm; open to non-guests.",
+        "zh": "每晚 6 点起供应晚餐，非住客也可预订。"
+      },
+      "tips": {
+        "en": "Book via SevenRooms on the Jackalope site; add-ons such as a celebration cake can be booked too. Merricks North is about 1 hour 15 minutes' drive from Melbourne and needs a car. Expect fine-dining prices.",
+        "zh": "通过 Jackalope 官网的 SevenRooms 订位，可加订庆祝蛋糕等。Merricks North 距墨尔本约 1 小时 15 分钟车程，需要自驾。价格属高档。"
+      }
+    }
   },
   "see-chocolaterie-mornington": {
     "kind": "attraction",
@@ -3753,7 +4677,25 @@
     "at": [
       -38.47414,
       145.01733
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A smaller sister of the Yarra Valley chocolaterie, selling chocolates, freshly churned ice cream and brownies, with tastings and chocolate-making classes.",
+        "zh": "雅拉河谷巧克力工坊的小型分店，卖巧克力、现做冰淇淋和布朗尼，可以试吃，也有巧克力制作课程。"
+      },
+      "best": {
+        "en": "Summer, when it stays open until 7pm on Thursday-Saturday nights; pair it with a beach or Cape Schanck visit. Weekday mornings are quieter.",
+        "zh": "夏天最合适，周四至周六晚上开到7点，可以和海滩或 Cape Schanck 一起安排。工作日上午人少。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm, closed Christmas Day; open until 7pm Thursday-Saturday in summer (to 28 February 2027, except Christmas Eve and New Year's Eve).",
+        "zh": "每天上午9点至下午5点，圣诞节休息；夏季周四至周六开到晚上7点（至2027年2月28日，平安夜和跨年夜除外）。"
+      },
+      "tips": {
+        "en": "Entry is free and pets are welcome. It is at 45 Cook Street, Flinders, about 1.5 hours' drive from Melbourne.",
+        "zh": "免费入场，可带宠物。地址 Flinders 的 Cook 街45号，离墨尔本开车约1.5小时。"
+      }
+    }
   },
   "see-chocolate-kettle": {
     "kind": "attraction",
@@ -3789,6 +4731,24 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria"
+    },
+    "more": {
+      "style": {
+        "en": "An old-fashioned sweet shop with jars of traditional confectionery and a chocolate counter, a fun stop while walking Mornington's Main Street.",
+        "zh": "一家老式糖果店，有一罐罐传统糖果和巧克力柜台，逛莫宁顿主街时可以顺路进去看看。"
+      },
+      "best": {
+        "en": "Any time; pair it with the Wednesday Main Street market or a beach day in summer. Weekday mornings are quieter.",
+        "zh": "什么时候都可以；可以和周三主街市集或夏天海边游一起安排。工作日上午人少。"
+      },
+      "hours": {
+        "en": "Monday to Saturday 9am-5pm; Sunday 9:30am-4:30pm.",
+        "zh": "周一至周六9点到17点；周日9:30到16:30。"
+      },
+      "tips": {
+        "en": "At 10 The Mall, 90 Main Street, Mornington. About 1 hour's drive from Melbourne; street and council parking nearby.",
+        "zh": "地址莫宁顿 Main 街90号 The Mall 10号铺。从墨尔本开车约1小时，附近有街边和市政停车场。"
+      }
     }
   },
   "see-chocolate-mill": {
@@ -3827,7 +4787,21 @@
     "at": [
       -37.28216,
       144.15202
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A small maker of handmade chocolate using Fair Trade Belgian couverture. Products include liquorice bullets, peanut brittle in dark chocolate, an Aztec chilli bar and hot chocolate.",
+        "zh": "小型手工巧克力作坊，使用公平贸易比利时巧克力。产品有甘草巧克力豆、黑巧花生脆、阿兹特克辣椒巧克力和热巧克力。"
+      },
+      "best": {
+        "en": "Cooler months, when hot chocolate makes most sense; the site notes its online store pauses in summer heat. Combine with a Daylesford day trip.",
+        "zh": "天冷时来喝热巧克力最合适；官网说夏天太热时网店会暂停。可和戴尔斯福德一日游一起安排。"
+      },
+      "tips": {
+        "en": "Check the website before driving out, as it does not list visitor hours. Mount Franklin is about 1.5 hours' drive from Melbourne, near Daylesford.",
+        "zh": "官网没写营业时间，出发前先确认。Mount Franklin在戴尔斯福德附近，离墨尔本约1.5小时车程。"
+      }
+    }
   },
   "eat-sault": {
     "kind": "restaurant",
@@ -3865,6 +4839,24 @@
     "basis": {
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/restaurants/best-restaurants-regional"
+    },
+    "more": {
+      "style": {
+        "en": "Seasonal menus using produce from its own kitchen gardens, served in a country setting beside a lake and lavender.",
+        "zh": "用自家菜园的食材做应季菜单，餐厅在乡间，旁边有湖和薰衣草。"
+      },
+      "best": {
+        "en": "Summer, when the lavender flowers (about December to January), is the prettiest; a weekday lunch is quieter.",
+        "zh": "夏天薰衣草开花（约 12 月到 1 月）时最美；工作日午餐人少。"
+      },
+      "hours": {
+        "en": "Dinner Wednesday and Thursday from 5:30pm; lunch and dinner Friday and Saturday; Sunday lunch, plus Sunday dinner November to February.",
+        "zh": "周三周四晚餐 5:30 起；周五周六午餐和晚餐；周日午餐，11 月至 2 月周日另有晚餐。"
+      },
+      "tips": {
+        "en": "Book online. A mid-week two-course express menu is $95 per person (Wednesday and Thursday dinner, Friday lunch). It is near Daylesford, about 1.5 hours' drive from Melbourne.",
+        "zh": "可网上订位。平日两道菜快餐每人 95 澳元（周三周四晚餐、周五午餐）。靠近 Daylesford，从墨尔本开车约 1.5 小时。"
+      }
     }
   },
   "see-sisko-trentham": {
@@ -3904,6 +4896,20 @@
       "name": "Visit Melbourne",
       "url": "https://www.visitmelbourne.com/eat-and-drink/a-chocolate-lovers-guide-to-victoria",
       "address": true
+    },
+    "more": {
+      "style": {
+        "en": "Handmade chocolates sold from the Trentham studio and shops in Kyneton and Daylesford, with gift boxes, bars, clusters and hot chocolate spheres. The studio also runs workshops, high tea and chocolate tasting events.",
+        "zh": "手工巧克力，Trentham 工作室及 Kyneton、Daylesford 门店都有售，包括礼盒、巧克力排、坚果簇和热巧克力球。工作室还有手作课、下午茶和品鉴活动。"
+      },
+      "best": {
+        "en": "Cooler months (May-September) suit hot chocolate and the region's winter weekends; before Christmas for gifts. Weekday visits are calmer.",
+        "zh": "凉快的季节（5-9 月）最适合喝热巧克力，圣诞前适合买礼物。工作日人少。"
+      },
+      "tips": {
+        "en": "Book workshops and high tea ahead on the website. The Trentham shop is at 5 Albert Street, about 1 hour 15 minutes' drive from Melbourne; combine it with Daylesford or Kyneton.",
+        "zh": "手作课和下午茶需提前在官网预订。Trentham 店在 5 Albert Street，距墨尔本约 1 小时 15 分钟车程，可和 Daylesford、Kyneton 一起安排。"
+      }
     }
   },
   "see-tower-hill": {
@@ -3944,7 +4950,21 @@
     "at": [
       -38.31737,
       142.36106
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "You walk across wetlands, crater rims and bushland inside an old volcano, on trails from short boardwalks to the Peak Walk, and can drive the circuit road. Emus, kangaroos, koalas, swans and blue wrens are common.",
+        "zh": "在古火山口里穿过湿地、火山口边缘和灌木林，步道从短木栈道到登顶路线都有，也可以开车绕环线。常见鸸鹋、袋鼠、考拉、天鹅和蓝鹪鹩。"
+      },
+      "best": {
+        "en": "Spring, especially after rain, when the wetlands are full of birds and there are emu chicks and joeys. Early morning and late afternoon are best for seeing animals.",
+        "zh": "春天最好，尤其雨后湿地鸟多，还能看到小鸸鹋和小袋鼠。清晨和傍晚动物最活跃。"
+      },
+      "tips": {
+        "en": "It is 18 km west of Warrnambool off the Princes Highway (Entrance Road, Tower Hill), about 3 hours' drive from Melbourne; a car is needed. There is a picnic ground and visitor centre.",
+        "zh": "位于瓦南布尔以西18公里，从 Princes 公路进入（Entrance Road），离墨尔本开车约3小时，需要自驾。有野餐区和游客中心。"
+      }
+    }
   },
   "see-mackenzie-falls": {
     "kind": "attraction",
@@ -3970,8 +4990,8 @@
       "zh": "麦肯齐瀑布"
     },
     "text": {
-      "en": "One of the largest waterfalls in Victoria, in the Grampians, and the only one there that flows all year. The walk to the base is 2 km return with 260 narrow steps; the Bluff Lookout walk is 1.9 km return and wheelchair friendly. Swimming is not allowed, and the precinct closes on days of Catastrophic Fire Danger.",
-      "zh": "维多利亚州最大的瀑布之一，位于格兰屏国家公园，也是园内唯一全年有水的瀑布。到瀑布底部的步道往返 2 公里，要走 260 级窄台阶；去 Bluff 观景台的步道往返 1.9 公里，轮椅可通行。禁止游泳，遇到灾难级火险天气时景区关闭。"
+      "en": "One of the largest waterfalls in Victoria, in the Grampians, and the only one there that flows all year. The walk to the base is 2 km return with 260 narrow steps; the Bluff Lookout walk is 1.9 km return and wheelchair friendly. Swimming is not allowed, and the precinct closes on days of Catastrophic Fire Danger. The falls precinct is closed for redevelopment until autumn 2027.",
+      "zh": "维多利亚州最大的瀑布之一，位于格兰屏国家公园，也是园内唯一全年有水的瀑布。到瀑布底部的步道往返 2 公里，要走 260 级窄台阶；去 Bluff 观景台的步道往返 1.9 公里，轮椅可通行。禁止游泳，遇到灾难级火险天气时景区关闭。瀑布景区正在改造关闭，预计 2027 年秋天重新开放。"
     },
     "source": {
       "name": "Parks Victoria",
@@ -3984,7 +5004,21 @@
     "at": [
       -37.11096,
       142.40918
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A broad waterfall dropping into a rocky gorge, seen from lookouts on the rim or from the base after a steep stepped descent. The surrounding precinct has walks to Broken Falls and Fish Falls.",
+        "zh": "宽阔的瀑布落入岩石峡谷，可以在崖顶观景台看，也可以走陡峭的台阶下到瀑布底。周边还有通往 Broken Falls 和 Fish Falls 的步道。"
+      },
+      "best": {
+        "en": "Note: the precinct is closed for redevelopment, with reopening planned for autumn 2027. Once open, winter and spring after rain give the strongest flow; go early in the day to avoid crowds.",
+        "zh": "注意：景区目前正在改造关闭，预计2027年秋天重新开放。开放后，冬春雨后水量最大；早上去可以避开人流。"
+      },
+      "tips": {
+        "en": "The car park is closed during the works; check Parks Victoria before going. When open, it is about 20 minutes' drive from Halls Gap, which is about 3 hours from Melbourne. Wear sturdy shoes for the steps, and the area closes on Catastrophic Fire Danger days.",
+        "zh": "施工期间停车场关闭，出发前请查看 Parks Victoria 官网。开放后从 Halls Gap 开车约20分钟，Halls Gap 距墨尔本约3小时。走台阶要穿防滑鞋，遇到灾难级火险日景区关闭。"
+      }
+    }
   },
   "see-hollow-mountain-walk": {
     "kind": "attraction",
@@ -4024,7 +5058,21 @@
     "at": [
       -36.89262,
       142.38267
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A short but steep scramble past an iron-stained cliff and boulders to wind-carved caves near the top, with wide views over the Wimmera plains and Mount Stapylton.",
+        "zh": "路程不长但很陡，经过铁锈色崖壁和巨石，爬到山顶附近的风蚀洞穴，可远眺Wimmera平原和Stapylton山。"
+      },
+      "best": {
+        "en": "Autumn and spring, on dry days; avoid hot summer afternoons and wet weather when rocks are slippery. Late afternoon light on the plains is good.",
+        "zh": "春秋晴朗干燥时最好；避开夏天炎热的下午和雨天（岩石湿滑）。傍晚平原上的光线很好看。"
+      },
+      "tips": {
+        "en": "Wear shoes with good grip and carry water. Roads and tracks can close after fires or storms, so check the Parks Victoria page or call Brambuk on 03 8427 2058. No dogs. About 3.5 hours' drive from Melbourne.",
+        "zh": "穿防滑鞋、带水。山火或暴风雨后道路可能封闭，出发前看Parks Victoria页面或致电Brambuk 03 8427 2058。禁止带狗。离墨尔本约3.5小时车程。"
+      }
+    }
   },
   "see-boroka-lookout": {
     "kind": "attraction",
@@ -4064,7 +5112,21 @@
     "at": [
       -37.1224,
       142.50354
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Two lookout platforms a short walk from the car park, looking over Halls Gap, Lake Bellfield and the Mt William range.",
+        "zh": "从停车场走几分钟就到两个观景台，可俯瞰 Halls Gap、Bellfield 湖和 Mt William 山脉。"
+      },
+      "best": {
+        "en": "Sunrise, when light comes over the eastern plains. Spring brings wildflowers; avoid extreme fire danger days in summer.",
+        "zh": "日出时光线从东边平原照过来最好看。春天有野花；夏天高火险日别去。"
+      },
+      "tips": {
+        "en": "Free. Drive up Mt Difficult Road from Halls Gap, about 15 minutes; Halls Gap is about 3 hours from Melbourne. No public transport.",
+        "zh": "免费。从 Halls Gap 沿 Mt Difficult Road 开车约 15 分钟；Halls Gap 离墨尔本约 3 小时车程。没有公共交通。"
+      }
+    }
   },
   "see-halls-gap-zoo": {
     "kind": "attraction",
@@ -4104,7 +5166,25 @@
     "at": [
       -37.14779,
       142.56234
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Walk through large enclosures of native and exotic animals, from kangaroos and deer you can feed to meerkats, red pandas, cheetahs and rhinos. Bookable encounters and twilight tours give closer contact.",
+        "zh": "园内有大面积围场，饲养本土和外来动物，可以喂袋鼠和鹿，也能看到猫鼬、小熊猫、猎豹和犀牛。还可预订近距离互动和黄昏夜游。"
+      },
+      "best": {
+        "en": "Spring and autumn are most comfortable; on hot summer days go at opening, when animals are more active. Weekdays outside school holidays are quietest.",
+        "zh": "春秋最舒服；夏天炎热时最好一开门就去，动物也更活跃。非学校假期的工作日人最少。"
+      },
+      "hours": {
+        "en": "Daily 10am-5pm including public holidays; closed Christmas Day.",
+        "zh": "每天 10 点到 5 点，公众假期照常；圣诞节闭园。"
+      },
+      "tips": {
+        "en": "Buy tickets and book encounters on the website. It is about 7 km from Halls Gap and about 3 hours' drive from Melbourne; there is a café and picnic area. Allow 2-3 hours.",
+        "zh": "门票和互动项目可在官网购买预订。距 Halls Gap 约 7 公里，距墨尔本约 3 小时车程；园内有咖啡馆和野餐区。建议留 2-3 小时。"
+      }
+    }
   },
   "see-brambuk": {
     "kind": "attraction",
@@ -4144,7 +5224,21 @@
     "at": [
       -37.15761,
       142.53028
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "The park information centre in Halls Gap, where staff give maps, permits and advice on which walks and roads are open. The Cultural Centre is closed for refurbishment, but the information centre and gift shop are open.",
+        "zh": "Halls Gap 的国家公园信息中心，工作人员提供地图、许可证，并告诉你哪些步道和道路开放。文化中心正在翻修关闭，但信息中心和礼品店照常开放。"
+      },
+      "best": {
+        "en": "Spring (September-November) for wildflowers and mild walking weather; autumn is also good. Stop in first thing in the morning before heading out on walks.",
+        "zh": "春天（9-11月）野花开、气温适合徒步；秋天也不错。建议早上出发徒步前先来这里问清情况。"
+      },
+      "tips": {
+        "en": "Several walks and Mackenzie Falls are closed (the falls until autumn 2027), so check here before planning. Halls Gap is about 3 hours' drive from Melbourne; call (03) 8427 2058 to confirm hours.",
+        "zh": "目前多条步道和麦肯齐瀑布关闭（瀑布要到2027年秋季），出发前先在这里确认。Halls Gap 离墨尔本开车约3小时；开放时间可致电 (03) 8427 2058 确认。"
+      }
+    }
   },
   "see-penguin-parade": {
     "kind": "attraction",
@@ -4184,7 +5278,25 @@
     "at": [
       -38.50762,
       145.14813
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "At dusk, groups of little penguins come out of the surf and waddle up the beach to their burrows. You watch from grandstands over Summerlands Beach or, on premium tickets, from closer stands, an underground viewing window or a guided tour.",
+        "zh": "黄昏时分，小企鹅成群从海浪中上岸，摇摇摆摆走回沙丘中的巢穴。可以在 Summerlands 海滩的看台观看，高级票可以坐更近的看台、地下观察窗或参加导览。"
+      },
+      "best": {
+        "en": "Every night of the year at sunset. Summer evenings are mild but busiest (mid-December to late January and school holidays); winter is quieter but cold and windy, so bring warm layers.",
+        "zh": "全年每晚日落时都有。夏天傍晚温和但人最多（12月中到1月底及学校假期）；冬天人少但又冷风又大，要多带衣服。"
+      },
+      "hours": {
+        "en": "Visitor centre opens daily from 12pm (2pm on Christmas Day); viewing starts around sunset.",
+        "zh": "游客中心每天中午12点开门（圣诞节下午2点）；观看大约在日落时开始。"
+      },
+      "tips": {
+        "en": "Booking essential and everyone needs a ticket; General Viewing is $34 adult, $17 child, and the venue is cashless. Arrive at least an hour before penguin arrival. No photography during the parade. Phillip Island is about 2 hours' drive from Melbourne; many day tours run from the city.",
+        "zh": "必须提前订票，每人都要票；普通观看成人34澳元、儿童17澳元，场内不收现金。至少提前1小时到。企鹅上岸时禁止拍照。菲利普岛距墨尔本约2小时车程，市区有很多一日游团。"
+      }
+    }
   },
   "see-the-nobbies": {
     "kind": "attraction",
@@ -4224,7 +5336,21 @@
     "at": [
       -38.51754,
       145.11805
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Boardwalks run along the cliff tops at the western tip of Phillip Island, looking out to Seal Rocks and the Bass Strait coast.",
+        "zh": "木栈道沿菲利普岛西端的悬崖延伸，可眺望海豹岩和巴斯海峡海岸。"
+      },
+      "best": {
+        "en": "Late afternoon before the Penguin Parade, which is nearby; calm, clear days give the best views. It is windy year-round, so bring a jacket.",
+        "zh": "傍晚去企鹅归巢前顺路最合适；风平晴朗时视野最好。全年风大，带件外套。"
+      },
+      "tips": {
+        "en": "The boardwalks and car park are open, but the centre, café and toilets are closed; use the toilets at the Penguin Parade Visitor Centre. Drive carefully at dusk for wildlife. About 2 hours' drive from Melbourne.",
+        "zh": "栈道和停车场开放，但中心、咖啡馆和厕所关闭；厕所可去企鹅归巢游客中心。黄昏开车注意野生动物。离墨尔本约2小时车程。"
+      }
+    }
   },
   "see-koala-conservation-reserve": {
     "kind": "attraction",
@@ -4264,7 +5390,25 @@
     "at": [
       -38.48427,
       145.26354
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Elevated boardwalks wind through eucalypt woodland, so you can see koalas resting in the treetops at eye level. Guided koala tours are also offered.",
+        "zh": "高架木栈道穿过桉树林，可以平视树冠上休息的考拉。也提供导览考拉团。"
+      },
+      "best": {
+        "en": "Any season; morning or late afternoon visits are calmer, and koalas often sleep most of the day.",
+        "zh": "四季皆可；上午或傍晚去比较清静，考拉白天大多在睡觉。"
+      },
+      "hours": {
+        "en": "Daily 10am–5:30pm, last entry 5pm; Christmas Day 2–6pm; from 26 December 10am–6pm.",
+        "zh": "每天 10am–5:30pm，最后入场 5 点；圣诞节 2–6 点；12 月 26 日起 10am–6pm。"
+      },
+      "tips": {
+        "en": "Self-guided entry is $17.50 adult, $8.75 child, $43.75 family. It is on Phillip Island Road near Cowes, about 1.5–2 hours' drive from Melbourne, with parking on site.",
+        "zh": "自助参观成人 17.5 澳元，儿童 8.75，家庭 43.75。位于 Cowes 附近的 Phillip Island Road，从墨尔本开车约 1.5–2 小时，有停车场。"
+      }
+    }
   },
   "see-wilsons-promontory": {
     "kind": "attraction",
@@ -4304,7 +5448,21 @@
     "at": [
       -38.9567,
       146.35148
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Beaches like Norman Beach and Squeaky Beach, granite peaks such as Mount Oberon, and walks from short strolls to multi-day hikes to Sealers Cove and the lightstation. Wombats, kangaroos and emus are often seen around Tidal River.",
+        "zh": "有 Norman Beach、Squeaky Beach 等海滩，Mount Oberon 等花岗岩山峰，徒步路线从短途散步到前往 Sealers Cove 和灯塔的多日行程。Tidal River 附近常能看到袋熊、袋鼠和鸸鹋。"
+      },
+      "best": {
+        "en": "Summer for swimming but it is crowded; autumn mornings are quieter with good wildlife viewing. Climb Mount Oberon for sunset. Whales pass during their migration.",
+        "zh": "夏天适合游泳但人多；秋天早上人少，看动物也更好。傍晚爬 Mount Oberon 看日落。鲸鱼迁徙季可以观鲸。"
+      },
+      "tips": {
+        "en": "About 3 hours' drive from Melbourne; there is no fuel at Tidal River, so fill up at Yanakie. In summer arrive before 10am, and book all camping and accommodation ahead through Parks Victoria.",
+        "zh": "距墨尔本约 3 小时车程；Tidal River 没有加油站，请在 Yanakie 加满。夏天 10 点前到，露营和住宿都要通过 Parks Victoria 提前预订。"
+      }
+    }
   },
   "see-healesville-sanctuary": {
     "kind": "attraction",
@@ -4344,7 +5502,25 @@
     "at": [
       -37.6843,
       145.53105
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A bushland park of native Australian animals: koalas, kangaroos, echidnas and platypus, plus a free-flight bird show, Spirits of the Sky. Paid add-ons include a Platypus Discovery and a Kangaroo Experience.",
+        "zh": "在丛林里看澳洲本土动物：考拉、袋鼠、针鼹和鸭嘴兽，还有猛禽飞行表演 Spirits of the Sky。付费项目包括鸭嘴兽探索和袋鼠体验。"
+      },
+      "best": {
+        "en": "Spring and autumn are mild; in summer, come in the morning before the heat when animals are more active. Weekdays outside school holidays are quieter.",
+        "zh": "春秋气候温和；夏天建议上午趁凉快来，动物也更活跃。非学校假期的工作日人少。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm, every day of the year.",
+        "zh": "每天上午9点至下午5点，全年无休。"
+      },
+      "tips": {
+        "en": "Buy tickets online; children visit free. It is about 1 hour 15 minutes' drive from Melbourne, with on-site parking. Allow half a day.",
+        "zh": "建议在线买票，儿童免费。离墨尔本开车约1小时15分钟，园区有停车场。建议安排半天。"
+      }
+    }
   },
   "see-dandenong-ranges-national-park": {
     "kind": "attraction",
@@ -4384,7 +5560,25 @@
     "at": [
       -37.84055,
       145.38499
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Tall mountain ash forest and fern gullies close to the city. Popular walks include the steep 1000 Steps (Kokoda Track Memorial Walk), Sherbrooke Falls and Olinda Falls, with picnic grounds, lookouts and the Mt Dandenong Arboretum.",
+        "zh": "离城不远的高大山梣林和蕨类山谷。热门步道有陡峭的千级台阶（Kokoda 纪念步道）、Sherbrooke 瀑布和 Olinda 瀑布，还有野餐区、观景台和 Mt Dandenong 树木园。"
+      },
+      "best": {
+        "en": "Autumn for cool walking weather and spring for fresh green growth; the falls are best after rain. Go on a weekday or early morning, as the 1000 Steps car park fills fast on weekends.",
+        "zh": "秋天走路凉爽，春天一片新绿；瀑布在雨后最好看。尽量工作日或一大早去，周末千级台阶停车场很快就满。"
+      },
+      "hours": {
+        "en": "Park open daily; vehicle gates vary by picnic ground (Ferntree Gully 6am-9pm daily). Closed on Extreme fire danger days or above.",
+        "zh": "公园每天开放；各野餐区车辆闸门时间不同（Ferntree Gully 每天6点到21点）。火险达到极端级或以上时关闭。"
+      },
+      "tips": {
+        "en": "Free entry. About 1 hour's drive from Melbourne; for the 1000 Steps, take the Belgrave train to Upper Ferntree Gully and walk about 15 minutes. Parking is limited and restrictions are enforced. Dogs are not allowed.",
+        "zh": "免费。从墨尔本开车约1小时；去千级台阶可坐 Belgrave 线火车到 Upper Ferntree Gully，再步行约15分钟。停车位少且严格执行限时规定。禁止带狗。"
+      }
+    }
   },
   "see-dandenong-ranges-botanic-garden": {
     "kind": "attraction",
@@ -4424,7 +5618,25 @@
     "at": [
       -37.84761,
       145.3729
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A cool-climate garden with a 3.5 km paved loop, a lake, cherry grove and big rhododendron, azalea and camellia collections. A guided people mover tour with commentary runs year-round for a fee.",
+        "zh": "冷凉气候花园，有3.5公里环形步道、湖、樱花林，以及大量杜鹃、映山红和山茶。全年有收费的讲解观光车。"
+      },
+      "best": {
+        "en": "Spring (about 12 weeks, peaking with azaleas, rhododendrons and cherries) and autumn colour from mid-April to early May. Come midweek or early morning, as parking fills on weekends.",
+        "zh": "春季（约12周，杜鹃和樱花最盛）以及4月中至5月初的秋叶最好看。周末停车难，建议工作日或早上来。"
+      },
+      "hours": {
+        "en": "Daily 10am, last entry 4:30pm, gates lock 5pm; closed Christmas Day and on Extreme fire danger or severe weather days.",
+        "zh": "每天10点开，4:30最后入园，5点锁门；圣诞节及极端火险或恶劣天气日关闭。"
+      },
+      "tips": {
+        "en": "Overflow parking is at Olinda Recreation Reserve and the former golf course nearby. Paths are steep in places, so unassisted wheelchair access is not recommended. About 1 hour's drive from Melbourne.",
+        "zh": "附近Olinda Recreation Reserve和原高尔夫球场可停车。部分路段陡，不建议轮椅无人协助通行。离墨尔本约1小时车程。"
+      }
+    }
   },
   "see-cloudehill": {
     "kind": "attraction",
@@ -4464,7 +5676,25 @@
     "at": [
       -37.86104,
       145.37832
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A series of garden rooms with clipped hedges, deep perennial borders, bulb meadows and Japanese maples, plus a restaurant, a seed shop and a bonsai nursery.",
+        "zh": "由多个花园分区组成，有修剪整齐的绿篱、宿根花境、球根草甸和日本枫，还有餐厅、种子店和盆景苗圃。"
+      },
+      "best": {
+        "en": "Spring (September–November) for bulbs and blossom, and autumn (April–May) for maple colour. Weekday mornings are quieter.",
+        "zh": "春天（9–11 月）看球根花和花开，秋天（4–5 月）看枫叶。工作日上午人少。"
+      },
+      "hours": {
+        "en": "Daily 10am–5pm September to May and 10am–4pm June to August; closed Christmas Eve, Christmas Day, Boxing Day, New Year's Day and extreme fire danger days.",
+        "zh": "9 月至 5 月每天 10am–5pm，6 月至 8 月 10am–4pm；平安夜、圣诞节、节礼日、元旦及极端火险日关闭。"
+      },
+      "tips": {
+        "en": "Entry $15 adults, under-16s free. It is in Olinda, about an hour's drive from Melbourne, with parking on site.",
+        "zh": "门票成人 15 澳元，16 岁以下免费。位于 Olinda，从墨尔本开车约一小时，有停车场。"
+      }
+    }
   },
   "see-point-nepean": {
     "kind": "attraction",
@@ -4504,7 +5734,25 @@
     "at": [
       -38.31538,
       144.6856
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Explore the forts and tunnels of Fort Nepean, the heritage buildings of the old Quarantine Station, and coastal walks with views over Bass Strait and Port Phillip. There is a self-guided audio tour and a viewing area over Cheviot Beach.",
+        "zh": "可以探访 Fort Nepean 的炮台和隧道、老检疫站的历史建筑，沿海步道能看到巴斯海峡和菲利普港湾。有自助语音导览，还有 Cheviot Beach 观景点。"
+      },
+      "best": {
+        "en": "Spring and autumn for walking; whales pass April to October. Go on a calm day, as the point is windy, and start in the morning to see both the fort and the Quarantine Station.",
+        "zh": "春秋适合徒步；4-10 月可以看鲸。挑无风的天去，海角风大；早上出发才能把炮台和检疫站都逛完。"
+      },
+      "hours": {
+        "en": "Vehicle entry 6am-6pm (to 8pm in daylight saving); walkers and cyclists any time. Information Centre daily from 10am, closed Christmas Day; selected Quarantine Station buildings 9am-4:30pm.",
+        "zh": "车辆入园 6 点至 6 点（夏令时至 8 点），步行和骑车不限时。信息中心每天 10 点开门，圣诞节闭馆；部分检疫站建筑 9 点至 4:30 开放。"
+      },
+      "tips": {
+        "en": "About 1.5 hours' drive from Melbourne, or train to Frankston then bus 788; a hop-on shuttle runs between the Quarantine Station and Fort Nepean. Bring water, as none is available past the Quarantine Station.",
+        "zh": "距墨尔本约 1.5 小时车程，或坐火车到 Frankston 再转 788 路公交；园内有往返检疫站和炮台的接驳车。检疫站以外没有饮用水，请自带。"
+      }
+    }
   },
   "see-cape-schanck-lighthouse": {
     "kind": "attraction",
@@ -4544,7 +5792,25 @@
     "at": [
       -38.49174,
       144.88687
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A boardwalk and wooden staircase lead down to a basalt rock platform with views of Pulpit Rock and Bass Strait. The heritage precinct has the 1859 lighthouse, a museum and the old keeper's house; lighthouse tours run through a licensed operator.",
+        "zh": "木栈道和木楼梯通往玄武岩礁石平台，可以看到 Pulpit Rock 和巴斯海峡。历史区有1859年的灯塔、博物馆和旧守塔人住宅；登塔需通过持证旅游运营商预订。"
+      },
+      "best": {
+        "en": "Calm, clear days any time of year; winter to spring for passing whales and spring for orchids. Late afternoon light is good, but leave before the 6pm closing.",
+        "zh": "全年天气晴朗平静的日子都好；冬春可看迁徙鲸鱼，春天有野生兰花。傍晚光线漂亮，但要在6点关门前离开。"
+      },
+      "hours": {
+        "en": "Open to walkers daily, 6am-6pm.",
+        "zh": "步行游客每天早6点至晚6点开放。"
+      },
+      "tips": {
+        "en": "About 90 km (1.5 hours' drive) from Melbourne via Boneo Road; there is a car park and toilets. Swimming is not safe here, dogs are not allowed, and mobile reception is poor.",
+        "zh": "离墨尔本约90公里（开车约1.5小时），经 Boneo 路到达，有停车场和厕所。这里不适合游泳，禁止带狗，手机信号差。"
+      }
+    }
   },
   "see-heronswood": {
     "kind": "attraction",
@@ -4584,7 +5850,25 @@
     "at": [
       -38.34389,
       144.94354
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A heritage garden around a 19th-century stone house, with heirloom kitchen gardens, a Mediterranean-style garden, seasonal displays and views over Port Phillip Bay. There is a nursery and garden shop and a café in the house.",
+        "zh": "围绕一座19世纪石屋的老花园，有传统品种菜园、地中海风格花园、应季花卉和俯瞰菲利普港湾的景色。还有苗圃商店，屋里有咖啡馆。"
+      },
+      "best": {
+        "en": "Spring and early summer for flowers and kitchen gardens at their fullest; autumn is also pleasant. Weekday mornings are quietest.",
+        "zh": "春天和初夏花开、菜园最茂盛；秋天也很舒服。工作日上午人最少。"
+      },
+      "hours": {
+        "en": "Garden 10am-5pm (10am-4pm June to August); café 10am-3pm. Closed 24-26 December, 29 December and 1 January.",
+        "zh": "花园10点到17点（6月至8月10点到16点）；咖啡馆10点到15点。12月24-26日、29日和1月1日关闭。"
+      },
+      "tips": {
+        "en": "Garden entry $15; members and under-16s free; the shop is free to enter. At 105 Latrobe Parade, Dromana, about 1 hour 10 minutes' drive from Melbourne. Some steep paths are not wheelchair accessible.",
+        "zh": "花园门票15澳元，会员和16岁以下免费，商店免费进入。地址 Dromana 镇 Latrobe Parade 105号，从墨尔本开车约1小时10分钟。部分陡坡轮椅无法通行。"
+      }
+    }
   },
   "see-the-briars": {
     "kind": "attraction",
@@ -4624,7 +5908,21 @@
     "at": [
       -38.26991,
       145.04413
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Trails through woodland and wetlands with a lookout and bird hides, where you may see wallabies, kangaroos, emus or koalas. The homestead has guided tours, farm animals and heritage gardens.",
+        "zh": "步道穿过林地和湿地，有观景台和观鸟屋，可能见到沙袋鼠、袋鼠、鸸鹋或考拉。老宅有导览、农场动物和传统花园。"
+      },
+      "best": {
+        "en": "Early morning or late afternoon, when wildlife is most active; spring is good for birds.",
+        "zh": "清晨或傍晚动物最活跃；春天适合观鸟。"
+      },
+      "tips": {
+        "en": "The sanctuary is closed 9-18 December. No dogs (use the nearby leash-free Community Forest). Car park at 444 Nepean Highway, Mount Martha, about 1 hour's drive from Melbourne; call 1300 850 600 for hours.",
+        "zh": "12月9日至18日保护区关闭。禁止带狗（可去旁边的无牵绳社区森林）。停车场在Mount Martha的Nepean公路444号，离墨尔本约1小时车程；开放时间请致电1300 850 600。"
+      }
+    }
   },
   "see-peninsula-hot-springs": {
     "kind": "attraction",
@@ -4664,7 +5962,21 @@
     "at": [
       -38.4075,
       144.84083
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Outdoor and indoor geothermal pools, from hot springs to a hilltop pool, set in native bushland. The Bath House is open to all ages; the Spa Dreaming Centre is 16+.",
+        "zh": "建在原生灌木林中的室内外地热温泉池，包括山顶池等。Bath House 不限年龄，Spa Dreaming Centre 需年满 16 岁。"
+      },
+      "best": {
+        "en": "Autumn and winter are the most pleasant for hot pools; weekday mornings and evenings are less crowded. Sunrise sessions are popular.",
+        "zh": "秋冬泡温泉最舒服；工作日上午和晚上人少。日出场很受欢迎。"
+      },
+      "tips": {
+        "en": "Book online ahead, especially for weekends. It is in Fingal, about 1.5 hours' drive from Melbourne, with parking on site.",
+        "zh": "建议网上提前预订，周末尤其要订。位于 Fingal，从墨尔本开车约 1.5 小时，有停车场。"
+      }
+    }
   },
   "see-mount-buffalo": {
     "kind": "attraction",
@@ -4704,7 +6016,21 @@
     "at": [
       -36.6975,
       146.77262
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A granite plateau with lookouts over the Gorge, the summit of The Horn, Lake Catani for camping and swimming, and waterfalls like Eurobin Falls. Snow Gum walks in summer give way to tobogganing and cross-country skiing in winter.",
+        "zh": "花岗岩高原，可在 Gorge 观景、登顶 The Horn，Lake Catani 能露营游泳，还有 Eurobin Falls 等瀑布。夏天走雪桉林步道，冬天可以滑雪橇和越野滑雪。"
+      },
+      "best": {
+        "en": "Summer (Dec-Mar) for wildflowers and warm days; spring for waterfalls at their fullest; winter for snow play. Sunrise over the Gorge and sunset at The Horn are the best times of day.",
+        "zh": "夏天（12-3 月）有野花、天气暖；春天瀑布水量最大；冬天玩雪。一天中最好的时段是 Gorge 看日出、The Horn 看日落。"
+      },
+      "tips": {
+        "en": "About 3.5 hours' drive from Melbourne, 30 minutes from Bright. Snow chains must be carried when signed at the entrance, including for 4WDs. Book Lake Catani camping through Parks Victoria.",
+        "zh": "距墨尔本约 3.5 小时车程，离 Bright 约 30 分钟。入口有指示时所有车辆（含四驱）都必须携带防滑链。Lake Catani 露营需通过 Parks Victoria 预订。"
+      }
+    }
   },
   "see-ngv": {
     "kind": "attraction",
@@ -4744,7 +6070,25 @@
     "at": [
       -37.82291,
       144.96865
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "NGV International holds a large collection of international art and design, from old masters to contemporary work, under its stained-glass Great Hall ceiling. Its sister site at Federation Square shows Australian and First Nations art.",
+        "zh": "NGV 国际馆收藏大量国际艺术与设计作品，从古典大师到当代都有，大厅有著名的彩色玻璃天花板。联邦广场的分馆展出澳洲及原住民艺术。"
+      },
+      "best": {
+        "en": "Good year-round, and ideal on hot or rainy days. Weekday mornings are quietest; big exhibitions are busiest on weekends and in school holidays.",
+        "zh": "全年都适合，炎热或下雨天尤其合适。工作日上午人最少；大型特展在周末和学校假期最挤。"
+      },
+      "hours": {
+        "en": "Daily 10am-5pm; opens at 1pm on ANZAC Day; closed Christmas Day.",
+        "zh": "每天上午10点至下午5点；澳新军团日下午1点开门；圣诞节休息。"
+      },
+      "tips": {
+        "en": "General entry is free; some exhibitions need tickets. It is at 180 St Kilda Road, a short walk from Flinders Street Station. Large bags must be cloaked (free).",
+        "zh": "常设展免费，部分特展收费。地址圣基尔达路180号，从弗林德斯街车站步行几分钟。大包需寄存（免费）。"
+      }
+    }
   },
   "see-mcg": {
     "kind": "attraction",
@@ -4784,7 +6128,25 @@
     "at": [
       -37.81991,
       144.98323
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A guided tour goes behind the scenes of the stadium: the MCC Long Room and Library, player change rooms, the Shrine to Test Cricket, the media centre and a walk along the boundary line. The Australian Sports Museum is in the same building.",
+        "zh": "导览会带你看体育场的幕后：MCC 长厅和图书馆、球员更衣室、板球测试赛纪念区、媒体中心，还可以沿边线走一段。澳大利亚体育博物馆也在场内。"
+      },
+      "best": {
+        "en": "Year-round. Do a tour on a non-event day for the fullest route; for atmosphere, catch an AFL game (March to September) or cricket in summer.",
+        "zh": "全年都可以。非比赛日参观路线最完整；想感受气氛，可以去看澳式足球（3月到9月）或夏天的板球。"
+      },
+      "hours": {
+        "en": "Tours depart regularly between 10am and 3pm from Gate 3; on event days tours run only on select days.",
+        "zh": "导览每天10点到15点间从3号门定时出发；比赛日只在部分日子有导览。"
+      },
+      "tips": {
+        "en": "Book tours ahead online. Walk from Flinders Street through the parks (about 15 minutes), or take the train to Jolimont or Richmond, or tram 70/75.",
+        "zh": "导览需网上预订。从 Flinders Street 穿过公园步行约15分钟，或坐火车到 Jolimont、Richmond 站，或坐70/75路电车。"
+      }
+    }
   },
   "see-royal-botanic-gardens-melbourne": {
     "kind": "attraction",
@@ -4824,7 +6186,25 @@
     "at": [
       -37.82946,
       144.97417
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Large gardens with lawns, plant collections and the Ornamental Lake, where you can go punting. There are free guided walks, an Aboriginal Heritage Walk and a Gardens Explorer bus.",
+        "zh": "大型植物园，有草坪、各类植物园区和装饰湖，可乘平底船。有免费导览步行、原住民文化导览和观光小巴。"
+      },
+      "best": {
+        "en": "Spring and autumn for flowers and colour; summer evenings bring Moonlight Cinema and concerts. Mornings are quiet and cool.",
+        "zh": "春秋花开叶红最好看；夏天晚上有露天电影和音乐会。早上人少凉快。"
+      },
+      "hours": {
+        "en": "Daily 7:30am-7:30pm, every day of the year; Children's Garden Wednesday to Sunday (daily in school holidays).",
+        "zh": "全年每天7:30至19:30；儿童花园周三至周日开放（学校假期每天开）。"
+      },
+      "tips": {
+        "en": "Entry is free; tours cost extra (Explorer bus from $12, punting from $90, Sept-May). Walk from the CBD or take a St Kilda Road tram to the Shrine.",
+        "zh": "免费入园，活动另收费（观光车12元起，撑船90元起，9月至次年5月）。可从市中心步行，或坐St Kilda Road电车到战争纪念馆站。"
+      }
+    }
   },
   "see-twelve-apostles": {
     "kind": "attraction",
@@ -4864,7 +6244,21 @@
     "at": [
       -38.66028,
       143.09336
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Boardwalks and lookouts above the cliffs look out over the limestone stacks and the Southern Ocean. Gibson Steps nearby lead down to the beach.",
+        "zh": "悬崖上的栈道和观景台俯瞰石灰岩石柱和南冰洋。附近的 Gibson Steps 可以下到海滩。"
+      },
+      "best": {
+        "en": "Sunrise or sunset for the light and fewer tour buses; midday is busiest. Summer and autumn bring calmer weather.",
+        "zh": "日出或日落光线最好、旅游大巴也少；中午最拥挤。夏秋天气较稳定。"
+      },
+      "tips": {
+        "en": "Free. About 3.5 hours from Melbourne via the inland route or longer along the Great Ocean Road; most people visit by car or day tour. Parking is at the visitor centre.",
+        "zh": "免费。从墨尔本走内陆路线约 3.5 小时，沿大洋路更久；多数人自驾或跟一日游。停车在游客中心。"
+      }
+    }
   },
   "see-loch-ard-gorge": {
     "kind": "attraction",
@@ -4904,7 +6298,21 @@
     "at": [
       -38.64641,
       143.07033
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Look down into a narrow gorge with a sheltered beach between tall limestone walls, then take short walks to nearby lookouts. The site tells the story of the 1878 Loch Ard shipwreck.",
+        "zh": "可以俯瞰高耸石灰岩崖壁之间的窄峡谷和隐蔽小海滩，再走几条短步道去附近观景台。这里讲述了 1878 年 Loch Ard 号沉船的故事。"
+      },
+      "best": {
+        "en": "Spring and summer have the best weather. Early morning or late afternoon light is softer and the car park is less busy than midday when tour buses arrive.",
+        "zh": "春夏天气最好。清晨或傍晚光线柔和，停车场也比中午旅游大巴到时空。"
+      },
+      "tips": {
+        "en": "Free entry with a car park on site. It is about 3.5 hours' drive from Melbourne along the Great Ocean Road, a few minutes past the Twelve Apostles. Swimming is not safe here.",
+        "zh": "免费，有停车场。沿大洋路距墨尔本约 3.5 小时车程，在十二门徒石过去几分钟。此处不宜游泳。"
+      }
+    }
   },
   "see-bells-beach": {
     "kind": "attraction",
@@ -4944,7 +6352,21 @@
     "at": [
       -38.37671,
       144.25195
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A famous surf break below sandstone cliffs, watched from viewing platforms or reached by steps to the sand. The Surf Coast Walk passes along the clifftops.",
+        "zh": "砂岩峭壁下的著名冲浪点，可以在观景台看冲浪，也可以走台阶下到沙滩。冲浪海岸步道沿着崖顶经过。"
+      },
+      "best": {
+        "en": "Autumn and winter bring the biggest swells; Easter for the Rip Curl Pro. Early morning is when surfers are out and the car park is quieter.",
+        "zh": "秋冬浪最大；复活节有 Rip Curl Pro 比赛。清晨冲浪的人多，停车场也不挤。"
+      },
+      "tips": {
+        "en": "About 1.5 hours' drive from Melbourne, 5 minutes past Torquay, with a sealed car park. Dogs must be on a leash; check BeachSafe before swimming, as surf here is strong.",
+        "zh": "离墨尔本开车约1.5小时，过 Torquay 约5分钟，有铺装停车场。狗需拴绳；下水前查看 BeachSafe，这里浪很大。"
+      }
+    }
   },
   "see-great-ocean-walk": {
     "kind": "attraction",
@@ -4984,7 +6406,21 @@
     "at": [
       -38.77834,
       143.66347
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A multi-day coastal walk from Apollo Bay to the Twelve Apostles through Otway forest, heathland, beaches and clifftops, staying at small walk-in campsites. Short sections can be done as day walks.",
+        "zh": "从阿波罗湾走到十二门徒的多日海岸徒步，穿过奥特威森林、灌木荒原、海滩和悬崖，晚上住步道上的小营地。也可以只走其中几段作一日游。"
+      },
+      "best": {
+        "en": "Spring and autumn give mild walking weather. In summer and autumn many creeks dry up, so carry plenty of water. Walk east to west (Apollo Bay to the Apostles) as designed.",
+        "zh": "春秋两季气候温和最适合。夏秋很多溪流干涸，要多带水。按设计方向由东向西走（从阿波罗湾到十二门徒）。"
+      },
+      "tips": {
+        "en": "Campsites must be booked for every night before you set out. Carry 4-6 litres of water a day and check tide times for beach sections. Apollo Bay is about 3 hours' drive from Melbourne; plan transport back from the Twelve Apostles, where parking must be booked.",
+        "zh": "出发前每晚营地都必须订好。每天带4-6升水，走海滩路段前查潮汐。阿波罗湾距墨尔本约3小时车程；要安排从十二门徒返回的交通，那里停车需预约。"
+      }
+    }
   },
   "see-mount-oberon": {
     "kind": "attraction",
@@ -5024,7 +6460,21 @@
     "at": [
       -39.03342,
       146.35566
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A steady climb on a wide track through tall eucalypts, ending with granite steps to a summit looking over Tidal River, Norman Bay and the offshore islands.",
+        "zh": "沿宽阔小路穿过高大桉树林稳步上坡，最后踩花岗岩台阶登顶，俯瞰Tidal River、诺曼湾和近海岛屿。"
+      },
+      "best": {
+        "en": "Clear days in any season; early morning avoids summer heat and crowds, and sunset is popular but leave time to walk down in daylight.",
+        "zh": "四季晴天都好；早上去避开夏天的热和人潮。日落很受欢迎，但要留足天黑前下山的时间。"
+      },
+      "tips": {
+        "en": "Starts at Telegraph Saddle car park, which has toilets; granite can be slippery when wet. No dogs or bikes. About 3 hours' drive from Melbourne.",
+        "zh": "起点是Telegraph Saddle停车场，有厕所；下雨后花岗岩湿滑。禁止带狗和骑车。离墨尔本约3小时车程。"
+      }
+    }
   },
   "see-acmi": {
     "kind": "attraction",
@@ -5064,6 +6514,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/museums/acmi"
+    },
+    "more": {
+      "style": {
+        "en": "Interactive galleries trace the history of film, TV and games, with hands-on displays, a retro game arcade, cinemas and changing exhibitions.",
+        "zh": "互动展厅讲述电影、电视和游戏的历史，有动手体验、复古游戏机、电影院和轮换特展。"
+      },
+      "best": {
+        "en": "Good on rainy or very hot days; weekday mornings are quietest.",
+        "zh": "适合下雨或很热的日子；工作日上午人最少。"
+      },
+      "hours": {
+        "en": "Daily 10am–5pm, closed Christmas Day.",
+        "zh": "每天 10am–5pm，圣诞节闭馆。"
+      },
+      "tips": {
+        "en": "The main exhibition is free; temporary exhibitions are ticketed. It is at Fed Square opposite Flinders Street Station.",
+        "zh": "常设展免费，特展收费。位于联邦广场，对面就是 Flinders Street 火车站。"
+      }
     }
   },
   "see-federation-square": {
@@ -5104,6 +6572,16 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/architecture-and-design/federation-square"
+    },
+    "more": {
+      "best": {
+        "en": "Summer for outdoor music and film nights; any season for the galleries. Weekday mornings are quiet, and evenings around events are liveliest.",
+        "zh": "夏天有户外音乐和露天电影；美术馆四季都适合。工作日上午人少，有活动的晚上最热闹。"
+      },
+      "tips": {
+        "en": "Free to enter. It is opposite Flinders Street Station in the Free Tram Zone; no need to drive.",
+        "zh": "免费进入。就在 Flinders Street 车站对面，位于免费电车区内，无需开车。"
+      }
     }
   },
   "see-melbourne-zoo": {
@@ -5144,6 +6622,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/nature-and-wildlife/sanctuaries-zoos-and-farms/melbourne-zoo"
+    },
+    "more": {
+      "style": {
+        "en": "A city zoo with gorillas, red pandas, giraffes, snow leopards and kangaroos, a butterfly house and free keeper talks. Paid animal experiences are available as add-ons.",
+        "zh": "市区动物园，有大猩猩、小熊猫、长颈鹿、雪豹和袋鼠，还有蝴蝶馆和免费的饲养员讲解。可加购付费动物体验。"
+      },
+      "best": {
+        "en": "Spring and autumn; on hot days arrive at 9am opening, when animals are most active. Weekdays in school term are quietest.",
+        "zh": "春秋最好；天热时9点开门就进去，动物最活跃。学期中的工作日人最少。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm.",
+        "zh": "每天上午9点至下午5点。"
+      },
+      "tips": {
+        "en": "Buy tickets online; kids visit free on weekends and holidays. Take the Upfield line to Royal Park Station or tram 58. Plan on half a day.",
+        "zh": "建议在线购票，周末和假期儿童免费。坐 Upfield 线到 Royal Park 站或58路电车。建议安排半天。"
+      }
     }
   },
   "see-sea-life-melbourne-aquarium": {
@@ -5184,6 +6680,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/nature-and-wildlife/sanctuaries-zoos-and-farms/sea-life-melbourne-aquarium"
+    },
+    "more": {
+      "style": {
+        "en": "An indoor aquarium on the Yarra with a king and gentoo penguin enclosure, a ray and shark bay, jellyfish, a bioluminescent reef zone, a rockpool area and Coowonga the saltwater crocodile.",
+        "zh": "亚拉河边的室内水族馆，有帝企鹅和巴布亚企鹅馆、鳐鱼和鲨鱼区、水母、发光珊瑚礁区、潮池区，还有咸水鳄 Coowonga。"
+      },
+      "best": {
+        "en": "Good any season, especially on hot or rainy days. Weekday afternoons outside school holidays are quietest.",
+        "zh": "四季都适合，热天或雨天尤其合适。非学校假期的工作日下午人最少。"
+      },
+      "hours": {
+        "en": "Mon-Fri 10am-4pm (last entry 3pm); weekends 9:30am-5pm (last entry 4pm). Hours change on public and school holidays.",
+        "zh": "周一至周五10点到16点（最后入场15点）；周末9:30到17点（最后入场16点）。公众假期和学校假期时间会变。"
+      },
+      "tips": {
+        "en": "Online tickets from $39 adult and $25 child; under 2 free; on-the-day prices are higher. No on-site parking (discounted Secure Parking at 522 Flinders Lane). Walk from Southern Cross or Flinders Street Station.",
+        "zh": "网上购票成人39澳元起、儿童25澳元起，2岁以下免费，当天买更贵。没有自带停车场（Flinders Lane 522号的 Secure Parking 有折扣）。从南十字星站或 Flinders Street 站步行可到。"
+      }
     }
   },
   "see-luna-park-melbourne": {
@@ -5224,6 +6738,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/leisure-activities/luna-park-melbourne"
+    },
+    "more": {
+      "style": {
+        "en": "A seaside amusement park behind its famous face entrance, with gentle rides for toddlers, family rides and thrill rides.",
+        "zh": "海边游乐园，以大笑脸入口闻名，有幼儿游乐设施、家庭项目和刺激项目。"
+      },
+      "best": {
+        "en": "Summer school holidays and weekends have the longest hours; summer evenings combine well with St Kilda beach and pier.",
+        "zh": "夏季学校假期和周末开放时间最长；夏天傍晚可顺便逛圣基尔达海滩和码头。"
+      },
+      "tips": {
+        "en": "Entry plus one ride is $30; unlimited rides $57 (13+) or $47 (4-12); under 4 free. Check the timetable, as it closes on some weekdays. Trams 16 and 96 stop outside.",
+        "zh": "门票含一次游玩30元；无限次13岁以上57元、4至12岁47元；4岁以下免费。部分工作日不开，去前查时间表。16、96路电车门口有站。"
+      }
     }
   },
   "see-brighton-bathing-boxes": {
@@ -5264,6 +6792,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/history-and-heritage/heritage-buildings/vv-brighton-bathing-boxes"
+    },
+    "more": {
+      "style": {
+        "en": "A row of colourful beach huts along the sand, with city skyline views across the bay.",
+        "zh": "沙滩上一排彩色小屋，隔着海湾能看到城市天际线。"
+      },
+      "best": {
+        "en": "Early morning or late afternoon for soft light and fewer people; summer for swimming.",
+        "zh": "清晨或傍晚光线柔和、人少；夏天可以游泳。"
+      },
+      "tips": {
+        "en": "Free. Take the Sandringham line to Middle Brighton or Brighton Beach and walk along the foreshore; nearby parking is paid.",
+        "zh": "免费。坐 Sandringham 线到 Middle Brighton 或 Brighton Beach 站，沿海边步行；附近停车收费。"
+      }
     }
   },
   "see-chadstone-shopping-centre": {
@@ -5305,7 +6847,25 @@
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/shopping-and-fashion/chadstone"
     },
-    "noPhoto": true
+    "noPhoto": true,
+    "more": {
+      "style": {
+        "en": "A very large mall with fashion from high street to luxury labels, dining precincts, entertainment and a hotel on site.",
+        "zh": "非常大的购物中心，从平价到奢侈品牌都有，还有餐饮区、娱乐设施和酒店。"
+      },
+      "best": {
+        "en": "Weekday mornings are quietest; weekends and the Christmas and Boxing Day sales are very busy.",
+        "zh": "工作日上午人最少；周末以及圣诞和节礼日促销期间非常拥挤。"
+      },
+      "hours": {
+        "en": "Daily 9am-9pm.",
+        "zh": "每天 9 点到 9 点。"
+      },
+      "tips": {
+        "en": "A free tourist shuttle runs from Federation Square (booking required). By public transport, train to Oakleigh then bus 903, or bus from Holmesglen or Murrumbeena station. Allow half a day.",
+        "zh": "联邦广场有免费游客接驳车（需预约）。公共交通可坐火车到 Oakleigh 转 903 路公交，或从 Holmesglen、Murrumbeena 车站坐公交。建议留半天。"
+      }
+    }
   },
   "see-dfo-south-wharf": {
     "kind": "attraction",
@@ -5343,7 +6903,25 @@
       144.94915
     ],
     "pick": true,
-    "noPhoto": true
+    "noPhoto": true,
+    "more": {
+      "style": {
+        "en": "An outlet shopping centre on the Yarra with discounted fashion, sportswear and homewares brands, plus places to eat.",
+        "zh": "亚拉河边的折扣奥特莱斯商场，有时装、运动服和家居品牌折扣店，也有餐饮。"
+      },
+      "best": {
+        "en": "Any season; good on rainy days. Weekday mornings are quietest; Friday night is open latest.",
+        "zh": "全年皆可，下雨天也合适。工作日上午人最少；周五晚上营业最晚。"
+      },
+      "hours": {
+        "en": "Mon-Wed 10am-6pm; Thu 9am-7pm; Fri 9am-9pm; Sat-Sun 9am-7pm.",
+        "zh": "周一至周三 10点至18点；周四 9点至19点；周五 9点至21点；周六日 9点至19点。"
+      },
+      "tips": {
+        "en": "It is at 20 Convention Centre Place, a short walk from the free-tram zone and Southern Cross Station. Allow two to three hours.",
+        "zh": "地址 Convention Centre Place 20号，从免费电车区和南十字星车站步行不远。建议逛两三个小时。"
+      }
+    }
   },
   "see-melbourne-star-observation-wheel": {
     "kind": "attraction",
@@ -5383,6 +6961,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/leisure-activities/melbourne-star-observation-wheel"
+    },
+    "more": {
+      "style": {
+        "en": "A slow 30-minute ride in an enclosed cabin on a giant observation wheel, with views over Docklands, the city skyline, Port Phillip Bay and out to the Dandenongs on clear days.",
+        "zh": "坐在封闭的观景舱里慢慢转一圈约30分钟，可以看到 Docklands、城市天际线、菲利普港湾，天气好时能望到丹德农山。"
+      },
+      "best": {
+        "en": "Clear days year-round; a ride just before sunset gives daylight and city lights in one trip. Weekday afternoons are less busy.",
+        "zh": "全年晴天都好；日落前上去可以一次看到白天景色和城市夜灯。工作日下午人少。"
+      },
+      "hours": {
+        "en": "Mon-Tue 12pm-9:30pm; Wed-Thu and Sun 10am-9:30pm; Fri-Sat 10am-10:30pm. Last spin 30 minutes before close; hours can change on holidays and event nights.",
+        "zh": "周一周二12点到21:30；周三周四和周日10点到21:30；周五周六10点到22:30。最后一轮在关门前30分钟，假期和活动晚上会调整。"
+      },
+      "tips": {
+        "en": "Adult tickets from $29 online; walk-up costs more. Free City Circle tram, or about 10 minutes' walk from Southern Cross Station. Parking next door at The District Docklands.",
+        "zh": "网上买成人票29澳元起，现场买更贵。可坐免费城市环线电车，或从南十字星站步行约10分钟。旁边 The District Docklands 有停车场。"
+      }
     }
   },
   "eat-hardware-societe": {
@@ -5423,6 +7019,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/vv-hardware-societe"
+    },
+    "more": {
+      "style": {
+        "en": "A busy brunch café, in two CBD laneway venues.",
+        "zh": "热门早午餐咖啡馆，在市中心有两家巷子店。"
+      },
+      "best": {
+        "en": "Go early (before 9am) or on a weekday to avoid queues; weekend late mornings are busiest.",
+        "zh": "早上9点前或工作日去可少排队；周末上午晚些时候最挤。"
+      },
+      "hours": {
+        "en": "Katherine Place Mon-Fri 7:30am-3pm, weekends 8am-3pm; Hardware Street Mon-Fri 8am-2:30pm, weekends 8am-3pm. Kitchen closes 30 minutes earlier.",
+        "zh": "Katherine Place店周一至周五7:30至15:00，周末8:00至15:00；Hardware Street店周一至周五8:00至14:30，周末8:00至15:00。厨房提前半小时停单。"
+      },
+      "tips": {
+        "en": "Katherine Place takes weekday bookings; Hardware Street is walk-in only. Both are in the free tram zone near Flagstaff and Melbourne Central.",
+        "zh": "Katherine Place店工作日可订位，Hardware Street店只接散客。两家都在免费电车区，近Flagstaff和Melbourne Central站。"
+      }
     }
   },
   "eat-fonda-flinders-lane": {
@@ -5463,6 +7077,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/restaurants/vv-fonda"
+    },
+    "more": {
+      "style": {
+        "en": "Casual Mexican food: tacos, burritos, bowls and margaritas, with weekly specials and a bottomless brunch.",
+        "zh": "休闲墨西哥菜：塔可、卷饼、碗饭和玛格丽特，每周有特价，还有无限畅饮早午餐。"
+      },
+      "best": {
+        "en": "Weekday lunch is easy to walk in; book for Friday and Saturday nights.",
+        "zh": "工作日午餐直接去就行；周五周六晚上建议订位。"
+      },
+      "hours": {
+        "en": "Monday to Wednesday and Sunday 11:30am–8:30pm, Thursday to 9pm, Friday and Saturday to 9:30pm.",
+        "zh": "周一至周三及周日 11:30am–8:30pm，周四到 9 点，周五周六到 9:30。"
+      },
+      "tips": {
+        "en": "Book online or order pickup. It is at the east end of Flinders Lane, inside the Free Tram Zone.",
+        "zh": "可网上订位或下单自取。位于 Flinders Lane 东端，在免费电车区内。"
+      }
     }
   },
   "eat-munich-brauhaus": {
@@ -5500,7 +7132,17 @@
       -37.82413,
       144.95003
     ],
-    "pick": true
+    "pick": true,
+    "more": {
+      "best": {
+        "en": "Friday and Saturday nights for the live band, booking ahead; weekday lunch is calmer.",
+        "zh": "周五周六晚有现场乐队，需提前订；工作日午餐较安静。"
+      },
+      "tips": {
+        "en": "Book online; groups and functions are taken. It is on the South Wharf Promenade, a walk across the river from the city or near the Convention Centre tram stops.",
+        "zh": "可网上订位，也接团体和活动。位于 South Wharf 河边步道，从市区过河步行可到，近会展中心电车站。"
+      }
+    }
   },
   "eat-entrecote": {
     "kind": "restaurant",
@@ -5540,6 +7182,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/restaurants/vv-entrecote"
+    },
+    "more": {
+      "style": {
+        "en": "A Parisian-style brasserie serving French classics, meat, seafood and share plates; known for steak frites with its house herb butter sauce.",
+        "zh": "巴黎风格的法式小馆，供应法式经典菜、肉类、海鲜和分享小盘，以招牌香草黄油酱牛排薯条出名。"
+      },
+      "best": {
+        "en": "Year-round; the terrace is nicest on warm spring and summer evenings. Weekend breakfast is relaxed; book dinner ahead on weekends.",
+        "zh": "全年都行；春夏温暖的傍晚坐露台最舒服。周末早餐比较悠闲，周末晚餐要提前订。"
+      },
+      "hours": {
+        "en": "Mon-Fri noon-10pm; Sat-Sun 8am-10pm, with breakfast 8am-11:30am on weekends.",
+        "zh": "周一至周五 中午12点至晚10点；周六日 早8点至晚10点，周末早餐8点至11:30。"
+      },
+      "tips": {
+        "en": "Bookings need a credit card, are for fixed-price menus (at least two courses) and last two hours; walk-ins are fine on the terrace and brasserie. Surcharges: 10% weekends, 15% public holidays. It is on Greville Street, Prahran, near Prahran Station.",
+        "zh": "订位需信用卡，须选定价套餐（至少两道菜），限时两小时；露台和小馆区可直接去。周末加收10%，公众假期加收15%。位于 Prahran 区 Greville 街，靠近 Prahran 车站。"
+      }
     }
   },
   "see-metartworld": {
@@ -5577,7 +7237,25 @@
       -37.82671,
       144.94082
     ],
-    "pick": true
+    "pick": true,
+    "more": {
+      "style": {
+        "en": "Indoor galleries of large scrap-metal sculptures that you are free to touch, sit on and ride, plus a starry-sky room upstairs, a 360-degree immersive tunnel and themed exhibition areas. A VR zone and flying cinema cost extra.",
+        "zh": "室内展厅摆满废金属雕塑，可以随便摸、坐、骑。楼上有星空展厅，还有360度沉浸式隧道和多个主题展区。VR 区和飞行影院另外收费。"
+      },
+      "best": {
+        "en": "Any season and a good rainy-day option. Weekday mornings are quietest; weekends and school holidays get busy with families.",
+        "zh": "四季都适合，下雨天也是好去处。工作日上午人最少；周末和学校假期亲子游客多。"
+      },
+      "hours": {
+        "en": "Weekdays 10am-6pm; weekends and public holidays 10am-7pm.",
+        "zh": "工作日10点到18点；周末和公众假期10点到19点。"
+      },
+      "tips": {
+        "en": "Two-hour sessions; adults from $40, children 3-12 from $30, under 3 free, family pass from $120. Children need a carer aged 16+. At 155 Boundary Street, Port Melbourne; drive or take a tram/bus and walk.",
+        "zh": "每场2小时；成人40澳元起，3-12岁儿童30澳元起，3岁以下免费，家庭票120澳元起。儿童需有16岁以上成人陪同。地址 Port Melbourne Boundary 街155号，可开车或坐电车/巴士再步行。"
+      }
+    }
   },
   "eat-rochford-wines": {
     "kind": "restaurant",
@@ -5617,6 +7295,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/yarra-valley-and-dandenong-ranges/eat-and-drink/wineries/rochford-wines-yarra-valley"
+    },
+    "more": {
+      "style": {
+        "en": "A winery with a cellar door, Isabella's Restaurant and Il Vigneto pizzeria. Its wines include single-vineyard Cabernet Sauvignon and Chardonnay, and there are summer concerts on the lawns.",
+        "zh": "酒庄有品酒室、Isabella's餐厅和Il Vigneto披萨馆。酒款有单一园赤霞珠和霞多丽，夏天草坪上有音乐会。"
+      },
+      "best": {
+        "en": "Autumn vintage and late spring to summer; from mid-November to Christmas there is a lunch-and-cherry-picking package. Weekdays are quieter.",
+        "zh": "秋天采收季和晚春至夏天都好；11月中至圣诞有午餐加摘樱桃套餐。工作日人少。"
+      },
+      "tips": {
+        "en": "Book restaurants on the website or on +61 3 5957 3333. About 1 hour's drive from Melbourne; organise a designated driver or a tour if tasting.",
+        "zh": "可官网或致电+61 3 5957 3333订餐。离墨尔本约1小时车程；要品酒请安排司机或参加团。"
+      }
     }
   },
   "see-werribee-open-range-zoo": {
@@ -5661,7 +7353,25 @@
     "aka": [
       "Werribee Zoo",
       "Werribee Open Range"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "An included safari bus tour crosses open savannah with giraffes, zebras and rhinos, and walking trails lead to lions, cheetahs, hippos and other animals.",
+        "zh": "门票包含的游猎巴士穿过开阔草原，能看到长颈鹿、斑马和犀牛；步行路线可看狮子、猎豹、河马等动物。"
+      },
+      "best": {
+        "en": "Spring and autumn are mild; arrive at opening in summer, when animals are more active before the heat.",
+        "zh": "春秋温和；夏天建议开门就到，天热前动物更活跃。"
+      },
+      "hours": {
+        "en": "Daily 9am–5pm, last entry 3:30pm.",
+        "zh": "每天 9am–5pm，最后入场 3:30。"
+      },
+      "tips": {
+        "en": "Buy tickets online; children get in free. Take the Werribee line then bus 439, or drive about 40 minutes; parking is free.",
+        "zh": "网上购票，儿童免费。坐 Werribee 线火车再换 439 路巴士，或开车约 40 分钟；停车免费。"
+      }
+    }
   },
   "see-heide-museum": {
     "kind": "attraction",
@@ -5705,7 +7415,17 @@
     "aka": [
       "Heide",
       "Heide II"
-    ]
+    ],
+    "more": {
+      "best": {
+        "en": "Spring and autumn are best for the gardens and sculpture park. Weekday mornings are quietest; avoid Mondays, when it is closed.",
+        "zh": "春秋最适合逛花园和雕塑公园。工作日上午人最少；周一闭馆。"
+      },
+      "tips": {
+        "en": "Gallery entry is paid (children under 16 free); gardens are free. It is in Bulleen, about 9 km from the city; drive or take a bus from the city, allowing extra time for Bulleen Road roadworks.",
+        "zh": "美术馆收费（16 岁以下免费），花园免费。位于 Bulleen，离市区约 9 公里；可自驾或坐公交，Bulleen Road 修路需多留时间。"
+      }
+    }
   },
   "see-sovereign-hill": {
     "kind": "attraction",
@@ -5743,6 +7463,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/goldfields/see-and-do/art-and-culture/history-and-heritage/sovereign-hill"
+    },
+    "more": {
+      "style": {
+        "en": "A recreated 1850s gold rush town where you pan for gold in the creek, tour an underground mine, watch costumed characters and trades, and join over 20 included activities. AURA is an evening sound-and-light show sold as an add-on.",
+        "zh": "重现1850年代淘金小镇，可以在小溪淘金、参观地下矿井、看穿古装的演员和传统手艺，门票包含20多项活动。晚上的声光秀 AURA 需另外购票。"
+      },
+      "best": {
+        "en": "Spring and autumn are most comfortable for a full day outdoors; winter brings the Winter Wonderlights event. Arrive at 10am opening on a weekday to beat crowds.",
+        "zh": "春秋最适合在户外玩一整天；冬天有 Winter Wonderlights 活动。工作日10点开门就进去，人最少。"
+      },
+      "hours": {
+        "en": "Tuesday to Sunday 10am-5pm; daily during Victorian school holidays except Christmas Day.",
+        "zh": "周二至周日 上午10点至下午5点；维州学校假期每天开放，圣诞节除外。"
+      },
+      "tips": {
+        "en": "Adult admission from $68; AURA from $45 extra; booking online is recommended. Ballarat is about 1.5 hours from Melbourne by car or V/Line train. Plan a full day.",
+        "zh": "成人门票68澳元起，AURA 另加45澳元起，建议在线订票。巴拉瑞特离墨尔本开车或坐 V/Line 火车约1.5小时。建议安排一整天。"
+      }
     }
   },
   "see-ballarat-wildlife-park": {
@@ -5784,7 +7522,25 @@
     },
     "aka": [
       "Ballarat Wildlife Park"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Walk through bushland where kangaroos roam free and can be hand-fed, and see koalas, wombats, little penguins and a large saltwater crocodile, with daily keeper presentations included in entry.",
+        "zh": "在灌木林里散步，袋鼠自由走动还能亲手喂；还可以看考拉、袋熊、小企鹅和大型咸水鳄。门票包含每天的饲养员讲解。"
+      },
+      "best": {
+        "en": "Spring and autumn are comfortable for walking; go in the morning when animals are more active. Crocodile feeding is on weekends and school holidays.",
+        "zh": "春秋走起来最舒服；早上动物更活跃。鳄鱼喂食在周末和学校假期。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm; closed Christmas Day.",
+        "zh": "每天9点到17点；圣诞节休息。"
+      },
+      "tips": {
+        "en": "Buying online is cheaper. At 250 Fussell Street, Ballarat East, with on-site parking; Ballarat is about 1.5 hours from Melbourne by car or V/Line, then a taxi or bus.",
+        "zh": "网上买票更便宜。地址巴拉瑞特东 Fussell 街250号，有停车场；从墨尔本开车或坐 V/Line 约1.5小时，再打车或坐巴士。"
+      }
+    }
   },
   "see-art-gallery-of-ballarat": {
     "kind": "attraction",
@@ -5818,7 +7574,21 @@
     "at": [
       -37.56045,
       143.8584
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "While the main building is being upgraded, the gallery shows exhibitions from its collection and visiting shows at its temporary Backspace Gallery space.",
+        "zh": "主馆装修期间，美术馆在临时场地Backspace Gallery展出馆藏和巡回展。"
+      },
+      "best": {
+        "en": "A good rainy-day or winter option in Ballarat; weekday mornings are quiet.",
+        "zh": "巴拉瑞特下雨天或冬天的好去处；工作日上午人少。"
+      },
+      "tips": {
+        "en": "Go to 43 Mair Street, not the Lydiard Street building; call 03 5320 5858 for hours. Ballarat station is a short walk away.",
+        "zh": "请去Mair街43号，不是Lydiard街主馆；开放时间请致电03 5320 5858。离巴拉瑞特火车站步行不远。"
+      }
+    }
   },
   "see-golden-dragon-museum": {
     "kind": "attraction",
@@ -5859,7 +7629,25 @@
     },
     "aka": [
       "Golden Dragon Museum Bendigo"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Exhibits on Chinese Australian history since the gold rush, including historic processional dragons, next to the Yi Yuan Gardens and Guan Yin Temple.",
+        "zh": "展示淘金热以来华人在澳洲的历史，包括历史悠久的游行巨龙；旁边是怡园和观音庙。"
+      },
+      "best": {
+        "en": "Easter, when Bendigo's Easter Festival parade features the dragons, is the highlight; otherwise weekday mornings are quiet.",
+        "zh": "复活节期间本迪戈复活节游行有舞龙，最精彩；平时工作日上午人少。"
+      },
+      "hours": {
+        "en": "Tuesday to Sunday 9:30am–5pm (last entry 4:30pm), and seven days in Victorian school holidays.",
+        "zh": "周二至周日 9:30am–5pm（最后入场 4:30），维州学校假期每天开放。"
+      },
+      "tips": {
+        "en": "Tickets online or at the door. It is a short walk from Bendigo Station, about 2 hours from Melbourne by V/Line.",
+        "zh": "可网上或现场购票。离 Bendigo 火车站步行不远，从墨尔本坐 V/Line 约 2 小时。"
+      }
+    }
   },
   "see-bendigo-art-gallery": {
     "kind": "attraction",
@@ -5896,7 +7684,21 @@
     ],
     "aka": [
       "Bendigo Art Gallery"
-    ]
+    ],
+    "more": {
+      "best": {
+        "en": "Any season; check for a major touring exhibition, which often draws crowds on weekends. Weekday mornings are quieter.",
+        "zh": "四季皆宜；留意大型巡展，周末人多。工作日上午较安静。"
+      },
+      "hours": {
+        "en": "Daily 10am-5pm including public holidays; closed Christmas Day.",
+        "zh": "每天 10 点到 5 点，公众假期照常；圣诞节闭馆。"
+      },
+      "tips": {
+        "en": "Some touring exhibitions are ticketed. Bendigo is about 2 hours from Melbourne by car or V/Line train; the gallery is a walk from the station. Allow 1-2 hours.",
+        "zh": "部分巡展需购票。Bendigo 距墨尔本约 2 小时，可自驾或坐 V/Line 火车，美术馆离车站步行可到。建议留 1-2 小时。"
+      }
+    }
   },
   "see-port-of-echuca": {
     "kind": "attraction",
@@ -5940,7 +7742,25 @@
       "Echuca wharf",
       "PS Adelaide",
       "Echuca Wharf"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A historic red-gum wharf on the Murray with steam-driven exhibits, a Discovery Centre and daily guided tours. Paddlesteamers run river cruises, including a lunch cruise to a riverside bar.",
+        "zh": "墨累河上的历史红桉木码头，有蒸汽动力展品、探索中心和每日导览。可以坐明轮船游河，包括去河边酒吧的午餐航线。"
+      },
+      "best": {
+        "en": "Spring and autumn for mild weather on the river; summer afternoons are hot, so cruise in the morning. Weekdays are quieter.",
+        "zh": "春秋河上最舒适；夏天下午很热，建议上午坐船。工作日人少。"
+      },
+      "hours": {
+        "en": "Daily 9am-5pm, closed Christmas Day.",
+        "zh": "每天上午9点至下午5点，圣诞节休息。"
+      },
+      "tips": {
+        "en": "Book cruises online or on 1300 942 737. Echuca is about 3 hours' drive from Melbourne (also reachable by V/Line). Half a day covers the centre and a cruise.",
+        "zh": "游船可在线或致电 1300 942 737 预订。Echuca 离墨尔本开车约3小时（也可坐 V/Line）。探索中心加游船半天足够。"
+      }
+    }
   },
   "see-hepburn-bathhouse": {
     "kind": "attraction",
@@ -5982,7 +7802,25 @@
     "aka": [
       "Hepburn Bathhouse",
       "Hepburn Springs"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "Mineral bathing in shared and private pools fed by local springs, plus a mineral hammam, salt therapy pool and spa treatments such as massages and facials.",
+        "zh": "使用当地矿泉水的共享和私人浴池，另有矿物土耳其浴、盐疗池，以及按摩、面部护理等水疗项目。"
+      },
+      "best": {
+        "en": "Autumn and winter suit a warm soak best; weekday mornings are quieter and cheaper than weekends, public holidays and school holidays, when peak prices apply.",
+        "zh": "秋冬去泡最舒服；工作日上午人少，也比周末、公众假期和学校假期便宜（那时按高峰价）。"
+      },
+      "hours": {
+        "en": "Bathhouse Mon-Thu and Sun 9am-7pm; Fri-Sat 9am-9pm. Closed Christmas Day and Good Friday.",
+        "zh": "浴场周一至周四和周日9点到19点；周五周六9点到21点。圣诞节和耶稣受难日休息。"
+      },
+      "tips": {
+        "en": "Book bathing and treatments online, especially on weekends. About 1.5 hours' drive from Melbourne, with parking at the reserve; by public transport take V/Line to Woodend or Ballarat and connect by bus to Daylesford.",
+        "zh": "泡浴和疗程都要网上预订，周末尤其要早订。从墨尔本开车约1.5小时，保护区有停车位；坐公共交通可乘 V/Line 到 Woodend 或巴拉瑞特，再转巴士到 Daylesford。"
+      }
+    }
   },
   "see-lake-daylesford": {
     "kind": "attraction",
@@ -6020,6 +7858,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/daylesford-and-the-macedon-ranges/see-and-do/nature-and-wildlife/parks-and-gardens/lake-daylesford"
+    },
+    "more": {
+      "style": {
+        "en": "A gentle 40-minute loop around a small lake on the edge of town, through trees and past mineral springs.",
+        "zh": "小镇边的小湖，绕湖散步约40分钟，沿途有树林和矿泉。"
+      },
+      "best": {
+        "en": "Autumn for leaf colour and spring for flowers; summer suits outdoor time. Morning mist in winter is pretty too.",
+        "zh": "秋天看红叶，春天看花，夏天适合户外。冬天早晨的雾也很美。"
+      },
+      "tips": {
+        "en": "Free. Get maps at the visitor centre at 98 Vincent Street (daily 10am-4pm). About 1.5 hours' drive from Melbourne.",
+        "zh": "免费。地图可在Vincent街98号游客中心拿（每天10点至4点）。离墨尔本约1.5小时车程。"
+      }
     }
   },
   "see-lakes-entrance": {
@@ -6061,7 +7913,21 @@
     },
     "aka": [
       "Lakes Entrance"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A seaside town where the lakes meet the ocean, with boat cruises, fishing, a footbridge to Ninety Mile Beach, and fresh seafood from the local fishing fleet.",
+        "zh": "湖泊与大海交汇处的海边小镇，可以坐船游湖、钓鱼，走人行桥到九十英里海滩，还有本地渔船的新鲜海鲜。"
+      },
+      "best": {
+        "en": "Late spring to autumn for boating and beach weather; summer holidays are busiest, so book accommodation early.",
+        "zh": "晚春到秋天最适合划船和海滩；暑假人最多，住宿要早订。"
+      },
+      "tips": {
+        "en": "About four hours' drive from Melbourne, or V/Line train to Bairnsdale then coach. Stay at least one night.",
+        "zh": "从墨尔本开车约四小时，或坐 V/Line 到 Bairnsdale 再换大巴。至少住一晚。"
+      }
+    }
   },
   "see-mt-buller": {
     "kind": "attraction",
@@ -6099,6 +7965,16 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/high-country/destinations/mount-buller"
+    },
+    "more": {
+      "best": {
+        "en": "Ski season runs roughly June to September, with the best snow usually July-August; summer (Dec-Mar) suits mountain biking and hiking. Weekdays are less crowded in both seasons.",
+        "zh": "滑雪季大约 6-9 月，雪况通常 7-8 月最好；夏天（12-3 月）适合山地车和徒步。两季都是工作日人少。"
+      },
+      "tips": {
+        "en": "About 3 hours' drive from Melbourne via Mansfield; carry chains in winter as required. Buy resort entry and lift tickets through the resort, and book accommodation early for the ski season.",
+        "zh": "距墨尔本约 3 小时车程，经 Mansfield 上山；冬季按要求携带防滑链。上山门票和缆车票通过度假村购买，雪季住宿要早订。"
+      }
     }
   },
   "see-falls-creek": {
@@ -6137,6 +8013,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/high-country/destinations/falls-creek"
+    },
+    "more": {
+      "style": {
+        "en": "An alpine village with skiing and snowboarding in winter. In summer there are over 50 km of mountain-bike trails, hiking including the Falls to Hotham Alpine Crossing, and kayaking on the lake.",
+        "zh": "高山度假村，冬天滑雪、单板。夏天有50多公里山地车道、徒步（包括 Falls to Hotham 高山穿越）以及湖上划皮艇。"
+      },
+      "best": {
+        "en": "Mid-June to September for snow, with August usually the most reliable; December to March for hiking and biking. Midweek is quieter than weekends.",
+        "zh": "6月中至9月滑雪，8月雪况通常最稳定；12月至3月适合徒步和骑车。平日比周末人少。"
+      },
+      "tips": {
+        "en": "Resort entry fees apply, mainly in winter; carry snow chains in season. It is about 4.5 hours' drive from Melbourne, and coaches run in winter; plan to stay overnight.",
+        "zh": "需付度假区入场费（主要在冬季），雪季需携带防滑链。离墨尔本开车约4.5小时，冬季有大巴；建议住宿过夜。"
+      }
     }
   },
   "see-mt-hotham": {
@@ -6179,7 +8069,21 @@
     "aka": [
       "Mount Hotham",
       "Hotham Heights"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "In winter, ski and snowboard runs across a high alpine ridge with a village at the top. In summer, the resort is a base for alpine walks such as the Falls to Hotham Alpine Crossing, road cycling, trail running, fishing and buggy tours.",
+        "zh": "冬天在高山山脊上滑雪和单板，山顶有度假村。夏天这里是高山徒步（如 Falls to Hotham 高山穿越）、公路骑行、越野跑、钓鱼和越野车游的据点。"
+      },
+      "best": {
+        "en": "Mid-June to early September for snow (late July to August is usually most reliable); December to March for wildflowers and hiking.",
+        "zh": "滑雪季在6月中到9月初（7月下旬到8月雪况通常最稳）；12月到3月适合看野花和徒步。"
+      },
+      "tips": {
+        "en": "About 4.5 hours' drive from Melbourne via Harrietville or Omeo; check road conditions and carry chains in winter, when resort entry fees apply. Stay overnight rather than day-tripping.",
+        "zh": "从墨尔本经 Harrietville 或 Omeo 开车约4.5小时；冬天要查路况并带防滑链，还要交度假区入场费。建议住一晚，不适合一日来回。"
+      }
+    }
   },
   "see-tidal-river-campground": {
     "kind": "attraction",
@@ -6222,7 +8126,25 @@
     },
     "aka": [
       "Tidal River"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A large campground by Norman Beach and the river, used as a base for the Prom's beaches and walks; wombats often wander through at dusk.",
+        "zh": "位于Norman海滩和河边的大型营地，是游览普罗姆海滩和步道的大本营；黄昏常有袋熊出没。"
+      },
+      "best": {
+        "en": "Late summer to autumn (outside school holidays) for warm, calmer weather and easier bookings; summer holidays, Easter and Labour Day book out fast.",
+        "zh": "夏末到秋天（避开学校假期）天气暖和稳定也好订；暑假、复活节和劳动节很快订满。"
+      },
+      "hours": {
+        "en": "Campground open all year; visitor centre daily 9am-4pm.",
+        "zh": "营地全年开放；游客中心每天9点至4点。"
+      },
+      "tips": {
+        "en": "Book through Parks Victoria online or on (03) 8427 2122; fees apply. Keep food away from wildlife. About 3 hours' drive from Melbourne.",
+        "zh": "通过Parks Victoria网上或致电(03) 8427 2122预订，需付费。食物收好，别喂野生动物。离墨尔本约3小时车程。"
+      }
+    }
   },
   "see-candlebark-campground": {
     "kind": "attraction",
@@ -6263,7 +8185,21 @@
     },
     "aka": [
       "Lake Eildon"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A shady bush campground near the water where you can paddle, swim at Devil Cove and walk in the national park.",
+        "zh": "靠近湖边的林荫营地，可以划船、在 Devil Cove 游泳、在国家公园里徒步。"
+      },
+      "best": {
+        "en": "Late spring to early autumn for swimming; avoid peak holiday weekends unless booked early, and check fire bans in summer.",
+        "zh": "晚春到初秋适合游泳；假期高峰周末要很早订位，夏天注意禁火令。"
+      },
+      "tips": {
+        "en": "Sites must be booked through Parks Victoria and fees apply. Bring water and firewood. About 2.5 hours' drive from Melbourne; no public transport.",
+        "zh": "营位须通过 Parks Victoria 预订并付费。自带水和柴火。从墨尔本开车约 2.5 小时，没有公共交通。"
+      }
+    }
   },
   "see-melbourne-museum": {
     "kind": "attraction",
@@ -6304,7 +8240,21 @@
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/museums/melbourne-museum"
     },
-    "noPhoto": true
+    "noPhoto": true,
+    "more": {
+      "best": {
+        "en": "Good year-round and on rainy days. Weekday afternoons after school groups leave are quieter; school holidays are busy.",
+        "zh": "四季皆宜，雨天也适合。工作日下午学生团离开后人少；学校假期人多。"
+      },
+      "hours": {
+        "en": "Daily 9am–5pm; closed Good Friday and Christmas Day.",
+        "zh": "每天 9:00–17:00；耶稣受难日和圣诞节闭馆。"
+      },
+      "tips": {
+        "en": "Adult entry $18; children and concession holders free; some exhibitions extra. It is at 11 Nicholson Street, Carlton, reachable by the free City Circle tram or a short walk from Parliament station.",
+        "zh": "成人门票 18 澳元，儿童和优惠卡持有人免费，部分特展另收费。地址 11 Nicholson Street, Carlton，可坐免费 City Circle 电车或从 Parliament 车站步行。"
+      }
+    }
   },
   "see-royal-exhibition-building": {
     "kind": "attraction",
@@ -6344,6 +8294,20 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/history-and-heritage/heritage-buildings/vv-royal-exhibition-building"
+    },
+    "more": {
+      "style": {
+        "en": "A 19th-century exhibition hall with a grand dome, still used for big events. Guided tours take you inside and up to the Dome Promenade for views over the city.",
+        "zh": "19世纪的展览大楼，有宏伟的穹顶，至今仍在举办大型活动。参加导览可以进入内部并登上穹顶步道俯瞰城市。"
+      },
+      "best": {
+        "en": "Spring (around September-October), when Carlton Gardens are at their best. Combine it with Melbourne Museum next door; mornings are quieter.",
+        "zh": "春季（约9-10月）卡尔顿花园最漂亮。可以和隔壁墨尔本博物馆一起安排，上午人少。"
+      },
+      "tips": {
+        "en": "Tours are paid and should be booked through Museums Victoria. It is in Carlton Gardens on the city's northern edge, reachable by the free City Circle tram or a short walk from Parliament Station.",
+        "zh": "导览收费，需通过维多利亚博物馆预订。位于市区北边的卡尔顿花园，可坐免费城市环线电车或从 Parliament 车站步行前往。"
+      }
     }
   },
   "see-scienceworks": {
@@ -6388,7 +8352,25 @@
     "aka": [
       "Scienceworks Museum",
       "Spotswood Pumping Station"
-    ]
+    ],
+    "more": {
+      "style": {
+        "en": "A hands-on science and technology museum with interactive galleries, a planetarium and the Lightning Room's high-voltage shows, set beside a historic pumping station.",
+        "zh": "互动式科技博物馆，有可以动手玩的展区、天文馆和闪电室的高压电表演，旁边是一座历史抽水站。"
+      },
+      "best": {
+        "en": "Any season and good on rainy days. Weekday afternoons outside school holidays are quieter; school groups often visit on weekday mornings.",
+        "zh": "四季都适合，下雨天也合适。非学校假期的工作日下午人少；工作日上午常有学校团体。"
+      },
+      "tips": {
+        "en": "Kids and concession holders enter free; planetarium and Lightning Room shows cost extra, so book sessions ahead. Take the train to Spotswood Station and walk about 10 minutes, or drive (about 15 minutes from the CBD) and use the on-site car park.",
+        "zh": "儿童和优惠证持有者免费；天文馆和闪电室要另外付费，最好提前订场次。可坐火车到 Spotswood 站步行约10分钟，或从市中心开车约15分钟，馆内有停车场。"
+      },
+      "hours": {
+        "en": "Daily 10am–4:30pm; closed Good Friday and Christmas Day.",
+        "zh": "每天 10:00–16:30；耶稣受难日和圣诞节闭馆。"
+      }
+    }
   },
   "see-immigration-museum": {
     "kind": "attraction",
@@ -6428,6 +8410,24 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/museums/immigration-museum"
+    },
+    "more": {
+      "style": {
+        "en": "Exhibitions tell personal stories of people who moved to Victoria, inside the restored Old Customs House.",
+        "zh": "在修复后的旧海关大楼里，讲述移民来到维州的个人故事。"
+      },
+      "best": {
+        "en": "Any time of year, good on a hot or wet day; weekday afternoons avoid school groups.",
+        "zh": "全年都可，炎热或下雨天很合适；工作日下午可避开学校团体。"
+      },
+      "tips": {
+        "en": "Allow 1-2 hours. On Flinders Street near Flinders Street Station and in the free tram zone.",
+        "zh": "建议留1到2小时。位于Flinders街，近Flinders Street车站，在免费电车区内。"
+      },
+      "hours": {
+        "en": "Daily 10am–5pm; closed Good Friday and Christmas Day.",
+        "zh": "每天 10:00–17:00；耶稣受难日和圣诞节闭馆。"
+      }
     }
   },
   "see-hosier-lane": {
@@ -6468,6 +8468,968 @@
     "basis": {
       "name": "Visit Victoria",
       "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/public-art/vv-hosier-lane"
+    },
+    "more": {
+      "style": {
+        "en": "A cobbled lane lined with layered graffiti, stencils and murals that change often, popular for photos.",
+        "zh": "鹅卵石小巷，墙上布满层层涂鸦、模板画和壁画，经常更新，很适合拍照。"
+      },
+      "best": {
+        "en": "Weekday mornings are quietest for photos; it gets crowded on weekend afternoons.",
+        "zh": "工作日上午拍照人最少；周末下午很挤。"
+      },
+      "tips": {
+        "en": "Free and always open. It is opposite Federation Square, a short walk from Flinders Street Station, inside the Free Tram Zone.",
+        "zh": "免费，全天开放。在联邦广场对面，离 Flinders Street 火车站步行几分钟，位于免费电车区内。"
+      }
+    }
+  },
+  "eat-market-lane-coffee-queen-victoria-market": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Market Lane Coffee (Queen Victoria Market, Dairy Hall)",
+      "zh": "Market Lane Coffee（维多利亚女王市场乳品馆店）"
+    },
+    "text": {
+      "en": "Market Lane Coffee is a Melbourne roaster with several shops around the city. This one sits in a corner spot of the Dairy Produce Hall at Queen Victoria Market and opened in 2014. The space was once a pharmacy and keeps its original 1920s heritage features. It only opens on market days.",
+      "zh": "Market Lane Coffee 是墨尔本本地的咖啡烘焙商，在市内有多家门店。这家店位于维多利亚女王市场乳品馆的一个转角铺位，2014 年开业。店面原本是一家药房，保留了 1920 年代的原有装饰。它只在市场营业日开门。"
+    },
+    "source": {
+      "name": "Market Lane Coffee",
+      "url": "https://marketlane.com.au/pages/queen-vic-market-cafe-dairy-hall"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.80739,
+      144.95739
+    ],
+    "more": {
+      "style": {
+        "en": "Coffee is roasted by Market Lane and served as espresso or pour over. The shop also sells bags of freshly roasted beans and home brewing equipment.",
+        "zh": "咖啡由 Market Lane 自家烘焙，提供意式浓缩和手冲。店里也卖新鲜烘焙的咖啡豆和家用冲煮器具。"
+      },
+      "best": {
+        "en": "Go early on a weekday market day (Tuesday, Thursday or Friday) for a quieter visit; Saturday mornings are the busiest market time.",
+        "zh": "建议在工作日的市场日（周二、周四、周五）早点去，人比较少；周六上午是市场最热闹的时候。"
+      },
+      "hours": {
+        "en": "Tue, Thu, Fri 6:15am–3pm; Sat 6:15am–4pm; Sun 7:30am–4pm; closed Mon and Wed.",
+        "zh": "周二、周四、周五 6:15–15:00；周六 6:15–16:00；周日 7:30–16:00；周一、周三休息。"
+      },
+      "tips": {
+        "en": "The shop is at Shop 73–76 in the Dairy Produce Hall. It follows market days, so check the market is open before you go.",
+        "zh": "店铺位于乳品馆 73–76 号铺。营业跟着市场日走，出发前先确认市场当天开门。"
+      }
+    }
+  },
+  "eat-seven-seeds-carlton": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Seven Seeds (Carlton)",
+      "zh": "Seven Seeds（卡尔顿）"
+    },
+    "text": {
+      "en": "Seven Seeds is a Melbourne coffee roaster founded in 2007, and its Carlton venue is at 114 Berkeley Street. The company sources, roasts, wholesales and brews its own coffee. It publishes the farmgate price it pays producers for both single origins and blends. The name refers to the seven coffee seeds that Baba Budan is said to have carried from Yemen to India in the 17th century.",
+      "zh": "Seven Seeds 是 2007 年创立的墨尔本咖啡烘焙商，卡尔顿店位于 Berkeley Street 114 号。公司自己采购、烘焙、批发并冲煮咖啡，并公开向生产者支付的产地收购价，单品豆和拼配豆都有公开。店名来自传说中巴巴·布丹在 17 世纪从也门带到印度的七颗咖啡种子。"
+    },
+    "source": {
+      "name": "Seven Seeds",
+      "url": "https://sevenseeds.com.au/pages/seven-seeds-locations"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.80283,
+      144.95904
+    ],
+    "more": {
+      "style": {
+        "en": "Coffee roasted by Seven Seeds at its Fairfield roastery, with single origins and blends. The Carlton venue has a kitchen that serves food until 4pm.",
+        "zh": "咖啡由 Seven Seeds 在 Fairfield 的烘焙厂烘焙，有单品豆和拼配豆。卡尔顿店设有厨房，供餐到下午 4 点。"
+      },
+      "best": {
+        "en": "Weekday mid-morning after the 8–9am rush, or a weekday afternoon before the kitchen closes at 4pm.",
+        "zh": "工作日上午 8–9 点高峰过后，或工作日下午厨房 4 点关门之前。"
+      },
+      "hours": {
+        "en": "Mon–Fri 7am–5pm; Sat–Sun 8am–5pm; kitchen closes 4pm.",
+        "zh": "周一至周五 7:00–17:00；周六日 8:00–17:00；厨房 16:00 停止供餐。"
+      },
+      "tips": {
+        "en": "Public holiday hours are posted in the venue news on the Seven Seeds website. Carlton is a short tram ride or walk north of the CBD.",
+        "zh": "公众假期营业时间以 Seven Seeds 官网的门店公告为准。卡尔顿在市中心北边，坐电车或步行都可以到。"
+      }
+    }
+  },
+  "eat-brother-baba-budan": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Brother Baba Budan",
+      "zh": "Brother Baba Budan"
+    },
+    "text": {
+      "en": "Brother Baba Budan is a small CBD coffee venue at 359 Little Bourke Street, run by Seven Seeds. It is named after Baba Budan, who is said to have smuggled seven coffee seeds from Yemen to India in the 17th century. It serves coffee roasted by Seven Seeds and is open every day.",
+      "zh": "Brother Baba Budan 是市中心 Little Bourke Street 359 号的一家小咖啡店，由 Seven Seeds 经营。店名取自传说中 17 世纪把七颗咖啡种子从也门带到印度的巴巴·布丹。店里使用 Seven Seeds 烘焙的咖啡，每天营业。"
+    },
+    "source": {
+      "name": "Seven Seeds",
+      "url": "https://sevenseeds.com.au/pages/seven-seeds-locations"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/vv-brother-baba-budan"
+    },
+    "at": [
+      -37.81351,
+      144.96209
+    ],
+    "more": {
+      "style": {
+        "en": "Coffee from Seven Seeds, which publishes the farmgate price it pays producers.",
+        "zh": "使用 Seven Seeds 的咖啡，这家烘焙商会公开向生产者支付的产地价格。"
+      },
+      "best": {
+        "en": "The venue is small, so mid-morning or mid-afternoon on a weekday is easier than the before-work rush.",
+        "zh": "店面不大，工作日上午或下午中段去比上班前高峰更容易。"
+      },
+      "hours": {
+        "en": "Mon–Sun 7am–5pm.",
+        "zh": "每天 7:00–17:00。"
+      },
+      "tips": {
+        "en": "It is in the CBD near Elizabeth Street; Bourke Street and Elizabeth Street trams stop close by.",
+        "zh": "位于市中心，靠近 Elizabeth Street；Bourke Street 和 Elizabeth Street 的电车站都在附近。"
+      }
+    }
+  },
+  "eat-patricia-coffee-brewers": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Patricia Coffee Brewers",
+      "zh": "Patricia Coffee Brewers"
+    },
+    "text": {
+      "en": "Patricia Coffee Brewers is a coffee shop at the rear of 493–495 Little Bourke Street, opened in 2011 by Bowen Holden and Pip Heath. It is named after both owners' grandmothers. Since April 2024 all its coffee has been roasted at its own roastery in Coburg North. A second shop on Lonsdale Street opened in May 2026.",
+      "zh": "Patricia Coffee Brewers 是位于 Little Bourke Street 493–495 号后侧的咖啡店，2011 年由 Bowen Holden 和 Pip Heath 开设，店名来自两人的祖母。从 2024 年 4 月起，所有咖啡都在自家位于 Coburg North 的烘焙厂烘焙。2026 年 5 月在 Lonsdale Street 开了第二家店。"
+    },
+    "source": {
+      "name": "Patricia Coffee Brewers",
+      "url": "https://patriciacoffee.com.au/pages/our-menu"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.81468,
+      144.95824
+    ],
+    "more": {
+      "style": {
+        "en": "A short menu: White, Black and Filter. There is a seasonal House espresso and a Guest espresso, both roasted in house, made on a La Marzocco Strada. Any coffee can be iced; the Little Bourke St shop batch-brews one or two filter coffees. Pastries come from local bakeries.",
+        "zh": "菜单很简单：White（奶咖）、Black（黑咖）和 Filter（滤泡）。意式浓缩有当季 House 和 Guest 两款，都是自家烘焙，用 La Marzocco Strada 制作。所有咖啡都能做冰的；Little Bourke St 店有一到两款批量滤泡。糕点来自本地面包店。"
+      },
+      "best": {
+        "en": "Weekdays only. Mid-morning or early afternoon avoids the office-worker rush.",
+        "zh": "只在工作日营业。上午中段或午后去可以避开上班族高峰。"
+      },
+      "hours": {
+        "en": "Mon–Fri 7am–4pm; closed weekends and public holidays.",
+        "zh": "周一至周五 7:00–16:00；周末和公众假期休息。"
+      },
+      "tips": {
+        "en": "The entrance is at the rear of 493–495 Little Bourke Street. Milk options are full cream, skim and almond.",
+        "zh": "入口在 Little Bourke Street 493–495 号建筑的后侧。牛奶可选全脂、脱脂和杏仁奶。"
+      }
+    }
+  },
+  "eat-dukes-coffee-roasters-flinders-lane": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Dukes Coffee Roasters (Flinders Lane)",
+      "zh": "Dukes Coffee Roasters（Flinders Lane 店）"
+    },
+    "text": {
+      "en": "Dukes Coffee Roasters opened its first Melbourne store in 2009. Its flagship, Dukes at Ross House on Flinders Lane, has been open since March 2013. Dukes roasts only certified organic and Regenerative Organic Certified specialty coffee. It works directly with growers, cooperatives and producer groups.",
+      "zh": "Dukes Coffee Roasters 于 2009 年在墨尔本开出第一家店。旗舰店位于 Flinders Lane 的 Ross House，2013 年 3 月开业。Dukes 只烘焙有机认证和再生有机认证的精品咖啡，与种植者、合作社和生产者团体直接合作。"
+    },
+    "source": {
+      "name": "Dukes Coffee Roasters",
+      "url": "https://www.dukescoffee.com.au/pages/about"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.81699,
+      144.96618
+    ],
+    "more": {
+      "style": {
+        "en": "Specialty coffee that is all organic certified, with espresso and filter roasts, decaf, and a microlot program. Beans and brewing equipment are sold in store and online.",
+        "zh": "全部是有机认证的精品咖啡，有意式和滤泡烘焙、低因咖啡以及微批次系列。店内和网上都卖咖啡豆和冲煮器具。"
+      },
+      "best": {
+        "en": "Weekday mid-morning or Saturday; it is closed on Sundays.",
+        "zh": "工作日上午中段或周六去；周日不营业。"
+      },
+      "hours": {
+        "en": "Mon–Fri 7am–4:30pm; Sat 8am–5pm; closed Sun.",
+        "zh": "周一至周五 7:00–16:30；周六 8:00–17:00；周日休息。"
+      },
+      "tips": {
+        "en": "247 Flinders Lane, a short walk from Flinders Street Station and the Swanston Street trams.",
+        "zh": "地址 Flinders Lane 247 号，从 Flinders Street 车站和 Swanston Street 电车站步行几分钟。"
+      }
+    }
+  },
+  "eat-industry-beans-fitzroy": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Industry Beans (Fitzroy)",
+      "zh": "Industry Beans（菲茨罗伊）"
+    },
+    "text": {
+      "en": "Industry Beans Fitzroy is the company's headquarters, in a converted warehouse at 70–76 Westgarth Street. Its largest coffee roastery shares the building with a cafe, coffee bar, retail shop and training facility. Industry Beans has been roasting since 2010 and also runs cafes in Sydney and Brisbane. The Fitzroy site is open seven days.",
+      "zh": "Industry Beans 菲茨罗伊店是公司总部，位于 Westgarth Street 70–76 号一座改造过的仓库里。最大的烘焙厂和咖啡馆、咖啡吧、零售店、培训室都在同一栋楼。Industry Beans 从 2010 年开始烘焙，在悉尼和布里斯班也有门店。菲茨罗伊店每天营业。"
+    },
+    "source": {
+      "name": "Industry Beans",
+      "url": "https://industrybeans.com/pages/fitzroy-cafe-and-roastery"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.79477,
+      144.97814
+    ],
+    "more": {
+      "style": {
+        "en": "A full brunch menu next to a long coffee list. Dishes include the Porcini Nest, an avocado smash, egg muffins, hotcakes and a lobster roll, plus Bubble Coffee and seasonal cold drinks. The menu changes with the seasons. Beans, cold brew and brewing gear are sold in the retail section.",
+        "zh": "全天早午餐菜单，配上丰富的咖啡单。菜品有 Porcini Nest、牛油果泥吐司、鸡蛋松饼、松饼和龙虾卷，还有 Bubble Coffee 和季节冷饮。菜单按季更换。零售区卖咖啡豆、冷萃和冲煮器具。"
+      },
+      "best": {
+        "en": "Weekday mornings are calmer; weekend brunch is busy, so book ahead.",
+        "zh": "工作日早上较安静；周末早午餐人多，最好提前预订。"
+      },
+      "hours": {
+        "en": "Weekdays 7am–3:30pm; weekends 8am–3:30pm.",
+        "zh": "工作日 7:00–15:30；周末 8:00–15:30。"
+      },
+      "tips": {
+        "en": "Bookings can be made on the Industry Beans website. Its app lets you order ahead and earn points. Online orders can be picked up here as click and collect.",
+        "zh": "可在 Industry Beans 官网订位。用它的 App 可以提前下单、累积积分。网购可选到店自取。"
+      }
+    }
+  },
+  "eat-proud-mary-collingwood": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Proud Mary (Collingwood)",
+      "zh": "Proud Mary（科灵伍德）"
+    },
+    "text": {
+      "en": "Proud Mary was founded in Melbourne in 2009 by Nolan and Shari Hirte, and its cafe is at 172 Oxford Street, Collingwood. The company sources coffee direct from origin and roasts it. It supplies coffee in Australia and the United States and also has a location in Portland. The cafe has table service, with food alongside the coffee.",
+      "zh": "Proud Mary 由 Nolan 和 Shari Hirte 夫妇于 2009 年在墨尔本创立，咖啡馆位于科灵伍德 Oxford Street 172 号。公司从产地直接采购咖啡并自行烘焙，供应澳大利亚和美国市场，在波特兰也有门店。咖啡馆是桌边服务，咖啡和餐食都有。"
+    },
+    "source": {
+      "name": "Proud Mary Coffee",
+      "url": "https://www.proudmarycoffee.com.au/pages/proud-mary-cafe"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/8-top-coffee-spots-in-melbourne"
+    },
+    "at": [
+      -37.80234,
+      144.98525
+    ],
+    "more": {
+      "style": {
+        "en": "Coffee sourced direct and roasted by Proud Mary, sold in ranges from Mild to Wild. The cafe serves all-day breakfast, lunch, tea, fresh juice, smoothies, cakes and pastries.",
+        "zh": "咖啡由 Proud Mary 直采并烘焙，从温和（Mild）到狂野（Wild）分成几个系列。咖啡馆供应全天早餐、午餐、茶、鲜榨果汁、奶昔、蛋糕和糕点。"
+      },
+      "best": {
+        "en": "Weekday mornings are easier; weekend late mornings are the busiest. The kitchen closes at 2:30pm.",
+        "zh": "工作日早上比较好进；周末上午晚些时候最忙。厨房 14:30 停止点餐。"
+      },
+      "hours": {
+        "en": "Mon–Fri 7am–3pm; Sat–Sun 8am–3pm; kitchen closes 2:30pm.",
+        "zh": "周一至周五 7:00–15:00；周六日 8:00–15:00；厨房 14:30 停止点餐。"
+      },
+      "tips": {
+        "en": "Collingwood is a short tram ride from the CBD; Smith Street trams stop nearby.",
+        "zh": "科灵伍德离市中心不远，Smith Street 的电车站就在附近。"
+      }
+    }
+  },
+  "eat-axil-coffee-roasters-hawthorn": {
+    "kind": "restaurant",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Axil Coffee Roasters (Burwood Road, Hawthorn)",
+      "zh": "Axil Coffee Roasters（霍桑 Burwood Road 旗舰店）"
+    },
+    "text": {
+      "en": "Axil's Burwood Road cafe in Hawthorn is its flagship and first location, opened in May 2011 by Dave Makin and Zoe Delany. It began as part cafe, part roastery. It now seats over 50 people for all-day dining and has a retail store and a training space. Axil has grown to more than 16 locations, and its baristas have won two World and seven Australian Barista Championships.",
+      "zh": "Axil 位于霍桑 Burwood Road 的咖啡馆是品牌旗舰店和第一家店，2011 年 5 月由 Dave Makin 和 Zoe Delany 开设。最初是咖啡馆兼烘焙坊，现在可容纳 50 多人全天用餐，还设有零售区和培训空间。Axil 已发展到 16 家以上门店，咖啡师拿过 2 次世界咖啡师大赛冠军和 7 次澳大利亚冠军。"
+    },
+    "source": {
+      "name": "Axil Coffee Roasters",
+      "url": "https://axilcoffee.com.au/pages/burwood-road"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/eat-and-drink/cafes-and-bakeries/vv-axil-coffee-roasters"
+    },
+    "at": [
+      -37.82277,
+      145.03425
+    ],
+    "more": {
+      "style": {
+        "en": "Specialty coffee roasted by Axil from long-term farm relationships, with espresso blends, single origins and decaf. The flagship is a full-service kitchen cafe serving breakfast, brunch and lunch.",
+        "zh": "Axil 自家烘焙的精品咖啡，豆子来自长期合作的庄园，有意式拼配、单品和低因。旗舰店是提供全套餐食的厨房咖啡馆，供应早餐、早午餐和午餐。"
+      },
+      "best": {
+        "en": "Weekday mornings are quieter; weekend brunch fills up. The kitchen closes at 3pm.",
+        "zh": "工作日早上较安静；周末早午餐容易满座。厨房 15:00 停止供餐。"
+      },
+      "hours": {
+        "en": "Mon–Sun 7am–4pm; kitchen closes 3pm.",
+        "zh": "每天 7:00–16:00；厨房 15:00 停止供餐。"
+      },
+      "tips": {
+        "en": "322 Burwood Road, a short walk from Glenferrie Station. Phone (03) 9819 0091.",
+        "zh": "地址 Burwood Road 322 号，离 Glenferrie 火车站步行不远。电话 (03) 9819 0091。"
+      }
+    }
+  },
+  "see-emporium-melbourne": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Emporium Melbourne",
+      "zh": "Emporium Melbourne 购物中心"
+    },
+    "text": {
+      "en": "Emporium Melbourne is a CBD shopping centre at 287 Lonsdale Street, owned and managed by Vicinity Centres. It calls itself 'The House of Melbourne' and focuses on international and Australian designer fashion, along with dining and events. It is open from 9am to 9pm every day.",
+      "zh": "Emporium Melbourne 是位于市中心 Lonsdale Street 287 号的购物中心，由 Vicinity Centres 持有和管理。它自称“墨尔本之家”（The House of Melbourne），以国际和澳洲设计师时装为主，也有餐饮和活动。每天 9:00 到 21:00 营业。"
+    },
+    "source": {
+      "name": "Emporium Melbourne",
+      "url": "https://www.emporiummelbourne.com.au/"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/shopping-and-fashion/shopping-precincts/emporium-melbourne"
+    },
+    "at": [
+      -37.81241,
+      144.96392
+    ],
+    "more": {
+      "style": {
+        "en": "International and Australian designer fashion, beauty and lifestyle stores. Brands featured on the centre's site include Uniqlo, Muji, L'Occitane, Peter Alexander, Mejuri and Wilson. There is also a dining section.",
+        "zh": "国际和澳洲设计师时装、美妆和生活方式品牌。官网上出现的品牌有 Uniqlo、Muji、L'Occitane、Peter Alexander、Mejuri 和 Wilson，另设有餐饮区。"
+      },
+      "best": {
+        "en": "Weekday mornings soon after opening are quietest; Saturday afternoons and the Boxing Day sales are the busiest.",
+        "zh": "工作日刚开门的上午最安静；周六下午和节礼日大促期间最拥挤。"
+      },
+      "hours": {
+        "en": "Centre open 9am–9pm daily; individual store hours may vary.",
+        "zh": "商场每天 9:00–21:00；各店营业时间可能不同。"
+      },
+      "tips": {
+        "en": "It is next to Melbourne Central and close to Swanston and Elizabeth Street trams. Gift cards are valid for 3 years.",
+        "zh": "商场紧邻 Melbourne Central，靠近 Swanston Street 和 Elizabeth Street 的电车。礼品卡有效期 3 年。"
+      }
+    },
+    "noPhoto": true
+  },
+  "see-qv-melbourne": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "QV Melbourne",
+      "zh": "QV 购物街区"
+    },
+    "text": {
+      "en": "QV Melbourne fills a whole city block bounded by Swanston, Lonsdale, Little Lonsdale and Russell streets. The site held Melbourne Hospital from 1848 and the Queen Victoria Women's Hospital from 1946. QV in its current form opened in late 2003. It is laid out as a set of laneways with more than 120 retailers.",
+      "zh": "QV Melbourne 占据了由 Swanston、Lonsdale、Little Lonsdale 和 Russell 四条街围成的整个街区。这里 1848 年起是墨尔本医院，1946 年起是维多利亚女王妇女医院。现在的 QV 于 2003 年底开业，由多条小巷组成，有 120 多家商户。"
+    },
+    "source": {
+      "name": "QV Melbourne",
+      "url": "https://www.qv.com.au/about-qv.html"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/shopping-and-fashion/shopping-precincts/vv-qv"
+    },
+    "at": [
+      -37.81068,
+      144.96571
+    ],
+    "more": {
+      "style": {
+        "en": "Fashion, beauty and lifestyle shops along the laneways, including A.P.C., Carhartt WIP and Incu on Albert Coates Lane, Foot Locker and Hype DC flagships on Red Cape Lane, and Trek Bikes on Artemis Lane. For groceries there is the QV Food Hall, Dan Murphy's and SolAsia Hypermart for Asian foods. Restaurants include Ippudo, Hakata Gensuke, Sushi Jiro and Yamamoto Udon Izakaya, plus cafes and bars.",
+        "zh": "小巷里有时装、美妆和生活方式店铺：Albert Coates Lane 有 A.P.C.、Carhartt WIP 和 Incu，Red Cape Lane 有 Foot Locker 和 Hype DC 旗舰店，Artemis Lane 有 Trek Bikes。食品方面有 QV Food Hall、Dan Murphy's 酒行和亚洲超市 SolAsia Hypermart。餐厅有一风堂、博多元助、Sushi Jiro、山本乌冬居酒屋等，还有咖啡馆和酒吧。"
+      },
+      "best": {
+        "en": "Weekday mornings for shopping; the dining laneways are busiest at weekday lunchtime and in the evening.",
+        "zh": "购物适合工作日上午；餐饮小巷在工作日午餐时段和晚上最热闹。"
+      },
+      "tips": {
+        "en": "Entrances are on Swanston, Russell and Lonsdale streets, across from the State Library. There is a QV car park.",
+        "zh": "入口在 Swanston、Russell 和 Lonsdale 街，对面是维多利亚州立图书馆。设有 QV 停车场。"
+      }
+    }
+  },
+  "see-melbourne-central": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Melbourne Central",
+      "zh": "墨尔本中央购物中心"
+    },
+    "text": {
+      "en": "Melbourne Central is a shopping and dining centre at the corner of La Trobe and Swanston streets, spanning two city blocks. It has more than 300 retailers over five levels. Its centrepiece is Coop's Shot Tower, an 1889 brick tower once used to make lead shot. The tower stands on its original site under a glass cone designed in the 1980s by Japanese architect Kisho Kurokawa.",
+      "zh": "墨尔本中央购物中心位于 La Trobe 街和 Swanston 街交界处，横跨两个街区，五层楼里有 300 多家商户。中心最显眼的是 Coop's Shot Tower，一座建于 1889 年、用来制造铅弹的砖塔。砖塔留在原址，罩在日本建筑师黑川纪章于 1980 年代设计的玻璃圆锥顶下。"
+    },
+    "source": {
+      "name": "Melbourne Central",
+      "url": "https://www.melbournecentral.com.au/centre-info/about"
+    },
+    "at": [
+      -37.81,
+      144.96257
+    ],
+    "more": {
+      "style": {
+        "en": "Flagship stores include General Pants, Nike and Adidas Originals. Level 3 has a Hoyts cinema, Strike Bowling, B. Lucky & Sons, The Pancake Parlour and Asian Beer Café.",
+        "zh": "旗舰店有 General Pants、Nike 和 Adidas Originals。三楼有 Hoyts 电影院、Strike 保龄球、B. Lucky & Sons、The Pancake Parlour 和 Asian Beer Café。"
+      },
+      "best": {
+        "en": "Weekday mornings are calmest. Evenings and weekends are busy, especially around the cinema and dining on Level 3.",
+        "zh": "工作日上午最清静。晚上和周末人多，三楼电影院和餐饮区尤其热闹。"
+      },
+      "tips": {
+        "en": "Melbourne Central train station is on the lower ground floor, on the City Loop, and the free City Circle tram stops outside. The centre has 822 car parks.",
+        "zh": "Melbourne Central 火车站在地下一层，属于 City Loop 环线，免费的 City Circle 观光电车也在门口停靠。中心有 822 个停车位。"
+      }
+    }
+  },
+  "see-the-block-arcade": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "The Block Arcade",
+      "zh": "街区拱廊（The Block Arcade）"
+    },
+    "text": {
+      "en": "The Block Arcade is a nineteenth-century shopping arcade between Collins Street and Elizabeth Street. It has mosaic tiled floors and detailed shopfronts. It is part of the Golden Mile heritage walk. Inside is The Tea Rooms 1892, the former Hopetoun Tea Rooms, which calls itself Melbourne's oldest tea room.",
+      "zh": "街区拱廊是一条 19 世纪的购物拱廊，连通 Collins Street 和 Elizabeth Street，地面铺着马赛克瓷砖，店面装饰精细，是“黄金一英里”（Golden Mile）文物步道的一站。里面的 The Tea Rooms 1892 就是原来的 Hopetoun Tea Rooms，号称墨尔本最古老的茶室。"
+    },
+    "source": {
+      "name": "The Block Arcade",
+      "url": "https://theblock.com.au/"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/art-and-culture/architecture-and-design/vv-the-block-arcade"
+    },
+    "at": [
+      -37.81558,
+      144.96433
+    ],
+    "more": {
+      "style": {
+        "en": "Specialty shops and watchmakers, including Haigh's Chocolates, The Art of Dr Seuss gallery, Adriano Carbone Master Tailor, Truefitt & Hill, TAG Heuer, Bremont and Grand Seiko, plus The Tea Rooms 1892.",
+        "zh": "以特色店和钟表店为主，有 Haigh's 巧克力、苏斯博士艺术画廊、Adriano Carbone 裁缝店、Truefitt & Hill、TAG Heuer、Bremont 和 Grand Seiko，还有 The Tea Rooms 1892。"
+      },
+      "best": {
+        "en": "Weekday mornings for photos with fewer people; the tea rooms are busiest on weekend afternoons.",
+        "zh": "想拍照人少就工作日上午去；茶室周末下午最忙。"
+      },
+      "tips": {
+        "en": "Entrances are at 282 Collins Street and 96 Elizabeth Street. Guided history walking tours can be booked by phoning 9654 5244 or emailing tours@theblock.com.au. The Tea Rooms 1892 open Mon–Sat 8am–5:30pm and Sun 9am–5pm.",
+        "zh": "入口在 Collins Street 282 号和 Elizabeth Street 96 号。历史导览步行游可致电 9654 5244 或发邮件到 tours@theblock.com.au 预约。The Tea Rooms 1892 营业时间为周一至周六 8:00–17:30，周日 9:00–17:00。"
+      }
+    }
+  },
+  "see-royal-arcade": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Royal Arcade",
+      "zh": "皇家拱廊（Royal Arcade）"
+    },
+    "text": {
+      "en": "The Royal Arcade opened in 1870 and is a heritage shopping arcade in the CBD. It links Bourke Street Mall with Little Collins Street and Elizabeth Street. Above the walkway are Gaunt's Clock and the figures of Gog and Magog. It is home to small jewellery, fashion, gift and speciality stores and cafés.",
+      "zh": "皇家拱廊于 1870 年开业，是市中心的一条文物购物拱廊，连通 Bourke Street Mall、Little Collins Street 和 Elizabeth Street。抬头可以看到 Gaunt 钟和歌革、玛各两尊巨像。廊内有珠宝、服饰、礼品等小型特色店和咖啡馆。"
+    },
+    "source": {
+      "name": "Royal Arcade",
+      "url": "https://royalarcade.com.au/"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/destinations/streets/vv-royal-arcade"
+    },
+    "at": [
+      -37.81456,
+      144.96404
+    ],
+    "more": {
+      "style": {
+        "en": "Small boutiques, including Paper Republic, Secrets Shhh jewellery, Silkstore, and Agathe Patisserie for French pastries.",
+        "zh": "以小精品店为主，有 Paper Republic、Secrets Shhh 珠宝、Silkstore 丝绸服饰，以及卖法式甜点的 Agathe Patisserie。"
+      },
+      "best": {
+        "en": "Early on a weekday is quietest for looking at the architecture; it gets crowded in the Christmas shopping weeks.",
+        "zh": "工作日早上最适合安静地看建筑；圣诞购物季会很拥挤。"
+      },
+      "hours": {
+        "en": "Arcade: Mon–Thu 7am–7pm; Fri 7am–8:30pm; Sat 8am–7pm; Sun 9am–7pm. Check individual store pages for trading hours.",
+        "zh": "拱廊开放时间：周一至周四 7:00–19:00；周五 7:00–20:30；周六 8:00–19:00；周日 9:00–19:00。各店营业时间以店铺页面为准。"
+      },
+      "tips": {
+        "en": "The address is 335 Bourke Street Mall. Trams run along Bourke, Elizabeth and Collins streets. It is close to The Block Arcade, so the two are easy to visit together.",
+        "zh": "地址 Bourke Street Mall 335 号。Bourke、Elizabeth 和 Collins 街都有电车。离街区拱廊很近，适合一起逛。"
+      }
+    }
+  },
+  "see-prahran-market": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Prahran Market",
+      "zh": "普拉兰市场"
+    },
+    "text": {
+      "en": "Prahran Market at 163 Commercial Road, South Yarra, has been trading since 1864 and calls itself Australia's longest-running market. It is known as a food market, focused on fresh produce from specialist traders. It is owned by the City of Stonnington and run by Prahran Market Pty Ltd. Most of the market is on one level.",
+      "zh": "普拉兰市场位于南亚拉 Commercial Road 163 号，1864 年开始营业，自称澳大利亚历史最悠久的市场。它以食品为主，专做新鲜农产品，摊主都是各自领域的专业商户。市场归 Stonnington 市政府所有，由 Prahran Market Pty Ltd 运营。市场大部分区域在同一层。"
+    },
+    "source": {
+      "name": "Prahran Market",
+      "url": "https://www.prahranmarket.com.au/visit-us/"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/shopping-and-fashion/markets/prahran-market"
+    },
+    "at": [
+      -37.84602,
+      144.99259
+    ],
+    "more": {
+      "style": {
+        "en": "Specialist fresh food traders, with produce at the centre; there are also places to sip and sit.",
+        "zh": "以专业生鲜商户为主，核心是新鲜农产品；也有可以坐下喝点东西的地方。"
+      },
+      "best": {
+        "en": "Early on a weekday trading day (Tuesday, Thursday or Friday) for the quietest visit. Saturday morning is the busiest time.",
+        "zh": "在工作日的营业日（周二、周四、周五）一早去最清静；周六上午最热闹。"
+      },
+      "hours": {
+        "en": "Tue, Thu, Fri, Sat from 7am; Sun from 8am. Some traders stay until 5pm; individual trader hours vary.",
+        "zh": "周二、周四、周五、周六 7:00 开门；周日 8:00 开门。部分商户营业到 17:00，各家时间不同。"
+      },
+      "tips": {
+        "en": "Free one-hour parking at the Elizabeth St car park with a trader voucher (no minimum spend). Prahran Station on the Sandringham line is a 6-minute walk. Trams 72 and 6 and buses 216 and 220 also stop nearby.",
+        "zh": "在 Elizabeth St 停车场凭商户发的停车券可免费停一小时，无最低消费。坐 Sandringham 线到 Prahran 站，步行 6 分钟。72 路、6 路电车和 216、220 路公交也在附近停靠。"
+      }
+    }
+  },
+  "see-highpoint": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "Highpoint Shopping Centre",
+      "zh": "Highpoint 购物中心"
+    },
+    "text": {
+      "en": "Highpoint is a large shopping centre at 120–200 Rosamond Road, Maribyrnong, in Melbourne's west. It has more than 450 stores, with David Jones, Myer, Kmart, Big W, Coles and a Woolworths-anchored fresh food market. Its David Jones was the first in Melbourne's west. There is also a Hoyts cinema, entertainment venues and restaurants.",
+      "zh": "Highpoint 是位于墨尔本西区 Maribyrnong、Rosamond Road 120–200 号的大型购物中心，有 450 多家店铺。主力店有 David Jones、Myer、Kmart、Big W、Coles，以及由 Woolworths 领衔的生鲜市场。这里的 David Jones 是墨尔本西区第一家。中心里还有 Hoyts 电影院、娱乐场所和餐厅。"
+    },
+    "source": {
+      "name": "Highpoint",
+      "url": "https://www.highpoint.com.au/centre-info/about-us"
+    },
+    "at": [
+      -37.77328,
+      144.8888
+    ],
+    "more": {
+      "style": {
+        "en": "Department stores David Jones and Myer, plus Kmart, Big W, Coles and Woolworths. There are Australian and international fashion, homewares and lifestyle brands, including Zara and Mecca. For entertainment there is Hoyts Highpoint, Timezone and Strike, along with restaurants throughout the centre.",
+        "zh": "百货有 David Jones 和 Myer，另有 Kmart、Big W、Coles 和 Woolworths。还有澳洲和国际的时装、家居和生活方式品牌，包括 Zara 和 Mecca。娱乐有 Hoyts Highpoint 电影院、Timezone 和 Strike，餐厅分布在中心各处。"
+      },
+      "best": {
+        "en": "Weekday mornings are quietest; weekends and school holidays are busy, especially around the cinema and Timezone.",
+        "zh": "工作日上午最清静；周末和学校假期人多，电影院和 Timezone 一带尤其拥挤。"
+      },
+      "tips": {
+        "en": "There are more than 7,300 parking spaces with Smart Park guidance.",
+        "zh": "有 7,300 多个停车位，配有 Smart Park 车位引导系统。"
+      }
+    }
+  },
+  "see-imax-melbourne": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "IMAX Melbourne",
+      "zh": "墨尔本 IMAX 影院"
+    },
+    "text": {
+      "en": "A giant-screen IMAX cinema in the Melbourne Museum building in Carlton Gardens, entered from Rathdowne Street. It shows new feature films, including IMAX 70mm film and 4K laser presentations, alongside 3D nature and space documentaries.",
+      "zh": "在 Carlton Gardens 墨尔本博物馆大楼里的 IMAX 巨幕影院，入口在 Rathdowne Street。放映新上映的电影（包括 IMAX 70 毫米胶片和 4K 激光版本），也放 3D 自然和太空纪录片。"
+    },
+    "source": {
+      "name": "IMAX Melbourne",
+      "url": "https://imaxmelbourne.com.au/"
+    },
+    "at": [
+      -37.80351,
+      144.97064
+    ],
+    "more": {
+      "best": {
+        "en": "Book ahead for new releases on Friday and Saturday nights and for 70mm sessions; weekday daytime documentary sessions are quieter, and pair well with a museum visit.",
+        "zh": "新片的周五周六晚场和 70 毫米场次最好提前订票；工作日白天的纪录片场次人少，可以和博物馆安排在同一天。"
+      },
+      "tips": {
+        "en": "Buy tickets on the IMAX Melbourne website. Trams run along Nicholson Street, and the free City Circle tram stops nearby on Victoria Street.",
+        "zh": "在 IMAX Melbourne 官网买票。Nicholson Street 有电车，免费的环城电车在附近的 Victoria Street 有站。"
+      }
+    },
+    "noPhoto": true
+  },
+  "see-south-melbourne-market": {
+    "kind": "attraction",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "places": [
+      "melbourne"
+    ],
+    "name": {
+      "en": "South Melbourne Market",
+      "zh": "南墨尔本市场"
+    },
+    "text": {
+      "en": "A neighbourhood market trading since 1867 on Coventry Street, South Melbourne, run by the City of Port Phillip. People come for fresh food and also to eat, drink and browse the shops. It is open Wednesday, Friday, Saturday and Sunday from 8am.",
+      "zh": "1867 年开始营业的社区市场，在 South Melbourne 的 Coventry Street，由 Port Phillip 市政府管理。大家来买新鲜食材，也来吃东西、喝咖啡、逛小店。周三、周五、周六和周日早上 8 点开门。"
+    },
+    "source": {
+      "name": "South Melbourne Market",
+      "url": "https://www.southmelbournemarket.com.au/visit"
+    },
+    "basis": {
+      "name": "Visit Victoria",
+      "url": "https://www.visitvictoria.com/regions/melbourne/see-and-do/shopping-and-fashion/markets/south-melbourne-market"
+    },
+    "at": [
+      -37.83217,
+      144.95649
+    ],
+    "more": {
+      "hours": {
+        "en": "Wednesday, Friday, Saturday and Sunday from 8am.",
+        "zh": "周三、周五、周六、周日，早上 8 点开门。"
+      },
+      "best": {
+        "en": "Go in the morning for the best choice of fresh produce and shorter queues at the food stalls; weekends are the busiest.",
+        "zh": "早上去食材最全，小吃摊排队也短；周末人最多。"
+      },
+      "tips": {
+        "en": "Tram 12 runs along Clarendon Street nearby; there is car parking at the market. Closed Monday, Tuesday and Thursday.",
+        "zh": "附近 Clarendon Street 有 12 路电车；市场有停车场。周一、周二、周四不开。"
+      }
     }
   }
 }
