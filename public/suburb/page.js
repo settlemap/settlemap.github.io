@@ -23,12 +23,14 @@ const pageUrl = (id) => `${base}/vic/${id}/`;
 
 const getJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-// Top bar turns solid once the hero scrolls away.
-const bar = $('#top');
-addEventListener('scroll', () => bar.classList.toggle('solid', scrollY > innerHeight * 0.6), { passive: true });
-
-$('#nav').innerHTML = `<a href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="nav-share" data-share>${esc(T('navShare'))}</button>`
-  + `<a class="lang-switch" href="${lang === 'zh-Hans' ? `/vic/${rec.id}/` : `/zh/vic/${rec.id}/`}" hreflang="${lang === 'zh-Hans' ? 'en' : 'zh-Hans'}">${esc(T('langSwitch'))}</a>`;
+// Top bar: the same floating glass bar as the home and travel pages (brand, Suburbs / Where to go, sources,
+// about, language), plus this page's map link and share button.
+const M0 = (k) => MAIN[lang]?.[k] || MAIN.en[k] || '';
+$('#brand').href = `${base}/`; $('#brand-t').textContent = M0('title'); $('#brand-s').textContent = M0('tagline');
+$('#secnav').innerHTML = `<a href="${base}/" class="on" aria-current="page">${esc(M0('modeSafe'))}</a><a href="${base}/travel/">${esc(M0('tvGo'))}</a>`;
+$('#nav').innerHTML = `<a class="toplink" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="toplink nav-share" data-share>${esc(T('navShare'))}</button>`
+  + `<a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
+  + `<div class="lang" id="lang"><a href="/vic/${rec.id}/" hreflang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a><a href="/zh/vic/${rec.id}/" hreflang="zh-Hans"${lang === 'zh-Hans' ? ' class="on" aria-current="true"' : ''}>中文</a></div>`;
 
 // Back to the map: when we came from it, step back in history so the map returns exactly as it was (zoom,
 // list, open panel) from the browser's page cache, instead of loading again.
@@ -874,7 +876,7 @@ function chips(secs, label) {
   const bar = document.createElement('nav'); bar.className = 'chips'; bar.setAttribute('aria-label', T('tocTitle'));
   bar.innerHTML = `<div>${secs.map((s) => `<a href="#${s.id}" data-chip="${s.id}">${esc(label(s))}</a>`).join('')}</div>`;
   document.body.append(bar);
-  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head?.offsetHeight || 0}px`;
+  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head ? head.getBoundingClientRect().bottom + 8 : 0}px`;
   place(); addEventListener('resize', place, { passive: true });
   const row = bar.firstElementChild;
   bar.addEventListener('click', (e) => { const a = e.target.closest('[data-chip]'); if (!a) return; e.preventDefault();
