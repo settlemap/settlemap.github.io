@@ -19,7 +19,7 @@ const out = JSON.parse(await readFile(C('spot-photos.json'), 'utf8').catch(() =>
 const only = process.argv[2];
 let found = 0;
 for (const [id, h] of Object.entries(hl)) {
-  if (!h.at || ['caution', 'highlight', 'event'].includes(h.kind) /* event photos are mostly people */ || (only && id !== only) || (!only && out[id])) continue;
+  if (!h.at || ['caution', 'highlight', 'event'].includes(h.kind) /* event photos are mostly people */ || (only && id !== only) || (!only && out[id]) || h.noPhoto) continue; // noPhoto: the only matches were a shopfront or a close-up, not the place
   // Other names a photo may use for the same place (Skydeck photos are titled "Eureka Tower"): h.aka.
   const names = [h.name.en.split(',')[0], ...(h.aka || [])].map(keyWords).filter((w) => w.length);
   if (!names.length) continue;
