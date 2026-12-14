@@ -34,7 +34,7 @@ document.addEventListener('click', (e) => {
   if (from && from.origin === location.origin && /\/safety\//.test(from.pathname) && history.length > 1) { e.preventDefault(); history.back(); }
 });
 
-const sec = (scene, id, eyebrow, title, note, body) => `<section id="${id}" data-scene="${scene}" aria-labelledby="${id}-h"><div class="wrap">`
+const sec = (scene, id, eyebrow, title, note, body, attr = "") => `<section id="${id}" data-scene="${scene}" aria-labelledby="${id}-h"${attr ? ` ${attr}` : ""}><div class="wrap">`
   + `<div class="sec-head"><div><p class="eyebrow">${esc(eyebrow)}</p><h2 id="${id}-h">${esc(title)}</h2></div>${note ? `<p>${esc(note)}</p>` : ''}</div>${body}</div></section>`;
 
 // Signature: every rated Victorian suburb as one line, lowest rate on the left.
@@ -213,17 +213,27 @@ function vicRenterRules() {
 // and the rule is shown with it. Only clear differences become tags.
 // Known restaurants near the suburb: venues featured by Visit Melbourne or on the Victorian Heritage Register
 // (travel.json spots), within 3 km of the centre. Each says why it is listed. Never ratings or prices.
-async function famousFood() {
-  const host = document.querySelector('#know .know'); if (!host) return; if (!host || !rec.centre) return;
-  const d = await fetch('/travel.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!d) return;
+// Landmarks, attractions and well-known restaurants within 10 km, from the travel data; each links to its own page.
+async function spotsNear() {
+  const host = document.getElementById('spots-near'); if (!host || !rec.centre) return;
+  const d = await getJson('/travel.json'); if (!d) { if (host.closest('section')?.hasAttribute('data-empty')) host.closest('section').remove(); return; }
   const R = 6371, rad = (x) => (x * Math.PI) / 180, dist = (a, b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2));
-  const list = [...(d.spots || []), ...(d.places || []).flatMap((pl) => pl.see || [])].filter((x) => x.kind === 'restaurant' && x.at).map((x) => ({ ...x, km: dist(rec.centre, x.at) })).filter((x) => x.km <= 3).sort((a, b) => a.km - b.km).slice(0, 12);
-  if (!list.length) return;
+  const seen = new Set();
+  const list = [...(d.spots || []), ...(d.places || []).flatMap((pl) => pl.see || [])]
+    .filter((x) => ['landmark', 'attraction', 'restaurant'].includes(x.kind) && x.at && x.id && !seen.has(x.id) && seen.add(x.id))
+    .map((x) => ({ ...x, km: dist(rec.centre, x.at) })).filter((x) => x.km <= 10).sort((a, b) => a.km - b.km);
+  if (!list.length) { if (host.closest('section')?.hasAttribute('data-empty')) host.closest('section').remove(); return; }
   const nm = (o) => (lang === 'zh-Hans' ? o?.zh || o?.en : o?.en) || '';
-  const maps = (x) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nm(x.name)} VIC`)}`;
-  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy"><small class="ff-cr"><a href="${esc(x.photo.page || x.photo.src)}" target="_blank" rel="noopener">${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}</a></small>` : ''}<div class="ff-b"><h4>${esc(nm(x.name))}</h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l">${(x.url || x.src) ? `<a href="${esc(x.url || x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}<a href="${maps(x)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a></p></div></li>`;
-  host.insertAdjacentHTML('afterend', `<div class="card ff"><h3>${esc(T('famousTitle'))}</h3><ul class="ff-grid">${list.map(card).join('')}</ul>${list.length > 6 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 6 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`);
-  document.querySelector('[data-more-x]')?.addEventListener('click', (e) => { e.target.closest('.ff').querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
+  const slug = (id) => id.replace(/^(see|eat)-/, '');
+  const card = (x, i) => `<li class="ff-c${i >= 6 ? ' more-x' : ''}" data-k="${x.kind === 'restaurant' ? 'eat' : 'see'}">${x.photo ? `<img src="${esc(x.photo.src)}" alt="" loading="lazy">` : ''}<div class="ff-b"><span class="sp-k k-${esc(x.kind)}">${esc(T(`spK_${x.kind}`))}</span><h4><a href="${base}/see/${esc(slug(x.id))}/">${esc(nm(x.name))}</a></h4><p>${esc(nm(x.text))}</p><p class="ff-m">${num(x.km, 1)} km · ${esc(T('famousWhy', { by: x.basis?.name || '' }))}</p><p class="ff-l"><a href="${base}/see/${esc(slug(x.id))}/">${esc(T('spMore'))} →</a>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(T('ffSite'))} ↗</a>` : ''}</p></div></li>`;
+  const nSee = list.filter((x) => x.kind !== 'restaurant').length, nEat = list.length - nSee;
+  host.innerHTML = `<div class="card ff sp"><div class="sp-head"><h3>${esc(T('spTitle'))}</h3>${nSee && nEat ? `<div class="seg sp-seg" role="group"><button type="button" class="on" data-spf="">${esc(T('spAll'))} ${list.length}</button><button type="button" data-spf="see">${esc(T('spSee'))} ${nSee}</button><button type="button" data-spf="eat">${esc(T('spEat'))} ${nEat}</button></div>` : ''}</div><ul class="ff-grid">${list.map(card).join('')}</ul>${list.length > 6 ? `<button type="button" class="link-btn" data-more-x>${esc(T('famousMore', { n: list.length - 6 }))}</button>` : ''}<p class="src">${esc(T('noRatings'))}</p></div>`;
+  host.querySelector('[data-more-x]')?.addEventListener('click', (e) => { host.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
+  host.querySelectorAll('[data-spf]').forEach((b) => b.addEventListener('click', () => {
+    host.querySelectorAll('[data-spf]').forEach((x) => x.classList.toggle('on', x === b));
+    host.querySelector('[data-more-x]')?.click();
+    host.querySelectorAll('.ff-c').forEach((li) => { li.hidden = !!b.dataset.spf && li.dataset.k !== b.dataset.spf; });
+  }));
 }
 async function pplTags() {
   const box = document.querySelector('[data-ppl-tags]'), p = rec.people; if (!box || !p) return;
@@ -325,9 +335,11 @@ function living() {
       + years.map((q, i) => `<div data-py="${q.year}"${i < years.length - 1 ? ' hidden' : ''}>${body(q, i === years.length - 1)}</div>`).join('') + '</div>';
   }
   // One section per topic, each with the room to say it properly.
-  return sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`)
-    + sec('services', 'svc', T('svcEyebrow'), T('svcTitle'), '', `<div class="lv-two lv-svc">${sch}${hlth}</div>`)
-    + (ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '');
+  return {
+    rent: sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`),
+    svc: sec('services', 'svc', T('svcEyebrow'), T('svcTitle'), '', `<div class="lv-two lv-svc">${sch}${hlth}</div>`),
+    ppl: ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '',
+  };
 }
 
 // Compare: this suburb and its neighbours, sorted by crime, in three views (Safety / Living / People) so each
@@ -454,7 +466,6 @@ function know() {
   const where = km != null ? `<div class="card know-c"><h3>${esc(T('whereTitle'))}</h3><div class="kv"><span>${esc(T('whereCbd'))}</span><b>${num(km, km < 10 ? 1 : 0)} km<small>${esc(T('whereLine'))}</small></b></div>`
     + (rec.postcode ? `<div class="kv"><span>${esc(T('wherePost'))}</span><b>${esc(String(rec.postcode))}</b></div>` : '')
     + (!cv?.council?.name && rec.council ? `<div class="kv"><span>${esc(T('civCouncil'))}</span><b>${esc(rec.council)}</b></div>` : '') + '</div>' : '';
-  if (!cv && !near && !tip && !where && !eat && !fun && !trn && !rec.air && !rec.green && !rec.noise) return '';
   const fact = (lab, v, sub = '') => (v ? `<div class="kn-f"><span>${esc(lab)}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>` : '');
   const facts = [
     km != null ? fact(T('whereCbd'), `${num(km, km < 10 ? 1 : 0)} km`, T('whereLine')) : '',
@@ -474,7 +485,11 @@ function know() {
       [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(' ')).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
     + `</div><p class="src">${esc([gr?.openSpaceShare != null ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
   const rest = [fun, tip].filter(Boolean).join('');
-  return sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${trn}${near}${eat}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`);
+  return {
+    trn: trn ? sec('services', 'go', T('tpEyebrow'), T('tpSecTitle', { name: rec.name }), '', trn) : '',
+    food: eat ? sec('services', 'eat', T('fdEyebrow'), T('fdSecTitle'), '', `<div id="spots-near"></div>${eat}`) : sec('services', 'eat', T('fdEyebrow'), T('fdSecTitle'), '', '<div id="spots-near"></div>', 'data-empty'),
+    know: strip || near || env || rest ? sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${near}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`) : '',
+  };
 }
 
 function gallery() {
@@ -557,14 +572,15 @@ async function main() {
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(c)}</div>`; }
 
-  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + weather() + residents() + living() + know() + neighbours(c) + gallery());
+  const L = living(), K = know();
+  $('#checks').insertAdjacentHTML('afterend', mapSection() + history(c) + L.rent + L.svc + K.trn + K.food + weather() + residents() + L.ppl + K.know + neighbours(c) + gallery());
   $('#foot').innerHTML = footer(sources);
   // Sections below the fold rise in as they arrive, so the page flows instead of snapping.
   const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('pending'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  toc(); pplTags(); famousFood();
+  pplTags(); await spotsNear(); toc();
   fillNeighbours();
   slideshow();
 }
