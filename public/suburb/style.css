@@ -1,6 +1,6 @@
 /* Suburb page. Tokens at the top; the crime colours b1–b5 match the main map. */
 :root{
-  --ground:#f4efe7; --surface:#fffbf6; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#eadfd2;
+  --ground:#f7f7f4; --surface:#ffffff; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#e8e8e2;
   --accent:#1f6f68; --accent-soft:#dcefe9; --sun:#e8894a; --dusk:#f3c9a5;
   --b1:#2e7d5b; --b2:#8cbf7a; --b3:#e9c46a; --b4:#e8834a; --b5:#c8443c;
   --good:#1f8a5b; --warn:#c2410c;
@@ -157,7 +157,7 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
 
 /* Living background: one fixed map of the suburb sits behind the whole page and follows the section in view. */
 #bg{position:fixed;inset:0;z-index:0}
-.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(55% 42% at 92% 6%,color-mix(in srgb,var(--band-c,#e9c46a) 13%,transparent),transparent 72%),radial-gradient(50% 40% at 0% 100%,rgba(31,111,104,.05),transparent 70%),linear-gradient(180deg,#faf6f0 0%,#f1ebe1 100%);opacity:calc(1 - var(--wash,0))}
+.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(60% 55% at 86% 18%,color-mix(in srgb,var(--sec-c) 24%,transparent),transparent 72%),radial-gradient(45% 40% at 4% 96%,color-mix(in srgb,var(--sec-c) 12%,transparent),transparent 70%),#f7f7f4;opacity:calc(1 - var(--wash,0))}
 main,footer{position:relative;z-index:2}
 .hero{z-index:3}
 /* --m (0–1) follows the scroll: the wash thins and the neighbouring sections fade as the map section arrives, and come back as it leaves. */
@@ -696,13 +696,20 @@ body.mapmode main{pointer-events:none}
 /* Phones: the section chips above already say "Map", so the map's title card steps aside and the map gets the room. */
 @media (max-width:900px){#map-sec .sec-head{display:none}#map-sec .layers{margin-top:0}}
 
-/* The suburb's outline as the page backdrop: fixed, hairline ink with contour-like echoes, softened toward the edges. */
-.backdrop{position:fixed;z-index:1;inset:8vh -6vw 0 auto;width:min(78vw,1100px);pointer-events:none;opacity:calc(1 - var(--wash,0));
-  -webkit-mask-image:radial-gradient(75% 70% at 60% 45%,#000 40%,transparent 100%);mask-image:radial-gradient(75% 70% at 60% 45%,#000 40%,transparent 100%)}
+/* The section colour (--sec-c) eases from one section to the next; registered so the colour itself transitions. */
+@property --sec-c{syntax:'<color>';inherits:true;initial-value:#94a3b8}
+body{transition:--sec-c .6s ease}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
+/* The suburb's shape as the page backdrop: a soft fill in the section colour and three inner echoes, no grey lines. */
+.backdrop{position:fixed;z-index:1;inset:6vh -4vw 0 auto;width:min(92vw,1400px);pointer-events:none;opacity:calc(1 - var(--wash,0));
+  -webkit-mask-image:radial-gradient(90% 85% at 55% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(90% 85% at 55% 45%,#000 60%,transparent 100%)}
 .backdrop svg{width:100%;height:100%;overflow:visible}
-.backdrop path{fill:none;stroke:#16302c;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.backdrop .b0{stroke-width:1.6;stroke-opacity:.2;fill:#16302c;fill-opacity:.03}
+.backdrop .g0{stop-color:var(--sec-c);stop-opacity:.17}.backdrop .g1{stop-color:var(--sec-c);stop-opacity:.06}
+.backdrop path{fill:none;stroke:var(--sec-c);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.backdrop .b0{fill:url(#bd-g);stroke-width:1.5;stroke-opacity:.38}
 .backdrop .e{stroke-width:1}
-.backdrop .e1{stroke-opacity:.13}.backdrop .e2{stroke-opacity:.1}.backdrop .e3{stroke-opacity:.075}.backdrop .e4{stroke-opacity:.055}
+.backdrop .e1{stroke-opacity:.26}.backdrop .e2{stroke-opacity:.19}.backdrop .e3{stroke-opacity:.13}
 @media (max-width:900px){.backdrop{inset:14vh -24vw 0 auto;width:120vw}}
+/* Cards: white on the cool off-white page, with a soft shadow so they lift off the colour field. */
+.card,.tile{box-shadow:0 1px 2px rgba(15,23,32,.04),0 8px 24px -12px rgba(15,23,32,.12)}
 @media print{.backdrop{display:none}}
