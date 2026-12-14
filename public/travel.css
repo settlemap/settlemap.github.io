@@ -19,12 +19,15 @@
 html { scroll-padding-top: calc(var(--toph) + 12px); }
 body { margin: 0; font: 15px/1.6 Figtree, ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
   color: var(--text); background: var(--page); -webkit-font-smoothing: antialiased; isolation: isolate; }
-/* Same background as Sources and About */
 body::before, body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
-body::before { background: linear-gradient(180deg, rgba(246,247,251,.55), rgba(246,247,251,.88) 55%, rgba(246,247,251,.95)), url(/poly-banner.svg) center top / cover no-repeat; }
-body::after { background: url(/vic-poly.svg) right -6vw bottom -8vh / min(78vw, 980px) auto no-repeat; opacity: .13; }
-:root[data-theme=dark] body::before { background: linear-gradient(180deg, rgba(15,20,32,.82), rgba(15,20,32,.93) 55%, rgba(15,20,32,.97)), url(/poly-banner.svg) center top / cover no-repeat; }
-:root[data-theme=dark] body::after { opacity: .07; }
+/* A soft wash with faint topographic contours at the top, fading out by mid-page (teal here, blue on travel pages). */
+/* --bg-tint and --bg-lines come from the page's own data (lib/contours.js): its colour, and its own terrain. */
+body { --bg-tint: #1f6f68; }
+body::before { background: radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--bg-tint) 22%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--bg-tint) 11%, #f4f6f6) 0%, color-mix(in srgb, var(--bg-tint) 5%, #f3f5f6) 40%, #f2f4f5 100%); transition: background .4s; }
+body::after { background: var(--bg-lines, url(/contours-teal.svg)) center top / max(1600px, 110vw) auto no-repeat; opacity: .3;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 45%, transparent 85%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 45%, transparent 85%); }
+:root[data-theme=dark] body::before { background: radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--bg-tint) 22%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--bg-tint) 14%, #0f1518), #0f1518 60%); }
+:root[data-theme=dark] body::after { opacity: .35; }
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3 { font-family: var(--display); color: var(--ink); letter-spacing: -.015em; line-height: 1.15; }
@@ -264,9 +267,7 @@ body[data-mode="travel"] { --brand: #2a5f9e; --a: #2a5f9e; --ink: #14253d; }
 body[data-mode="travel"] .sp-nophoto { background: url(/poly-banner.svg) center / cover, linear-gradient(135deg, #2a5f9e, #0f2440); }
 :root[data-theme=dark] body[data-mode="travel"] { --brand: #8fb6e6; --a: #8fb6e6; --ink: #e7ebf3; }
 /* Travel pages read as a trip planner: a sky-to-sea wash behind the cards, blue section rules. */
-/* A plain sky: soft blue at the top fading to near-white, no pattern or watermark behind the cards. */
-body[data-mode="travel"]::before { background: radial-gradient(120% 60% at 80% -10%, #cfe0f5 0%, rgba(207,224,245,0) 60%), linear-gradient(180deg, #e3ecf7 0%, #edf2f9 40%, #eff3f8 100%); }
-body[data-mode="travel"]::after { display: none; }
-:root[data-theme=dark] body[data-mode="travel"]::before { background: linear-gradient(180deg, #0e1a2e, #0f1420 60%); }
+body[data-mode="travel"] { --bg-tint: #2a5f9e; }
+body[data-mode="travel"]::after { background-image: var(--bg-lines, url(/contours.svg)); }
 body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { padding-left: 12px; border-left: 4px solid var(--brand); }
 @media (max-width: 400px) { .top .beta { display: none; } }

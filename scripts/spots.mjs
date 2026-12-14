@@ -98,5 +98,5 @@ export function spotPage(slug, lang, { site = '' } = {}) {
       <section class="tv-src"><h2>${t.sources}</h2><ul>${srcs.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join('')}
         ${photo ? `<li>${t.photo}: <a href="${esc(photo.page)}" target="_blank" rel="noopener">${esc(photo.author)}, Wikimedia Commons</a> (${esc(photo.licence)})</li>` : ''}</ul></section>
     </div>`;
-  return shell({ lang, title: t.title(name, KIND[lang][h.kind]), desc: t.desc(name, text), path, site, jsonLd, img: null, script: '/travel.js', body });
+  return shell({ lang, title: t.title(name, KIND[lang][h.kind]), desc: t.desc(name, text), path, site, jsonLd, img: null, script: '/travel.js', body, bg: { tone: h.kind, density: .45 } });
 }

@@ -78,7 +78,8 @@ export function schoolPage(slug, lang, { site = '' } = {}) {
       ${enrolled ? '<li><a href="https://discover.data.vic.gov.au/dataset?q=all-schools-fte-enrolments" target="_blank" rel="noopener">Department of Education, All Schools FTE Enrolments ↗</a> (CC BY 4.0)</li>' : ''}
       ${zoned.length ? '<li>Department of Education, school zones (CC BY 4.0)</li>' : ''}</ul></section></div>`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'School', name, ...(addr ? { address: { '@type': 'PostalAddress', streetAddress: title(addr), addressLocality: sub, postalCode: pc, addressRegion: 'VIC', addressCountry: 'AU' } } : {}), ...(phone ? { telephone: phone } : {}), geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } };
-  return shell({ lang, title: t.sTitle(name, sub), desc: t.sDesc(name, ty, sub || 'Victoria'), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety' });
+  return shell({ lang, title: t.sTitle(name, sub), desc: t.sDesc(name, ty, sub || 'Victoria'), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety',
+    bg: { tone: SECTOR.en[sector] ? sector : null, density: enrolled ? Math.min(1, enrolled / 1500) : .3 } }); // bigger schools, busier lines
 }
 
 export function hospitalPage(slug, lang, { site = '' } = {}) {
@@ -100,5 +101,7 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
     </section>
     <section class="tv-src"><h2>${t.sources}</h2><ul><li><a href="https://www.aihw.gov.au/reports-data/myhospitals" target="_blank" rel="noopener">AIHW MyHospitals ↗</a></li></ul></section></div>`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'Hospital', name, geo: { '@type': 'GeoCoordinates', latitude: x.at[0], longitude: x.at[1] } };
-  return shell({ lang, title: t.hTitle(name), desc: x.med != null ? t.hDesc(name, t.hm(x.med), x.in4 ?? '–') : t.hTitle(name), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety' });
+  return shell({ lang, title: t.hTitle(name), desc: x.med != null ? t.hDesc(name, t.hm(x.med), x.in4 ?? '–') : t.hTitle(name), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety',
+    // Median time in the ED: under 3 h green, to 4 h amber, longer orange; longer waits, denser lines.
+    bg: x.med != null ? { tone: x.med < 180 ? 'wait1' : x.med < 240 ? 'wait2' : 'wait3', density: Math.min(1, x.med / 360) } : {} });
 }

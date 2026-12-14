@@ -120,7 +120,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
   const ribbonMax = Math.max(...c.rain, 1);
   const ribbon = MON[lang].map((mn, m) => {
     const v = verdict(d, c, m), hz = hazardsIn(d, m), h = holidaysIn(d, m, now);
-    return `<a class="tv-m v-${v}${m === cur ? ' on' : ''}" href="#m${m + 1}" data-m="${m + 1}" aria-label="${esc(MONTH[lang][m])}: ${esc(t.verdict[v])}">
+    return `<a class="tv-m v-${v}${m === cur ? ' on' : ''}" href="#m${m + 1}" data-m="${m + 1}" data-v="${v}" data-rain="${c.rain[m]}" aria-label="${esc(MONTH[lang][m])}: ${esc(t.verdict[v])}">
       <span class="tv-mn">${mn}</span><b>${Math.round(c.hi[m])}°</b>
       <span class="tv-rain"><i style="height:${Math.max(4, (c.rain[m] / ribbonMax) * 100)}%"></i></span><small>${c.rain[m]}</small>
       <span class="tv-tags">${hz.filter((x) => dotted(d).includes(x)).map((x) => `<i class="hz-${x.key}" title="${esc(x.name[lang])}"></i>`).join('')}${h.days >= 7 ? `<i class="hz-busy" title="${esc(t.busy)}"></i>` : ''}${d.highlights.some((x) => x.months.length < 12 && x.months.includes(m + 1)) ? `<i class="hz-see" title="${esc(t.see)}"></i>` : ''}</span></a>`;
@@ -227,7 +227,8 @@ export function notesBox(key, cm, t, over = {}) {
 }
 export const travelWords = (lang) => L[lang];
 
-export function shell({ lang, title, desc, path, site, jsonLd, img, script, body, nav = 'travel' }) {
+// bg: the page's data for its background (public/lib/contours.js): tone names a colour, density 0..1 the number of contour lines.
+export function shell({ lang, title, desc, path, site, jsonLd, img, script, body, nav = 'travel', bg = {} }) {
   const zh = lang === 'zh', base = zh ? '/zh' : '', url = `${site}${base}${path}`;
   const TT = T[zh ? 'zh-Hans' : 'en']; // the site's own words for the header
   return `<!DOCTYPE html>
@@ -249,7 +250,7 @@ export function shell({ lang, title, desc, path, site, jsonLd, img, script, body
   <script defer data-goatcounter="https://safemapaustralia.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' src="/count.js"></script>
   <script type="module" src="${script}"></script>
 </head>
-<body data-mode="${nav === 'travel' ? 'travel' : 'safety'}">
+<body data-mode="${nav === 'travel' ? 'travel' : 'safety'}" data-bg-seed="${path}"${bg.tone ? ` data-bg-tone="${bg.tone}"` : ''}${bg.density != null ? ` data-bg-density="${Math.round(bg.density * 100) / 100}"` : ''}>
   <header class="top">
     <a class="brand" href="${base}/"><img class="logo" src="/logo.svg" alt="" width="34" height="34"><span class="brand-text"><span class="brand-row"><strong>${esc(TT.title)}</strong><em class="beta">Beta</em></span><small>${esc(TT.tagline)}</small></span></a>
     <nav class="secnav" aria-label="Sections"><a href="${base}/"${nav === 'safety' ? ' class="on" aria-current="page"' : ''}>${esc(TT.modeSafe || TT.tabs.safety)}</a><a href="${base}/travel/"${nav === 'travel' ? ' class="on" aria-current="page"' : ''}>${esc(TT.tvGo)}</a></nav>
