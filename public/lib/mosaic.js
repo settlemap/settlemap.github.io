@@ -23,7 +23,7 @@ export function startMosaic(tone = document.body.dataset.bgTone, density = +(doc
   if (!seed) return;
   const colour = ((tone?.[0] === '#' ? tone : TONES[tone]) || (body.dataset.mode === 'travel' ? '#2a5f9e' : '#1f6f68')).toLowerCase();
   body.style.setProperty('--bg-tint', colour);
-  if (state) { state.colour = colour; state.target = density; build(); draw(); return; }
+  if (state) { state.colour = colour; state.seed = hash(seed); state.target = density; build(); draw(); return; }
   const canvas = document.createElement('canvas');
   canvas.className = 'bg-mosaic'; canvas.setAttribute('aria-hidden', 'true');
   body.prepend(canvas);

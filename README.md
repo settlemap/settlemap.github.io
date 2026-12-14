@@ -35,6 +35,8 @@ How often each source is read, its limits and the API keys: [docs/data-sources.m
 
 ## Logo and artwork
 
+The compare page (`/compare/?s=brunswick,coburg`) lines up to five suburbs; which figures it shows, and how it picks the best and weakest, is in `public/lib/compare.js` (tested in `tests/compare.test.mjs`).
+
 Detail pages draw their background in the browser: `public/lib/mosaic.js` paints a low-poly mosaic coloured by the page's data and shifts it as you scroll. Its colours are checked by `tests/mosaic-colours.test.mjs`. On `localhost` a small switch (bottom right, `public/lib/preview.js`) turns the glass and the motion on or off, to check the page as someone with Reduce Transparency or Reduce Motion sees it.
 
 The logo is a simple low-poly Australia built from `public/states.geojson`. `node scripts/logo.mjs --png` rewrites `public/logo.svg` (header), `public/favicon.svg` and the PNG app icons (needs Google Chrome). `node scripts/au-poly.mjs` rewrites the background art on the About and Sources pages.

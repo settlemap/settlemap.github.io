@@ -67,6 +67,11 @@ createServer(async (req, res) => {
     const { helpPage } = await import(`./scripts/help.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(helpPage(hm[1] ? 'zh' : 'en'));
   }
+  const cpm = url.match(/^(\/zh)?\/compare\/?$/);
+  if (cpm) {
+    const { comparePage } = await import(`./scripts/compare-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(comparePage(cpm[1] ? 'zh' : 'en'));
+  }
   const dm = url.match(/^(\/zh)?\/driving\/?$/);
   if (dm) {
     const { drivingPage } = await import(`./scripts/driving.mjs?t=${Date.now()}`);

@@ -10,7 +10,8 @@ describe('transport', () => {
     const r = transportAnswer([-37.7425, 145.0041], { train: [['Preston Station', -37.73886, 145.00058], ['Far Station', -37.9, 145]], tram: [['Stop #1', -37.7425, 145.01]], bus: [] });
     expect(r.train.map((x) => x.name)).toEqual(['Preston Station']);
     expect(r.tram.stops).toBe(1);
-    expect(r.bus).toEqual({ stops: 0, nearest: null });
+    expect(r.bus).toEqual({ stops: 0, nearest: null, all: [] });
+    expect(r.tram.all).toEqual([['Stop #1', -37.7425, 145.01, 0.5, []]]);
   });
 });
 
@@ -26,7 +27,24 @@ describe('transport lines and commute', () => {
     expect(r.train[0].lines).toEqual(['Mernda']);
     expect(r.tram.nearest).toMatchObject({ name: 'Live #2', routes: ['11', '86'] });
   });
+  it('carries the details of the routes at nearby stops only', () => {
+    const info = { 'tram:11': [{ name: 'West Preston - Victoria Harbour', first: '05:00', last: '23:59', every: 8 }], 'tram:99': [{ name: 'x' }] };
+    expect(transportAnswer([-37.7425, 145.0041], { ...stops, routes: info }).routes).toEqual({ 'tram:11': info['tram:11'] });
+  });
   it('gives the morning ride from the nearest station', () => {
     expect(transportAnswer([-37.7425, 145.0041], stops).commute).toEqual({ from: 'Preston Station', km: 0.5, minutes: 25, departs: '08:05', changes: 0, to: 'Flinders Street Station', day: '20261215' });
+  });
+});
+
+import { routeService } from '../scripts/lib/transport.mjs';
+describe('routeService', () => {
+  const h = (x) => x * 3600;
+  it('gives first, last and the midday gap in the busier direction', () => {
+    const trips = [h(5.5), h(10), h(10.5), h(11), h(12), h(13), h(14), h(14.5), h(23.25)].map((dep) => ({ dir: '0', dep })).concat([{ dir: '1', dep: h(12) }]);
+    expect(routeService(trips)).toEqual({ first: '05:30', last: '23:15', every: 43 });
+  });
+  it('has no gap when under two midday trips, and nothing with no trips', () => {
+    expect(routeService([{ dir: '0', dep: h(7) }, { dir: '0', dep: h(17) }]).every).toBe(null);
+    expect(routeService([])).toBe(null);
   });
 });

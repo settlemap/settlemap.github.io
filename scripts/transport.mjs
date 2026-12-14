@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { readFile } from 'node:fs/promises';
-import { parseStops, MODE } from './lib/transport.mjs';
+import { parseStops, MODE, routeService } from './lib/transport.mjs';
 import { rows, secs, stationName, plainTuesday, servicesOn, earliest } from './lib/commute.mjs';
 import { csvLine } from './lib/schools-near.mjs';
 
@@ -44,6 +44,8 @@ try {
   const out = { train: [], tram: [], bus: [] };
   const lines = new Map(); // stop key -> Set of line/route names
   const conns = []; let day = null;
+  // Route details for the stop popups: kind:number -> [{ name: 'Box Hill - Mitcham via …', first, last, every }].
+  const routeInfo = {};
   for (const [m, kind] of Object.entries(MODE)) {
     const inner = join(dir, `${m}.zip`), d = join(dir, m);
     execFileSync('sh', ['-c', `unzip -p "$1" "$2/google_transit.zip" > "$3" && unzip -oq "$3" -d "$4"`, 'sh', zip, m, inner, d]);
@@ -54,17 +56,21 @@ try {
     // Train lines by their short name (Alamein, Seymour); tram and bus by route number. Replacement buses are not lines.
     const route = new Map(rows(await txt('routes.txt')).filter((r) => !/replacement/i.test(r.route_short_name)).map((r) => [r.route_id, r.route_short_name || r.route_long_name]));
     const trips = rows(await txt('trips.txt')), tripRoute = new Map();
-    for (const t of trips) if (route.has(t.route_id)) tripRoute.set(t.trip_id, route.get(t.route_id));
-    // Commute: trains only, on one plain Tuesday shared by metro and V/Line.
-    let running = null;
-    if (kind === 'train') {
-      const cal = rows(await txt('calendar.txt')), dates = rows(await txt('calendar_dates.txt').catch(() => 'service_id,date,exception_type'));
-      day ??= plainTuesday(cal, dates, cal.map((c) => c.start_date).sort()[0]);
-      const on = servicesOn(cal, dates, day);
-      running = new Set(trips.filter((t) => on.has(t.service_id) && tripRoute.has(t.trip_id)).map((t) => t.trip_id));
-    }
+    const longName = new Map(rows(await txt('routes.txt')).map((r) => [r.route_id, r.route_long_name]));
+    // Tram and bus routes are keyed number|name: PTV splits one route over several route_ids, and the same number
+    // can be another town's route (903 in Melbourne and in Albury). Train lines stay by name.
+    const lineKey = (rid) => (kind === 'train' ? route.get(rid) : `${route.get(rid)}|${longName.get(rid) || ''}`);
+    for (const t of trips) if (route.has(t.route_id)) tripRoute.set(t.trip_id, lineKey(t.route_id));
+    // One plain Tuesday shared by every mode: the commute (trains) and each route's service.
+    const cal = rows(await txt('calendar.txt')), dates = rows(await txt('calendar_dates.txt').catch(() => 'service_id,date,exception_type'));
+    day ??= plainTuesday(cal, dates, cal.map((c) => c.start_date).sort()[0]);
+    const on = servicesOn(cal, dates, day);
+    const runTrips = new Map(trips.filter((t) => on.has(t.service_id) && tripRoute.has(t.trip_id)).map((t) => [t.trip_id, t]));
+    const running = kind === 'train' ? new Set(runTrips.keys()) : null;
+    const firstDep = new Map(); // trip -> [seq, dep secs] of its first stop
     let prev = null;
     await eachStopTime(join(d, 'stop_times.txt'), (trip, stop, dep, arr, seq) => {
+      if (runTrips.has(trip) && dep) { const f = firstDep.get(trip); if (!f || seq < f[0]) firstDep.set(trip, [seq, secs(dep)]); }
       const r = tripRoute.get(trip), k = stopKey.get(stop);
       if (r && k) { if (!lines.has(k)) lines.set(k, new Set()); lines.get(k).add(r); }
       if (running?.has(trip) && k) {
@@ -72,8 +78,16 @@ try {
         prev = { trip, seq, k, dep };
       }
     });
+    // Per route (by route_id, so two towns' route 1 stay apart), then filed under kind:number.
+    const perRoute = new Map();
+    for (const [trip, [, dep]] of firstDep) { const t = runTrips.get(trip), k = tripRoute.get(trip); if (!perRoute.has(k)) perRoute.set(k, { rid: t.route_id, list: [] }); perRoute.get(k).list.push({ dir: t.direction_id, dep }); }
+    for (const [k, { rid, list }] of perRoute) {
+      const svc = routeService(list);
+      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc }];
+    }
     await rm(d, { recursive: true, force: true });
   }
+  console.log(`routes: ${Object.keys(routeInfo).length} with weekday service`);
   // Metro and regional trains share station names: keep one each.
   out.train = [...new Map(out.train.map((s) => [s[0], s])).values()];
   for (const kind of Object.keys(out)) for (const s of out[kind]) { const l = lines.get(keyOf(kind, s[0], s[1], s[2]) ?? ''); s.push(l ? [...l].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : []); }
@@ -86,6 +100,7 @@ try {
     if (r) commute[name] = [Math.round((r.arrives - r.departs) / 60), r.departs, r.changes];
   }
   out.commute = { day, to: CITY, stations: commute };
+  out.routes = routeInfo; out.routesDay = day;
   console.log(`commute: ${Object.keys(commute).length} stations reach ${CITY} on ${day}`);
     if (out.train.length < 150 || out.bus.length < 10000) throw new Error(`too few stops: ${out.train.length} train, ${out.bus.length} bus`);
   await writeBoth('transport-vic.json', JSON.stringify({ updated: new Date().toISOString(), ...out }));

@@ -158,6 +158,19 @@
   } catch {}
   if (current) hook(current);
 
+  // ---------- top bar ----------
+  // Like a site header over a cover photo: over a full-screen hero the bar is clear glass with light text; once
+  // the page scrolls past 250 px it docks to the top edge as a solid full-width bar. Pages without a hero
+  // (the map) keep the floating glass bar.
+  function topState() {
+    const root = document.documentElement, hero = document.querySelector('.hero, .tv-hero');
+    const st = scrollY > 250 ? 'stuck' : hero && hero.getBoundingClientRect().bottom > 90 ? 'clear' : '';
+    if (root.dataset.top !== st) { if (st) root.dataset.top = st; else delete root.dataset.top; }
+  }
+  let topQueued = false;
+  addEventListener('scroll', () => { if (!topQueued) { topQueued = true; requestAnimationFrame(() => { topQueued = false; topState(); }); } }, { passive: true });
+  addEventListener('DOMContentLoaded', topState, { once: true });
+
   apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton, { once: true });
   else addButton();

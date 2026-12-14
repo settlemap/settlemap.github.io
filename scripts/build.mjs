@@ -6,6 +6,7 @@ import { T } from '../public/i18n.js';
 import { travelPage, travelList, travelSlugs } from './travel.mjs';
 import { spotPage, spotSlugs } from './spots.mjs';
 import { schoolPage, schoolSlugs, hospitalPage, hospitalSlugs } from './facility-pages.mjs';
+import { comparePage } from './compare-page.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
@@ -191,6 +192,8 @@ for (const [dir, slugs, page] of FAC) for (const slug of slugs) for (const zh of
   mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), page(slug, zh ? 'zh' : 'en', { site: SITE }));
 }
 console.log(`facility pages: ${FAC.reduce((n, f) => n + f[1].length * 2, 0)}`);
+// The compare page (scripts/compare-page.mjs), in both languages.
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}compare/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), comparePage(zh ? 'zh' : 'en', { site: SITE })); }
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
 if (kit) {
@@ -212,7 +215,7 @@ if (SITE) {
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',

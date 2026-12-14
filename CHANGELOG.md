@@ -6,7 +6,10 @@
 - New page background: a low-poly mosaic coloured by the page's data (crime level, month verdict, place type, school sector, emergency wait). Shapes drift and colours shift as you scroll; seams are clear at the edges and faint behind the text. A test checks every colour for text contrast (WCAG AAA headings, AA notes) and for glare, in light and dark.
 - Frosted-glass cards on every detail page, with solid cards for Reduce Transparency.
 - Suburb pages: dark mode (with the theme button and a dark map), and the same top bar as the rest of the site.
-- Suburb pages: Follow and Compare buttons, shared with the map; with two or more picked, "Compare side by side" opens the comparison.
+- New compare page (/compare/): pick up to five Victorian suburbs and see them side by side. Each suburb gets a card with what it does best and worst among the group and where its crime rate sits in Victoria; the table marks the best and weakest value on each row, draws bars to compare them, and can hide rows where the suburbs are the same. The choice lives in the address, so a comparison can be shared. Suburb pages link to it.
+- Suburb pages, public transport: every tram and bus stop within 1 km is on the map, and the card lists every train line, tram and bus route near the centre with where it goes, how often it runs on a weekday and its first and last service, most frequent first. Tap a route for its stops near here and to show only those on the map.
+- Top bar: clear glass over the photo at the top of a page, then a solid bar along the top edge once you scroll; less crowded on phones.
+- Big suburbs (over 10 km²): figures measured from the suburb centre (distances, counts within 1 km, location checks) say so on the suburb page, and on the compare page they get a ~ and are not ranked.
 - Travel: "Good this weekend" ranks the month's destinations by the coming weekend's forecast (Open-Meteo).
 - Travel pages: weather facts in an even grid, seasonal risks as tinted cards.
 
