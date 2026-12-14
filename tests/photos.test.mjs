@@ -39,3 +39,8 @@ it('refilter drops species shots titled by their Latin name', () => {
   expect(refilter({ hero: p('Poropterus simsoni'), gallery: [p('Lorne Beach')] })).toEqual({ hero: p('Lorne Beach'), gallery: [] });
   expect(refilter({ hero: p('Box Hill town hall'), gallery: [] }).hero.title).toBe('Box Hill town hall');
 });
+it('skips Flickr imports unless the title names a place, and festas', () => {
+  const p = (title) => ({ title });
+  expect(refilter({ hero: p('Pako Festa 2022 (51906071418)'), gallery: [p('Store Dummy, Australia (6216522647)'), p('The Hills of Korumburra (16280952611)'), p('Pakenham Station March 2024 3')] }))
+    .toEqual({ hero: p('The Hills of Korumburra (16280952611)'), gallery: [p('Pakenham Station March 2024 3')] });
+});
