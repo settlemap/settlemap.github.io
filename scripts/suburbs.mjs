@@ -10,6 +10,7 @@ import XLSX from 'xlsx';
 import { parseSales, salesAnswer } from './lib/sales.mjs';
 import { foodAnswer } from './lib/food.mjs';
 import { airAnswer } from './lib/air-vic.mjs';
+import { isHub } from '../public/lib/hubs.js';
 import { transportAnswer } from './lib/transport.mjs';
 import { schoolsNear, schoolSlug } from './lib/schools-near.mjs';
 import { refilter } from './lib/photos.mjs';
@@ -90,6 +91,12 @@ await writeFile(D('planning-vic.json'), JSON.stringify(cache));
 await mkdir(D('suburbs/vic'), { recursive: true });
 const today = new Date().toISOString().slice(0, 10);
 const index = [];
+// One small row per suburb for the map page's suburb finder, from the same answers the suburb pages show.
+// [id, crimePct, rent {1br,2br,3h}, bpa, flood, govSchoolKm, edKm, hub]: crimePct is the suburb page's figure
+// (share of other rated VIC suburbs with a LOWER rate, 0-100, so higher means more crime); bpa and flood are the
+// centre-point checks (true/false, null = no data); distances are straight-line km from the centre, 1 decimal.
+const finder = [], govSchools = schoolList.filter((x) => x[2] === 'gov');
+const yes = (a) => (a?.status === 'in' ? true : a?.status === 'out' ? false : null);
 for (const s of todo) {
   const id = ids.get(s), key = s.name.toLowerCase();
   const near = s.c ? schoolsNear(s.c, schoolList) : [];
@@ -122,7 +129,11 @@ for (const s of todo) {
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));
   index.push([id, s.name, s.postcode || '', s.band ?? null]);
+  const bt = rec.renting?.byType, gov = s.c && govSchools.length ? Math.min(...govSchools.map((x) => km(s.c, [x[4], x[5]]))) : null;
+  finder.push([id, rec.answers.crime?.percentile ?? null, bt ? { '1br': bt['1br'], '2br': bt['2br'], '3h': bt['3house'] } : null,
+    yes(rec.answers.bushfire), yes(rec.answers.flood), gov == null ? null : Math.round(gov * 10) / 10, rec.health?.nearestEd?.km ?? null, isHub(id)]);
 }
+if (!only) await writeFile(D('suburbs/vic/_finder.json'), JSON.stringify(finder));
 if (!only) await writeFile(D('suburbs/vic/index.json'), JSON.stringify({ updated: today, suburbs: index }));
 // Every rated VIC suburb as [rate, band], low to high, for the 'where this sits' strip; shared so pages don't embed it.
 // Seasonal health cards (thunderstorm asthma, hay fever), written from the Better Health Channel pages they cite.
