@@ -620,3 +620,16 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .pt-pop span{color:#5d6b68}
 .pt-pop a{margin-top:4px}
 body.mapmode main{pointer-events:none}
+
+.sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sp-head h3{margin:0}
+.sp-seg{display:inline-flex;background:rgba(22,48,44,.06);border-radius:999px;padding:3px}
+.sp-seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.sp-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.sp-k{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:8px;background:rgba(31,111,104,.1);color:#1f6f68}
+.sp-k.k-restaurant{background:rgba(180,90,50,.12);color:#9a4a26}
+.sp-k.k-landmark{background:rgba(30,50,90,.1);color:#24375e}
+.ff-b h4 a{color:inherit;text-decoration:none}
+.ff-b h4 a:hover{text-decoration:underline}
+.ff-c[hidden]{display:none}
+#eat .kn-food{margin-top:16px}
