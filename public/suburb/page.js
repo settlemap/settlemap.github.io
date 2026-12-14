@@ -643,13 +643,18 @@ function maps() {
     services: ed ? { c: [(ln + ed[1]) / 2, (la + ed[0]) / 2], z: 14.6, layers: ['ed'], label: T('sceneEd') } : { c: [ln, la], z: 14, layers: [], label: T('sceneSuburb', { name: rec.name }) },
     around: { c: [ln, la], z: 12.6, layers: [], label: T('sceneAround') },
   };
+  const outlinePts = rec.outline ? (rec.outline.type === 'MultiPolygon' ? rec.outline.coordinates.flat(2) : rec.outline.type === 'Polygon' ? rec.outline.coordinates.flat(1) : []) : [];
+  const outlineBounds = outlinePts.length ? outlinePts.reduce((b, c) => b.extend(c), new ml.LngLatBounds(outlinePts[0], outlinePts[0])) : null;
   const scene = $('#scene');
   let current = '', timer;
   const go = (name) => {
     const s = SCENES[name];
     if (!s || name === current) return; current = name;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    big[reduce ? 'jumpTo' : 'easeTo']({ center: s.c, zoom: s.z, pitch: s.pitch || 0, duration: 2200, easing: (x) => 1 - Math.pow(1 - x, 3), essential: false });
+    // The map section frames the whole suburb outline (big suburbs don't fit a fixed zoom), clear of the layer panel
+    // (on phones the panel covers about the top half of the screen).
+    const fit = name === 'map' && outlineBounds ? big.cameraForBounds(outlineBounds, { padding: innerWidth > 900 ? { top: 110, bottom: 40, left: 440, right: 40 } : { top: Math.round(innerHeight * 0.55), bottom: 30, left: 20, right: 20 }, maxZoom: 15 }) : null;
+    big[reduce ? 'jumpTo' : 'easeTo']({ center: fit?.center || s.c, zoom: fit?.zoom ?? s.z, pitch: s.pitch || 0, duration: 2200, easing: (x) => 1 - Math.pow(1 - x, 3), essential: false });
     ['crash', 'ed'].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', s.layers.includes(l) ? 'visible' : 'none'));
     // Only the map section hands the pointer to the map; elsewhere the page scrolls over it.
     scene.textContent = s.label; scene.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => scene.classList.remove('on'), 2200);
