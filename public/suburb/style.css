@@ -648,3 +648,15 @@ body.mapmode main{pointer-events:none}
 /* A card title with a small action on the right, e.g. "Show on map" */
 .card h3.has-act,.card .lv-h.has-act{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .card .has-act .on-map{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;white-space:nowrap}
+
+/* Section chips for phones and tablets: sticky under the header, scroll sideways, the current one filled. */
+.chips{position:fixed;left:0;right:0;z-index:19;padding:8px 0;background:rgba(250,247,242,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(0,0,0,.06);transform:translateY(-120%);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s}
+.chips.shown{transform:none;opacity:1;pointer-events:auto}
+.chips>div{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:16px}
+.chips>div::-webkit-scrollbar{display:none}
+.chips a{flex:none;scroll-snap-align:start;font-size:13px;line-height:1;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.05);color:inherit;text-decoration:none;white-space:nowrap}
+.chips a.on{background:#1f6f68;color:#fff}
+.chips a:focus-visible{outline:2px solid #1f6f68;outline-offset:2px}
+@media (max-width:1279.98px){main section[id]{scroll-margin-top:132px}}
+@media (min-width:1280px){.chips{display:none}}
+@media (prefers-reduced-motion:reduce){.chips{transition:none}}

@@ -791,4 +791,25 @@ function toc() {
   secs.forEach((s) => io.observe(s));
   nav.classList.toggle('shown', scrollY > innerHeight * .6);
   addEventListener('scroll', () => nav.classList.toggle('shown', scrollY > innerHeight * .6), { passive: true });
+  chips(secs, label);
+}
+
+// Phones and tablets (under 1280px, where the side menu is hidden): the same sections as a row of chips that
+// sticks under the header once the hero is past. Nothing is hidden; a chip only scrolls to its section.
+function chips(secs, label) {
+  const bar = document.createElement('nav'); bar.className = 'chips'; bar.setAttribute('aria-label', T('tocTitle'));
+  bar.innerHTML = `<div>${secs.map((s) => `<a href="#${s.id}" data-chip="${s.id}">${esc(label(s))}</a>`).join('')}</div>`;
+  document.body.append(bar);
+  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head?.offsetHeight || 0}px`;
+  place(); addEventListener('resize', place, { passive: true });
+  const row = bar.firstElementChild;
+  bar.addEventListener('click', (e) => { const a = e.target.closest('[data-chip]'); if (!a) return; e.preventDefault();
+    document.getElementById(a.dataset.chip)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  let cur = '';
+  const on = (id) => { if (id === cur) return; cur = id;
+    bar.querySelectorAll('[data-chip]').forEach((a) => { const me = a.dataset.chip === id; a.classList.toggle('on', me); if (me) { a.setAttribute('aria-current', 'true'); row.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); }); };
+  const io = new IntersectionObserver((es) => { const v = es.filter((x) => x.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]; if (v) on(v.target.id); }, { rootMargin: '-35% 0px -55% 0px' });
+  secs.forEach((s) => io.observe(s));
+  const show = () => bar.classList.toggle('shown', scrollY > innerHeight * .6);
+  show(); addEventListener('scroll', show, { passive: true });
 }
