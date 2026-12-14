@@ -675,7 +675,7 @@ function maps() {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // The map section frames the whole suburb outline (big suburbs don't fit a fixed zoom), clear of the layer panel
     // (on phones the panel covers about the top half of the screen).
-    const fit = name === 'map' && outlineBounds ? big.cameraForBounds(outlineBounds, { padding: innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.38), bottom: 40, left: 24, right: 24 }, maxZoom: 15 }) : null;
+    const fit = name === 'map' && outlineBounds ? big.cameraForBounds(outlineBounds, { padding: innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.22), bottom: 40, left: 24, right: 24 }, maxZoom: 15 }) : null;
     big[reduce ? 'jumpTo' : 'easeTo']({ center: fit?.center || s.c, zoom: fit?.zoom ?? s.z, pitch: s.pitch || 0, duration: 2200, easing: (x) => 1 - Math.pow(1 - x, 3), essential: false });
     // In the map section the crash layer follows its toggle; elsewhere the scene decides.
     const pressed = (l) => document.querySelector(`#map-sec [data-layer="${l}"]`)?.getAttribute('aria-pressed') === 'true';
@@ -737,7 +737,7 @@ function maps() {
     big.addSource('pt-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     big.addLayer({ id: 'pt-hl', type: 'circle', source: 'pt-hl', paint: { 'circle-radius': 13, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#16302c', 'circle-stroke-width': 2.5 } });
     const hl = (at) => big.getSource('pt-hl').setData({ type: 'FeatureCollection', features: at ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [at[1], at[0]] } }] : [] });
-    const pad = () => (innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.38), bottom: 40, left: 24, right: 24 });
+    const pad = () => (innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.22), bottom: 40, left: 24, right: 24 });
     const listEl = $('#map-sec .ly-list');
     mapApi = {
       vis: (id, on) => [id, `${id}-lb`].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none')),
