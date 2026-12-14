@@ -535,22 +535,42 @@ function pointSets() {
 let ptsCache = null, mapReady = false, pendingLayer = '';
 const onMap = (k) => ((ptsCache ||= pointSets())[k]?.length ? `<button type="button" class="link-btn on-map" data-on-map="pt-${k}">${esc(T('onMap'))} →</button>` : '');
 function showLayer(id) {
-  const cb = document.querySelector(`[data-layer="${id}"]`); if (!cb) return;
+  if (!document.querySelector(`[data-layer="${id}"]`)) return;
   document.getElementById('map-sec')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  if (!mapReady) { cb.checked = true; pendingLayer = id; return; }
-  cb.checked = true; cb.dispatchEvent(new Event('change'));
+  setLayer(id, true);
+  if (!mapReady) { pendingLayer = id; return; }
+  mapApi?.fitPoints(id);
 }
+// Layer state lives on the toggle buttons (aria-pressed); the map follows. Turning a layer on or off never moves
+// the camera: only "Whole suburb" and the "show on map" links do.
+let mapApi = null;
+function setLayer(id, on) {
+  const b = document.querySelector(`[data-layer="${id}"]`); if (!b || b.disabled) return;
+  b.setAttribute('aria-pressed', String(on));
+  mapApi?.vis(id, on);
+  mapApi?.list();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-layer]'); if (b) { setLayer(b.dataset.layer, b.getAttribute('aria-pressed') !== 'true'); return; }
+  if (e.target.closest('[data-fit]')) mapApi?.fitOutline();
+});
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-on-map]'); if (b) showLayer(b.dataset.onMap); });
-const PT_COLOR = { food: '#d97706', schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
+// One hue per kind, none shared with the crash (red), bushfire (orange) or flood (blue) layers.
+const PT_COLOR = { food: '#a16207', schools: '#7c5cbf', hosp: '#db2777', trains: '#334155', places: '#1f6f68' };
+const FLOOD_COLOR = '#3b82f6';
 function mapSection() {
   const a = rec.answers || {};
-  const box = (layer, color, label, on) => `<label><input type="checkbox" data-layer="${layer}"${on ? ' checked' : ''}> <span class="legend-dot" style="background:${color}"></span>${esc(label)}</label>`;
+  // A toggle per layer with what it holds here: a count for places, the centre-point answer for the area layers.
+  // Layers with nothing nearby stay listed but disabled, so a click never seems to do nothing.
+  const box = (layer, color, label, on, note, off = false) => `<button type="button" class="ly-c" data-layer="${layer}" aria-pressed="${on && !off}"${off ? ' disabled' : ''}><i style="background:${color}"></i><span>${esc(label)}</span><em>${esc(note)}</em></button>`;
+  const PS = pointSets(), inOut = (x) => (x?.status === 'in' ? T('lyIn') : x?.status === 'out' ? T('lyOut') : T('lyNoData'));
   return `<section id="map-sec" data-scene="map" aria-labelledby="map-h"><div class="wrap">`
     + `<div class="sec-head"><div><p class="eyebrow">${esc(T('mapEyebrow'))}</p><h2 id="map-h">${esc(T('mapTitle'))}</h2></div></div><br>`
-    + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><b>${esc(T('layers'))}</b>`
-    + (a.crashes?.points?.length ? box('crash', BAND[5], T('layerCrash'), true) : '')
-    + box('bpa', BAND[4], T('layerFire'), false) + box('flood', '#3b82f6', T('layerFlood'), false)
-    + Object.entries(pointSets()).filter(([, v]) => v.length).map(([k]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false)).join('') + '</div>'
+    + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><div class="ly-head"><b>${esc(T('layers'))}</b><button type="button" class="ly-fit" data-fit>${esc(T('lyFit'))}</button></div><div class="ly-row">`
+    + box('crash', BAND[5], T('layerCrash'), true, a.crashes?.points?.length ? num(a.crashes.points.length) : T('lyNone'), !a.crashes?.points?.length)
+    + box('bpa', BAND[4], T('layerFire'), true, inOut(a.bushfire)) + box('flood', FLOOD_COLOR, T('layerFlood'), true, inOut(a.flood))
+    + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? num(v.length) : T('lyNone'), !v.length)).join('')
+    + '</div><ol class="ly-list" aria-label="' + esc(T('lyListLabel')) + '"></ol></div>'
     + '</div></section>';
 }
 
@@ -655,9 +675,11 @@ function maps() {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // The map section frames the whole suburb outline (big suburbs don't fit a fixed zoom), clear of the layer panel
     // (on phones the panel covers about the top half of the screen).
-    const fit = name === 'map' && outlineBounds ? big.cameraForBounds(outlineBounds, { padding: innerWidth > 900 ? { top: 110, bottom: 40, left: 440, right: 40 } : { top: Math.round(innerHeight * 0.55), bottom: 30, left: 20, right: 20 }, maxZoom: 15 }) : null;
+    const fit = name === 'map' && outlineBounds ? big.cameraForBounds(outlineBounds, { padding: innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.38), bottom: 40, left: 24, right: 24 }, maxZoom: 15 }) : null;
     big[reduce ? 'jumpTo' : 'easeTo']({ center: fit?.center || s.c, zoom: fit?.zoom ?? s.z, pitch: s.pitch || 0, duration: 2200, easing: (x) => 1 - Math.pow(1 - x, 3), essential: false });
-    ['crash', 'ed'].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', s.layers.includes(l) ? 'visible' : 'none'));
+    // In the map section the crash layer follows its toggle; elsewhere the scene decides.
+    const pressed = (l) => document.querySelector(`#map-sec [data-layer="${l}"]`)?.getAttribute('aria-pressed') === 'true';
+    ['crash', 'ed'].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', s.layers.includes(l) && (name !== 'map' || pressed(l)) ? 'visible' : 'none'));
     // Only the map section hands the pointer to the map; elsewhere the page scrolls over it.
     scene.textContent = s.label; scene.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => scene.classList.remove('on'), 2200);
   };
@@ -690,9 +712,9 @@ function maps() {
     if (cam && !matchMedia('(prefers-reduced-motion: reduce)').matches) big.easeTo({ center: [ln, la], zoom: 14.4, duration: 1400, easing: (x) => 1 - Math.pow(1 - x, 3) });
     else if (cam) big.jumpTo({ center: [ln, la], zoom: 14.4 });
     big.addSource('bpa', { type: 'raster', tiles: [WMS('bushfire_prone_area')], tileSize: 256 });
-    big.addLayer({ id: 'bpa', type: 'raster', source: 'bpa', paint: { 'raster-opacity': 0.55 }, layout: { visibility: 'none' } });
+    big.addLayer({ id: 'bpa', type: 'raster', source: 'bpa', paint: { 'raster-opacity': 0.55 }, layout: { visibility: 'visible' } });
     big.addSource('flood', { type: 'raster', tiles: [`${WMS('plan_overlay')}&CQL_FILTER=scheme_code%20IN%20(%27LSIO%27,%27FO%27,%27SBO%27)`], tileSize: 256 });
-    big.addLayer({ id: 'flood', type: 'raster', source: 'flood', paint: { 'raster-opacity': 0.6 }, layout: { visibility: 'none' } });
+    big.addLayer({ id: 'flood', type: 'raster', source: 'flood', paint: { 'raster-opacity': 0.6 }, layout: { visibility: 'visible' } });
     addBase(big, true);
     if (ed) {
       big.addSource('ed', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [ed[1], ed[0]] } } });
@@ -710,14 +732,38 @@ function maps() {
       const p = e.features[0].properties;
       new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) })).addTo(big);
     });
-    const PS = pointSets();
-    document.querySelectorAll('[data-layer]').forEach((cb) => cb.addEventListener('change', () => {
-      [cb.dataset.layer, `${cb.dataset.layer}-lb`].forEach((id) => big.getLayer(id) && big.setLayoutProperty(id, 'visibility', cb.checked ? 'visible' : 'none'));
-      // Turning on a point layer frames its points with the suburb centre, so far ones (a hospital 5 km away) come into view.
-      const pts = cb.checked && PS[cb.dataset.layer.replace(/^pt-/, '')];
-      if (pts?.length) { const b = new ml.LngLatBounds([ln, la], [ln, la]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: innerWidth > 900 ? { top: 110, bottom: 60, left: 440, right: 60 } : 50, maxZoom: 14.4, duration: 800 }); }
-    }));
-    mapReady = true; if (pendingLayer) document.querySelector(`[data-layer="${pendingLayer}"]`)?.dispatchEvent(new Event('change'));
+    const PS = pointSets(), dist = (at) => { const x = (at[1] - ln) * Math.cos((la * Math.PI) / 180), y = at[0] - la; return Math.sqrt(x * x + y * y) * 111.32; };
+    // A highlight ring shared by the list and the pins: hovering a row lights its pin, clicking a pin marks its row.
+    big.addSource('pt-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    big.addLayer({ id: 'pt-hl', type: 'circle', source: 'pt-hl', paint: { 'circle-radius': 13, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#16302c', 'circle-stroke-width': 2.5 } });
+    const hl = (at) => big.getSource('pt-hl').setData({ type: 'FeatureCollection', features: at ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [at[1], at[0]] } }] : [] });
+    const pad = () => (innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.38), bottom: 40, left: 24, right: 24 });
+    const listEl = $('#map-sec .ly-list');
+    mapApi = {
+      vis: (id, on) => [id, `${id}-lb`].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none')),
+      fitOutline: () => { if (outlineBounds) big.fitBounds(outlineBounds, { padding: pad(), maxZoom: 15, duration: 800 }); },
+      fitPoints: (id) => { const pts = PS[id.replace(/^pt-/, '')]; if (!pts?.length) return; const b = new ml.LngLatBounds([ln, la], [ln, la]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: pad(), maxZoom: 14.4, duration: 800 }); },
+      // Nearest first, across the point layers that are on.
+      list: () => {
+        if (!listEl) return;
+        const on = [...document.querySelectorAll('#map-sec [data-layer^="pt-"][aria-pressed="true"]')].map((b) => b.dataset.layer.slice(3));
+        const rows = on.flatMap((k) => PS[k].map((x) => ({ k, x, km: dist(x.at) }))).sort((a, b) => a.km - b.km).slice(0, 12);
+        listEl.innerHTML = rows.map(({ k, x, km }) => `<li tabindex="0" data-at="${x.at.join(',')}" data-n="${esc(x.name)}"><i style="background:${PT_COLOR[k]}"></i><span>${esc(x.name)}</span><em>${num(km, 1)} km</em></li>`).join('');
+        listEl.hidden = !rows.length;
+      },
+    };
+    const atOf = (li) => li.dataset.at.split(',').map(Number);
+    listEl?.addEventListener('mouseover', (e) => { const li = e.target.closest('li'); if (li) hl(atOf(li)); });
+    listEl?.addEventListener('focusin', (e) => { const li = e.target.closest('li'); if (li) hl(atOf(li)); });
+    listEl?.addEventListener('mouseleave', () => hl(null));
+    listEl?.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const at = atOf(li); hl(at);
+      const f = big.queryRenderedFeatures(big.project([at[1], at[0]]), { layers: Object.keys(PS).map((k) => `pt-${k}`).filter((l) => big.getLayer(l)) })[0];
+      if (f) new ml.Popup({ closeButton: false }).setLngLat([at[1], at[0]]).setHTML(`<div class="pt-pop"><b>${esc(f.properties.n)}</b>${f.properties.h || ''}</div>`).addTo(big); });
+    for (const k of Object.keys(PS)) if (big.getLayer(`pt-${k}`)) big.on('click', `pt-${k}`, (e) => { const n = e.features[0].properties.n;
+      listEl?.querySelectorAll('li').forEach((li) => li.classList.toggle('on', li.dataset.n === n)); listEl?.querySelector('li.on')?.scrollIntoView({ block: 'nearest' }); hl([e.features[0].geometry.coordinates[1], e.features[0].geometry.coordinates[0]]); });
+    document.querySelectorAll('#map-sec [data-layer]').forEach((b) => mapApi.vis(b.dataset.layer, b.getAttribute('aria-pressed') === 'true'));
+    mapApi.list();
+    mapReady = true; if (pendingLayer) mapApi.fitPoints(pendingLayer);
     // The section nearest the middle of the screen drives the background.
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && go(e.target.dataset.scene)), { rootMargin: '-30% 0px -30% 0px' });
     document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));

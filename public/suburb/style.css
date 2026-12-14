@@ -1,6 +1,6 @@
 /* Suburb page. Tokens at the top; the crime colours b1–b5 match the main map. */
 :root{
-  --ground:#f5ede3; --surface:#fffbf6; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#eadfd2;
+  --ground:#f4efe7; --surface:#fffbf6; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#eadfd2;
   --accent:#1f6f68; --accent-soft:#dcefe9; --sun:#e8894a; --dusk:#f3c9a5;
   --b1:#2e7d5b; --b2:#8cbf7a; --b3:#e9c46a; --b4:#e8834a; --b5:#c8443c;
   --good:#1f8a5b; --warn:#c2410c;
@@ -74,9 +74,6 @@ section{padding:64px 0 0}
 /* big map */
 .mapbox{position:relative;height:560px;border-radius:var(--r);overflow:hidden;border:1px solid var(--rule);background:#e5eaee}
 #bigmap{position:absolute;inset:0}
-.layers{position:absolute;left:16px;top:16px;z-index:2;background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(15,23,32,.12);font-size:14px;display:grid;gap:8px}
-.layers b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.layers label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 
 /* history */
@@ -153,7 +150,6 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
   .bento{grid-template-columns:1fr}
   .crash-row{grid-template-columns:1fr}
   .search{display:none}
-  .layers{left:10px;top:10px;padding:10px 12px}
   .bars{gap:4px}
   .bars span.v{display:none}
 }
@@ -161,7 +157,7 @@ footer summary{cursor:pointer;color:var(--ink);font-weight:650}
 
 /* Living background: one fixed map of the suburb sits behind the whole page and follows the section in view. */
 #bg{position:fixed;inset:0;z-index:0}
-.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(70% 50% at 85% 10%,rgba(243,201,165,.55),transparent 70%),radial-gradient(60% 50% at 5% 95%,rgba(31,111,104,.16),transparent 70%),linear-gradient(180deg,#f5ede3,#f3eadf);opacity:calc(1 - var(--wash,0))}
+.wash{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#faf6f0 0%,var(--ground) 60%);opacity:calc(1 - var(--wash,0))}
 main,footer{position:relative;z-index:2}
 .hero{z-index:3}
 /* --m (0–1) follows the scroll: the wash thins and the neighbouring sections fade as the map section arrives, and come back as it leaves. */
@@ -172,7 +168,7 @@ body.mapmode main section:not(#map-sec), body.mapmode footer{pointer-events:none
 #map-sec .wrap{position:sticky;top:88px}
 #map-sec .sec-head, #map-sec .layers{pointer-events:auto}
 #map-sec .sec-head{display:inline-flex;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:16px;padding:14px 18px}
-#map-sec .layers{position:static;display:inline-grid;margin-top:12px}
+
 .scene{position:fixed;left:16px;bottom:16px;z-index:4;background:rgba(15,23,32,.86);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
 .scene.on{opacity:1}
 
@@ -302,18 +298,11 @@ main section[id]{scroll-margin-top:84px}
   .toc li a.on::before{background:#1f6f68;border-color:#1f6f68;transform:scale(1.15)}
   .toc-top{display:block;margin:10px 6px 0;font-size:12px;color:var(--muted,#5d6b68);text-decoration:none}
 }
-/* Non-map sections: a faint connected-points field and warm glows behind the cards, same family as Sources/About. */
-main section:not(#map-sec)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:url(/dots.svg) 0 0/360px 360px repeat;opacity:.12;
-  -webkit-mask-image:linear-gradient(90deg,#000,transparent 22%,transparent 78%,#000);mask-image:linear-gradient(90deg,#000,transparent 22%,transparent 78%,#000)}
 main section:not(#map-sec){position:relative;isolation:isolate}
 /* Generated cover behind a photo-less hero; the text side keeps a dark fade so it stays readable. */
 .hero.no-photo .cover{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .hero.no-photo::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(16,34,31,.78) 0%,rgba(16,34,31,.35) 45%,transparent 70%),linear-gradient(0deg,rgba(16,34,31,.7),transparent 45%)}
 /* Each suburb's page takes a ground tone from its crime level: cool sage for the calmest, warm peach for the busiest. */
-body[data-band="1"]{--ground:#ecf0e4} body[data-band="2"]{--ground:#eff0e2} body[data-band="3"]{--ground:#f5eedf}
-body[data-band="4"]{--ground:#f7e9dc} body[data-band="5"]{--ground:#f8e5da}
-body[data-band]{background-color:var(--ground);transition:background-color .6s}
 
 /* Compare table: name + distance, crime bar + rate, rent, crashes, bushfire. One row per suburb, this one highlighted. */
 .nb-sum{margin:0 0 14px;font-size:16px;color:var(--ink,#16302c)}
@@ -668,3 +657,39 @@ body.mapmode main{pointer-events:none}
 .tl{padding:34px 0 44px;display:inline-block;width:100%}
 .tl-dot small{white-space:nowrap;bottom:26px}
 .tl-dot b{top:26px}
+
+/* Map layers: a narrow card on desktop (toggles with what each holds here, then the nearest places), a row of
+   chips above the map on phones. Toggles never move the camera. */
+#map-sec .layers{position:static;margin-top:12px;width:280px;background:var(--surface);border-radius:18px;padding:14px;box-shadow:0 6px 24px rgba(15,23,32,.12);font-size:14px}
+.ly-head{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px}
+.ly-head b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ly-fit{border:0;background:none;padding:0;font:600 13px var(--sans);color:var(--accent,#1f6f68);cursor:pointer}
+.ly-row{display:grid;gap:2px}
+.ly-c{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:10px;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.ly-c i{width:10px;height:10px;border-radius:50%;transition:opacity .2s}
+.ly-c[aria-pressed=false] i{opacity:.28}
+.ly-c[aria-pressed=false] span{color:var(--muted)}
+.ly-c[aria-pressed=true]{background:rgba(31,111,104,.07)}
+.ly-c[aria-pressed=true] span{font-weight:600;color:var(--ink)}
+.ly-c em{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ly-c:disabled{cursor:default;opacity:.45;background:none}
+.ly-c:hover:not(:disabled){background:rgba(31,111,104,.1)}
+.ly-c:focus-visible,.ly-fit:focus-visible,.ly-list li:focus-visible{outline:2px solid #1f6f68;outline-offset:2px}
+.ly-list{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--rule);max-height:260px;overflow:auto;display:grid;gap:1px}
+.ly-list li{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.ly-list li i{width:8px;height:8px;border-radius:50%}
+.ly-list li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly-list li em{font-style:normal;font-size:12px;color:var(--muted)}
+.ly-list li:hover,.ly-list li.on{background:rgba(31,111,104,.1)}
+@media (max-width:900px){
+  #map-sec .layers{width:auto;margin:10px -16px 0;padding:8px 16px;border-radius:0;background:rgba(255,251,246,.94);box-shadow:0 1px 0 var(--rule)}
+  .ly-head{margin:0 0 6px}
+  .ly-head b{font-size:11px}
+  .ly-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+  .ly-row::-webkit-scrollbar{display:none}
+  .ly-c{flex:none;width:auto;grid-template-columns:auto auto auto;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.05)}
+  .ly-c[aria-pressed=true]{background:#e4efec}
+  .ly-c:disabled{display:none}
+  .ly-list{display:none}
+  .ly-row::after{content:"";flex:none;width:1px}
+}
