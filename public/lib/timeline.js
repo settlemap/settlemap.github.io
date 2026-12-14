@@ -4,7 +4,7 @@
 // fifth year plus the ends and the chosen stop, so labels never pile up.
 const escA = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function timeline(id, values, { labels = values, counts = [], all = '', at } = {}) {
+export function timeline(id, values, { labels = values, counts = [], countLabel = String, all = '', at } = {}) {
   const n = values.length, hasAll = !!all, mx = Math.max(1, ...counts);
   const pos = (k) => (hasAll ? k / n : k / Math.max(1, n - 1)) * 100;
   const start = at != null ? values.indexOf(at) + (hasAll ? 1 : 0) : hasAll ? 0 : n - 1;
@@ -13,7 +13,7 @@ export function timeline(id, values, { labels = values, counts = [], all = '', a
     const k = i + (hasAll ? 1 : 0), quiet = n > 12 && +v % 5 && i !== 0;
     const near = n > 12 && k !== start && Math.abs(k - start) <= 2;
     return `<span class="tl-dot${quiet ? ' quiet' : ''}${k === start ? ' on' : ''}${near ? ' near' : ''}" style="left:${pos(k)}%">`
-      + `<i style="--s:${counts.length ? 0.55 + ((counts[i] || 0) / mx) * 0.9 : 1}"></i><b>${escA(labels[i])}</b>${counts[i] != null ? `<small>${counts[i]}</small>` : ''}</span>`;
+      + `<i style="--s:${counts.length ? 0.55 + ((counts[i] || 0) / mx) * 0.9 : 1}"></i><b>${escA(labels[i])}</b>${counts[i] != null ? `<small><span class="tl-sep"> · </span>${escA(countLabel(counts[i]))}<span class="tl-sep">; </span></small>` : ''}</span>`;
   }).join('');
   return `<div class="tl${hasAll ? '' : ' no-all'}" id="${id}" data-v="${escA(JSON.stringify(values))}" data-l="${escA(JSON.stringify(labels))}" data-all="${escA(all)}" style="--at:${pos(start)}%">`
     + `<div class="tl-track">${hasAll ? `<span class="tl-dot all${start === 0 ? ' on' : ''}" style="left:0%"><i></i><b>${escA(all)}</b></span>` : ''}${dots}</div>`

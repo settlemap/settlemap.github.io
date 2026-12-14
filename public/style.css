@@ -2136,3 +2136,6 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 .fq-how > summary { cursor: pointer; color: var(--mode, var(--brand)); width: fit-content; }
 .fq-how p { margin: 6px 0 0; line-height: 1.55; }
 .finder .note.fq-miss { padding: 6px 14px 0; }
+
+/* Timeline: separator between a year and its count, for screen readers and copied text only */
+.tl-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -658,3 +658,13 @@ body.mapmode main{pointer-events:none}
 @media (max-width:1279.98px){main section[id]{scroll-margin-top:132px}}
 @media (min-width:1280px){.chips{display:none}}
 @media (prefers-reduced-motion:reduce){.chips{transition:none}}
+
+/* Fire lists: all years stacked in one cell, only the chosen one shown, so the card height stays put. */
+.fy-stack{display:grid}
+.fy-stack>.wx-list{grid-area:1/1;margin:0}
+.fy-stack>.wx-list[aria-hidden=true]{visibility:hidden}
+.tl-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Timeline labels clear of the enlarged selected dot; a count never wraps under its year. */
+.tl{padding:34px 0 44px;display:inline-block;width:100%}
+.tl-dot small{white-space:nowrap;bottom:26px}
+.tl-dot b{top:26px}
