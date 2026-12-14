@@ -34,8 +34,9 @@ pre { white-space: pre-wrap; font-family: "SF Mono", Menlo, monospace; font-size
 <tr><td>同意 deploy</td><td>dev 上的新内容（学校/急诊页、咖啡分类、景点摘要和搜索、景点留言、商圈和住宅区分开排）还没上线。你说一声“可以 deploy”，我就发布（今天第 2 次）。</td></tr>
 <tr><td>注册维州交通 key</td><td>第 1 部分的 <code>TRANSPORT_VIC_KEY</code> 同一个 key 还能接 Planned Disruptions – Road（道路施工，CC BY 4.0），不用另外申请。</td></tr>
 <tr><td>Google 收录</td><td>Search Console → 网址检查 → 请求编入索引：/zh/、/safety/、/zh/safety/，以及 vic/melbourne、box-hill、glen-waverley、clayton、doncaster、point-cook、burwood、carlton、docklands 的页面。每天能交大约 10 个。</td></tr>
-<tr><td>定时更新要你拍板</td><td>自动同步犯罪、租金、施工数据需要定时器。这跟“不用系统定时器、不耗 GitHub Actions 时间”冲突。第 6 部分的 Cloudflare 定时器不占电脑，但每次运行还是用 Actions 分钟。要不要做、多久一次（比如每天一次而不是 15 分钟）你来定。</td></tr>
+<tr><td>定时更新（已定）</td><td>你定的规则：每天最多 deploy 一次，数据定时更新每周合计 30 分钟以内，在免费额度内。仓库是公开的，标准 runner 不计费。最近一次 deploy 要跑 17–28 分钟，我先把它缩短，再排定时更新。</td></tr>
 </table>
+<p class="note">Business Victoria 的条款只允许非商业使用。我们只用了公众假期的日期（日期是事实），并附上链接。以后放广告前，如果想更稳妥，可以写信确认一下。vic.gov.au 的学期日期是 CC BY 4.0，可以放心用。</p>
 <p class="note">没核实到官网信息、所以没加的：Westfield Doncaster、Westfield Southland、Regulars、Good Measure。</p>
 
 <h2>1. 免费 API key <small>现在就可以注册，不要钱</small></h2>
