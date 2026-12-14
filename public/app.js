@@ -1063,11 +1063,11 @@ function renderTravelList() {
     return;
   }
   const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
-  const always = (travel.spots || []).filter((x) => x.kind === 'landmark');
+  const always = (travel.spots || []).filter((x) => x.kind === 'landmark' && inScope(x.at)); // follow the map like the destinations do
   const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX.landmark}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span><b class="tv-pg">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</b>${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
   const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
   // Attractions and restaurants, grouped by destination; each name opens its own page.
-  const pageAll = allSpots().filter((x) => x.page && x.kind !== 'landmark'), Z = lang === 'zh-Hans';
+  const pageAll = allSpots().filter((x) => x.page && x.kind !== 'landmark' && inScope(x.at)), Z = lang === 'zh-Hans';
   const withPage = pageAll.filter((x) => tvKind === 'all' || (tvKind === 'eat') === (x.kind === 'restaurant'));
   const kinds = [['all', W.kindAll, pageAll.length], ['see', W.kindSee, pageAll.filter((x) => x.kind !== 'restaurant').length], ['eat', W.kindEat, pageAll.filter((x) => x.kind === 'restaurant').length]];
   const kindBar = `<div class="tv-kinds" role="group">${kinds.map(([k, l, n]) => `<button type="button" data-tvk="${k}" aria-pressed="${tvKind === k}">${k === 'all' ? '' : `<i class="k-dot k-${k === 'eat' ? 'restaurant' : 'attraction'}"></i>`}${esc(l)} <small>${n}</small></button>`).join('')}</div>`;
