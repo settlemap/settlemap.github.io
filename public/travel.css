@@ -289,3 +289,42 @@ body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { paddi
    them readable (tests/mosaic-colours.test.mjs checks the numbers). Light theme only; dark has its own values. */
 :root:not([data-theme="dark"]) body.has-mosaic { --glass: rgba(255,255,255,.8); --muted: #4f5a66; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.has-mosaic { --glass: rgba(23,29,43,.74); --muted: #98a2b8; } }
+
+/* Destination pages: the photo fills the whole first screen edge to edge (as on suburb pages), under the top bar,
+   so nothing below peeks in; the cue leads down to the months. Spot, school and hospital pages keep the card hero. */
+.tv-hero:not(.sp-hero) { width: 100vw; justify-self: start; margin-left: calc(50% - 50vw); margin-top: calc(-1 * (var(--toph) + 12px));
+  height: 100vh; height: 100svh; border-radius: 0; box-shadow: none; }
+@media (min-width: 1000px) { .tv-hero:not(.sp-hero) { height: 100vh; height: 100svh; } }
+.tv-hero:not(.sp-hero) .tv-head { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px) clamp(28px, 5vh, 56px); }
+.tv-hero:not(.sp-hero) .tv-head h1 { font-size: clamp(44px, 8vw, 112px); line-height: .95; letter-spacing: -.03em; margin: 6px 0 16px; }
+.tv-hero:not(.sp-hero) .tv-head p { font-size: clamp(16px, 1.6vw, 20px); max-width: 44ch; }
+.tv-hero:not(.sp-hero) .tv-credit { top: auto; bottom: 12px; }
+.tv-cue { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; color: #fff; text-decoration: none; text-shadow: none; font-size: 15px; font-weight: 600;
+  padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.tv-cue:hover { background: rgba(255,255,255,.24); }
+.tv-cue span { display: inline-block; animation: tv-cue 1.8s ease-in-out infinite; }
+@keyframes tv-cue { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .tv-cue span { animation: none; } }
+#year { scroll-margin-top: calc(var(--toph) + 16px); }
+
+/* Glass cards, the same recipe as suburb pages: near-white gradient, bright rim, top highlight, lifted shadow; tiles
+   inside take a light tint of the page's own colour (--bg-tint) instead of a flat grey-green wash. Light theme only. */
+:root:not([data-theme="dark"]) body.has-mosaic :is(.tv-box, .tv-now, .tv-src) {
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.8)); border: 1px solid rgba(255,255,255,.95);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15,23,32,.05), 0 18px 40px -22px rgba(15,23,32,.3); }
+:root:not([data-theme="dark"]) body.has-mosaic :is(.tv-clim div, .tv-li, .tv-wxnow, .tv-wxfacts > div, .tv-box blockquote, .tv-form textarea) {
+  background: color-mix(in srgb, var(--bg-tint) 7%, #fff); border-color: color-mix(in srgb, var(--bg-tint) 18%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.has-mosaic :is(.tv-box, .tv-now, .tv-src) { background: var(--glass); border-color: var(--glass-edge); box-shadow: var(--glass-shadow); }
+  :root:not([data-theme="light"]) body.has-mosaic :is(.tv-clim div, .tv-li, .tv-wxnow, .tv-wxfacts > div, .tv-box blockquote, .tv-form textarea) { background: rgb(var(--wash) / .6); border-color: rgb(var(--tint) / .06); } }
+:root.preview-rt body.has-mosaic :is(.tv-box, .tv-now, .tv-src) { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Weather facts: two even columns in the side panel, so four facts make a tidy 2x2 instead of three and a lone
+   fourth; times never break mid-value. */
+.tv-side .tv-wxfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tv-wxfacts dd { white-space: nowrap; }
+/* Seasonal risks: each a small tinted card in its hazard colour; a single risk spans the full width. */
+.tv-risk { border-left: 0; margin: 8px 0; padding: 12px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--h, var(--muted)) 8%, transparent); box-shadow: inset 3px 0 0 var(--h, var(--muted)); }
+.tv-risk p { max-width: 72ch; line-height: 1.55; }
+.tv-risks > .tv-risk:only-child { grid-column: 1 / -1; }
