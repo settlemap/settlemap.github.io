@@ -23,7 +23,7 @@ source, dated, no scraping, no copied ratings, no invented dates or numbers.
 | Nearby shops, parks, libraries, pools, police, hospitals | done | done (nearby-vic.json) | Vicmap Features of Interest |
 | Food and things to do | done | done (1a7297f) | OpenStreetMap via a Geofabrik extract (public Overpass rules out bulk use); review links, never copied ratings |
 | Public transport stops and lines | done | done (fd3b079) | PTV GTFS; lines per station, routes per stop |
-| Schools within 3 km, enrolments | done | done | enrolments: DE All Schools FTE Enrolments, Feb census, CC BY 4.0 | DE Victoria; not ACARA |
+| Schools within 3 km, enrolments | done | done | DE Victoria (enrolments: February census, CC BY 4.0); not ACARA |
 | Other EDs, urgent care centres, ED history | done (EDs) | EDs done; urgent care won't do: no open list (Better Health terms need written permission) | AIHW, health.vic |
 | Local facts (e.g. market days) | ready | fact tips only; 'local' tips need the owner's input | official pages only |
 | Photos and landmark slideshow | done | photo run | own low-poly art when no licensed photo |
