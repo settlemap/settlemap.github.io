@@ -416,8 +416,8 @@ function weather() {
     const ys = [...new Set(fires.map((f) => String(f.year)))].sort();
     const by = (y) => fires.filter((f) => String(f.year) === y);
     fireCard = `<div class="card lv wx-fire"><h3>${esc(T('fireTitle'))}</h3><div class="lv-pair"><div><b>${num(F.bigCount || 0)}</b><small>${esc(T('fireBig', { ha: F.bigHa || 100 }))}</small></div><div><b>${num(F.count || fires.length)}</b><small>${esc(T('fireAll', { km: (F.radiusM || 5000) / 1000 }))}</small></div></div><p class="lv-sub">${esc(T('fireDrag'))}</p>`
-      + timeline('fire-tl', ys, { counts: ys.map((y) => by(y).length), at: ys[ys.length - 1] })
-      + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' hidden' : ''}>${by(y).map((f) => `<li${f.ha >= (F.bigHa || 100) ? ' class="big"' : ''}><b>${esc(f.name || T('fireUnnamed'))}</b><small>${esc([f.ha >= 1 ? T('fireHaN', { ha: num(Math.round(f.ha)) }) : T('fireHaS'), f.date ? f.date : '', f.km != null ? T('fireKm', { km: num(f.km, 1) }) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`).join('')
+      + timeline('fire-tl', ys, { counts: ys.map((y) => by(y).length), countLabel: (n) => T(n === 1 ? 'fireCount1' : 'fireCount', { n }), at: ys[ys.length - 1] })
+      + '<div class="fy-stack">' + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' aria-hidden="true" inert' : ''}>${by(y).map((f) => `<li${f.ha >= (F.bigHa || 100) ? ' class="big"' : ''}><b>${esc(f.name || T('fireUnnamed'))}</b><small>${esc([f.ha >= 1 ? T('fireHaN', { ha: num(Math.round(f.ha)) }) : T('fireHaS'), f.date ? f.date : '', f.km != null ? T('fireKm', { km: num(f.km, 1) }) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`).join('') + '</div>'
       + `<p class="src">${esc(T('fireNote'))}</p></div>`;
   }
   let clCard = '';
@@ -432,7 +432,8 @@ function weather() {
   return sec('suburb', 'wx', T('wxEyebrow'), T(clCard ? 'wxTitle' : 'wxTitle2'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
 }
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
-  c.querySelectorAll('[data-fy]').forEach((u) => { u.hidden = u.dataset.fy !== String(e.detail); }); });
+  // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
+  c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
 function know() {
   const cv = rec.civic, nb = rec.nearby, tips = rec.tips || [];
   const link = (u, txt) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));
