@@ -1038,7 +1038,7 @@ function renderTravelList() {
   const W = t().tv, list = travelFiltered();
   const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
   const always = (travel.spots || []).filter((x) => x.kind === 'landmark');
-  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(x.photo.src)}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
+  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(x.photo.src)}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span>${x.page ? `<a class="tv-pg" href="${urlFor(`see/${x.page}`)}">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</a>` : esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
   const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
   $('travel').innerHTML = spotHtml + alwaysHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
@@ -1052,7 +1052,7 @@ function applyTravelLayer() {
   const pts = onTab ? travelFiltered() : [];
   const spots = onTab ? (travel.spots || []).filter((x) => x.at && x.months.includes(tvMonth + 1)) : [];
   if (map.getSource('tv-spots')) map.getSource('tv-spots').setData({ type: 'FeatureCollection', features: spots.map((x) => ({ type: 'Feature',
-    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind, a: x.approx ? 1 : 0 }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
+    properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind, a: x.approx ? 1 : 0, p: x.page || '' }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
   for (const id of ['tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
   map.getSource('travel').setData({ type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature',
     properties: { s: p.slug, n: tvName(p), c: TV_C[p.v[tvMonth]], sel: p.slug === tvSel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.at[1], p.at[0]] } })) });
@@ -2065,6 +2065,10 @@ function initMap() {
     map.addLayer({ id: 'tv-lb', type: 'symbol', source: 'travel', minzoom: 5, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
       'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#1f3b33', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.on('click', 'tv-pt', (e) => { if (tab === 'travel') tvPick(e.features[0].properties.s, true); });
+    // A landmark, attraction or restaurant pin opens its own page.
+    map.on('click', 'tvs-pt', (e) => { const pg = e.features[0].properties.p; if (tab === 'travel' && pg) location.href = urlFor(`see/${pg}`); });
+    map.on('mouseenter', 'tvs-pt', (e) => { if (e.features[0].properties.p) map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'tvs-pt', () => { map.getCanvas().style.cursor = ''; });
     map.on('mouseenter', 'tv-pt', () => { if (tab === 'travel') map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'tv-pt', () => { map.getCanvas().style.cursor = ''; });
     applyTravelLayer();

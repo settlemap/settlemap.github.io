@@ -232,3 +232,18 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
 .dr-st dt { font-size: 12.5px; font-weight: 700; letter-spacing: .03em; color: var(--muted); margin-bottom: 2px; }
 .dr-st dd { margin: 0; line-height: 1.55; }
 .dr-src { font-size: 12.5px; white-space: nowrap; }
+
+/* Spot pages (/see/<slug>/): one column, the hero shorter; without a licensed photo, the site's own low-poly art */
+.sp-wrap { max-width: 860px; grid-template-columns: minmax(0, 1fr) !important; }
+.sp-wrap > * { grid-column: 1 / -1; order: 0; }
+.sp-hero { height: clamp(240px, 36vh, 380px); }
+.sp-nophoto { height: clamp(180px, 26vh, 240px); background: url(/poly-banner.svg) center / cover, linear-gradient(135deg, #1f6f68, #0b2a3a); }
+.sp-alt { font-size: 15px !important; opacity: .8 !important; }
+.sp-text { font-size: 17px; line-height: 1.65; margin: 0 0 16px; color: var(--ink); }
+.sp-facts { display: grid; gap: 12px; margin: 0 0 18px; }
+.sp-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sp-facts dt { color: var(--muted); font-weight: 600; }
+.sp-facts dd { margin: 0; line-height: 1.6; }
+.sp-cta { margin: 0 0 12px; }
+@media (max-width: 520px) { .sp-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+.tv-spotlist { order: 5; } .tv-spotlist h3 { font-size: 15px; margin: 14px 0 6px; color: var(--muted); } .tv-spotlist li a b { color: var(--a); }

@@ -4,6 +4,7 @@
 // warnings around the place, the month picker and the comment box.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { T } from '../public/i18n.js';
+import { km } from '../public/lib/labels.js';
 
 const dir = new URL('../content/travel/', import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
@@ -26,6 +27,7 @@ const L = {
     h1: (n) => `When to visit ${n}`, allPlaces: 'All destinations', site: 'SettleMap Australia', map: 'Open the map',
     now: (m) => `${m} at a glance`, year: 'Month by month', pick: 'Pick a month', live: 'Recent warnings near here', liveNote: 'Emergencies and road incidents within 60 km, from the official feeds SettleMap Australia collects.',
     parksLinkH: 'Park alerts and closures', parksLinkNote: 'Closures change often: check the park agency’s page before you go.', rulesH: 'Good to know before you go', rulesNote: 'Passes and the rules visitors most often get fined for. Rules change: check the linked page.', wx: 'Weather now and this week', wxNote: 'Forecast, UV, air and sea from Open-Meteo, read by your browser when you open the page (kept for an hour).', wxCredit: 'Weather data by', wxCams: 'air quality from the Copernicus Atmosphere Monitoring Service (CAMS)',
+    spotsH: 'Places to see and eat nearby', spotK: { landmark: 'Landmarks', attraction: 'Things to do', restaurant: 'Places to eat' },
     liveOpen: 'See them on the map', loading: 'Loading…', liveNone: 'No warnings or road incidents within 60 km in the latest update.',
     verdict: { best: 'Best time', good: 'Good', wet: 'Wet season', hot: 'Hot', cool: 'Cool' },
     why: 'Best time = highs of 20–32°, under 80 mm of rain, and no stinger or cyclone season. Wet season = over 200 mm of rain in the month. Hot = highs of 35° or more. Cool = highs under 16°.',
@@ -45,6 +47,7 @@ const L = {
     h1: (n) => `什么时候去${n}`, allPlaces: '全部目的地', site: '澳洲安居地图', map: '打开地图',
     now: (m) => `${m}概况`, year: '每月一览', pick: '选一个月份', live: '附近最近的警告', liveNote: '方圆 60 公里内的应急事件和道路事故，来自澳洲安居地图汇总的官方数据。',
     parksLinkH: '公园警报和关闭', parksLinkNote: '关闭情况经常变，出发前请看一下公园管理机构的页面。', rulesH: '出发前须知', rulesNote: '门票，以及游客最常被罚款的规定。规定会变，请以链接里的官方页面为准。', wx: '现在的天气和未来一周', wxNote: '天气预报、紫外线、空气和海水数据来自 Open-Meteo，打开页面时由你的浏览器读取（保留一小时）。', wxCredit: '天气数据：', wxCams: '空气质量来自哥白尼大气监测服务（CAMS）',
+    spotsH: '附近玩什么、吃什么', spotK: { landmark: '地标', attraction: '景点', restaurant: '餐厅' },
     liveOpen: '在地图上看', loading: '加载中…', liveNone: '最近一次更新时，方圆 60 公里内没有警告或道路事故。',
     verdict: { best: '最佳', good: '适合', wet: '雨季', hot: '炎热', cool: '偏冷' },
     why: '最佳 = 最高气温 20–32°、降雨少于 80 毫米，而且不在水母季或旋风季。雨季 = 当月降雨超过 200 毫米。炎热 = 最高气温 35° 以上。偏冷 = 最高气温低于 16°。',
@@ -93,7 +96,10 @@ function place(slug) {
   // Seasonal sights (whales, wildflowers, aurora) and wildlife cautions (magpies, snakes, ticks) list their places.
   const HL = Object.values(read('highlights.json')).filter((x) => x.places?.includes(slug));
   d.hazards.push(...HL.filter((x) => x.kind === 'caution').map((x) => ({ ...x, key: 'wildlife' })));
-  d.highlights = HL.filter((x) => x.kind === 'highlight'); // events, landmarks and restaurants live in the map's travel mode (travel.json)
+  d.highlights = HL.filter((x) => x.kind === 'highlight');
+  // Landmarks, attractions and restaurants with their own page: listed under the place, or pinned within 40 km of it.
+  d.spots = Object.entries(read('highlights.json')).filter(([id, h]) => spotPageOf(id, h) && (h.places?.includes(slug) || (!h.places?.length && h.at && d.at && km(h.at, d.at) <= 40)))
+    .map(([id, h]) => ({ ...h, page: spotPageOf(id, h) })); // events, landmarks and restaurants live in the map's travel mode (travel.json)
   // Rules visitors get fined for (drones, fruit at state borders, beach driving) and park passes; general ones last.
   const order = (k) => (k.startsWith('national-park-fees') ? 0 : k.startsWith('beach') ? 1 : k.startsWith('biosecurity') ? 2 : k === 'drones-casa' ? 4 : 3);
   // Park alerts: no park agency publishes them under terms that let us copy them, so each place links to its
@@ -178,6 +184,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
       <section class="tv-box tv-year"><h2>${t.year}</h2><nav class="tv-ribbon" aria-label="${t.pick}">${ribbon}</nav>${legend}<p class="mut fine">${d.bestWhy ? `${esc(d.bestWhy[lang])} ` : ''}${t.why}</p>
         <div class="tv-months">${months}</div></section>
       ${rules}
+      ${d.spots.length ? `<section class="tv-box tv-spotlist"><h2>${t.spotsH}</h2>${['landmark', 'attraction', 'restaurant'].filter((k) => d.spots.some((x) => x.kind === k)).map((k) => `<h3>${t.spotK[k]}</h3><ul class="tv-list">${d.spots.filter((x) => x.kind === k).map((x) => `<li><a href="${base}/see/${x.page}/"><b>${esc(x.name[lang])}</b></a> ${esc(x.text[lang])}</li>`).join('')}</ul>`).join('')}</section>` : ''}
       </div>
       <div class="tv-side">
       ${nowCard}
@@ -197,7 +204,9 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 // One highlight as the list carries it: enough for a month chip or a pin, with its source.
 // Commons photos for spots, from scripts/spot-photos.mjs; credit and licence travel with them.
 const spotPhoto = (id) => { const x = read('spot-photos.json')?.[id]; return x ? { photo: { src: x.thumb, credit: x.author, licence: x.licence, licenceUrl: x.licenceUrl, page: x.page, title: x.title } } : {}; };
-const seeItem = (id, h) => ({ id, ...spotPhoto(id), kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });
+// Landmarks, attractions and restaurants have their own page (scripts/spots.mjs): /see/<page>/.
+const spotPageOf = (id, h) => (['landmark', 'attraction', 'restaurant'].includes(h.kind) && h.text ? id.replace(/^(see|eat)-/, '') : null);
+const seeItem = (id, h) => ({ id, ...(spotPageOf(id, h) ? { page: spotPageOf(id, h) } : {}), ...spotPhoto(id), kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });
 
 export function travelList() {
   const clim = read('climate.json');

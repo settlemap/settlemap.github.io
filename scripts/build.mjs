@@ -4,6 +4,7 @@
 import { cpSync, mkdirSync, rmSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { T } from '../public/i18n.js';
 import { travelPage, travelList, travelSlugs } from './travel.mjs';
+import { spotPage, spotSlugs } from './spots.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
@@ -175,6 +176,13 @@ for (const slug of TRAVEL) for (const zh of [false, true]) {
   mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), travelPage(slug, zh ? 'zh' : 'en', { site: SITE }));
 }
 writeFileSync(new URL('travel.json', dist), JSON.stringify((({ places, ...rest }) => ({ ...rest, places: places.filter((p) => SHIP.has(p.state)) }))(travelList()))); // the Travel section's list and pins
+// Spot pages (scripts/spots.mjs): one per landmark, attraction and restaurant, in both languages.
+const SPOTS = spotSlugs();
+for (const slug of SPOTS) for (const zh of [false, true]) {
+  const d = new URL(`${zh ? 'zh/' : ''}see/${slug}/`, dist);
+  mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), spotPage(slug, zh ? 'zh' : 'en', { site: SITE }));
+}
+console.log(`spot pages: ${SPOTS.length * 2}`);
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
 if (kit) {
@@ -194,6 +202,7 @@ if (SITE) {
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS.filter((k) => LISTED.has(k))].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
+    .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
     .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
