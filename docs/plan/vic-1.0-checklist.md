@@ -13,18 +13,18 @@ source, dated, no scraping, no copied ratings, no invented dates or numbers.
 | Crime by type history | done | done (4da07d5) | byType[i].history |
 | Rent history, by home type | done | done | Homes Victoria quarterly, shown per year |
 | Census 2016 vs 2021 | done | done | 2478 of 2617 suburbs match |
-| Sale prices | ready | licence check | Valuer-General Victoria |
+| Sale prices | done | done (677bd3e) | Valuer-General Victoria yearly medians, house and unit |
 | Bushfire history | done | done (418e2c1) | DEECA fire history, 5 km; bushfires only, fires ≥100 ha always kept |
-| Extreme weather days | ready | next session | Open-Meteo ERA5, CC BY 4.0 |
+| Extreme weather days | - | won't do for 1.0 | owner decision 2026-12; Open-Meteo is non-commercial only |
 | Live warnings near the suburb | todo | won't do for 1.0 | we have no VicEmergency feed (incidents.json is police news) |
 | Pollen / thunderstorm asthma | ready | next session (card text from health.vic pages) | no suburb-level data exists: season card + official links |
 | Who lives here tags | done | done (_baseline.json, 5a705f7) | rule shown on each tag |
-| Council, MPs, party | ready | licence check | bins and events as links to the council's own pages |
-| Nearby shops, parks, libraries, pools, police, hospitals | ready | next session (FOI checked, works) | Vicmap Features of Interest |
-| Food and things to do | ready | later | OpenStreetMap via a Geofabrik extract (public Overpass rules out bulk use); review links, never copied ratings |
-| Public transport stops and lines | todo | next session | PTV GTFS |
-| Schools within 3 km, enrolments | ready | next session (enrolments only if CC BY on data.vic) | DE Victoria; not ACARA |
-| Other EDs, urgent care centres, ED history | ready | next session (urgent care: licence check) | AIHW, health.vic |
+| Council, MPs, party | done (council) | council done; MPs won't do | Parliament copyright needs permission |
+| Nearby shops, parks, libraries, pools, police, hospitals | done | done (nearby-vic.json) | Vicmap Features of Interest |
+| Food and things to do | done | done (1a7297f) | OpenStreetMap via a Geofabrik extract (public Overpass rules out bulk use); review links, never copied ratings |
+| Public transport stops and lines | done | done (fd3b079) | PTV GTFS; lines per station, routes per stop |
+| Schools within 3 km, enrolments | done (schools) | schools done; enrolments open | enrolments only if CC BY on data.vic | DE Victoria; not ACARA |
+| Other EDs, urgent care centres, ED history | done (EDs) | EDs done; urgent care: licence check | AIHW, health.vic |
 | Local facts (e.g. market days) | ready | fact tips only; 'local' tips need the owner's input | official pages only |
 | Photos and landmark slideshow | done | photo run | own low-poly art when no licensed photo |
 | Residents' questions and comments | UI done | store later | results only after 10 answers |
@@ -35,13 +35,12 @@ source, dated, no scraping, no copied ratings, no invented dates or numbers.
 | Renter rules (what you must be told) | done | - | Victorian law summary already on the map |
 | Distance to the CBD | done | - | straight line, our own geometry |
 
-## Our own ideas, not yet started
+## Our own ideas
 
-- Public transport time to the CBD at 8am (from GTFS, once transport lands).
-- Air quality: the nearest EPA AirWatch station, as a link (live data only if the licence allows).
-- Tree canopy and green space share (Vicmap / Plan Melbourne urban forest data, if CC BY).
-- Main road and rail noise: already partly covered by the planning overlays; add a "next to a highway or rail line" fact from Vicmap Transport.
-- "What changed since 2016" summary line at the top of the people section.
+- Done: 8am public transport time to Flinders Street (fd3b079), nearest EPA station PM2.5 (23351bf),
+  freeway / main road / rail share (cdc378f), public open space share, metro (cdc378f).
+- Won't do: tree canopy (owner decision 2026-12).
+- Open: "What changed since 2016" summary line at the top of the people section (front end; people.history has both years).
 
 ## Won't do
 
