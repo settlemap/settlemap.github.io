@@ -122,6 +122,10 @@ function draw() {
     ctx.fillStyle = `rgb(${col.join(',')})`;
     ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.14)'; ctx.lineWidth = .6; ctx.stroke();
+    // Seams: faint behind the content column, clear out at the sides where nothing is written on top.
+    const dx = Math.abs((A[0] + B[0] + C[0]) / 3 - W / 2), inner = Math.min(400, W * .36);
+    const edge = Math.min(1, Math.max(0, (dx - inner) / 220));
+    ctx.strokeStyle = `rgba(255,255,255,${dark ? .05 + .17 * edge : .1 + .5 * edge})`;
+    ctx.lineWidth = .6 + .6 * edge; ctx.stroke();
   }
 }
