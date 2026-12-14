@@ -170,6 +170,7 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
   .top { height: 54px; gap: 8px; padding: 0 8px 0 10px; border-radius: 20px; }
   .brand-text strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-text { min-width: 0; }
+  .brand { flex: 0 1 auto; min-width: 0; }
   .top-right { gap: 4px; }
   .toplink { font-size: 12.5px; padding: 4px 6px; }
   .lang a { padding: 4px 8px; }
@@ -268,3 +269,4 @@ body[data-mode="travel"]::before { background: radial-gradient(120% 60% at 80% -
 body[data-mode="travel"]::after { display: none; }
 :root[data-theme=dark] body[data-mode="travel"]::before { background: linear-gradient(180deg, #0e1a2e, #0f1420 60%); }
 body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { padding-left: 12px; border-left: 4px solid var(--brand); }
+@media (max-width: 400px) { .top .beta { display: none; } }
