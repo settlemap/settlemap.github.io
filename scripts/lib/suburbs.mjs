@@ -86,7 +86,9 @@ export function peopleAnswer(c, names) {
 // Women's and eye-and-ear hospitals run specialist EDs (pregnancy, eyes), not general ones; children's hospitals get their own line.
 const SPECIALIST = /women|eye and ear|eye & ear|dental/i, CHILD = /child/i;
 const edsNear = (at, hospitals, kids = false) => hospitals.filter((x) => x.st === 'VIC' && x.at && !SPECIALIST.test(x.n) && CHILD.test(x.n) === kids).map((x) => ({ x, d: km(at, x.at) })).sort((a, b) => a.d - b.d);
-const edOf = ({ x, d }) => ({ name: x.n, km: Math.round(d * 10) / 10, at: x.at, medianStayMin: x.med ?? null, within4h: x.in4 != null ? x.in4 / 100 : null, source: 'aihw-myhospitals' });
+// Page address of an emergency department: /hospital/<name without the [campus] part>/.
+export const hospitalSlug = (n) => String(n || '').replace(/\s*\[.*\]$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const edOf = ({ x, d }) => ({ name: x.n, km: Math.round(d * 10) / 10, at: x.at, medianStayMin: x.med ?? null, within4h: x.in4 != null ? x.in4 / 100 : null, source: 'aihw-myhospitals', path: `/hospital/${hospitalSlug(x.n)}/` });
 export function nearestEd(at, hospitals) {
   const h = edsNear(at, hospitals)[0];
   return h ? edOf(h) : null;

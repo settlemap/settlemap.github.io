@@ -72,6 +72,15 @@ createServer(async (req, res) => {
     const { drivingPage } = await import(`./scripts/driving.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(drivingPage(dm[1] ? 'zh' : 'en'));
   }
+  const fm = url.match(/^(\/zh)?\/(school|hospital)\/([a-z0-9-]+)\/?$/);
+  if (fm) {
+    const F = await import(`./scripts/facility-pages.mjs?t=${Date.now()}`);
+    const [slugs, page] = fm[2] === 'school' ? [F.schoolSlugs, F.schoolPage] : [F.hospitalSlugs, F.hospitalPage];
+    if (slugs().includes(fm[3])) {
+      let html; try { html = page(fm[3], fm[1] ? 'zh' : 'en'); } catch (e) { console.error(e); res.writeHead(500); return res.end(String(e.stack)); }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(html);
+    }
+  }
   const spm = url.match(/^(\/zh)?\/see\/([a-z0-9-]+)\/?$/);
   if (spm) {
     const { spotPage, spotSlugs } = await import(`./scripts/spots.mjs?t=${Date.now()}`);

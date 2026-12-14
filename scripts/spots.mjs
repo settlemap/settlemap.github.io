@@ -90,7 +90,7 @@ export function spotPage(slug, lang, { site = '' } = {}) {
           ${place ? `<div><dt>${esc(place.name[lang])}</dt><dd><a href="${base}/travel/${h.places[0]}/">${esc(t.region(place.name[lang]))} →</a></dd></div>` : ''}
         </dl>
         <p class="sp-cta">${h.source?.url ? `<a class="btn" href="${esc(h.source.url)}" target="_blank" rel="noopener">${t.site} ↗</a>` : ''}</p>
-        <p class="mut fine">${t.check}${h.kind === 'restaurant' ? ` ${t.noRatings}` : ''}</p>
+        <p class="mut fine">${t.check}</p>
         ${h.basis?.url ? `<p class="mut fine">${t.basis}: <a href="${esc(h.basis.url)}" target="_blank" rel="noopener">${esc(t.listed(h.basis.name))} ↗</a></p>` : ''}
       </section>
       <section class="tv-src"><h2>${t.sources}</h2><ul>${srcs.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join('')}

@@ -1,8 +1,8 @@
 // Every open Victorian school with its sector, type and position: the Department of Education's School Locations
 // list on data.vic (CC BY 4.0), newest year, plus each school's February FTE enrolments (same publisher, CC BY 4.0).
-// Writes data/schools-vic.json { year, enrolYear, schools: [[no, name, sector, type, lat, lng, enrolled?]] }.
+// Writes data/schools-vic.json { year, enrolYear, schools: [[no, name, sector, type, lat, lng, enrolled?]], details: { no: [address, town, postcode, phone, lga] } }.
 import { writeBoth } from './lib/derived.mjs';
-import { parseSchools, parseEnrolments } from './lib/schools-near.mjs';
+import { parseSchools, parseEnrolments, parseSchoolDetails } from './lib/schools-near.mjs';
 
 const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
 const pkgs = (await (await fetch('https://discover.data.vic.gov.au/api/3/action/package_search?q=name:school-locations-*&rows=20', { headers: UA })).json()).result.results
@@ -11,7 +11,7 @@ const pkg = pkgs[0];
 if (!pkg) throw new Error('no School Locations dataset found');
 const res = await fetch(pkg.resources.find((r) => /csv/i.test(r.format)).url, { headers: UA, signal: AbortSignal.timeout(120e3) });
 if (!res.ok) throw new Error(`school locations ${res.status}`);
-const schools = parseSchools(await res.text());
+const csv = await res.text(), schools = parseSchools(csv), details = parseSchoolDetails(csv);
 if (schools.length < 1500) throw new Error(`only ${schools.length} schools parsed`);
 const epkg = (await (await fetch('https://discover.data.vic.gov.au/api/3/action/package_search?q=name:all-schools-fte-enrolments-*&rows=30', { headers: UA })).json()).result.results
   .map((p) => ({ p, y: (p.name.match(/(\d{4})-victoria$/) || [])[1] })).filter((x) => x.y).sort((a, b) => b.y - a.y)[0];
@@ -25,5 +25,5 @@ if (epkg) {
     else console.warn(`enrolments: only ${hit} of ${schools.length} schools matched, left out`);
   } else console.warn(`enrolments: download failed ${er?.status}`);
 }
-await writeBoth('schools-vic.json', JSON.stringify({ updated: new Date().toISOString(), year: pkg.name.slice(-4), enrolYear, schools }));
+await writeBoth('schools-vic.json', JSON.stringify({ updated: new Date().toISOString(), year: pkg.name.slice(-4), enrolYear, schools, details }));
 console.log(`schools: ${schools.length} open schools (${pkg.name}), enrolments ${enrolYear || 'none'}`);

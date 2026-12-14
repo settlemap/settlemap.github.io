@@ -3,7 +3,7 @@
 // planning lookups at each suburb's centre on Vicmap Planning (CC BY 4.0). The lookups are slow (3 requests a
 // suburb), so they are kept in data/planning-vic.json and reused for 30 days.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { LANG_NAMES } from '../public/lib/labels.js';
+import { LANG_NAMES, km } from '../public/lib/labels.js';
 import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, otherEds, childrensEd, neighbours } from './lib/suburbs.mjs';
 import { peopleBaseline } from './lib/suburbs.mjs';
 import XLSX from 'xlsx';
@@ -11,7 +11,7 @@ import { parseSales, salesAnswer } from './lib/sales.mjs';
 import { foodAnswer } from './lib/food.mjs';
 import { airAnswer } from './lib/air-vic.mjs';
 import { transportAnswer } from './lib/transport.mjs';
-import { schoolsNear } from './lib/schools-near.mjs';
+import { schoolsNear, schoolSlug } from './lib/schools-near.mjs';
 import { refilter } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
@@ -94,7 +94,9 @@ for (const s of todo) {
   const id = ids.get(s), key = s.name.toLowerCase();
   const near = s.c ? schoolsNear(s.c, schoolList) : [];
   const zoneHits = (zones?.at?.[`${s.name}|VIC`] || []).map((i) => ({ i, z: zones.zones[i] }));
-  const zone = (lv) => { const h = zoneHits.find((x) => x.z[1] === lv); return h ? { name: h.z[2], zoneId: h.i } : null; };
+  // The zoned school's page: the open school of that name nearest the suburb centre (names can repeat).
+  const zonePath = (name) => { const m = s.c && schoolList.filter((x) => x[1] === name).sort((a, b) => km(s.c, [a[4], a[5]]) - km(s.c, [b[4], b[5]]))[0]; return m ? `/school/${schoolSlug(m[0], m[1])}/` : null; };
+  const zone = (lv) => { const h = zoneHits.find((x) => x.z[1] === lv); return h ? { name: h.z[2], zoneId: h.i, ...(zonePath(h.z[2]) ? { path: zonePath(h.z[2]) } : {}) } : null; };
   const rec = {
     id, state: 'VIC', name: s.name, postcode: s.postcode || null, centre: s.c, updated: today,
     checks: { centre: s.c }, outline: outline.get(key) || null,

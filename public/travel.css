@@ -247,3 +247,14 @@ main { padding: calc(var(--toph) + 12px) 0 48px; }
 .sp-cta { margin: 0 0 12px; }
 @media (max-width: 520px) { .sp-facts > div { grid-template-columns: 1fr; gap: 2px; } }
 .tv-spotlist { order: 5; } .tv-spotlist h3 { font-size: 15px; margin: 14px 0 6px; color: var(--muted); } .tv-spotlist li a b { color: var(--a); }
+/* School and emergency department pages */
+.sp-h{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.sp-links{line-height:1.9;margin:0}
+.sp-list{list-style:none;padding:0;margin:0}
+.sp-list li{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.sp-list li span{color:#6b6b6b;font-size:.88rem;text-align:right;white-space:nowrap}
+.sp-big{display:flex;gap:2rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
+.sp-big b{display:block;font-size:1.7rem;line-height:1.1}
+.sp-big span{font-size:.88rem;color:#6b6b6b}
+.sp-call{background:#fdecea;color:#9b1c1c;font-weight:600;padding:.6rem .9rem;border-radius:10px;margin:0 0 .6rem}
+@media (max-width:520px){.sp-list li{flex-direction:column;gap:.1rem}.sp-list li span{text-align:left}}

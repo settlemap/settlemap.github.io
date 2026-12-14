@@ -27,6 +27,20 @@ export function parseSchools(text) {
     .map((r) => [r[iNo], r[iName].trim(), SECTOR[r[iSec]] || 'other', TYPE[r[iType]] || 'other', +(+r[iY]).toFixed(5), +(+r[iX]).toFixed(5)]);
 }
 
+/** School Locations CSV text -> { [School_No]: [address, town, postcode, phone, lga] } for open schools. */
+export function parseSchoolDetails(text) {
+  const [head, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+  const cols = csvLine(head), at = (k) => cols.indexOf(k);
+  const [iNo, iStat, iA, iT, iP, iPh, iL] = ['School_No', 'School_Status', 'Address_Line_1', 'Address_Town', 'Address_Postcode', 'Full_Phone_No', 'LGA_Name'].map(at);
+  const out = {};
+  for (const r of lines.map(csvLine)) if (r[iStat] === 'O' && r[iNo]) out[r[iNo]] = [r[iA]?.trim() || '', r[iT]?.trim() || '', r[iP]?.trim() || '', r[iPh]?.trim() || '', (r[iL] || '').replace(/\s*\((C|S|RC|B)\)$/, '').trim()];
+  return out;
+}
+
+// Page address of a school: /school/<name>-<School_No>/ (names repeat across the state; the number never does).
+export const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const schoolSlug = (no, name) => `${slugify(name)}-${no}`;
+
 /** Enrolments CSV text -> { [School_No]: Grand Total } (FTE, rounded). */
 export function parseEnrolments(text) {
   const [head, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
@@ -40,5 +54,5 @@ export function parseEnrolments(text) {
 /** Schools within SCHOOL_RADIUS_KM of `at`, nearest first. */
 export function schoolsNear(at, schools) {
   return schools.map((s) => ({ s, d: km(at, [s[4], s[5]]) })).filter((x) => x.d <= SCHOOL_RADIUS_KM).sort((a, b) => a.d - b.d).slice(0, MAX_SCHOOLS)
-    .map(({ s, d }) => ({ id: s[0], name: s[1], sector: s[2], type: s[3], km: Math.round(d * 10) / 10, at: [s[4], s[5]], ...(s[6] ? { enrolled: s[6] } : {}) }));
+    .map(({ s, d }) => ({ id: s[0], name: s[1], sector: s[2], type: s[3], km: Math.round(d * 10) / 10, at: [s[4], s[5]], ...(s[6] ? { enrolled: s[6] } : {}), path: `/school/${schoolSlug(s[0], s[1])}/` }));
 }
