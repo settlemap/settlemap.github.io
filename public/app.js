@@ -7,6 +7,9 @@ import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
+import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
+// Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
+const HUB_NAMES = Object.keys(HUBS).map((id) => id.slice(4).replace(/(^|-)([a-z])/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase()));
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
 const per = (p) => (lang === 'zh-Hans' ? zhPeriod(p) : p);
 
@@ -1782,7 +1785,7 @@ function nearbyHtml(s) {
 
 // ---------- statistics ----------
 // Area safety overview: pick a state (chips), then one summary card, then a ranked list with bars.
-let rankDir = 'high';
+let rankDir = 'high', rankHub = false; // rankHub: list the big shopping and business centres (lib/hubs.js) on their own
 // Area safety has two views, one at a time: suburb crime rates, or the recent incidents list.
 let safeView = 'rates';
 const safeSeg = () => `<div class="seg safe-seg">${['rates', 'inc'].map((v) => `<button class="${safeView === v ? 'on' : ''}" data-sv="${v}">${t().safeViews[v]}</button>`).join('')}</div>`;
@@ -1859,13 +1862,17 @@ function renderStats() {
   } else {
     const rateOf = (x) => (rankType ? x.typeRate?.[rankType] : x.rate);
     const bandOf = (x) => (rankType ? x.typeBand?.[rankType] : x.band);
-    const pool = stats.suburbs.filter((x) => (scope ? inScope(areaCentre(x)) : x.state === rankState && inScope(areaCentre(x))) && x.pop >= 1000 && rateOf(x) != null).sort((a, b) => rateOf(b) - rateOf(a));
+    const all = stats.suburbs.filter((x) => (scope ? inScope(areaCentre(x)) : x.state === rankState && inScope(areaCentre(x))) && x.pop >= 1000 && rateOf(x) != null);
+    // Big shopping and business centres are ranked apart: their per-resident rates also count visitors' incidents.
+    const hubsIn = all.filter((x) => isHub(x.id)), showHub = rankHub && hubsIn.length;
+    const pool = all.filter((x) => !!isHub(x.id) === !!showHub).sort((a, b) => rateOf(b) - rateOf(a));
     const rows = rankDir === 'high' ? pool.slice(0, 15) : pool.slice(-15).reverse();
     const mx = (pool.length && rateOf(pool[0])) || 1;
     list = !pool.length ? `<div class="empty scoped"><p>${t().vNone}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>` : `<div class="rank-head"><h4 class="day">${scope ? t().rankScope.replace('{p}', esc(scopeLabel())).replace('{r}', scope.r) : t().ranking}</h4>
       <div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${t().highest}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${t().lowest}</button></div></div>
+      ${hubsIn.length ? `<p class="hub-switch">${showHub ? `<b>${t().hubHead}</b> · <button type="button" class="linkish" data-hub="0">${t().hubBack}</button>` : `<button type="button" class="linkish" data-hub="1">${t().hubSeparate.replace('{n}', hubsIn.length)} →</button>`}</p>${showHub ? `<p class="note">${t().hubWhy} <a href="${HUB_SOURCE.url}" target="_blank" rel="noopener">${t().hubSrc} ↗</a> · <a href="${HUB_SOURCE_REGIONAL.url}" target="_blank" rel="noopener">${t().hubSrc2} ↗</a></p>` : ''}` : ''}
       <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
-        <span class="rn">${esc(x.name)}<small>${t().residents.replace('{n}', num(x.pop))}</small></span>
+        <span class="rn">${esc(x.name)}<small>${isHub(x.id) ? `${t().hubTag} · ` : ''}${t().residents.replace('{n}', num(x.pop))}</small></span>
         <span class="rb"><i style="width:${Math.max(3, (rateOf(x) / mx) * 100)}%;background:var(${BAND_VARS[(bandOf(x) || 3) - 1]})"></i></span>
         <b>${rateOf(x)}<small>${t().perKShort}</small></b></button>`).join('')}</div>
       <p class="note">${t().rankNote}</p><p class="context">${t().rankContext}</p>`;
@@ -1891,6 +1898,7 @@ function renderStatsAll(states) {
 }
 $('stats').addEventListener('click', (e) => {
   const d = e.target.closest('[data-dir]'); if (d) { rankDir = d.dataset.dir; renderStats(); }
+  const hb = e.target.closest('[data-hub]'); if (hb) { rankHub = hb.dataset.hub === '1'; renderStats(); }
   const v = e.target.closest('[data-sv]'); if (v) { safeView = v.dataset.sv; selected = null; renderDetail(); renderStats(); }
 });
 
@@ -1962,7 +1970,7 @@ function applyHazards() {
   // School pins belong to the Schools tab (applySchoolLayer); here only the old safety overlay is handled.
   for (const id of ['school-pt', 'school-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', tab === 'schools' || (tab === 'safety' && hz.school) ? 'visible' : 'none');
   const overlay = hz.fire || hz.flood;
-  map.setLayoutProperty('areas-fill', 'visibility', vis(!overlay));
+  map.setLayoutProperty('areas-fill', 'visibility', vis(!overlay)); if (map.getLayer('areas-hub')) map.setLayoutProperty('areas-hub', 'visibility', vis(!overlay));
   $('legend').hidden = tab !== 'safety';
   if (overlay) $('legend').innerHTML = hz.fire
     ? `<h5>${t().hzFire}</h5><div class="hzl"><span style="background:#e8453c"></span>${t().hzFireCat[0]}</div><div class="hzl"><span style="background:#f2994a"></span>${t().hzFireCat[1]}</div><div class="hzl"><span style="background:#f5d547"></span>${t().hzFireCat[2]}</div>`
@@ -2169,6 +2177,8 @@ function initMap() {
     map.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', filter: ['==', ['get', 'st'], ONLY], paint: {
       'fill-color': ['match', ['get', 'b'], 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#ccc'],
       'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.55, 10, 0.4, 14, 0.25] } }, firstLabel);
+    map.addLayer({ id: 'areas-hub', type: 'line', source: 'areas', minzoom: 7, filter: ['all', ['==', ['get', 'st'], ONLY], ['in', ['get', 'n'], ['literal', HUB_NAMES]]],
+      paint: { 'line-color': '#7a5a1e', 'line-width': 1.4, 'line-dasharray': [2, 2] } }, firstLabel);
     map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 8, filter: ['==', ['get', 'st'], ONLY],
       paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 13, 1.2] } }, firstLabel);
     map.addLayer({ id: 'areas-sel-halo', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
@@ -2228,7 +2238,7 @@ function applyLayers() {
   $('legend').hidden = !showsAreas();
   if (!map?.getLayer('areas-fill')) return;
   if (showsAreas()) areasOnMap();
-  for (const id of ['areas-fill', 'areas-line', 'areas-sel-halo', 'areas-sel', 'areas-label']) map.setLayoutProperty(id, 'visibility', showsAreas() ? 'visible' : 'none');
+  for (const id of ['areas-fill', 'areas-line', 'areas-hub', 'areas-sel-halo', 'areas-sel', 'areas-label']) map.setLayoutProperty(id, 'visibility', showsAreas() ? 'visible' : 'none');
   // Focus the picked state: other states fade so the colours being compared are only this state's.
   const focusSt = areaName ? areaState : rankState;
   // Colour by the picked crime type (its own band per suburb), or by all crime.
@@ -2240,7 +2250,9 @@ function applyLayers() {
   }
   if (fillKey !== lastFillKey) { lastFillKey = fillKey; map.setPaintProperty('areas-fill', 'fill-color', ['match', fillKey, 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#d9dde4']); }
   const on = focusSt ? ['==', ['get', 'st'], focusSt] : true;
-  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', on, 0.62, 0.12], 10, ['case', on, 0.42, 0.1], 14, ['case', on, 0.25, 0.06]]);
+  // Suburbs holding a major shopping and business centre (lib/hubs.js) are drawn lighter: their per-resident rate also counts visitors.
+  const hub = ['in', ['get', 'n'], ['literal', HUB_NAMES]];
+  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', ['all', on, hub], 0.22, on, 0.62, 0.12], 10, ['case', ['all', on, hub], 0.16, on, 0.42, 0.1], 14, ['case', ['all', on, hub], 0.1, on, 0.25, 0.06]]);
   const key = tab === 'safety' && !areaName && !scope ? rankState : '';
   if (key && key !== lastFit) fitState(key);
   lastFit = key;
@@ -2498,7 +2510,7 @@ function renderLegend() {
   $('legend').innerHTML = `<h5>${rankType ? t().legendType.replace('{type}', t().groups[rankType]) : t().legendTitle}</h5>
     <div class="row">${BAND_VARS.map((v) => `<span style="background:var(${v})"></span>`).join('')}</div>
     <div class="lab"><span>${t().band[1]}</span><span>${t().band[3]}</span><span>${t().band[5]}</span></div>
-    <p class="nodata"><span></span>${t().noData}</p><p class="lg-note">${t().mapNote}</p>`;
+    <p class="nodata"><span></span>${t().noData}</p><p class="lg-note">${t().hubLegend}</p><p class="lg-note">${t().mapNote}</p>`;
   document.querySelector('.mapnote')?.toggleAttribute('hidden', tab === 'safety' || tab === 'schools' || tab === 'travel');
 }
 
