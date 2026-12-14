@@ -21,10 +21,13 @@ body { margin: 0; font: 15px/1.6 Figtree, ui-sans-serif, system-ui, -apple-syste
   color: var(--text); background: var(--page); -webkit-font-smoothing: antialiased; isolation: isolate; }
 body::before, body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
 /* A soft wash with faint topographic contours at the top, fading out by mid-page (teal here, blue on travel pages). */
-/* --bg-tint and --bg-lines come from the page's own data (lib/contours.js): its colour, and its own terrain. */
+/* The low-poly mosaic (lib/mosaic.js) fills the screen behind the glass cards once the script runs;
+   until then, and without JS, a soft wash with contours stands in. --bg-tint is the page's data colour. */
+.bg-mosaic { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+body.has-mosaic::before, body.has-mosaic::after { display: none; }
 body { --bg-tint: #1f6f68; }
 body::before { background: radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--bg-tint) 22%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--bg-tint) 11%, #f4f6f6) 0%, color-mix(in srgb, var(--bg-tint) 5%, #f3f5f6) 40%, #f2f4f5 100%); transition: background .4s; }
-body::after { background: var(--bg-lines, url(/contours-teal.svg)) center top / max(1600px, 110vw) auto no-repeat; opacity: .3;
+body::after { background: url(/contours-teal.svg) center top / max(1600px, 110vw) auto no-repeat; opacity: .3;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 45%, transparent 85%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 45%, transparent 85%); }
 :root[data-theme=dark] body::before { background: radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--bg-tint) 22%, transparent) 0%, transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--bg-tint) 14%, #0f1518), #0f1518 60%); }
 :root[data-theme=dark] body::after { opacity: .35; }
@@ -268,6 +271,17 @@ body[data-mode="travel"] .sp-nophoto { background: url(/poly-banner.svg) center 
 :root[data-theme=dark] body[data-mode="travel"] { --brand: #8fb6e6; --a: #8fb6e6; --ink: #e7ebf3; }
 /* Travel pages read as a trip planner: a sky-to-sea wash behind the cards, blue section rules. */
 body[data-mode="travel"] { --bg-tint: #2a5f9e; }
-body[data-mode="travel"]::after { background-image: var(--bg-lines, url(/contours.svg)); }
+body[data-mode="travel"]::after { background-image: url(/contours.svg); }
 body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { padding-left: 12px; border-left: 4px solid var(--brand); }
 @media (max-width: 400px) { .top .beta { display: none; } }
+/* Reduce Transparency: solid cards and bar, no blur. :root.preview-rt is the local preview switch (lib/preview.js);
+   :root.force-glass (local default) ignores the Mac's own setting so the glass can be checked. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:not(.force-glass) .tv-box, :root:not(.force-glass) .tv-now, :root:not(.force-glass) .tv-src, :root:not(.force-glass) .top { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root.preview-rt .tv-box, :root.preview-rt .tv-now, :root.preview-rt .tv-src, :root.preview-rt .top { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.preview-pill { position: fixed; right: 12px; bottom: 12px; z-index: 50; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 14px;
+  background: rgba(20,24,32,.86); color: #fff; font: 600 12px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.preview-pill span { opacity: .7; padding: 0 4px; }
+.preview-pill button { border: 0; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; background: rgba(255,255,255,.14); color: #fff; }
+.preview-pill button[aria-pressed="true"] { background: #fff; color: #14181f; }

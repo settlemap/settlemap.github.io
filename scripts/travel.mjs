@@ -227,7 +227,7 @@ export function notesBox(key, cm, t, over = {}) {
 }
 export const travelWords = (lang) => L[lang];
 
-// bg: the page's data for its background (public/lib/contours.js): tone names a colour, density 0..1 the number of contour lines.
+// bg: the page's data for its background (public/lib/mosaic.js): tone names a colour, density 0..1 makes the facets smaller.
 export function shell({ lang, title, desc, path, site, jsonLd, img, script, body, nav = 'travel', bg = {} }) {
   const zh = lang === 'zh', base = zh ? '/zh' : '', url = `${site}${base}${path}`;
   const TT = T[zh ? 'zh-Hans' : 'en']; // the site's own words for the header
