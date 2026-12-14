@@ -1033,7 +1033,8 @@ $('wcnear').addEventListener('click', (e) => {
 });
 // Public and school holidays in the next six weeks: popular places get crowded and stays book out.
 function busyLine(W) {
-  const Z = lang === 'zh-Hans', b = busyAhead();
+  if (!hols) { holsLoading ??= getData('/holidays.json', []).then((d) => { if (d?.NSW) { hols = d; renderTravel(); } else holsLoading = null; }); return ''; }
+  const Z = lang === 'zh-Hans', b = busyAhead(hols.VIC);
   if (!b.length) return '';
   const it = b.slice(0, 5).map((x) => x.school ? `${esc(W.busySchool)} ${busyDate(x.from, Z)}–${busyDate(x.to, Z)}` : `${esc(Z ? x.zh : x.en)} ${busyDate(x.from, Z)}`);
   return `<p class="tv-busy" title="${esc(W.busyTip)}"><b>${esc(W.busyHead)}</b> ${it.join(' · ')} <a href="${BUSY_SOURCES[1].url}" target="_blank" rel="noopener">${esc(W.busySrc)}</a></p>`;
