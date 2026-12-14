@@ -100,7 +100,10 @@ async function vic() {
     ((s.groupTrend ??= {})[g] ??= new Array(years.length).fill(0))[years.indexOf(r.Year)] += n;
     if (r.Year === last) { s.total += n; s.groups[vicGroup(r['Offence Subdivision'])] = (s.groups[vicGroup(r['Offence Subdivision'])] || 0) + n; }
     if (r.Year === prevY) s.prev += n;
+    if (n) s.lastSeen = Math.max(s.lastSeen || 0, r.Year);
   }
+  // A town with CSA rows but none in the last two years still gets a page; it is flagged, never rated 0.
+  for (const s of Object.values(map)) if (!s.total && !s.prev) s.noIncidents = true; else delete s.lastSeen;
   for (const s of Object.values(map)) if (s.pcCount) { s.postcode = String(Object.entries(s.pcCount).sort((a, b) => b[1] - a[1])[0][0]); delete s.pcCount; }
   const ye = rows[0]['Year ending'];
   return {
@@ -271,11 +274,13 @@ const out = { updated: new Date().toISOString(), states: {}, suburbs: [] };
 for (const [state, fn] of Object.entries({ NSW: nsw, VIC: vic, QLD: qld, SA: sa, ACT: act, NT: nt })) {
   try {
     const { meta, suburbs } = await fn();
-    const list = Object.values(suburbs).filter((s) => s.total > 0 || s.prev > 0);
+    const all = Object.values(suburbs);
+    const list = all.filter((s) => s.total > 0 || s.prev > 0);
     const groups = {};
     for (const s of list) for (const [g, v] of Object.entries(s.groups)) groups[g] = (groups[g] || 0) + v;
     out.states[state] = { ...meta, count: list.length, total: sum(list.map((s) => s.total)), prevTotal: sum(list.map((s) => s.prev)), groups };
     for (const s of list) out.suburbs.push({ state, ...s });
+    for (const s of all) if (s.noIncidents) out.suburbs.push({ state, ...s });
     console.log(`${state}: ${list.length} suburbs, ${meta.period}`);
   } catch (e) {
     console.log(`${state}: FAILED ${e.message}`);

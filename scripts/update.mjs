@@ -58,7 +58,7 @@ const codeOf = (script) => { const u = new URL(script, import.meta.url), src = r
   const libs = [...src.matchAll(/from '\.\/(lib\/[\w.-]+\.mjs)'/g)].map((m) => readFileSync(new URL(m[1], import.meta.url), 'utf8'));
   return createHash('sha1').update([src, ...libs].join('\0')).digest('hex').slice(0, 12); };
 // A fix to data a script already wrote: bump its tag here and it reruns once on the next deploy.
-const RERUN = { 'stats.mjs': '2026-12-14 main postcode per suburb' };
+const RERUN = { 'stats.mjs': '2026-12-14 main postcode per suburb; no-incident towns' };
 const changed = (script) => codeDue(runs, script, codeOf(script), RERUN);
 // Laptop-only jobs (see content/derived): never run in CI, where their committed output is used instead.
 const local = (due) => (script) => !process.env.GITHUB_ACTIONS && due(script);
