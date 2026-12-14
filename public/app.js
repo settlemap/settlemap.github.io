@@ -1034,13 +1034,28 @@ function renderTravel() {
     <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>`;
   renderTravelList();
 }
+// Every spot, the ones listed under a destination included (with that destination's name).
+// A spot without a destination joins the nearest one within 40 km, so a CBD restaurant sits under Melbourne.
+const nearPlace = (x) => { const ps = (travel?.places || []).filter((p) => x.at && p.at && km(x.at, p.at) <= 40).sort((a2, b2) => km(x.at, a2.at) - km(x.at, b2.at)); return ps[0] ? { place: ps[0].slug, placeName: tvName(ps[0]) } : {}; };
+// List thumbnails: Commons serves a 250 px copy, not the 1920 px original.
+const thumb = (src) => String(src || '').replace(/\/\d+px-([^/]+)$/, '/250px-$1');
+let tvKind = 'all', tvSeeOpen = false; // the list's filter: all, see (things to do) or eat (places to eat)
+const allSpots = () => [...(travel?.spots || []).map((x) => ({ ...x, ...nearPlace(x) })), ...(travel?.places || []).flatMap((p) => (p.see || []).filter((x) => x.kind !== 'highlight').map((x) => ({ ...x, place: p.slug, placeName: tvName(p) })))];
 function renderTravelList() {
   const W = t().tv, list = travelFiltered();
   const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
   const always = (travel.spots || []).filter((x) => x.kind === 'landmark');
-  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(x.photo.src)}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span>${x.page ? `<a class="tv-pg" href="${urlFor(`see/${x.page}`)}">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</a>` : esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
+  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span>${x.page ? `<a class="tv-pg" href="${urlFor(`see/${x.page}`)}">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</a>` : esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
   const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
-  $('travel').innerHTML = spotHtml + alwaysHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  // Attractions and restaurants, grouped by destination; each name opens its own page.
+  const pageAll = allSpots().filter((x) => x.page && x.kind !== 'landmark'), Z = lang === 'zh-Hans';
+  const withPage = pageAll.filter((x) => tvKind === 'all' || (tvKind === 'eat') === (x.kind === 'restaurant'));
+  const kinds = [['all', W.kindAll, pageAll.length], ['see', W.kindSee, pageAll.filter((x) => x.kind !== 'restaurant').length], ['eat', W.kindEat, pageAll.filter((x) => x.kind === 'restaurant').length]];
+  const kindBar = `<div class="tv-kinds" role="group">${kinds.map(([k, l, n]) => `<button type="button" data-tvk="${k}" aria-pressed="${tvKind === k}">${k === 'all' ? '' : `<i class="k-dot k-${k === 'eat' ? 'restaurant' : 'attraction'}"></i>`}${esc(l)} <small>${n}</small></button>`).join('')}</div>`;
+  const groups = [...new Map(withPage.map((x) => [x.placeName || W.elsewhere, []])).keys()].sort((a2, b2) => (a2 === W.elsewhere) - (b2 === W.elsewhere)).map((g) => [g, withPage.filter((x) => (x.placeName || W.elsewhere) === g)]);
+  const pageRow = (x) => `<li>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy">` : `<i class="tv-ph tv-tile k-${esc(x.kind)}" aria-hidden="true"></i>`}<span><a class="tv-pg" href="${urlFor(`see/${x.page}`)}">${esc(Z ? x.name.zh : x.name.en)}</a><small class="tv-intro">${esc(x.kind === 'restaurant' ? W.kindEat : W.kindSee)}</small></span></li>`;
+  const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
+  $('travel').innerHTML = spotHtml + alwaysHtml + seeHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + `<p class="note">${W.why}</p>`
     + `<details class="note tv-credits"><summary>${W.credits}</summary><ul>${list.map((p) => `<li>${esc(tvName(p))}: <a href="${esc(p.credit.source)}" target="_blank" rel="noopener">${esc(p.credit.author)}</a>, <a href="${esc(p.credit.licenceUrl)}" target="_blank" rel="noopener">${esc(p.credit.licence)}</a></li>`).join('')}</ul></details>`;
@@ -1050,10 +1065,10 @@ function applyTravelLayer() {
   if (!map?.getSource('travel')) return;
   const onTab = tab === 'travel' && !!travel;
   const pts = onTab ? travelFiltered() : [];
-  const spots = onTab ? (travel.spots || []).filter((x) => x.at && x.months.includes(tvMonth + 1)) : [];
+  const spots = onTab ? allSpots().filter((x) => x.at && x.months.includes(tvMonth + 1) && (tvKind === 'all' || x.kind === 'landmark' || x.kind === 'event' || (tvKind === 'eat') === (x.kind === 'restaurant'))) : [];
   if (map.getSource('tv-spots')) map.getSource('tv-spots').setData({ type: 'FeatureCollection', features: spots.map((x) => ({ type: 'Feature',
     properties: { n: lang === 'zh-Hans' ? x.name.zh : x.name.en, k: x.kind, a: x.approx ? 1 : 0, p: x.page || '' }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
-  for (const id of ['tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
+  for (const id of ['tvs-sh', 'tvs-pt', 'tvs-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
   map.getSource('travel').setData({ type: 'FeatureCollection', features: pts.map((p) => ({ type: 'Feature',
     properties: { s: p.slug, n: tvName(p), c: TV_C[p.v[tvMonth]], sel: p.slug === tvSel ? 1 : 0 }, geometry: { type: 'Point', coordinates: [p.at[1], p.at[0]] } })) });
   for (const id of ['tv-pt', 'tv-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', onTab ? 'visible' : 'none');
@@ -1064,6 +1079,8 @@ function tvPick(slug, scroll) {
   document.querySelectorAll('.tvrow').forEach((c) => c.classList.toggle('sel', c.dataset.tv === slug));
   if (scroll) document.querySelector(`.tvrow[data-tv="${slug}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
+$('travel').addEventListener('click', (e) => { const b = e.target.closest('[data-tvk]'); if (!b) return; tvKind = b.dataset.tvk; tvSeeOpen = true; renderTravelList(); applyTravelLayer(); });
+$('travel').addEventListener('toggle', (e) => { if (e.target.classList?.contains('tv-seeall')) tvSeeOpen = e.target.open; }, true);
 $('travelf').addEventListener('click', (e) => { const b = e.target.closest('[data-tvm]'); if (!b) return; tvMonth = +b.dataset.tvm; renderTravel(); applyTravelLayer(); });
 // Dragging the month line re-sorts the list and recolours the pins; the line itself is not re-rendered while dragging.
 $('travelf').addEventListener('tl', (e) => { tvMonth = +e.detail; renderTravelList(); applyTravelLayer(); });
@@ -2057,8 +2074,12 @@ function initMap() {
     map.addSource('travel', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     // Events and landmarks for the picked month: small white pins with a ring, so they read apart from places.
     map.addSource('tv-spots', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['case', ['==', ['get', 'a'], 1], 14, 5], 'circle-opacity': ['case', ['==', ['get', 'a'], 1], 0.25, 1], 'circle-color': ['case', ['==', ['get', 'a'], 1], '#7cc4bb', '#fff'], 'circle-stroke-color': ['match', ['get', 'k'], 'event', '#c2410c', '#1f6f68'], 'circle-stroke-width': 2.5 } });
-    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 9, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top' }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+    // Spots: a soft shadow, then a solid dot in its kind's colour with a white ring; names from zoom 10.
+    const SPOT_C = ['match', ['get', 'k'], 'restaurant', '#c46a3a', 'landmark', '#2b3a67', 'event', '#c2410c', '#1f6f68'];
+    const R = (lo, hi) => ['interpolate', ['linear'], ['zoom'], 6, lo, 12, hi];
+    map.addLayer({ id: 'tvs-sh', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': R(6, 10), 'circle-blur': 0.8, 'circle-color': 'rgba(6,18,30,.35)', 'circle-translate': [0, 1.5] } });
+    map.addLayer({ id: 'tvs-pt', type: 'circle', source: 'tv-spots', layout: { visibility: 'none' }, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'a'], 1], 14, 4], 12, ['case', ['==', ['get', 'a'], 1], 14, 7.5]], 'circle-opacity': ['case', ['==', ['get', 'a'], 1], 0.25, 1], 'circle-color': SPOT_C, 'circle-stroke-color': '#fff', 'circle-stroke-width': R(1.5, 2.5) } });
+    map.addLayer({ id: 'tvs-lb', type: 'symbol', source: 'tv-spots', minzoom: 10, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': SPOT_C, 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.6 } });
     map.addLayer({ id: 'tv-pt', type: 'circle', source: 'travel', layout: { visibility: 'none' }, paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['==', ['get', 'sel'], 1], 10, 7], 8, ['case', ['==', ['get', 'sel'], 1], 14, 10]],
       'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 2] } });
