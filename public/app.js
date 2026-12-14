@@ -1043,6 +1043,8 @@ function renderTravel() {
   if (tvView === 'use') return renderTravelUse();
   if (!travel) { loadTravel(); $('travelf').innerHTML = ''; $('travel').innerHTML = skeleton(6); return; }
   const W = t().tv, list = travelFiltered();
+  // A place or spot summary is open: show it right under the switch; the month picker comes back with the list.
+  if (tvSpot || tvPlace) { $('travelf').innerHTML = ''; renderTravelList(); $('body').scrollTop = 0; return; }
   $('travelf').innerHTML = `<div class="tv-tl" aria-label="${W.month}">${timeline('tv-tl', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], { labels: tvMonths(), at: tvMonth })}</div>
     <p class="tv-legend">${['best', 'good', 'hot', 'cool', 'wet'].map((v) => `<span><i style="--v:${TV_C[v]}"></i>${W.verdict[v]}</span>`).join('')}</p>${busyLine(W)}`;
   renderTravelList();

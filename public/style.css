@@ -2110,3 +2110,4 @@ body[data-mode="travel"] .vpop-go, body[data-mode="travel"] .vpop:hover .vpop-go
 :root[data-theme=dark] .share-inline { background: rgba(255,255,255,.08); color: var(--ink); }
 .hero:not(:has(h2)):has(.vbar[hidden]) { display: none; }
 .hero:not(:has(h2)) .hstrip { padding-right: 0; }
+body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color: var(--mode); color: #fff; }
