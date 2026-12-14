@@ -2101,3 +2101,12 @@ body[data-mode="travel"] .vpop-go, body[data-mode="travel"] .vpop:hover .vpop-go
 :root[data-theme=dark] .mode-seg button.on { background: rgba(255,255,255,.12); }
 :root[data-theme=dark] .mode-seg button[data-mode="safety"].on { color: #7cc4bb; box-shadow: inset 0 -3px 0 #7cc4bb; }
 :root[data-theme=dark] .mode-seg button[data-mode="travel"].on { color: #8fb6e6; box-shadow: inset 0 -3px 0 #8fb6e6; }
+/* Share sits at the end of the Area/Travel switch row; the header above shows only when the map-scope note does. */
+.mode-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.mode-row .mode-seg { flex: 1; margin: 0; }
+.share-inline { flex: none; border: 1px solid var(--line); background: var(--surface, #fff); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.share-inline:hover { border-color: var(--mode, var(--brand)); color: var(--mode, var(--brand)); }
+.share-inline:focus-visible { outline: 2px solid var(--mode, var(--brand)); outline-offset: 2px; }
+:root[data-theme=dark] .share-inline { background: rgba(255,255,255,.08); color: var(--ink); }
+.hero:not(:has(h2)):has(.vbar[hidden]) { display: none; }
+.hero:not(:has(h2)) .hstrip { padding-right: 0; }
