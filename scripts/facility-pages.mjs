@@ -35,14 +35,14 @@ const SECTOR = { en: { gov: 'Government', cath: 'Catholic', ind: 'Independent', 
 const TYPE = { en: { primary: 'Primary school', secondary: 'Secondary school', p12: 'Prep to Year 12', special: 'Specialist school', language: 'Language school', other: 'School' },
   zh: { primary: '小学', secondary: '中学', p12: '预备班到 12 年级', special: '特殊学校', language: '语言学校', other: '学校' } };
 const L = {
-  en: { schools: 'Schools', eds: 'Emergency departments', students: (n, y) => `${n} (February ${y} census, full-time equivalent)`, addr: 'Address', phone: 'Phone', council: 'Council',
+  en: { cue: 'See the details', schools: 'Schools', eds: 'Emergency departments', students: (n, y) => `${n} (February ${y} census, full-time equivalent)`, addr: 'Address', phone: 'Phone', council: 'Council',
     zoned: 'Suburbs zoned to this school', zonedNote: 'Zoned at each suburb’s centre. Zones follow streets: check your exact address.', findZone: 'Check a zone on Find my School', near: 'Other schools within 3 km',
     sources: 'Sources', map: 'Open in OpenStreetMap', type: 'Type', sector: 'Sector', enrol: 'Students', where: 'Where', campus: 'Campus',
     sTitle: (n, sub) => `${n}${sub ? `, ${sub}` : ''}: students, zone and address`, sDesc: (n, ty, sub) => `${n}, a ${ty.toLowerCase()} in ${sub}: students, address, zoned suburbs and nearby schools.`,
     hTitle: (n) => `${n} emergency department: how long people wait`, hDesc: (n, m, p) => `Half of patients at ${n}'s emergency department left within ${m}; ${p}% within 4 hours. Which suburbs it is nearest to.`,
     half: 'Half of patients had left the emergency department within', in4: 'left within 4 hours', period: (p) => `AIHW MyHospitals, ${p}`, nearestFor: 'Suburbs whose nearest emergency department this is', otherEds: 'Other emergency departments nearby',
     call: 'In an emergency, call 000.', hm: (m) => `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`, km: (k) => `${k} km` },
-  zh: { schools: '学校', eds: '急诊', students: (n, y) => `${n} 名（${y} 年 2 月统计，按全日制折算）`, addr: '地址', phone: '电话', council: '市政府',
+  zh: { cue: '往下看详情', schools: '学校', eds: '急诊', students: (n, y) => `${n} 名（${y} 年 2 月统计，按全日制折算）`, addr: '地址', phone: '电话', council: '市政府',
     zoned: '学区包括这些区', zonedNote: '按每个区的中心判断。学区按街道划分，请查你的具体地址。', findZone: '在 Find my School 查学区', near: '3 公里内的其他学校',
     sources: '资料来源', map: '在 OpenStreetMap 上看', type: '类型', sector: '类别', enrol: '学生人数', where: '位置', campus: '院区',
     sTitle: (n, sub) => `${n}${sub ? `（${sub}）` : ''}：学生人数、学区和地址`, sDesc: (n, ty, sub) => `${n}，${sub}的一所${ty}：学生人数、地址、学区覆盖的区和附近学校。`,
@@ -53,7 +53,8 @@ const L = {
 const link = (base, s) => `<a href="${base}/vic/${s.slug}/">${esc(s.name)}</a>`;
 const facts = (rows) => `<dl class="sp-facts">${rows.filter(([k, v]) => k && v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const osm = (at, t) => `<a href="https://www.openstreetmap.org/?mlat=${at[0]}&amp;mlon=${at[1]}#map=16/${at[0]}/${at[1]}" target="_blank" rel="noopener">${t.map} ↗</a>`;
-const hero = (href, eyebrow, name, sub) => `<header class="tv-hero sp-hero sp-nophoto"><div class="tv-head"><p class="tv-eyebrow"><a href="${href}">${esc(eyebrow)}</a></p><h1>${esc(name)}</h1>${sub ? `<p class="sp-alt">${esc(sub)}</p>` : ''}</div></header>`;
+// The cue jumps to the first panel after the hero (id="info").
+const hero = (href, eyebrow, name, sub, cue) => `<header class="tv-hero sp-hero sp-nophoto"><div class="tv-head"><p class="tv-eyebrow"><a href="${href}">${esc(eyebrow)}</a></p><h1>${esc(name)}</h1>${sub ? `<p class="sp-alt">${esc(sub)}</p>` : ''}<a class="tv-cue" href="#info">${esc(cue)}<span aria-hidden="true">↓</span></a></div></header>`;
 const title = (s) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 export function schoolPage(slug, lang, { site = '' } = {}) {
@@ -65,8 +66,8 @@ export function schoolPage(slug, lang, { site = '' } = {}) {
   const sub = town ? title(town) : '';
   const zoned = subs.filter((s) => s.p === path || s.s === path);
   const near = sv.schools.filter((o) => o !== x).map((o) => ({ o, d: km(at, [o[4], o[5]]) })).filter((o) => o.d <= 3).sort((a, b) => a.d - b.d).slice(0, 10);
-  const body = `<div class="tv-wrap sp-wrap">${hero(`${base}/vic/`, `${t.schools} · ${SECTOR[lang][sector] || ''}`, name, `${ty}${sub ? ` · ${sub}` : ''}`)}
-    <section class="tv-box sp-main">
+  const body = `<div class="tv-wrap sp-wrap">${hero(`${base}/vic/`, `${t.schools} · ${SECTOR[lang][sector] || ''}`, name, `${ty}${sub ? ` · ${sub}` : ''}`, t.cue)}
+    <section class="tv-box sp-main" id="info">
       ${facts([[t.type, esc(ty)], [t.sector, esc(SECTOR[lang][sector] || '')], [t.enrol, enrolled ? esc(t.students(num(enrolled), sv.enrolYear)) : ''],
         [t.addr, `${addr ? `${esc(title(addr))}, ${esc(sub)} ${esc(pc)}<br>` : ''}${osm(at, t)}`], [t.phone, phone ? `<a href="tel:${esc(phone.replace(/\s/g, ''))}">${esc(phone)}</a>` : ''], [t.council, esc(lga)]])}
       ${zoned.length ? `<h2 class="sp-h">${t.zoned}</h2><p class="sp-links">${zoned.map((s) => link(base, s)).join(zh ? '、' : ', ')}</p><p class="mut fine">${t.zonedNote}</p>` : ''}
@@ -91,8 +92,8 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
   const nearestFor = subs.filter((s) => s.ed === path).sort((a, b) => a.name.localeCompare(b.name));
   const others = hosp.filter((o) => o !== x).map((o) => ({ o, d: km(x.at, o.at) })).sort((a, b) => a.d - b.d).slice(0, 5);
   const big = x.med != null ? `<div class="sp-big"><div><b>${esc(t.hm(x.med))}</b><span>${t.half}</span></div>${x.in4 != null ? `<div><b>${x.in4}%</b><span>${t.in4}</span></div>` : ''}</div><p class="mut fine">${esc(t.period(per))}</p>` : '';
-  const body = `<div class="tv-wrap sp-wrap">${hero(`${base}/vic/`, t.eds, name, campus)}
-    <section class="tv-box sp-main">
+  const body = `<div class="tv-wrap sp-wrap">${hero(`${base}/vic/`, t.eds, name, campus, t.cue)}
+    <section class="tv-box sp-main" id="info">
       <p class="sp-call">${t.call}</p>
       ${big}
       ${facts([[t.campus, esc(campus)], [t.where, osm(x.at, t)]])}

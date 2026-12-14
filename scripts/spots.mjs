@@ -46,7 +46,7 @@ const L = {
   en: {
     title: (n, k) => `${n}: what it is, where, and the official site · ${k}`,
     desc: (n, t) => `${n}. ${t}`.slice(0, 300),
-    all: 'Where to go', when: 'When', allYear: 'All year', months: (m) => m, where: 'Where', inSub: (s, d) => `${s}, ${d} km from the suburb centre`,
+    all: 'Where to go', cue: 'See the details', when: 'When', allYear: 'All year', months: (m) => m, where: 'Where', inSub: (s, d) => `${s}, ${d} km from the suburb centre`,
     subPage: (s) => `About living in ${s}`, map: 'Open in OpenStreetMap', site: 'Official site', basis: 'Why it’s listed', listed: (n) => `Listed by ${n}`, notesNone: 'No notes yet. Been here? Tell others what it was like and when is a good time to go.', notesLabel: { eat: 'Your note (when you went, what you had, how it was)', see: 'Your note (when you went, how it was, any tips)' }, mStyle: { restaurant: 'Food and style', other: 'What you’ll see' }, mBest: 'Best time to go', mHours: 'Opening hours', mTips: 'Good to know', pick: 'Our own pick: not on an official list',
     region: (n) => `When to visit ${n}`, check: 'Opening hours, prices and bookings change: check the official site before you go.',
     noRatings: 'We don’t copy ratings or reviews from other sites.', photo: 'Photo', sources: 'Sources', approx: 'approximate location',
@@ -54,7 +54,7 @@ const L = {
   zh: {
     title: (n, k) => `${n}：介绍、位置和官网 · ${k}`,
     desc: (n, t) => `${n}。${t}`.slice(0, 200),
-    all: '去哪玩', when: '什么时候去', allYear: '全年', months: (m) => m, where: '在哪里', inSub: (s, d) => `${s}，离区中心 ${d} 公里`,
+    all: '去哪玩', cue: '往下看详情', when: '什么时候去', allYear: '全年', months: (m) => m, where: '在哪里', inSub: (s, d) => `${s}，离区中心 ${d} 公里`,
     subPage: (s) => `${s} 这个区怎么样`, map: '在 OpenStreetMap 上看', site: '官网', basis: '为什么收录', listed: (n) => `${n} 收录`, notesNone: '还没有留言。去过？告诉大家怎么样、什么时候去比较好。', notesLabel: { eat: '你的留言（什么时候去的，点了什么，感觉怎么样）', see: '你的留言（什么时候去的，感觉怎么样，有什么建议）' }, mStyle: { restaurant: '风味和特色', other: '看点' }, mBest: '什么时候去最好', mHours: '开放时间', mTips: '实用信息', pick: '站长推荐，不在官方榜单上',
     region: (n) => `什么时候去${n}`, check: '开放时间、价格和预订会变，出发前请看官网。',
     noRatings: '我们不搬运别的网站的评分和评价。', photo: '图片', sources: '资料来源', approx: '大概位置',
@@ -79,9 +79,9 @@ export function spotPage(slug, lang, { site = '' } = {}) {
   const body = `
     <div class="tv-wrap sp-wrap">
       <header class="tv-hero sp-hero${photo ? '' : ' sp-nophoto'}">${photo ? `<img src="${esc(photo.thumb)}" alt="${esc(name)}" width="1600" height="1067" fetchpriority="high">` : ''}
-        <div class="tv-head"><p class="tv-eyebrow"><a href="${base}/travel/">${esc(t.all)}</a> · ${esc(KIND[lang][h.kind])}</p><h1>${esc(name)}</h1>${zh && h.name.en !== name ? `<p class="sp-alt">${esc(h.name.en)}</p>` : ''}</div>
+        <div class="tv-head"><p class="tv-eyebrow"><a href="${base}/travel/">${esc(t.all)}</a> · ${esc(KIND[lang][h.kind])}</p><h1>${esc(name)}</h1>${zh && h.name.en !== name ? `<p class="sp-alt">${esc(h.name.en)}</p>` : ''}<a class="tv-cue" href="#info">${esc(t.cue)}<span aria-hidden="true">↓</span></a></div>
         ${photo ? `<small class="tv-credit">${t.photo}: <a href="${esc(photo.page)}" target="_blank" rel="noopener">${esc(photo.author)}</a>, <a href="${esc(photo.licenceUrl)}" target="_blank" rel="noopener">${esc(photo.licence)}</a></small>` : ''}</header>
-      <section class="tv-box sp-main">
+      <section class="tv-box sp-main" id="info">
         <p class="sp-text">${esc(text)}</p>
         <dl class="sp-facts">
           ${[[['restaurant', 'cafe'].includes(h.kind) ? t.mStyle.restaurant : t.mStyle.other, h.more?.style], [t.mBest, h.more?.best], [t.mHours, h.more?.hours], [t.mTips, h.more?.tips]].filter(([, v]) => v?.[lang === 'zh' ? 'zh' : 'en']).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v[zh ? 'zh' : 'en'])}</dd></div>`).join('')}
