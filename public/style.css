@@ -2111,3 +2111,28 @@ body[data-mode="travel"] .vpop-go, body[data-mode="travel"] .vpop:hover .vpop-go
 .hero:not(:has(h2)):has(.vbar[hidden]) { display: none; }
 .hero:not(:has(h2)) .hstrip { padding-right: 0; }
 body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color: var(--mode); color: #fff; }
+/* Suburb finder above the ranking list. */
+.finder { margin: 4px 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #fff); }
+.finder > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; color: var(--ink); list-style: none; }
+.finder > summary::-webkit-details-marker { display: none; }
+.finder > summary::before { content: '▸'; display: inline-block; margin-right: 8px; transition: transform .15s; color: var(--muted); }
+.finder[open] > summary::before { transform: rotate(90deg); }
+.finder > summary b { color: var(--mode, var(--brand)); }
+.fq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 14px; }
+.fq-lab { flex: 0 0 100%; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.finder .note { padding: 6px 14px 0; margin: 0; }
+.finder .linkish { margin: 6px 14px 12px; }
+.finder .chip.on { background: var(--mode, var(--brand)); border-color: var(--mode, var(--brand)); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .finder > summary::before { transition: none; } }
+.fq-on { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 14px 6px; }
+.fq-x { border: 0; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; background: var(--mode-soft, #eef); color: var(--mode, var(--brand)); cursor: pointer; }
+.fq-x:hover { text-decoration: line-through; }
+.fq-on .linkish { margin: 0 0 0 4px; font-size: 12.5px; }
+.fq-empty { text-align: center; padding: 14px; }
+.fq-empty .btn { margin-top: 6px; }
+
+.finder .fq-gap { padding-top: 0; }
+.fq-how { margin: 6px 14px 12px; font-size: 12.5px; color: var(--muted); }
+.fq-how > summary { cursor: pointer; color: var(--mode, var(--brand)); width: fit-content; }
+.fq-how p { margin: 6px 0 0; line-height: 1.55; }
+.finder .note.fq-miss { padding: 6px 14px 0; }

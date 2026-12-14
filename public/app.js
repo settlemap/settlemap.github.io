@@ -7,6 +7,7 @@ import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
+import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
@@ -1796,7 +1797,11 @@ function nearbyHtml(s) {
 
 // ---------- statistics ----------
 // Area safety overview: pick a state (chips), then one summary card, then a ranked list with bars.
-let rankDir = 'high', rankHub = false; // rankHub: list the big shopping and business centres (lib/hubs.js) on their own
+let rankDir = 'high', rankHub = false;
+// Suburb finder: filters on the ranking list. safer: share of the state's suburbs with a higher rate (0, 50 or 75).
+let fq = { ...FINDER_DEFAULT }, fqOpen = false, finder = null, finderLoading = null;
+function loadFinder() { finderLoading ??= getData('/suburbs/vic/_finder.json', []).then((d) => { const r = finderRows(d); if (!r.length) { finderLoading = null; return; } finder = new Map(r.map((x) => [x.id, x])); renderStats(); }); return finderLoading; }
+const fqOn = () => activeKeys(fq).length > 0;
 // Area safety has two views, one at a time: suburb crime rates, or the recent incidents list.
 let safeView = 'rates';
 const safeSeg = () => `<div class="seg safe-seg">${['rates', 'inc'].map((v) => `<button class="${safeView === v ? 'on' : ''}" data-sv="${v}">${t().safeViews[v]}</button>`).join('')}</div>`;
@@ -1877,12 +1882,17 @@ function renderStats() {
     // Big shopping and business centres are ranked apart: their per-resident rates also count visitors' incidents.
     const hubsIn = all.filter((x) => isHub(x.id)), showHub = rankHub && hubsIn.length;
     const pool = all.filter((x) => !!isHub(x.id) === !!showHub).sort((a, b) => rateOf(b) - rateOf(a));
-    const rows = rankDir === 'high' ? pool.slice(0, 15) : pool.slice(-15).reverse();
+    // Finder: keep only suburbs that pass every filter, safest first (lib/finder.js).
+    let fr = null;
+    if (fqOn()) { if (!finder) loadFinder(); else fr = runFinder(pool.map((x) => ({ ...finder.get(x.id), x })).filter((r) => r.id), fq); }
+    const found = fr ? fr.found.map((r) => r.x) : fqOn() ? [] : null;
+    const rows = found ? found.slice(0, 30) : rankDir === 'high' ? pool.slice(0, 15) : pool.slice(-15).reverse();
     const mx = (pool.length && rateOf(pool[0])) || 1;
     list = !pool.length ? `<div class="empty scoped"><p>${t().vNone}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>` : `<div class="rank-head"><h4 class="day">${scope ? t().rankScope.replace('{p}', esc(scopeLabel())).replace('{r}', scope.r) : t().ranking}</h4>
-      <div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${t().highest}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${t().lowest}</button></div></div>
+      ${found ? '' : `<div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${t().highest}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${t().lowest}</button></div>`}</div>
+      ${finderBox(fr, pool.length)}
       ${hubsIn.length ? `<p class="hub-switch">${showHub ? `<b>${t().hubHead}</b> · <button type="button" class="linkish" data-hub="0">${t().hubBack}</button>` : `<button type="button" class="linkish" data-hub="1">${t().hubSeparate.replace('{n}', hubsIn.length)} →</button>`}</p>${showHub ? `<p class="note">${t().hubWhy} <a href="${HUB_SOURCE.url}" target="_blank" rel="noopener">${t().hubSrc} ↗</a> · <a href="${HUB_SOURCE_REGIONAL.url}" target="_blank" rel="noopener">${t().hubSrc2} ↗</a></p>` : ''}` : ''}
-      <div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
+      ${fr && !fr.found.length ? finderEmpty(fr) : ''}<div class="rank">${rows.map((x, i) => `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
         <span class="rn">${esc(x.name)}<small>${isHub(x.id) ? `${t().hubTag} · ` : ''}${t().residents.replace('{n}', num(x.pop))}</small></span>
         <span class="rb"><i style="width:${Math.max(3, (rateOf(x) / mx) * 100)}%;background:var(${BAND_VARS[(bandOf(x) || 3) - 1]})"></i></span>
         <b>${rateOf(x)}<small>${t().perKShort}</small></b></button>`).join('')}</div>
@@ -1890,6 +1900,29 @@ function renderStats() {
   }
   $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary; rankThumbs();
   applyInc();
+}
+// The finder's controls: one line until opened. Active filters show as chips that remove themselves.
+const fdLabel = (k) => { const W = t().fd; return k === 'safer' ? (fq.safer === 75 ? W.quarter : W.half) : k === 'rent' ? `${W.bed[fq.bed]} ≤ $${fq.rent}` : k === 'noFire' ? W.noFire : k === 'noFlood' ? W.noFlood : k === 'school' ? W.schoolIn.replace('{n}', fq.school) : W.edIn.replace('{n}', fq.ed); };
+function finderBox(fr, total) {
+  const W = t().fd, on = activeKeys(fq);
+  const b = (k, v, l) => `<button type="button" class="chip${fq[k] === v ? ' on' : ''}" data-fq="${k}" data-v="${v}" aria-pressed="${fq[k] === v}">${esc(l)}</button>`;
+  const tg = (k, l) => `<button type="button" class="chip${fq[k] ? ' on' : ''}" data-fq="${k}" aria-pressed="${!!fq[k]}">${esc(l)}</button>`;
+  const head = !on.length ? '' : !fr ? ' · <b>…</b>' : ` · <b>${esc(W.count.replace('{n}', num(fr.found.length)))}</b>`;
+  return `<details class="finder"${fqOpen ? ' open' : ''}><summary>${esc(W.title)}${head}</summary>
+    ${on.length ? `<div class="fq-on">${on.map((k) => `<button type="button" class="fq-x" data-fqx="${k}" aria-label="${esc(W.remove)} ${esc(fdLabel(k))}">${esc(fdLabel(k))} ×</button>`).join('')}<button type="button" class="linkish" data-fq="clear">${esc(W.clear)}</button></div>` : ''}
+    <div class="fq-row"><span class="fq-lab">${esc(W.safer)}</span>${b('safer', 0, W.any)}${b('safer', 50, W.half)}${b('safer', 75, W.quarter)}</div>
+    <div class="fq-row"><span class="fq-lab">${esc(W.rent)}</span>${BEDS.map((k) => b('bed', k, W.bed[k])).join('')}</div>
+    <div class="fq-row fq-gap">${b('rent', 0, W.any)}${STEPS.rent.map((v) => b('rent', v, `≤ $${v}`)).join('')}</div>
+    <div class="fq-row"><span class="fq-lab">${esc(W.skip)}</span>${tg('noFire', W.fire)}${tg('noFlood', W.flood)}</div>
+    <div class="fq-row"><span class="fq-lab">${esc(W.school)}</span>${b('school', 0, W.any)}${STEPS.school.map((v) => b('school', v, W.km.replace('{n}', v))).join('')}</div>
+    <div class="fq-row"><span class="fq-lab">${esc(W.ed)}</span>${b('ed', 0, W.any)}${STEPS.ed.map((v) => b('ed', v, W.km.replace('{n}', v))).join('')}</div>
+    ${fr?.missing ? `<p class="note fq-miss">${esc(W.missing.replace('{n}', num(fr.missing)))}</p>` : ''}
+    <details class="fq-how"><summary>${esc(W.howH)}</summary><p>${esc(W.how)}</p></details></details>`;
+}
+// Nothing matches: say which one filter, if dropped, lets the most suburbs back in.
+function finderEmpty(fr) {
+  const W = t().fd;
+  return `<div class="empty fq-empty"><p>${esc(W.none)}</p>${fr.loosen ? `<button type="button" class="btn" data-fqx="${fr.loosen.key}">${esc(W.loosen.replace('{f}', fdLabel(fr.loosen.key)).replace('{n}', num(fr.loosen.n)))}</button>` : ''}</div>`;
 }
 // All of Australia: one row per state. States count offences differently, so suburbs are only ranked inside a state.
 function renderStatsAll(states) {
@@ -1907,9 +1940,17 @@ function renderStatsAll(states) {
     <p class="note">${t().allNote}</p>`}`;
   applyInc();
 }
+$('stats').addEventListener('toggle', (e) => { if (e.target.classList?.contains('finder')) fqOpen = e.target.open; }, true);
 $('stats').addEventListener('click', (e) => {
   const d = e.target.closest('[data-dir]'); if (d) { rankDir = d.dataset.dir; renderStats(); }
   const hb = e.target.closest('[data-hub]'); if (hb) { rankHub = hb.dataset.hub === '1'; renderStats(); }
+  const x = e.target.closest('[data-fqx]'); if (x) { const k = x.dataset.fqx; fq[k] = FINDER_DEFAULT[k]; renderStats(); return; }
+  const f = e.target.closest('[data-fq]'); if (f) { const k = f.dataset.fq;
+    if (k === 'clear') fq = { ...FINDER_DEFAULT, bed: fq.bed };
+    else if (k === 'noFire' || k === 'noFlood') fq[k] = !fq[k];
+    else if (k === 'bed') fq.bed = f.dataset.v;
+    else fq[k] = Number(f.dataset.v);
+    fqOpen = true; renderStats(); }
   const v = e.target.closest('[data-sv]'); if (v) { safeView = v.dataset.sv; selected = null; renderDetail(); renderStats(); }
 });
 

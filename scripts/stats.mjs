@@ -91,6 +91,9 @@ async function vic() {
     name = dup.has(`${name} (${lga})`) ? `${name} (${lga})` : byPc.get(`${name}|${r.Postcode}`) || name;
     const s = newSuburb(map, name, { postcode: String(r.Postcode), trend: new Array(years.length).fill(0) });
     const n = Number(r['Incidents Recorded']) || 0;
+    // CSA can list a suburb under more than one postcode (Carlton: 3053, plus a few rows under 3000).
+    // Keep the postcode with the most incidents, not whichever row came first.
+    const pc = (s.pcCount ??= {}); pc[r.Postcode] = (pc[r.Postcode] || 0) + n;
     s.trend[years.indexOf(r.Year)] += n;
     // Per offence group, per year, for the suburb pages' history (dropped from the map's copy at build).
     const g = vicGroup(r['Offence Subdivision']);
@@ -98,6 +101,7 @@ async function vic() {
     if (r.Year === last) { s.total += n; s.groups[vicGroup(r['Offence Subdivision'])] = (s.groups[vicGroup(r['Offence Subdivision'])] || 0) + n; }
     if (r.Year === prevY) s.prev += n;
   }
+  for (const s of Object.values(map)) if (s.pcCount) { s.postcode = String(Object.entries(s.pcCount).sort((a, b) => b[1] - a[1])[0][0]); delete s.pcCount; }
   const ye = rows[0]['Year ending'];
   return {
     meta: { period: yearTo(`${ye} ${last}`), prevPeriod: yearTo(`${ye} ${prevY}`), unit: 'year', labels: years.map(String), yearEnding: ye,
