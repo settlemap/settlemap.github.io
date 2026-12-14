@@ -24,7 +24,11 @@ const only = process.argv[2];
 const todo = idx.filter(([id, name]) => (!only || name.toLowerCase() === only.toLowerCase()) && (only || !cache[id] || Date.now() - cache[id].at > MONTH))
   .slice(0, +(process.env.PHOTO_BATCH || 600));
 let n = 0, found = 0, failed = 0;
+// Stop well inside the deploy: 2,617 suburbs on a monthly re-check need ~90 a day, and the rest wait for the
+// next run. Hitting update.mjs's 15-minute kill instead lost up to 99 unsaved results and doubled deploy time.
+const deadline = Date.now() + +(process.env.PHOTO_SECONDS || 240) * 1000;
 for (const [id] of todo) {
+  if (Date.now() > deadline) break;
   try {
     const rec = JSON.parse(await readFile(D(`suburbs/${id}.json`), 'utf8'));
     // 1 km first; widen to 3 km when that gives fewer than a hero and three gallery photos.
@@ -38,4 +42,4 @@ for (const [id] of todo) {
   await new Promise((ok) => setTimeout(ok, 300)); // one request at a time, gently
 }
 await writeFile(D('photos-vic.json'), JSON.stringify(cache));
-console.log(`photos: ${n} checked, ${found} with photos, ${failed} failed`);
+console.log(`photos: ${n} checked, ${found} with photos, ${failed} failed${n < todo.length ? `, ${todo.length - n} left for next run` : ''}`);
