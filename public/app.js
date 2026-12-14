@@ -1110,8 +1110,10 @@ function renderTravelList() {
   const groups = [...new Map(withPage.map((x) => [x.placeName || W.elsewhere, []])).keys()].sort((a2, b2) => (a2 === W.elsewhere) - (b2 === W.elsewhere)).map((g) => [g, withPage.filter((x) => (x.placeName || W.elsewhere) === g)]);
   const pageRow = (x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX[x.kind] || SPOT_HEX.attraction}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy">` : `<i class="tv-ph tv-tile k-${esc(x.kind)}" aria-hidden="true"></i>`}<span><b class="tv-pg">${esc(Z ? x.name.zh : x.name.en)}</b><small class="tv-intro">${esc(x.kind === 'restaurant' ? W.kindEat : x.kind === 'cafe' ? W.kindCafe : W.kindSee)}</small></span></li>`;
   const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
-  $('travel').innerHTML = spotHtml + alwaysHtml + seeHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  // The month's ranked destinations come first; the long spot lists follow, folded.
+  $('travel').innerHTML = spotHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
+    + alwaysHtml + seeHtml
     + `<p class="note">${W.why}</p>`
     + `<details class="note tv-credits"><summary>${W.credits}</summary><ul>${list.map((p) => `<li>${esc(tvName(p))}: <a href="${esc(p.credit.source)}" target="_blank" rel="noopener">${esc(p.credit.author)}</a>, <a href="${esc(p.credit.licenceUrl)}" target="_blank" rel="noopener">${esc(p.credit.licence)}</a></li>`).join('')}</ul></details>`;
   requestAnimationFrame(() => { const box = document.querySelector('.tv-months'), on = box?.querySelector('.on'); if (box && on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; });
@@ -1402,7 +1404,7 @@ function renderArea() {
     <h2 class="area-name">${esc(s.name)}</h2>
     <div class="area-sub">${s.kind === 'lga' ? t().councilArea + ' · ' : s.kind === 'region' ? t().policeRegion + ' · ' : ''}${stName(s.state)}${s.postcode ? ' ' + esc(s.postcode) : ''}${s.pop ? ` · ${t().residents.replace('{n}', num(s.pop))}` : ''}</div>
     ${saferLine(s)}
-    ${s.band ? `<div class="band-pill" style="--bc:var(${BAND_VARS[s.band - 1]})"><i></i>${t().band[s.band]}</div>` : s.kind === 'region' ? '<div style="height:10px"></div>' : `<div class="band-pill" style="--bc:#cbd2dc"><i></i>${t().noRate}</div>`}
+    ${s.band ? `<div class="band-pill" style="--bc:var(${BAND_VARS[s.band - 1]})"><i></i>${t().band[s.band]}</div>` : s.kind === 'region' ? '<div style="height:10px"></div>' : `<div class="band-pill" style="--bc:#cbd2dc"><i></i>${s.noIncidents ? t().noInc : t().noRate}</div>`}
     ${agNav(sec)}
     <section class="ag" id="ag-safety">
     <div class="stats">
