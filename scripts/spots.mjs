@@ -9,7 +9,7 @@ const dir = new URL('../content/travel/', import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export const SPOT_KINDS = ['landmark', 'attraction', 'restaurant'];
+export const SPOT_KINDS = ['landmark', 'attraction', 'restaurant', 'cafe'];
 // The page address: the highlight id without its list prefix (see-, eat-).
 export const spotSlug = (id) => id.replace(/^(see|eat)-/, '');
 
@@ -40,7 +40,7 @@ export function nearestSuburb(at) {
   return best && best.d <= 15 ? best : null;
 }
 
-const KIND = { en: { landmark: 'Landmark', attraction: 'Things to do', restaurant: 'Place to eat' }, zh: { landmark: '地标', attraction: '景点', restaurant: '餐厅' } };
+const KIND = { en: { landmark: 'Landmark', attraction: 'Things to do', restaurant: 'Place to eat', cafe: 'Café' }, zh: { landmark: '地标', attraction: '景点', restaurant: '餐厅', cafe: '咖啡' } };
 const MONTH = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], zh: Array.from({ length: 12 }, (_, i) => `${i + 1}月`) };
 const L = {
   en: {
@@ -70,7 +70,7 @@ export function spotPage(slug, lang, { site = '' } = {}) {
   const place = h.places?.[0] && existsSync(new URL(`${h.places[0]}.json`, dir)) ? read(`${h.places[0]}.json`) : null;
   const months = h.months?.length && h.months.length < 12 ? h.months.map((m) => MONTH[lang][m - 1]).join(zh ? '、' : ', ') : t.allYear;
   const path = `/see/${slug}/`;
-  const type = h.kind === 'restaurant' ? 'Restaurant' : h.kind === 'landmark' ? 'LandmarksOrHistoricalBuildings' : 'TouristAttraction';
+  const type = h.kind === 'restaurant' ? 'Restaurant' : h.kind === 'cafe' ? 'CafeOrCoffeeShop' : h.kind === 'landmark' ? 'LandmarksOrHistoricalBuildings' : 'TouristAttraction';
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': type, name: h.name.en, alternateName: h.name.zh, description: h.text.en, ...(h.source?.url ? { url: h.source.url } : {}), ...(photo ? { image: photo.thumb } : {}),
       ...(h.at ? { geo: { '@type': 'GeoCoordinates', latitude: h.at[0], longitude: h.at[1] } } : {}) },
@@ -84,7 +84,7 @@ export function spotPage(slug, lang, { site = '' } = {}) {
       <section class="tv-box sp-main">
         <p class="sp-text">${esc(text)}</p>
         <dl class="sp-facts">
-          ${[[h.kind === 'restaurant' ? t.mStyle.restaurant : t.mStyle.other, h.more?.style], [t.mBest, h.more?.best], [t.mHours, h.more?.hours], [t.mTips, h.more?.tips]].filter(([, v]) => v?.[lang === 'zh' ? 'zh' : 'en']).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v[zh ? 'zh' : 'en'])}</dd></div>`).join('')}
+          ${[[['restaurant', 'cafe'].includes(h.kind) ? t.mStyle.restaurant : t.mStyle.other, h.more?.style], [t.mBest, h.more?.best], [t.mHours, h.more?.hours], [t.mTips, h.more?.tips]].filter(([, v]) => v?.[lang === 'zh' ? 'zh' : 'en']).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v[zh ? 'zh' : 'en'])}</dd></div>`).join('')}
           ${months === t.allYear && h.more?.best ? '' : `<div><dt>${t.when}</dt><dd>${esc(months)}</dd></div>`}
           ${h.at ? `<div><dt>${t.where}</dt><dd>${sub ? `${esc(t.inSub(sub.name, Math.round(sub.d * 10) / 10))}${h.approx ? ` (${t.approx})` : ''}<br><a href="${base}/vic/${sub.slug}/">${esc(t.subPage(sub.name))} →</a>` : ''}
             <br><a href="https://www.openstreetmap.org/?mlat=${h.at[0]}&amp;mlon=${h.at[1]}#map=16/${h.at[0]}/${h.at[1]}" target="_blank" rel="noopener">${t.map} ↗</a></dd></div>` : ''}

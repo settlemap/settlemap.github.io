@@ -2048,7 +2048,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tv-kinds button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .tv-kinds small{opacity:.7;margin-left:2px}
 .k-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;box-shadow:0 0 0 1.5px #fff}
-.k-dot.k-attraction{background:#1f6f68}.k-dot.k-restaurant{background:#c46a3a}
+.k-dot.k-attraction{background:#1f6f68}.k-dot.k-restaurant{background:#c46a3a}.k-dot.k-cafe{background:#7a5230}
 .tv-kinds button[aria-pressed="true"] .k-dot{box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
 .tv-tile{display:block;flex:none;border-radius:10px;background:rgba(31,111,104,.12)}
 .tv-tile.k-restaurant{background:rgba(196,106,58,.14)}
@@ -2056,6 +2056,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tv-tile.k-restaurant::after{background:#c46a3a}
 .tv-spots i.tv-tile{width:56px;height:56px;border-radius:10px;border:0;margin:0}
 .tv-spots li i.tv-tile{background:rgba(31,111,104,.12)}.tv-spots li i.tv-tile.k-restaurant{background:rgba(196,106,58,.14)}
+.tv-tile.k-cafe{background:rgba(122,82,48,.14)}.tv-tile.k-cafe::after{background:#7a5230}.tv-spots li i.tv-tile.k-cafe{background:rgba(122,82,48,.14)}
 .tv-row{cursor:pointer;border-radius:10px}
 .tv-row:hover,.tv-row.pinned{background:rgba(31,111,104,.07)}
 .tv-row .tv-pg{font-weight:600;color:var(--ink)}

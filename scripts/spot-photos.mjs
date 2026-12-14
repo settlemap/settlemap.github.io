@@ -24,7 +24,7 @@ for (const [id, h] of Object.entries(hl)) {
   const names = [h.name.en.split(',')[0], ...(h.aka || [])].map(keyWords).filter((w) => w.length);
   if (!names.length) continue;
   try {
-    const res = await fetch(`${API}&ggscoord=${h.at[0]}|${h.at[1]}&ggsradius=${h.kind === 'restaurant' ? 150 : 600}`, { headers: UA, signal: AbortSignal.timeout(30e3) });
+    const res = await fetch(`${API}&ggscoord=${h.at[0]}|${h.at[1]}&ggsradius=${['restaurant', 'cafe'].includes(h.kind) ? 150 : 600}`, { headers: UA, signal: AbortSignal.timeout(30e3) });
     const d = await res.json();
     if (d.error) throw new Error(d.error.code);
     // The photo must show the item itself: views taken from it and vehicles passing it don't count.
@@ -35,7 +35,7 @@ for (const [id, h] of Object.entries(hl)) {
     for (const n of pick ? [] : [h.name.en.split(',')[0], ...(h.aka || [])]) {
       await new Promise((ok) => setTimeout(ok, 400));
       const s2 = await (await fetch(`${SEARCH}&gsrsearch=${encodeURIComponent(`intitle:"${n}" filetype:bitmap`)}`, { headers: UA, signal: AbortSignal.timeout(30e3) })).json();
-      const near = (s2.query?.pages || []).filter((p) => p.coordinates?.[0] && km(h.at, [p.coordinates[0].lat, p.coordinates[0].lon]) <= (h.kind === 'restaurant' ? 0.3 : /national park/i.test(h.name.en) ? 15 : 1.5));
+      const near = (s2.query?.pages || []).filter((p) => p.coordinates?.[0] && km(h.at, [p.coordinates[0].lat, p.coordinates[0].lon]) <= (['restaurant', 'cafe'].includes(h.kind) ? 0.3 : /national park/i.test(h.name.en) ? 15 : 1.5));
       if ((pick = pickPhotos(near.filter(fits), 1))) break;
     }
     out[id] = pick ? pick.hero : null;
