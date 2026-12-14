@@ -718,3 +718,10 @@ body.mapmode main{pointer-events:none}
 .preview-pill span { opacity: .7; padding: 0 4px; }
 .preview-pill button { border: 0; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; background: rgba(255,255,255,.14); color: #fff; }
 .preview-pill button[aria-pressed="true"] { background: #fff; color: #14181f; }
+/* Readability over the mosaic: on these pages headings and notes sit straight on the background, so the mosaic
+   is kept at half strength over the pale wash; the cards, the page index and the map's title are frosted glass. */
+.bg-mosaic{opacity:calc((1 - var(--wash,0)) * .5)}
+.tile,.card,.chart,.toc,#map-sec .sec-head{background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border-color:rgba(255,255,255,.75)}
+/* Reduce Transparency (and the local preview's "opaque" switch): solid white, no blur. */
+@media (prefers-reduced-transparency:reduce){:root:not(.force-glass) :is(.tile,.card,.chart,.toc,#map-sec .sec-head){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+:root.preview-rt :is(.tile,.card,.chart,.toc,#map-sec .sec-head){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
