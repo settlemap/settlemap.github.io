@@ -2990,6 +2990,10 @@ const VSRC = [
   ['living', 'vic-school-zones', 'Victorian Government School Zones, Department of Education', { en: 'Primary and secondary school zones at the suburb centre', zh: '区中心所在的小学和中学学区' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/victorian-government-school-zones-2027'],
   ['living', 'aihw-myhospitals', 'AIHW MyHospitals', { en: 'Nearest emergency department and how long patients stay', zh: '最近的急诊和病人停留时间' }, 'CC BY 4.0', 'https://www.aihw.gov.au/myhospitals'],
   ['living', 'abs-census-2021', 'ABS Census 2021, SEIFA, suburb boundaries', { en: 'Population, age, languages, renting, suburb outlines', zh: '人口、年龄、语言、租房比例、区界' }, 'CC BY 4.0', 'https://www.abs.gov.au/census/find-census-data'],
+  ['safety', '', 'Plan Melbourne 2017–2050 and Victoria Planning Provisions clause 11.01', { en: 'Which suburbs hold a major activity centre (Central City, metropolitan activity centres, major regional cities); ranked apart', zh: '哪些区含大都会商业中心（中央城区、大都会商业中心、主要地区城市），排名时另列' }, { en: 'Names from a public plan, linked', zh: '公开规划文件里的名单，附链接' }, 'https://www.planning.vic.gov.au/__data/assets/pdf_file/0027/628416/plan-melbourne-outcome-1.pdf'],
+  ['living', '', 'Department of Education: School Locations', { en: 'Every open school with sector, type and position, for the school pages and nearest-school distances', zh: '所有在办学校的类型和位置，用于学校页面和最近学校的距离' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/school-locations-2026'],
+  ['extra', '', 'vic.gov.au: school term dates', { en: 'School holiday dates, for the busy-days line and travel pages', zh: '学校假期日期，用于"人多"提醒和旅行页面' }, 'CC BY 4.0', 'https://www.vic.gov.au/school-term-dates-and-holidays-victoria'],
+  ['extra', '', 'Business Victoria: Victorian public holidays', { en: 'Public holiday dates, for the busy-days line and travel pages', zh: '公众假期日期，用于"人多"提醒和旅行页面' }, { en: 'Dates only (facts), linked', zh: '只用日期（事实），附链接' }, 'https://business.vic.gov.au/business-information/public-holidays'],
   ['map', '', 'OpenStreetMap contributors, OpenFreeMap tiles', { en: 'The base map', zh: '底图' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
   ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
   ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],
@@ -3012,7 +3016,7 @@ function renderSourcesPage() {
     <section class="vp-how"><h3>${V.howH}</h3><ol>${V.how.map(([h, p]) => `<li><b>${h}</b><p>${p}</p></li>`).join('')}</ol></section>
     ${groups.map(([k, list]) => `<section class="vp-group" id="sp-${k}"><h3>${V.groups[k]}</h3><div class="vp-cards">${list.map(([, id, name, use, lic, url]) => `<a class="vp-card" href="${esc(url)}" target="_blank" rel="noopener">
       <b>${esc(name)}</b><p>${esc(zh ? use.zh : use.en)}</p>
-      <div class="vp-meta"><span>${esc(lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
+      <div class="vp-meta"><span>${esc(typeof lic === 'object' ? (zh ? lic.zh : lic.en) : lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
     <p class="sp-foot">${V.foot}</p>
   </div>`;
 }
