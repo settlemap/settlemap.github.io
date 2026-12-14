@@ -150,11 +150,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
     <p>${t.sum(c, cur)} ${hazardsIn(d, cur).map((x) => esc(x.name[lang])).join(zh ? '、' : ', ')}${hazardsIn(d, cur).length ? (zh ? '。' : '.') : ''}</p>
     ${d.highlights.some((x) => x.months.includes(cur + 1)) ? `<p class="tv-nowsee"><b>${t.see}</b> ${d.highlights.filter((x) => x.months.includes(cur + 1)).map((x) => esc(x.name[lang])).join(zh ? '、' : ', ')}</p>` : ''}</div>`;
 
-  const comments = `<section class="tv-box tv-notes" id="notes"><h2>${t.comments}</h2>
-    ${cm.length ? cm.map((x) => `<blockquote><p>${esc(x.text)}</p><cite>${esc(x.month || '')}${x.name ? ` · ${esc(x.name)}` : ''}</cite></blockquote>`).join('') : `<p class="mut">${t.commentsNone}</p>`}
-    <form class="tv-form" id="tvForm" data-slug="${esc(slug)}"><label>${t.cmLabel}<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
-      <label class="tv-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <p class="fine">${t.cmFine}</p><button class="btn" type="submit">${t.cmSend}</button><p class="tv-sent" role="status" hidden data-ok="${esc(t.cmSent)}" data-fail="${esc(t.cmFail)}"></p></form></section>`;
+  const comments = notesBox(slug, cm, t);
 
   const wx = `<section class="tv-box tv-wx" id="wx" data-at="${d.at.join(',')}" data-lang="${lang}"${d.coast ? ' data-coast="1"' : ''}><h2>${t.wx}</h2>
     <div class="tv-wxin"><p class="mut">${t.loading}</p></div><p class="mut fine">${t.wxNote} ${t.wxCredit} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>; ${t.wxCams}.</p></section>`;
@@ -219,6 +215,18 @@ export function travelList() {
 }
 
 // The page frame every travel page shares: head, the site's floating top bar, then the body.
+// Visitors' notes: approved ones from content/travel/comments.json (keyed by destination slug, or "see/<slug>" for a
+// spot page), then a form that sends to the site's private Google Form (public/travel.js). t: the page's words.
+export function notesBox(key, cm, t, over = {}) {
+  const w = { ...t, ...over };
+  return `<section class="tv-box tv-notes" id="notes"><h2>${w.comments}</h2>
+    ${cm.length ? cm.map((x) => `<blockquote><p>${esc(x.text)}</p><cite>${esc(x.month || '')}${x.name ? ` · ${esc(x.name)}` : ''}</cite></blockquote>`).join('') : `<p class="mut">${w.commentsNone}</p>`}
+    <form class="tv-form" id="tvForm" data-slug="${esc(key)}"><label>${w.cmLabel}<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
+      <label class="tv-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="fine">${w.cmFine}</p><button class="btn" type="submit">${w.cmSend}</button><p class="tv-sent" role="status" hidden data-ok="${esc(w.cmSent)}" data-fail="${esc(w.cmFail)}"></p></form></section>`;
+}
+export const travelWords = (lang) => L[lang];
+
 export function shell({ lang, title, desc, path, site, jsonLd, img, script, body, nav = 'travel' }) {
   const zh = lang === 'zh', base = zh ? '/zh' : '', url = `${site}${base}${path}`;
   const TT = T[zh ? 'zh-Hans' : 'en']; // the site's own words for the header
