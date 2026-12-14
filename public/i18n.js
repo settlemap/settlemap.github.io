@@ -27,9 +27,9 @@ export const T = {
     va: {
       title: 'About SettleMap Victoria', lead: 'One page for every Victorian suburb: is it safe, how risky is the land, what does rent cost, and what do the people who live there say.',
       open: 'Open the map', sources: 'Where the data comes from',
-      whyH: 'Why this exists', beta: 'Beta 0.10.0',
+      whyH: 'Why this exists', beta: 'Beta 0.11.0',
       noteH: 'A note from the maker',
-      note: ['This is version 0.10.0, an early beta. It covers Victoria only for now, and some suburbs are still waiting for photos and resident ratings.', 'Most people come here to see how their own suburb is doing and what has changed lately. So do I. If a number looks wrong, or your suburb is missing something, leave a message on this page. I read every one.'], sign: 'The maker of SettleMap, Melbourne',
+      note: ['This is version 0.11.0, an early beta. It covers Victoria only for now, and some suburbs are still waiting for photos and resident ratings.', 'Most people come here to see how their own suburb is doing and what has changed lately. So do I. If a number looks wrong, or your suburb is missing something, leave a message on this page. I read every one.'], sign: 'The maker of SettleMap, Melbourne',
       why: ['Moving to a new suburb means opening ten websites: crime figures in one place, bushfire maps in another, rent in a spreadsheet, school zones somewhere else. Most people give up and ask a friend.', 'I live in Melbourne\'s north. I know which streets are quiet at night, where friends can park when they visit, and how the morning commute really goes. None of that is in any statistic, and when people share it on social media it gets buried in a day. Search for a suburb and you find bits and pieces, never one place.', 'So SettleMap gives every Victorian suburb one page. The official numbers come first, in plain words and linked to their source. Then the people who live there now, used to live there, or are about to move in add what numbers can\'t show: the good parts, the bad parts, and how it feels today.'],
       blocks: [['What you can check', 'Crime per resident against every Victorian suburb, serious crashes within 500 m, bushfire and flood controls, other planning overlays, rent, school zones and the nearest emergency department.'], ['What it is not', 'Not legal, financial or insurance advice. Checks run at the suburb centre, so look up your exact address with the official maps before you sign anything.'], ['Places, never people', 'We never name people, businesses or street numbers. Resident ratings and comments are about places, and are held for review if they name anyone.'], ['English and Chinese', 'Every page is in both languages, with the same numbers and the same sources.']],
     },
@@ -144,9 +144,9 @@ export const T = {
     va: {
       title: '关于维州安居地图', lead: '维州每个区都有一个页面：安不安全、土地有什么风险、租金多少，还有住在那里的人怎么说。',
       open: '打开地图', sources: '数据从哪里来',
-      whyH: '为什么做这个网站', beta: 'Beta 0.10.0',
+      whyH: '为什么做这个网站', beta: 'Beta 0.11.0',
       noteH: '作者的话',
-      note: ['现在是 0.10.0 测试版，暂时只覆盖维州，有些区还在等照片和居民评分。', '大多数人来这里，是想看看自己住的区怎么样、最近有什么变化，我也一样。如果你发现哪个数字不对，或者你住的区还少了什么，欢迎在这一页留言，每条我都会看。'], sign: 'SettleMap 作者，墨尔本',
+      note: ['现在是 0.11.0 测试版，暂时只覆盖维州，有些区还在等照片和居民评分。', '大多数人来这里，是想看看自己住的区怎么样、最近有什么变化，我也一样。如果你发现哪个数字不对，或者你住的区还少了什么，欢迎在这一页留言，每条我都会看。'], sign: 'SettleMap 作者，墨尔本',
       why: ['搬到一个新区，要打开十几个网站：犯罪数据在一个地方，山火地图在另一个，租金在表格里，学区又在别处。很多人最后干脆去问朋友。', '我住在墨尔本北区。哪几条街晚上安静，朋友来玩车停哪里，早上通勤实际要多久，这些统计数字里都没有。发到社交媒体上，一天就被别的内容淹没了。搜一个区，只能找到零零碎碎的信息，没有一个统一的地方。', '所以 SettleMap 给维州每个区一个页面。先放官方数字，用大白话说清楚，每个都链接回出处。再由现在住在那里、以前住过、或者准备搬过去的人，补充数字看不到的东西：这个区的好处、坏处，还有现在的真实情况。'],
       blocks: [['可以查什么', '和维州所有区比较的人均犯罪率、500 米内的严重车祸、山火和洪水管控、其他规划管控、租金、学区，以及最近的急诊。'], ['不是什么', '这不是法律、理财或保险建议。检查是在区中心做的，签约前请用官方地图查你的具体地址。'], ['只谈地方，不谈人', '我们不提人名、商家或门牌号。居民的评分和留言只关于地方，提到任何人的内容会先审核。'], ['中英文', '每个页面都有中英文，数字和来源完全一样。']],
     },
