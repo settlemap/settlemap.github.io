@@ -2108,7 +2108,10 @@ body[data-mode="travel"] .vpop-go, body[data-mode="travel"] .vpop:hover .vpop-go
 .share-inline:hover { border-color: var(--mode, var(--brand)); color: var(--mode, var(--brand)); }
 .share-inline:focus-visible { outline: 2px solid var(--mode, var(--brand)); outline-offset: 2px; }
 :root[data-theme=dark] .share-inline { background: rgba(255,255,255,.08); color: var(--ink); }
-.hero:not(:has(h2)):has(.vbar[hidden]) { display: none; }
+.hero[hidden] { display: none; }
+.mode-vbar { margin: -4px 2px 0; }
+#vslot:has(.mode-vbar:not([hidden])) { padding-bottom: 14px; }
+.mode-vbar[hidden] { display: none; }
 .hero:not(:has(h2)) .hstrip { padding-right: 0; }
 body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color: var(--mode); color: #fff; }
 /* Suburb finder above the ranking list. */
