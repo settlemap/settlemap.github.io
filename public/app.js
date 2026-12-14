@@ -1111,7 +1111,8 @@ function renderTravelList() {
   const pageRow = (x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX[x.kind] || SPOT_HEX.attraction}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy">` : `<i class="tv-ph tv-tile k-${esc(x.kind)}" aria-hidden="true"></i>`}<span><b class="tv-pg">${esc(Z ? x.name.zh : x.name.en)}</b><small class="tv-intro">${esc(x.kind === 'restaurant' ? W.kindEat : x.kind === 'cafe' ? W.kindCafe : W.kindSee)}</small></span></li>`;
   const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
   // The month's ranked destinations come first; the long spot lists follow, folded.
-  $('travel').innerHTML = spotHtml + `<p class="meta">${tn('count', list.length).replace('{n}', num(list.length))}</p>`
+  const monthName = lang === 'zh-Hans' ? `${tvMonth + 1}月` : new Date(2000, tvMonth, 1).toLocaleString('en-AU', { month: 'long' });
+  $('travel').innerHTML = spotHtml + `<p class="meta">${(list.length === 1 ? W.places1 : W.places).replace('{n}', num(list.length)).replace('{m}', monthName)}</p>`
     + (list.map(travelRow).join('') || emptyMsg(t().noResults, () => travelFiltered().length))
     + alwaysHtml + seeHtml
     + `<p class="note">${W.why}</p>`
