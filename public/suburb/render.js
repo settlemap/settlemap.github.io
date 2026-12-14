@@ -85,6 +85,8 @@ export function facts(rec, lang) {
 const tile = (cls, color, label, body) => `<article class="tile ${cls}"><h3><i style="background:${color}"></i>${esc(label)}</h3>${body}</article>`;
 const verdict = (s) => `<div class="verdict">${esc(s)}</div>`;
 const small = (s) => `<p class="src">${s}</p>`;
+// How a check is worked out, one tap away on the tile itself (the same words as the sources list at the foot).
+const rule = (lang, key, extra = '') => `<details class="rule"><summary>${esc(t(lang, 'howCalc'))}</summary><p>${esc(t(lang, key))}${extra ? `${lang === 'zh-Hans' ? '' : ' '}${esc(extra)}` : ''}</p></details>`;
 
 // The crime caveat that applies to this suburb, if any.
 export function crimeNote(rec, lang) {
@@ -120,26 +122,27 @@ export function checksHtml(rec, lang, sources = {}) {
       + `<div class="strip" data-slot="strip"></div><div class="minibars" data-slot="minibars"></div>`
       + `<div class="kpis"><div><b>${num(c.rate, 1)}</b><span>${esc(t(lang, 'perK'))}</span></div>`
       + (c.stateMedian ? `<div><b>${num(c.rate / c.stateMedian, 1)}×</b><span>${esc(t(lang, 'xMedian'))}</span></div>` : '')
-      + (chg == null ? '' : `<div><b>${chg > 0 ? '+' : ''}${chg}%</b><span>${esc(t(lang, 'onLastYear'))}</span></div>`) + '</div>');
+      + (chg == null ? '' : `<div><b>${chg > 0 ? '+' : ''}${chg}%</b><span>${esc(t(lang, 'onLastYear'))}</span></div>`) + '</div>'
+      + rule(lang, 'srcCrime', c.periodEnd ? t(lang, 'ruleUpTo', { p: period(c.periodEnd, lang) }) : ''));
 
   const cr = a.crashes, cc = crashCount(cr);
   const crash = tile('crash', NEUTRAL, t(lang, 'crashes'), cc == null ? verdict(t(lang, 'crashNoData'))
     : `<div class="crash-row"><div>${verdict(t(lang, cc ? 'crashVerdict' : 'crashVerdictNone', { n: cc }))}`
       + small(esc(t(lang, 'crashSub', { f: cr.fatal || 0, s: cr.serious || 0, years: cr.years || '' })))
       + '</div></div>' // the crash points are on the page's one map, further down
-      + crashYears(cr, lang));
+      + crashYears(cr, lang)) .replace(/<\/article>$/, `${rule(lang, 'srcCrash')}</article>`);
 
   const fireIn = a.bushfire?.status === 'in';
   const fire = !a.bushfire || a.bushfire.status === 'nodata' ? tile('', NEUTRAL, t(lang, 'bushfire'), verdict(t(lang, 'noData')))
-    : tile('', fireIn ? BAND[4] : CLEAR, t(lang, 'bushfire'), verdict(t(lang, fireIn ? 'fireIn' : 'fireOut')) + (fireIn ? `<p>${esc(t(lang, 'fireInSub'))}</p>` : '') + small(srcName('vic-bpa')));
+    : tile('', fireIn ? BAND[4] : CLEAR, t(lang, 'bushfire'), verdict(t(lang, fireIn ? 'fireIn' : 'fireOut')) + (fireIn ? `<p>${esc(t(lang, 'fireInSub'))}</p>` : '') + small(srcName('vic-bpa')) + rule(lang, 'ruleFire'));
 
   const floodIn = a.flood?.status === 'in';
   const flood = !a.flood || a.flood.status === 'nodata' ? tile('', NEUTRAL, t(lang, 'flood'), verdict(t(lang, 'noData')))
-    : tile('', floodIn ? '#3b82f6' : CLEAR, t(lang, 'flood'), verdict(t(lang, floodIn ? 'floodIn' : 'floodOut')) + (floodIn ? `<p>${esc(t(lang, 'floodInSub', { codes: (a.flood.overlays || []).join(', ') }))}</p>` : '') + small(srcName('vicmap-planning')));
+    : tile('', floodIn ? '#3b82f6' : CLEAR, t(lang, 'flood'), verdict(t(lang, floodIn ? 'floodIn' : 'floodOut')) + (floodIn ? `<p>${esc(t(lang, 'floodInSub', { codes: (a.flood.overlays || []).join(', ') }))}</p>` : '') + small(srcName('vicmap-planning')) + rule(lang, 'ruleFlood'));
 
   const pin = planIn(rec);
   const list = pin.map((i) => t(lang, `plan.${i.key}`) + (i.code ? ` (${i.code})` : '')).join(lang === 'zh-Hans' ? '、' : ', ');
-  const other = !a.planning ? '' : tile('wide', pin.length ? BAND[3] : CLEAR, t(lang, 'other'), verdict(pin.length ? list : t(lang, 'otherOut')) + small(esc(t(lang, 'otherSub'))));
+  const other = !a.planning ? '' : tile('wide', pin.length ? BAND[3] : CLEAR, t(lang, 'other'), verdict(pin.length ? list : t(lang, 'otherOut')) + small(esc(t(lang, 'otherSub'))) + rule(lang, 'ruleOther'));
 
   return crime + crash + fire + flood + other;
 }
