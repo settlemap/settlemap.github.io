@@ -1,7 +1,7 @@
 // Local preview only (localhost): the glass and the moving background show even when the Mac has
 // Reduce Transparency or Reduce Motion on, and a small floating switch shows how the page looks for
 // someone who has them on. The real site never runs this: it follows each visitor's own settings.
-export const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+export const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname);
 
 export function startPreview(onChange = () => {}) {
   if (!LOCAL) return;

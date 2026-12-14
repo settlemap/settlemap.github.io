@@ -21,8 +21,8 @@ let state = null;
 export function startMosaic(tone = document.body.dataset.bgTone, density = +(document.body.dataset.bgDensity ?? .5)) {
   const body = document.body, seed = body.dataset.bgSeed;
   if (!seed) return;
-  const colour = hex((tone?.[0] === '#' ? tone : TONES[tone]) || (body.dataset.mode === 'travel' ? '#2a5f9e' : '#1f6f68'));
-  body.style.setProperty('--bg-tint', `rgb(${colour.join(',')})`);
+  const colour = ((tone?.[0] === '#' ? tone : TONES[tone]) || (body.dataset.mode === 'travel' ? '#2a5f9e' : '#1f6f68')).toLowerCase();
+  body.style.setProperty('--bg-tint', colour);
   if (state) { state.colour = colour; state.target = density; build(); draw(); return; }
   const canvas = document.createElement('canvas');
   canvas.className = 'bg-mosaic'; canvas.setAttribute('aria-hidden', 'true');
@@ -63,24 +63,38 @@ function build() {
   }
 }
 
-// Three colour stops from the page's data colour: a deep shade, the colour itself, and a warm light end
-// (as on the site's low-poly map of Victoria: eucalyptus into saffron).
+// Each data colour scrolls into a chosen neighbour (start -> end), never round the whole wheel: the pairs are
+// picked by hand to stay in calm, natural colours (eucalyptus, sea, sand, clay) and to avoid the yellow-green and
+// magenta that a plain hue turn runs into. Colours not listed fall back to the default teal pair.
+const END = {
+  '#2b9a66': '#2a8a8c', '#c48a00': '#b8703a', '#e8590c': '#c0564f', '#5f7399': '#3f7f8f', '#3f72c9': '#2f8f9d',
+  '#0f766e': '#3a8a4f', '#c2410c': '#b7791f', '#8a5a2b': '#7d6a3a', '#2a5f9e': '#5a5aa0', '#7048e8': '#3f6fb8',
+  '#1f6f68': '#2f7f9a', '#b45309': '#9c6b2e',
+  // Suburb crime bands (render.js BAND): green, light green, gold, orange, red.
+  '#2e7d5b': '#2a8a8c', '#8cbf7a': '#4f9e86', '#e9c46a': '#d9945a', '#e8834a': '#c76a58', '#c8443c': '#b0605a',
+};
 const mixc = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
-function stops(c, dark) {
-  const deep = mixc(c, [10, 22, 26], .45), warm = mixc(c, [233, 205, 120], .55);
-  return dark ? [mixc(deep, [8, 12, 16], .55), mixc(c, [8, 12, 16], .45), mixc(warm, [8, 12, 16], .5)] : [deep, c, warm];
-}
-// Turns a colour round the colour wheel by deg degrees (keeps lightness and saturation).
-function hueTurn([r, g, b], deg) {
+
+// Softens a colour for a large field: saturation at most .4 and lightness kept in a middle band, so a whole screen
+// of it is easy on the eyes and dark text over the half-strength version stays readable.
+function calm([r, g, b]) {
   r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
-  if (!d) return [r * 255, g * 255, b * 255];
-  const sat = d / (1 - Math.abs(2 * l - 1));
-  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = ((h * 60 + deg) % 360 + 360) % 360;
-  const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
-  const [R, G, B] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let l = (mx + mn) / 2; if (!d) return [r * 255, g * 255, b * 255];
+  let sat = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  sat = Math.min(sat, .4); l = Math.min(.6, Math.max(.38, l));
+  const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h % 2) - 1)), m = l - c / 2;
+  const [R, G, B] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
   return [(R + m) * 255, (G + m) * 255, (B + m) * 255];
+}
+
+/** The three colour stops (deep, the colour, a pale cream end) at scroll position p (0 top .. 1 bottom). */
+export function palette(colourHex, p, dark = false) {
+  const start = hex(colourHex), end = hex(END[colourHex] || '#2f7f9a');
+  const c = calm(mixc(start, end, p));
+  const deep = mixc(c, [16, 34, 38], .22), pale = mixc(c, [243, 234, 214], .55);
+  return dark ? [mixc(deep, [8, 12, 16], .55), mixc(c, [8, 12, 16], .45), mixc(pale, [8, 12, 16], .55)] : [deep, c, pale];
 }
 const along = ([a, b, c], t) => (t < .5 ? mixc(a, b, t * 2) : mixc(b, c, (t - .5) * 2));
 
@@ -90,8 +104,8 @@ function draw() {
   const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const p = stillMotion() ? 0 : Math.min(1, scrollY / max); // 0 at the top of the page, 1 at the bottom
   const dark = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  // Scrolling turns the whole palette about 70 degrees round the wheel, so the page visibly changes colour on the way down.
-  const st = stops(s.colour, dark).map((c) => hueTurn(c, (p - .5) * 70));
+  // Scrolling moves the palette from the data colour to its chosen neighbour.
+  const st = palette(s.colour, p, dark);
   // Corners drift as the page scrolls.
   const pos = s.pts.map((q) => {
     const t = q.ph + p * Math.PI * 2.2;

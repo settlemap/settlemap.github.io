@@ -285,3 +285,7 @@ body[data-mode="travel"] .tv-box h2, body[data-mode="travel"] .tv-src h2 { paddi
 .preview-pill span { opacity: .7; padding: 0 4px; }
 .preview-pill button { border: 0; border-radius: 9px; padding: 6px 9px; font: inherit; cursor: pointer; background: rgba(255,255,255,.14); color: #fff; }
 .preview-pill button[aria-pressed="true"] { background: #fff; color: #14181f; }
+/* Over the mosaic the cards are a little whiter and grey notes a little darker, so every background colour keeps
+   them readable (tests/mosaic-colours.test.mjs checks the numbers). Light theme only; dark has its own values. */
+:root:not([data-theme="dark"]) body.has-mosaic { --glass: rgba(255,255,255,.8); --muted: #4f5a66; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body.has-mosaic { --glass: rgba(23,29,43,.74); --muted: #98a2b8; } }
