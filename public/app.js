@@ -2235,9 +2235,10 @@ function initMap() {
       'fill-color': ['match', ['get', 'b'], 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#ccc'],
       'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.55, 10, 0.4, 14, 0.25] } }, firstLabel);
     map.addLayer({ id: 'areas-hub', type: 'line', source: 'areas', minzoom: 7, filter: ['all', ['==', ['get', 'st'], ONLY], ['in', ['get', 'n'], ['literal', HUB_NAMES]]],
-      paint: { 'line-color': '#7a5a1e', 'line-width': 1.4, 'line-dasharray': [2, 2] } }, firstLabel);
+      paint: { 'line-color': '#4a3410', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.4, 12, 2.4], 'line-dasharray': [2, 1.5] } }, firstLabel);
     map.addLayer({ id: 'areas-line', type: 'line', source: 'areas', minzoom: 8, filter: ['==', ['get', 'st'], ONLY],
       paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.3, 13, 1.2] } }, firstLabel);
+    map.moveLayer('areas-hub', firstLabel); // above the white suburb edges, so the dashes show
     map.addLayer({ id: 'areas-sel-halo', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
       paint: { 'line-color': '#1f6f68', 'line-width': 9, 'line-opacity': .18, 'line-blur': 3 } }, firstLabel);
     map.addLayer({ id: 'areas-sel', type: 'line', source: 'areas', filter: ['==', ['get', 'n'], ''],
@@ -2307,11 +2308,10 @@ function applyLayers() {
   }
   if (fillKey !== lastFillKey) { lastFillKey = fillKey; map.setPaintProperty('areas-fill', 'fill-color', ['match', fillKey, 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#d9dde4']); }
   const on = focusSt ? ['==', ['get', 'st'], focusSt] : true;
-  // Suburbs holding a major shopping and business centre (lib/hubs.js) are drawn lighter: their per-resident rate also counts visitors.
-  const hub = ['in', ['get', 'n'], ['literal', HUB_NAMES]];
+  // Suburbs holding a major activity centre (lib/hubs.js) keep their true colour; the dashed 'areas-hub' outline marks them.
   // Finder on: suburbs that fail it fade right back, so the matches stand out on the map.
   const miss = fqMatch && tab === 'safety' && !areaName ? ['!', ['in', ['get', 'n'], ['literal', fqMatch]]] : false;
-  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', miss, 0.05, ['all', on, hub], 0.22, on, 0.62, 0.12], 10, ['case', miss, 0.04, ['all', on, hub], 0.16, on, 0.42, 0.1], 14, ['case', miss, 0.03, ['all', on, hub], 0.1, on, 0.25, 0.06]]);
+  map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', miss, 0.05, on, 0.62, 0.12], 10, ['case', miss, 0.04, on, 0.42, 0.1], 14, ['case', miss, 0.03, on, 0.25, 0.06]]);
   const key = tab === 'safety' && !areaName && !scope ? rankState : '';
   if (key && key !== lastFit) fitState(key);
   lastFit = key;
