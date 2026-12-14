@@ -19,7 +19,7 @@ pre { white-space: pre-wrap; font-family: "SF Mono", Menlo, monospace; font-size
 .note { color: #6b7385; font-size: 9pt; }
 </style></head><body>
 <h1>需要你申请的数据来源</h1>
-<p class="sub">澳洲安全地图 · 2026 年 12 月 11 日更新 · 现在是 beta · 按优先级排列</p>
+<p class="sub">澳洲安全地图 · 2026 年 12 月 14 日更新 · 现在是 beta · 按优先级排列</p>
 
 <div class="box">
 <b>先说结论</b><br>
@@ -28,6 +28,15 @@ pre { white-space: pre-wrap; font-family: "SF Mono", Menlo, monospace; font-size
 第 3 部分只在<b>准备放广告或用其他方式赚钱之前</b>才需要。在那之前，新闻只显示标题和链接，风险比较低。<br>
 第 4、5 部分是可选的，不急。<br>第 6 部分是<b>beta 结束、正式上线前</b>要做的：让数据每 15 分钟自动更新。
 </div>
+
+<h2>0. 现在要你做的 <small>按顺序</small></h2>
+<table><tr><th>事</th><th>怎么做</th></tr>
+<tr><td>同意 deploy</td><td>dev 上的新内容（学校/急诊页、咖啡分类、景点摘要和搜索、景点留言、商圈和住宅区分开排）还没上线。你说一声“可以 deploy”，我就发布（今天第 2 次）。</td></tr>
+<tr><td>注册维州交通 key</td><td>第 1 部分的 <code>TRANSPORT_VIC_KEY</code> 同一个 key 还能接 Planned Disruptions – Road（道路施工，CC BY 4.0），不用另外申请。</td></tr>
+<tr><td>Google 收录</td><td>Search Console → 网址检查 → 请求编入索引：/zh/、/safety/、/zh/safety/，以及 vic/melbourne、box-hill、glen-waverley、clayton、doncaster、point-cook、burwood、carlton、docklands 的页面。每天能交大约 10 个。</td></tr>
+<tr><td>定时更新要你拍板</td><td>自动同步犯罪、租金、施工数据需要定时器。这跟“不用系统定时器、不耗 GitHub Actions 时间”冲突。第 6 部分的 Cloudflare 定时器不占电脑，但每次运行还是用 Actions 分钟。要不要做、多久一次（比如每天一次而不是 15 分钟）你来定。</td></tr>
+</table>
+<p class="note">没核实到官网信息、所以没加的：Westfield Doncaster、Westfield Southland、Regulars、Good Measure。</p>
 
 <h2>1. 免费 API key <small>现在就可以注册，不要钱</small></h2>
 <table>
