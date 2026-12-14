@@ -47,3 +47,29 @@ export function finderRows(d) {
   const f = d.fields || [];
   return (d.rows || []).map((a) => Object.fromEntries(f.map((k, i) => [k, a[i]])));
 }
+
+// The finder in the address (?fq=safer75,2br500,fire,flood,school2,ed10), so a search can be shared.
+// Only listed steps are read back; anything else is ignored.
+export function finderToParam(q) {
+  const t = [];
+  if (q.safer) t.push(`safer${q.safer}`);
+  if (q.rent) t.push(`${q.bed}${q.rent}`);
+  if (q.noFire) t.push('fire');
+  if (q.noFlood) t.push('flood');
+  if (q.school) t.push(`school${q.school}`);
+  if (q.ed) t.push(`ed${q.ed}`);
+  return t.join(',');
+}
+export function finderFromParam(s) {
+  const q = { ...FINDER_DEFAULT };
+  for (const tok of String(s || '').split(',').slice(0, 8)) {
+    let m;
+    if ((m = tok.match(/^safer(\d+)$/)) && STEPS.safer.includes(+m[1])) q.safer = +m[1];
+    else if ((m = tok.match(/^(1br|2br|3h)(\d+)$/)) && STEPS.rent.includes(+m[2])) { q.bed = m[1]; q.rent = +m[2]; }
+    else if (tok === 'fire') q.noFire = true;
+    else if (tok === 'flood') q.noFlood = true;
+    else if ((m = tok.match(/^school(\d+)$/)) && STEPS.school.includes(+m[1])) q.school = +m[1];
+    else if ((m = tok.match(/^ed(\d+)$/)) && STEPS.ed.includes(+m[1])) q.ed = +m[1];
+  }
+  return q;
+}

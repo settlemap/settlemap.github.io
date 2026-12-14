@@ -38,3 +38,14 @@ describe('finderRows', () => {
     expect(finderRows({ fields: ['id', 'crimePct'], rows: [['x', 5]] })).toEqual([{ id: 'x', crimePct: 5 }]);
   });
 });
+import { finderToParam, finderFromParam } from '../public/lib/finder.js';
+describe('finder in the address', () => {
+  it('round-trips every filter', () => {
+    const q = { ...FINDER_DEFAULT, safer: 75, bed: '3h', rent: 600, noFire: true, noFlood: true, school: 2, ed: 10 };
+    expect(finderToParam(q)).toBe('safer75,3h600,fire,flood,school2,ed10');
+    expect(finderFromParam(finderToParam(q))).toEqual(q);
+  });
+  it('ignores values that are not offered', () => {
+    expect(finderFromParam('safer99,2br123,school7,<x>')).toEqual(FINDER_DEFAULT);
+  });
+});

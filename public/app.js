@@ -7,7 +7,7 @@ import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
-import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys } from './lib/finder.js';
+import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
@@ -1949,13 +1949,13 @@ $('stats').addEventListener('toggle', (e) => { if (e.target.classList?.contains(
 $('stats').addEventListener('click', (e) => {
   const d = e.target.closest('[data-dir]'); if (d) { rankDir = d.dataset.dir; renderStats(); }
   const hb = e.target.closest('[data-hub]'); if (hb) { rankHub = hb.dataset.hub === '1'; renderStats(); }
-  const x = e.target.closest('[data-fqx]'); if (x) { const k = x.dataset.fqx; fq[k] = FINDER_DEFAULT[k]; renderStats(); return; }
+  const x = e.target.closest('[data-fqx]'); if (x) { const k = x.dataset.fqx; fq[k] = FINDER_DEFAULT[k]; renderStats(); syncUrl(); return; }
   const f = e.target.closest('[data-fq]'); if (f) { const k = f.dataset.fq;
     if (k === 'clear') fq = { ...FINDER_DEFAULT, bed: fq.bed };
     else if (k === 'noFire' || k === 'noFlood') fq[k] = !fq[k];
     else if (k === 'bed') fq.bed = f.dataset.v;
     else fq[k] = Number(f.dataset.v);
-    fqOpen = true; renderStats(); }
+    fqOpen = true; renderStats(); syncUrl(); }
   const v = e.target.closest('[data-sv]'); if (v) { safeView = v.dataset.sv; selected = null; renderDetail(); renderStats(); }
 });
 
@@ -3403,6 +3403,7 @@ if (['emergency', 'watch', 'advice', 'info'].includes(Q0.get('lv'))) liveLevel =
 if (Object.hasOwn(t().liveTypes, Q0.get('lt') || '')) liveType = Q0.get('lt');
 if (ROAD_ORDER.includes(Q0.get('rt'))) roadFilter = Q0.get('rt');
 if (Q0.get('q')) kws[tab] = Q0.get('q').slice(0, 80).toLowerCase();
+if (Q0.get('fq')) { fq = finderFromParam(Q0.get('fq')); fqOpen = fqOn(); }
 if (Q0.get('area') && tab === 'safety') loadStats().then(() => openArea(Q0.get('area').slice(0, 60), (Q0.get('ast') || '').slice(0, 3), !Q0.get('map'), false));
 {
   const [n, st, rr] = (Q0.get('near') || '').split('|');
@@ -3414,6 +3415,8 @@ const mapAt0 = (Q0.get('map') || '').split(',').map(Number);
 // Only a view in and around Australia, at a zoom the base map has (out to 3 shows the whole country).
 const mapView0 = mapAt0.length === 3 && mapAt0.every(Number.isFinite) && mapAt0[0] > -56 && mapAt0[0] < 0 && mapAt0[1] > 90 && mapAt0[1] < 180
   ? [mapAt0[0], mapAt0[1], Math.min(16, Math.max(3, mapAt0[2]))] : null;
+// A shared link's map view wins over the first "fit the ranked state" (applyLayers).
+if (mapView0) lastFit = rankState;
 let urlTick = 0;
 function syncUrl() {
   clearTimeout(urlTick);
@@ -3431,6 +3434,7 @@ function writeUrl() {
     if (roadTab() && roadFilter) p.set('rt', roadFilter);
     if (kws[tab]) p.set('q', kws[tab]);
     if (tab === 'safety' && areaName) { p.set('area', areaName); p.set('ast', areaState || ''); }
+    if (tab === 'safety' && !areaName && fqOn()) p.set('fq', finderToParam(fq));
     // A searched place travels with the link; the reader's own position ("Near me") never does.
     if (scope && !scope.me && tab !== 'safety') p.set('near', [scope.name, scope.state || '', scope.r].join('|'));
     if (map && map.getZoom() >= 6) { const c = map.getCenter(); p.set('map', `${c.lat.toFixed(4)},${c.lng.toFixed(4)},${map.getZoom().toFixed(1)}`); }
