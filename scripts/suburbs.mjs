@@ -91,6 +91,34 @@ await writeFile(D('planning-vic.json'), JSON.stringify(cache));
 await mkdir(D('suburbs/vic'), { recursive: true });
 const today = new Date().toISOString().slice(0, 10);
 const index = [];
+// Page backdrop: this suburb and every suburb around it, as a crime-band mosaic that fills a 16:10 view three
+// suburb-widths across. Pre-projected and simplified here so the page just draws it. Each neighbour carries its
+// band and its distance rank from the centre (0-1), which the page uses to light the mosaic outward as you scroll.
+const bandOf = new Map(subs.map((x) => [x.name.toLowerCase(), x.band ?? 0]));
+const ringsOf = (g) => (g?.type === 'MultiPolygon' ? g.coordinates.map((pg) => pg[0]) : g?.type === 'Polygon' ? [g.coordinates[0]] : []);
+const outlineBox = new Map([...outline].map(([k, g]) => { const pts = ringsOf(g).flat(); if (!pts.length) return [k, null];
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, y] of pts) { if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y; } return [k, [a, b, c, d]]; }));
+const dp = (pts, tol) => { if (pts.length < 3) return pts; const [a, b] = [pts[0], pts[pts.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  let k = 0, m = 0; for (let i = 1; i < pts.length - 1; i++) { const dd = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (dd > m) { m = dd; k = i; } }
+  return m > tol ? [...dp(pts.slice(0, k + 1), tol).slice(0, -1), ...dp(pts.slice(k), tol)] : [a, b]; };
+const ringDp = (q, tol) => { q = q.slice(0, -1); if (q.length < 4) return q; let far = 0, best = 0; q.forEach((v, i) => { const dd = Math.hypot(v[0] - q[0][0], v[1] - q[0][1]); if (dd > best) { best = dd; far = i; } });
+  return [...dp(q.slice(0, far + 1), tol).slice(0, -1), ...dp([...q.slice(far), q[0]], tol).slice(0, -1)]; };
+function mosaic(key) {
+  const box = outlineBox.get(key); if (!box) return null;
+  const cxl = (box[0] + box[2]) / 2, cyl = (box[1] + box[3]) / 2, k = Math.cos((cyl * Math.PI) / 180);
+  const span = Math.max((box[2] - box[0]) * k, box[3] - box[1]) * 3.2, W = 1600, H = 1000, s = W / (span * 1.6);
+  const vb = [cxl - (W / 2 / s) / k, cyl - (H / 2) / s, cxl + (W / 2 / s) / k, cyl + (H / 2) / s];
+  const proj = (g) => ringsOf(g).map((r) => ringDp(r.map(([x, y]) => [Math.round((x - cxl) * k * s + W / 2), Math.round(H / 2 - (y - cyl) * s)]), 3)).filter((r) => r.length > 2)
+    .map((r) => 'M' + r.map((v) => v.join(' ')).join('L') + 'Z').join('');
+  const out = [];
+  for (const [n, b] of outlineBox) {
+    if (!b || n === key || b[2] < vb[0] || b[0] > vb[2] || b[3] < vb[1] || b[1] > vb[3]) continue;
+    const d = Math.hypot(((b[0] + b[2]) / 2 - cxl) * k, (b[1] + b[3]) / 2 - cyl);
+    const path = proj(outline.get(n)); if (path) out.push([bandOf.get(n) ?? 0, d, path]);
+  }
+  const dmax = Math.max(1e-9, ...out.map((x) => x[1]));
+  return { w: W, h: H, me: proj(outline.get(key)), n: out.sort((a, b) => a[1] - b[1]).map(([band, d, path]) => [band, Math.round((d / dmax) * 100) / 100, path]) };
+}
 // One small row per suburb for the map page's suburb finder, from the same answers the suburb pages show.
 // [id, crimePct, rent {1br,2br,3h}, bpa, flood, govSchoolKm, edKm, hub]: crimePct is the suburb page's figure
 // (share of other rated VIC suburbs with a LOWER rate, 0-100, so higher means more crime); bpa and flood are the
@@ -126,6 +154,7 @@ for (const s of todo) {
     food: food && s.c ? foodAnswer(s.c, food.places) : null,
     sales: houses || units ? salesAnswer(s.name, houses, units) : null,
     residents: null,
+    backdrop: mosaic(key),
   };
   await writeFile(D(`${id.replace('vic/', 'suburbs/vic/')}.json`), JSON.stringify(rec));
   index.push([id, s.name, s.postcode || '', s.band ?? null]);

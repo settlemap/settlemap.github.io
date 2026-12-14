@@ -597,38 +597,22 @@ async function hubNote(c) {
   const el = tile.querySelector('[data-hub-rank]'); if (el) el.textContent = T('hubRank', { r: at + 1, n: rated.length });
 }
 
-// Page backdrop: the suburb's own shape, filled softly in the colour of the section being read (crime band for the
-// checks, rent teal for living costs, school purple, station slate, fire orange...), with three inner echoes. The
-// colour is a CSS variable on body that follows the reader, so the page changes colour as you read and each colour
-// means what it means in the cards.
-const SEC_C = { checks: 'band', hist: 'band', 'map-sec': '#94a3b8', live: '#1f8a7a', svc: '#7c5cbf', go: '#3b5b8a', eat: '#c2410c', wx: '#e8834a', res: '#c98a2b', ppl: '#c98a2b', know: '#1f6f68', nb: 'band', gal: '#94a3b8' };
-function secColour(id) { const c = SEC_C[id] || '#94a3b8'; return c === 'band' ? BAND[rec.answers?.crime?.band] || '#94a3b8' : c; }
-// Douglas–Peucker, so the outline reads as a shape rather than a jagged trace.
-function simplify(pts, tol) {
-  if (pts.length < 3) return pts;
-  const [a, b] = [pts[0], pts[pts.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
-  let k = 0, dmax = 0;
-  for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > dmax) { dmax = d; k = i; } }
-  return dmax > tol ? [...simplify(pts.slice(0, k + 1), tol).slice(0, -1), ...simplify(pts.slice(k), tol)] : [a, b];
-}
+// Page backdrop: the suburb and every suburb around it as a full-screen mosaic, each piece filled lightly in its own
+// crime-band colour (the build pre-projects and simplifies it). As you scroll down, the colour spreads outward from
+// this suburb ring by ring: each neighbour carries its distance rank --d, and --p is how far down the page you are.
 function backdrop() {
-  document.body.style.setProperty('--sec-c', secColour('checks'));
-  const o = rec.outline; if (!o) return;
-  const rings = o.type === 'MultiPolygon' ? o.coordinates.map((pg) => pg[0]) : o.type === 'Polygon' ? [o.coordinates[0]] : [];
-  const pts = rings.flat(); if (pts.length < 4) return;
-  const k = Math.cos(((rec.centre?.[0] ?? pts[0][1]) * Math.PI) / 180);
-  const xs = pts.map((q) => q[0] * k), ys = pts.map((q) => -q[1]);
-  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, s = 1000 / Math.max(w, h);
-  const cx = (w * s) / 2, cy = (h * s) / 2;
-  // A ring's first and last points are the same, which would collapse the simplification: split it at its far point.
-  const simpRing = (r) => { const q = r.slice(0, -1); if (q.length < 4) return q; let far = 0, best = 0; q.forEach((v, i) => { const d = Math.hypot(v[0] - q[0][0], v[1] - q[0][1]); if (d > best) { best = d; far = i; } });
-    return [...simplify(q.slice(0, far + 1), 5).slice(0, -1), ...simplify([...q.slice(far), q[0]], 5).slice(0, -1)]; };
-  const proj = rings.map((r) => simpRing(r.map((q) => [(q[0] * k - x0) * s, (-q[1] - y0) * s]))).filter((r) => r.length > 2);
-  const path = (f) => proj.map((r) => r.map(([x, y], i) => `${i ? 'L' : 'M'}${(cx + (x - cx) * f).toFixed(1)} ${(cy + (y - cy) * f).toFixed(1)}`).join('') + 'Z').join('');
+  document.body.style.setProperty('--sec-c', BAND[rec.answers?.crime?.band] || '#94a3b8');
+  const m = rec.backdrop; if (!m?.me) return;
   const el = document.createElement('div'); el.className = 'backdrop'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg viewBox="-40 -40 ${(w * s + 80).toFixed(0)} ${(h * s + 80).toFixed(0)}" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="bd-g" cx="45%" cy="40%" r="70%"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></radialGradient></defs>`
-    + `<path class="b0" d="${path(1)}"/>${[0.78, 0.56, 0.34].map((f, i) => `<path class="e e${i + 1}" d="${path(f)}"/>`).join('')}</svg>`;
+  el.innerHTML = `<svg viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="xMidYMid slice">`
+    + m.n.map(([b, d, path]) => `<path class="n" style="--d:${d};fill:${BAND[b] || NEUTRAL}" d="${path}"/>`).join('')
+    + `<path class="me" style="fill:${BAND[rec.answers?.crime?.band] || NEUTRAL}" d="${m.me}"/></svg>`;
   document.querySelector('.wash')?.after(el);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.style.setProperty('--p', '1'); return; }
+  let raf = 0;
+  const set = () => { raf = 0; const max = document.documentElement.scrollHeight - innerHeight;
+    el.style.setProperty('--p', Math.min(1, scrollY / Math.max(1, max * 0.6)).toFixed(3)); };
+  set(); addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
 }
 
 async function main() {
@@ -884,7 +868,7 @@ function toc() {
   const on = (id) => nav.querySelectorAll('[data-toc]').forEach((a) => a.classList.toggle('on', a.dataset.toc === id));
   let secNow = '';
   const sync = () => { nav.classList.toggle('shown', scrollY > innerHeight * .6); const id = current(secs); on(id);
-    if (id !== secNow) { secNow = id; document.body.style.setProperty('--sec-c', secColour(id)); } };
+    if (id !== secNow) secNow = id; };
   sync(); addEventListener('scroll', sync, { passive: true });
   chips(secs, label);
 }

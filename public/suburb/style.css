@@ -698,18 +698,13 @@ body.mapmode main{pointer-events:none}
 
 /* The section colour (--sec-c) eases from one section to the next; registered so the colour itself transitions. */
 @property --sec-c{syntax:'<color>';inherits:true;initial-value:#94a3b8}
-body{transition:--sec-c .6s ease}
-@media (prefers-reduced-motion:reduce){body{transition:none}}
-/* The suburb's shape as the page backdrop: a soft fill in the section colour and three inner echoes, no grey lines. */
-.backdrop{position:fixed;z-index:1;inset:6vh -4vw 0 auto;width:min(92vw,1400px);pointer-events:none;opacity:calc(1 - var(--wash,0));
-  -webkit-mask-image:radial-gradient(90% 85% at 55% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(90% 85% at 55% 45%,#000 60%,transparent 100%)}
-.backdrop svg{width:100%;height:100%;overflow:visible}
-.backdrop .g0{stop-color:var(--sec-c);stop-opacity:.17}.backdrop .g1{stop-color:var(--sec-c);stop-opacity:.06}
-.backdrop path{fill:none;stroke:var(--sec-c);vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.backdrop .b0{fill:url(#bd-g);stroke-width:1.5;stroke-opacity:.38}
-.backdrop .e{stroke-width:1}
-.backdrop .e1{stroke-opacity:.26}.backdrop .e2{stroke-opacity:.19}.backdrop .e3{stroke-opacity:.13}
-@media (max-width:900px){.backdrop{inset:14vh -24vw 0 auto;width:120vw}}
+/* The neighbourhood mosaic behind the page: every suburb a light fill in its crime-band colour with a white seam,
+   this suburb stronger with a dark edge. Neighbours brighten from pale to their colour as --p passes their --d. */
+.backdrop{position:fixed;z-index:1;inset:0;pointer-events:none;opacity:calc(1 - var(--wash,0));--p:0}
+.backdrop svg{width:100%;height:100%;display:block}
+.backdrop path{stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.backdrop .n{fill-opacity:calc(.035 + .125 * clamp(0, (var(--p) * 1.25 - var(--d)) * 5 + 1, 1));transition:fill-opacity .35s}
+.backdrop .me{fill-opacity:.3;stroke:#1f2a2a;stroke-opacity:.55;stroke-width:2}
 /* Cards: white on the cool off-white page, with a soft shadow so they lift off the colour field. */
 .card,.tile{box-shadow:0 1px 2px rgba(15,23,32,.04),0 8px 24px -12px rgba(15,23,32,.12)}
 @media print{.backdrop{display:none}}
