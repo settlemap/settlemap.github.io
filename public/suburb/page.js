@@ -281,7 +281,7 @@ function living() {
   const grp = TYPES.map(([t, l]) => [l, near.filter((x) => x.type === t)]).filter(([, v]) => v.length);
   const sch = `<div class="card lv sv"><h3>${esc(T('schOnly'))}</h3>`
     + ((s?.primary?.name || s?.secondary?.name) ? `<p class="lv-h">${esc(T('schZones'))}</p><div class="sv-zones">${zone(T('primary'), s?.primary)}${zone(T('secondary'), s?.secondary)}</div><p class="sv-small"><a href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${esc(T('lvFindSchool'))}</a></p>` : '')
-    + (near.length ? `<p class="lv-h">${esc(T('schNear', { n: near.length }))}</p><div class="sv-legend">${['gov', 'cath', 'ind'].map((k) => `<span><i class="sec-${k}"></i>${esc(T(SECT[k]))}</span>`).join('')}</div>`
+    + (near.length ? `<p class="lv-h has-act">${esc(T('schNear', { n: near.length }))}${onMap('schools')}</p><div class="sv-legend">${['gov', 'cath', 'ind'].map((k) => `<span><i class="sec-${k}"></i>${esc(T(SECT[k]))}</span>`).join('')}</div>`
       + grp.map(([l, v]) => `<div class="sv-g"><span>${esc(T(l))}</span><ul>${v.map((x) => `<li><i class="sec-${esc(x.sector || 'other')}" title="${esc(T(SECT[x.sector] || 'schOther'))}"></i><b>${named(x, esc(x.name))}</b><em>${num(x.km, 1)} km${x.enrolled ? ` · ${esc(T('schStudents', { n: num(x.enrolled) }))}` : ''}</em></li>`).join('')}</ul></div>`).join('') : '')
     + enr(s?.primary) + enr(s?.secondary)
     + `<p class="src">${esc(T('schoolNote'))}${s?.source?.name ? ` ${esc(s.source.name)}` : ''}</p></div>`;
@@ -289,7 +289,7 @@ function living() {
   const edHist = h?.history?.length > 1 ? trend('ed-tr', h.history.map((x) => ({ y: x.year, v: x.medianStayMin })), (v) => hm(v, lang), T('edHist')) : '';
   const edRow = (x, tag = '') => `<tr><td><b>${named(x, esc(x.name.replace(/\s*\[.*\]$/, '')))}</b>${tag ? ` <span class="sv-tag">${esc(tag)}</span>` : ''}<small>${esc((x.name.match(/\[(.*)\]$/) || [])[1] || '')}</small></td><td>${num(x.km, 1)} km</td><td>${x.medianStayMin ? esc(hm(x.medianStayMin, lang)) : '–'}</td></tr>`;
   const others = [...eds.slice(1).map((x) => edRow(x)), rec.health?.childrensEd ? edRow(rec.health.childrensEd, T('edKidsTag')) : ''].join('');
-  const hlth = h ? `<div class="card lv sv"><h3>${esc(T('nearestEd'))}</h3><p class="lv-h">${esc(T('nearestEd'))}</p>`
+  const hlth = h ? `<div class="card lv sv"><h3>${esc(T('nearestEd'))}</h3><p class="lv-h has-act">${esc(T('nearestEd'))}${onMap('hosp')}</p>`
       + `<div class="sv-ed"><b>${named(h, esc(h.name.replace(/\s*\[.*\]$/, '')))}</b><small>${esc([(h.name.match(/\[(.*)\]$/) || [])[1], T('lvEdKm', { n: num(h.km, 1) })].filter(Boolean).join(' · '))}</small></div>`
       + `<div class="sv-big"><div><b>${esc(hm(h.medianStayMin, lang))}</b><span>${esc(T('lvStay'))}</span></div>${h.within4h != null ? `<div><b>${Math.round(h.within4h * 100)}%</b><span>${esc(T('lvWithin4'))}</span></div>` : ''}</div>`
       + edHist
@@ -445,14 +445,14 @@ function know() {
     + `<p class="src">Vicmap Admin (CC BY 4.0)</p></div>` : '';
   const tp = rec.transport;
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3>${esc(T('tpTitle'))}</h3><div class="tp-cols">`
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains')}</h3><div class="tp-cols">`
     + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}${x.lines?.length ? `<small class="tp-l">${esc(x.lines.map((l) => T('tpLine', { l })).join(' · '))}</small>` : ''}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
     + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) + (tp.tram.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') })}` : '') : '')
     + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) + (tp.bus.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') })}` : '') : '')
     + `</div>${tp.commute?.minutes ? `<div class="tp-cm"><b>${esc(T('tpCommuteMin', { n: tp.commute.minutes }))}</b><span>${esc(T('tpCommute', { from: tp.commute.from, t: tp.commute.departs || '8:00' }))}${tp.commute.changes ? ` · ${esc(T('tpChanges', { n: tp.commute.changes }))}` : ''}</span></div>` : ''}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
-  const near = nb ? `<div class="card kn-near"><h3>${esc(T('nearTitle'))}</h3><div class="nr-rows">`
+  const near = nb ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3><div class="nr-rows">`
     + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="nr-r"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 3).map((x) => `<li>${esc(x.name)}${x.km != null ? `<em>${num(x.km, 1)} km</em>` : ''}</li>`).join('')}</ul></div>`).join('')
     + `</div><p class="src">${esc(T('nearNote'))} ${esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
@@ -529,6 +529,17 @@ function pointSets() {
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
   return sets;
 }
+// "Show on map" beside a list whose places are also a point layer on the page map: scrolls to the map and turns
+// that layer on (the layer's own change handler frames its points). Before the map has loaded, the request waits.
+let ptsCache = null, mapReady = false, pendingLayer = '';
+const onMap = (k) => ((ptsCache ||= pointSets())[k]?.length ? `<button type="button" class="link-btn on-map" data-on-map="pt-${k}">${esc(T('onMap'))} →</button>` : '');
+function showLayer(id) {
+  const cb = document.querySelector(`[data-layer="${id}"]`); if (!cb) return;
+  document.getElementById('map-sec')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!mapReady) { cb.checked = true; pendingLayer = id; return; }
+  cb.checked = true; cb.dispatchEvent(new Event('change'));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-on-map]'); if (b) showLayer(b.dataset.onMap); });
 const PT_COLOR = { food: '#d97706', schools: '#7c5cbf', hosp: '#b4235a', trains: '#1d4ed8', places: '#1f6f68' };
 function mapSection() {
   const a = rec.answers || {};
@@ -698,6 +709,7 @@ function maps() {
       const pts = cb.checked && PS[cb.dataset.layer.replace(/^pt-/, '')];
       if (pts?.length) { const b = new ml.LngLatBounds([ln, la], [ln, la]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: innerWidth > 900 ? { top: 110, bottom: 60, left: 440, right: 60 } : 50, maxZoom: 14.4, duration: 800 }); }
     }));
+    mapReady = true; if (pendingLayer) document.querySelector(`[data-layer="${pendingLayer}"]`)?.dispatchEvent(new Event('change'));
     // The section nearest the middle of the screen drives the background.
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && go(e.target.dataset.scene)), { rootMargin: '-30% 0px -30% 0px' });
     document.querySelectorAll('[data-scene]').forEach((el) => io.observe(el));
