@@ -70,6 +70,18 @@ function stops(c, dark) {
   const deep = mixc(c, [10, 22, 26], .45), warm = mixc(c, [233, 205, 120], .55);
   return dark ? [mixc(deep, [8, 12, 16], .55), mixc(c, [8, 12, 16], .45), mixc(warm, [8, 12, 16], .5)] : [deep, c, warm];
 }
+// Turns a colour round the colour wheel by deg degrees (keeps lightness and saturation).
+function hueTurn([r, g, b], deg) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [r * 255, g * 255, b * 255];
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = ((h * 60 + deg) % 360 + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [R, G, B] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [(R + m) * 255, (G + m) * 255, (B + m) * 255];
+}
 const along = ([a, b, c], t) => (t < .5 ? mixc(a, b, t * 2) : mixc(b, c, (t - .5) * 2));
 
 function draw() {
@@ -78,7 +90,8 @@ function draw() {
   const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   const p = stillMotion() ? 0 : Math.min(1, scrollY / max); // 0 at the top of the page, 1 at the bottom
   const dark = document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const st = stops(s.colour, dark);
+  // Scrolling turns the whole palette about 70 degrees round the wheel, so the page visibly changes colour on the way down.
+  const st = stops(s.colour, dark).map((c) => hueTurn(c, (p - .5) * 70));
   // Corners drift as the page scrolls.
   const pos = s.pts.map((q) => {
     const t = q.ph + p * Math.PI * 2.2;
@@ -89,7 +102,7 @@ function draw() {
     const A = pos[a], B = pos[b], C = pos[c];
     const cy = (A[1] + B[1] + C[1]) / 3 / H, cx = (A[0] + B[0] + C[0]) / 3 / W;
     // Position along the colour ramp: diagonal across the screen, pushed along as you scroll, plus a little per facet.
-    const t = Math.min(1, Math.max(0, .62 * cx + .38 * cy - .35 + p * .7 + (n - .5) * .16));
+    const t = Math.min(1, Math.max(0, .62 * cx + .38 * cy - .35 + p * .9 + (n - .5) * .16));
     const shade = 1 + (n - .5) * .16; // each facet a touch lighter or darker, like light on a folded surface
     const col = along(st, t).map((v) => Math.round(Math.min(255, v * shade)));
     ctx.fillStyle = `rgb(${col.join(',')})`;
