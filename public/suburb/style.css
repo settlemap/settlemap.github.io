@@ -638,3 +638,9 @@ body.mapmode main{pointer-events:none}
 .tile.crime .hub-n{margin:10px 0 4px;font-size:13px;line-height:1.6;color:var(--muted,#5b6660)}
 .tile.crime .hub-n a{white-space:nowrap}
 .tile.crime .hub-tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.06);color:inherit;margin-right:4px}
+
+/* How a check is worked out: a quiet disclosure at the foot of each tile */
+.tile .rule{margin-top:10px;font-size:12.5px;color:var(--muted,#5b6660)}
+.tile .rule summary{cursor:pointer;width:max-content;text-decoration:underline;text-underline-offset:3px}
+.tile .rule summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.tile .rule p{margin:6px 0 0;line-height:1.55}
