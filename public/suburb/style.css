@@ -1011,3 +1011,4 @@ body{--muted:#56614f}
 .hero .glance i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .hero.no-photo .glance li{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08)}
 @media (max-width:600px){.hero .glance li{font-size:14px;padding:6px 11px}}
+@media (max-width:1100px){.hero{padding-bottom:84px}}

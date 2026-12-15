@@ -804,3 +804,11 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .dz-st-ok > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dz-why { margin: 0; font-size: 14px; color: var(--text); }
 @media (max-width: 640px) { .dz-st-g { grid-template-columns: 1fr; } }
+/* Phones: two suburbs fit side by side; with more, the labels stay pinned while the values scroll. */
+@media (max-width: 600px) {
+  .cpg-t { min-width: 0; table-layout: fixed; }
+  .cpg-t th, .cpg-t td { padding: 9px 8px; font-size: 14px; }
+  .cpg-t tbody th[scope=row] { width: 40%; font-size: 13px; position: sticky; left: 0; background: var(--card, #f7f3ee); z-index: 1; }
+  .cpg-t thead th { font-size: 15px; }
+  .cpg-t:has(thead th:nth-child(4)) { min-width: 520px; }
+}
