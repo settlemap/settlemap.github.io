@@ -19,7 +19,7 @@ import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
-const FEEDBACK = '';
+const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';

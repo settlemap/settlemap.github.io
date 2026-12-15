@@ -7,6 +7,8 @@ What is stored: the suburb, the chosen answers, how long the person has lived th
 hash of their IP address (to keep one set of answers per person per suburb and at most 5 sends a day).
 No names, emails, IP addresses or free text. Results show only once a suburb has 10 answers.
 
+Live at https://settlemap-feedback.settlemap.workers.dev (account subdomain `settlemap`; the old one named after a personal account must not be used).
+
 ## Setup (once)
 
 1. `cd ops/feedback`
