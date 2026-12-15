@@ -26,7 +26,8 @@ const $ = (s) => document.querySelector(s);
 const base = lang === 'zh-Hans' ? '/zh' : '';
 // A name that links to its own school or hospital page when the record carries one.
 const named = (x, text) => (x?.path ? `<a href="${esc(base + x.path)}">${text}</a>` : text);
-const pageUrl = (id) => `${base}/vic/${id}/`;
+// Suburb ids already carry the state ("vic/coburg").
+const pageUrl = (id) => `${base}/${id}/`;
 
 const getJson = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
@@ -37,7 +38,7 @@ $('#brand').href = `${base}/`; $('#brand-t').textContent = M0('title'); $('#bran
 $('#secnav').innerHTML = `<a href="${base}/" class="on" aria-current="page">${esc(M0('modeSafe'))}</a><a href="${base}/travel/">${esc(M0('tvGo'))}</a>`;
 $('#nav').innerHTML = `<a class="toplink" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="toplink nav-share" data-share>${esc(T('navShare'))}</button>`
   + `<a class="toplink tl-tool" href="${base}/me/">${esc(M0('navMe'))}</a><a class="toplink tl-tool" href="${base}/disruptions/">${esc(M0('navPt'))}</a><a class="toplink tl-tool" href="${base}/commute/">${esc(M0('navCommute'))}</a><a class="toplink tl-tool" href="${base}/compare/">${esc(M0('navCompare'))}</a><a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
-  + `<div class="lang" id="lang"><a href="/vic/${rec.id}/" hreflang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a><a href="/zh/vic/${rec.id}/" hreflang="zh-Hans"${lang === 'zh-Hans' ? ' class="on" aria-current="true"' : ''}>中文</a></div>`;
+  + `<div class="lang" id="lang"><a href="/${rec.id}/" hreflang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a><a href="/zh/${rec.id}/" hreflang="zh-Hans"${lang === 'zh-Hans' ? ' class="on" aria-current="true"' : ''}>中文</a></div>`;
 document.querySelector('header')?.insertAdjacentHTML('afterend', `<nav class="mnav" aria-label="${esc(M0('mnavLab'))}">${[['me', 'me'], ['disruptions', 'pt'], ['commute', 'commute'], ['compare', 'compare']].map(([k, n]) => `<a href="${base}/${k}/">${esc(M0('mnav')[n])}</a>`).join('')}</nav>`);
 
 // Back to the map: when we came from it, step back in history so the map returns exactly as it was (zoom,

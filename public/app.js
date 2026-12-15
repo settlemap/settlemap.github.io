@@ -31,7 +31,7 @@ const SECTIONS = {
   transit: { accent: '#1971c2', soft: '#e7f1fc' }, // trains, trams, buses, ferries: shares the roads list and panel
   news: { accent: '#2f4bd6', soft: '#eef1ff' },
   schools: { accent: '#7048e8', soft: '#f1edff' },
-  travel: { accent: '#0f8a6c', soft: '#e3f5ef' }, // where to go, month by month; each place also has its own page
+  travel: { accent: '#0b7259', soft: '#e3f5ef' }, // where to go, month by month; each place also has its own page
 };
 const PLAN_FROM = 'schools';
 const ONLY = 'VIC'; // the one state the site covers until 1.0.0 ships

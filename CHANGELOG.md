@@ -7,6 +7,9 @@ First full release for Victoria; the Beta tag is gone.
 - New page, Trains and trams: every disruption PTV has posted for metro trains and trams, on now or in the next 2 days. Each one says in plain words what changed (buses replace trains, delays, works), from which station to which, and until when, with a station diagram of the line and the stretch marked in red on one map. PTV's own notice is one tap away. Car park, lift and bike cage changes are folded into one list.
 - New page, How on time: our own count of how often every metro train line, tram route and bus route runs on time, from Transport Victoria's live data every 15 minutes: overall, weekday mornings (7 to 9), weekday evenings (4 to 7) and weekends, how late 9 in 10 trips are at most, cancellations, and month by month. The page explains exactly how it is counted, uses PTV's own on-time limits so the two can be compared, and lets anyone download the numbers. Lines with too few trips counted say so instead of showing a figure.
 - My place: each line's on-time tag now links to its row on How on time.
+- Fixed: on suburb pages, the EN / 中文 switch and the nearby-suburbs list linked to pages that did not exist.
+- Sources can be filtered by kind and searched; Sources and About use the full width of a wide screen. Grey and green text is darker everywhere so it reads easily. The About page says plainly what the site is for.
+- Phones get a bottom bar for My place, Trains, Commute and Compare.
 
 ## 0.12.0-beta (2026-12-15)
 
