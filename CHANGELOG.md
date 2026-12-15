@@ -2,6 +2,7 @@
 
 ## 0.12.0-beta (2026-12-15)
 
+- Victoria's live road closures, crashes and hazards (VicTraffic) and train and tram disruptions (Transport Victoria) now feed the road map, the suburb pages' "Happening nearby" and My place, with road events and statuses in Chinese too.
 - Commute page: choose train, tram and bus, car, or bike. Driving and cycling times come from the OpenStreetMap road network routed with OSRM on our side (no outside service); car times assume clear roads and say so, since there is no free traffic data for Victoria's arterial roads. My place shows your trip all three ways.
 - My place this week: a map around your home (5 km ring, warnings, stations, tram and bus stops, schools, nearest emergency department); "My block" for your exact address (public school zones, planning zone, flood and bushfire overlays, heritage, the nearest emergency department's wait); and on a hot week, the nearest libraries and pools to cool down.
 - New "My place this week" page (/me/): add your home once (kept on this device) and see emergency warnings and news within 5 km with what is new since your last visit, the 7-day forecast with hot, wet, high-UV and poor-air days called out, this weekend's weather and how the nearby lines run on Saturday and Sunday, your saved commute, and the week's service on your nearest train line, tram and bus. The home page has a card for it that shows today's temperature, UV and air at your home.

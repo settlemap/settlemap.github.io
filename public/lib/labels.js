@@ -14,7 +14,8 @@ export const KIND_WORDS = [
   [/severe thunderstorm/i, '强雷暴'], [/thunderstorm/i, '雷暴'], [/severe weather/i, '恶劣天气'], [/fire weather/i, '火险天气'],
   [/tropical cyclone/i, '热带气旋'], [/watch and warning/i, '观察和警告'], [/hurricane force wind/i, '飓风级大风'], [/storm force wind/i, '暴风级大风'], [/gale/i, '大风'],
   [/hazardous surf/i, '危险海浪'], [/sheep graziers?/i, '牧羊防寒'], [/frost/i, '霜冻'], [/tsunami/i, '海啸'], [/earthquake/i, '地震'], [/road weather/i, '道路天气'], [/blizzard/i, '暴风雪'],
-  // Road events (Main Roads WA, SA outback roads).
+  // Road events (Main Roads WA, SA outback roads, VicTraffic).
+  [/^hazard$/i, '道路危险'], [/collision/i, '交通事故'], [/^road works?$/i, '道路施工'], [/^special event$/i, '特别活动'], [/^weather$/i, '天气'], [/^vehicle$/i, '车辆'], [/^infrastructure$/i, '设施故障'],
   [/pothole/i, '路面损坏'], [/break ?down|tow away/i, '车辆故障'], [/outback road/i, '内陆道路'], [/animal|livestock/i, '动物上路'], [/public utilities.*$/i, '公用设施抢修'], [/^miscellaneous$/i, '其他'], [/flooding/i, '洪水'],
   [/medical/i, '医疗急救'], [/fire alarm/i, '火警报警'], [/planned event/i, '计划活动'], [/assist other agency/i, '协助其他机构'], [/MVA|road accident|road crash|rescue road trap/i, '交通事故'], [/rescue vehicle into structure/i, '车辆撞入建筑'], [/building damage/i, '建筑受损'], [/strong wind/i, '强风'], [/non structure fire/i, '非建筑火灾'], [/truck fire/i, '卡车火灾'], [/riverine flood/i, '河流洪水'], [/^other( incident)?$/i, '其他'],[/emergency warning/i, '紧急警告'], [/watch (and|&) act/i, '注意并行动'], [/advice/i, '提示'], [/bushfire|bush fire/i, '山火'], [/grass ?fire/i, '草火'],
   [/structure fire|building fire/i, '建筑火灾'], [/vehicle fire|car fire/i, '车辆火灾'], [/burn[- ]?off|planned burn|prescribed burn/i, '计划烧除'], [/smoke/i, '烟雾'], [/flood/i, '洪水'],
@@ -24,7 +25,9 @@ export const STATUS_ZH = [[/^being controlled$/i, '正在控制'], [/^under cont
   [/^contained$/i, '已围控'], [/^safe$/i, '已安全'], [/^patrol$/i, '巡查中'], [/^monitoring$/i, '监测中'], [/^threat is reduced$/i, '威胁已降低'], [/^stay informed$/i, '留意最新消息'],
   [/^monitor conditions( as they are changing)?$/i, '留意情况变化'], [/^avoid the area$/i, '避开该区域'], [/^avoid smoke$/i, '避开烟雾'], [/^leave now$/i, '立即撤离'], [/^prepare to leave$/i, '准备撤离'],
   [/^shelter (now|indoors)$/i, '立即就地避险'], [/^not yet controlled$/i, '尚未控制'], [/^request for assistance$/i, '请求协助'], [/^safe to return$/i, '可以返回'], [/^under investigation$/i, '调查中'], [/^minor$/i, '轻微'], [/^patroll?ed$/i, '已巡查'], [/^in progress$/i, '进行中'], [/^warning$/i, '警告'], [/^on scene$/i, '已到场'], [/^complete(d)?$/i, '已结束'], [/^smoke$/i, '有烟雾'], [/^active$/i, '进行中'], [/^not under control$/i, '未受控'], [/^investigating$/i, '调查中'], [/^no delays expected$/i, '预计不会延误'], [/^minor delays?( expected)?$/i, '可能有轻微延误'], [/^(major|significant) delays?( expected)?$/i, '可能严重延误'],
-  [/^road open with caution$/i, '可通行，需小心'], [/^road closed$/i, '道路封闭'], [/^all lanes open$/i, '全部车道通行'], [/^4WD under 3 t only, no towing$/i, '仅限 3 吨以下四驱车，不可拖挂'], [/^4WD and heavy vehicles only$/i, '仅限四驱车和重型车'], [/^exercise (extreme )?caution\.?$/i, '务必小心'], [/^reduced to single lane$/i, '缩减为单车道'], [/^(left|right) emergency lane blocked$/i, '应急车道堵塞'], [/^right turning pocket blocked$/i, '右转车道堵塞']];
+  [/^road open with caution$/i, '可通行，需小心'], [/^road closed$/i, '道路封闭'], [/^all lanes open$/i, '全部车道通行'], [/^4WD under 3 t only, no towing$/i, '仅限 3 吨以下四驱车，不可拖挂'], [/^4WD and heavy vehicles only$/i, '仅限四驱车和重型车'], [/^exercise (extreme )?caution\.?$/i, '务必小心'], [/^reduced to single lane$/i, '缩减为单车道'], [/^(left|right) emergency lane blocked$/i, '应急车道堵塞'], [/^right turning pocket blocked$/i, '右转车道堵塞'],
+  [/^no blockage$/i, '不影响通行'], [/^changed conditions$/i, '路况有变'], [/^lanes? closed$/i, '车道封闭'], [/^lane blocked$/i, '车道堵塞'], [/^all directions$/i, '所有方向'], [/^both directions$/i, '双向'],
+  [/^northbound$/i, '往北'], [/^southbound$/i, '往南'], [/^eastbound$/i, '往东'], [/^westbound$/i, '往西'], [/^inbound$/i, '进城方向'], [/^outbound$/i, '出城方向'], [/^(\d+) lane\(s\)$/i, '$1 条车道']];
 
 // Incident kind in Chinese by translating the usual words, so new agency labels still read in Chinese.
 // null when English words would be left over (better the original than half a translation).
@@ -46,7 +49,7 @@ export function zhStatus(st, other = () => null) {
   if (!st) return null;
   const parts = String(st).split(/\s+·\s+/).map((p) => {
     const hit = STATUS_ZH.find(([re]) => re.test(p.trim()));
-    return hit ? hit[1] : other(p.trim()) || null;
+    return hit ? p.trim().replace(hit[0], hit[1]) : other(p.trim()) || null;
   });
   return parts.every(Boolean) ? parts.join(' · ') : null;
 }

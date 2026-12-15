@@ -7,3 +7,6 @@ dist/
 !public/icon-*.png
 !public/og.png
 docs/*.pdf
+
+# Local secrets (API keys for testing); never committed
+.env

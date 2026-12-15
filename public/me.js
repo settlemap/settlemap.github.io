@@ -3,6 +3,7 @@
 // saved commute, and the week's service on the nearest train line and routes.
 import { T } from './i18n.js';
 import { liveNear, ago } from './lib/live-near.js';
+import { zhKind, zhStatus } from './lib/labels.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
 import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
@@ -21,6 +22,8 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch 
 const save = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* private mode */ } };
 const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const body = (id, html) => { $(`#${id} .me-body`).innerHTML = html; };
+// In Chinese, each " · " part of a feed's English line is translated when we know the words.
+const subText = (t) => (zh && t ? t.split(/\s+·\s+/).map((p) => zhKind(p) || zhStatus(p) || p).join(' · ') : t);
 const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { weekday: 'short' });
 
 let home = read('cm-home');
@@ -65,8 +68,8 @@ async function near() {
   body('me-near', (seen ? `<p class="me-new">${esc(n ? fill(W.newN, { n }) : W.noNew)}</p>` : '')
     + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}">${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
       + `<span class="me-k">${esc(W.kinds[x.kind])} · ${esc(fill(W.km, { km: x.km }))}${x.date ? ` · ${esc(ago(x.date, now, L.ago || { min: '{n} min', h: '{n} h', d: '{n} d' }))}` : ''}</span>`
-      + `${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>`
-      : `<p class="mut">${esc(W.nearNone)}</p><p class="src">${esc(W.nearSrc)}</p>`));
+      + `${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}${x.sub ? `<small>${esc(subText(x.sub))}</small>` : ''}</li>`).join('')}</ul>`
+      : `<p class="mut">${esc(W.nearNone)}</p>`) + `<p class="src">${esc(W.nearSrc)}</p>`);
   save('me-seen', String(now));
   mapLive = list; drawMap();
 }

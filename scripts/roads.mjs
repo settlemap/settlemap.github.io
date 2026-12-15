@@ -14,7 +14,7 @@ import GtfsRt from 'gtfs-realtime-bindings';
 import { suburbCentres, suburbIn } from './lib/suburb-at.mjs';
 import { dropRepeats } from './lib/dedupe.mjs';
 import { isOver } from './lib/stale.mjs';
-import { waItem, outbackItem } from './lib/road-feeds.mjs';
+import { waItem, outbackItem, vicRoadItem } from './lib/road-feeds.mjs';
 import { readFile } from 'node:fs/promises';
 
 const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
@@ -134,15 +134,28 @@ const jobs = [
   ...(TFNSW_KEYS.length ? [['Transport for NSW', () => withKeys(TFNSW_KEYS, (k) => gtfsAlerts('https://api.transport.nsw.gov.au/v2/gtfs/alerts/all', 'NSW', 'Transport for NSW', 'https://transportnsw.info/alerts', { Authorization: `apikey ${k}` }))]] : []),
   ...(VIC_KEYS.length ? [['Transport Victoria', async () => {
     let n = 0;
-    for (const m of ['metro', 'tram', 'bus']) n += await withKeys(VIC_KEYS, (k) => gtfsAlerts(`https://api.opendata.transport.vic.gov.au/opendata/public-transport/gtfs/realtime/v1/${m}/service-alerts`, 'VIC', 'Transport Victoria', 'https://www.ptv.vic.gov.au/disruptions/', { 'Ocp-Apim-Subscription-Key': k }));
+    // Metro trains and trams have alert feeds; buses have none (only trip updates and positions).
+    for (const m of ['metro', 'tram']) n += await withKeys(VIC_KEYS, (k) => gtfsAlerts(`https://api.opendata.transport.vic.gov.au/opendata/public-transport/gtfs/realtime/v1/${m}/service-alerts`, 'VIC', 'Transport Victoria', 'https://www.ptv.vic.gov.au/disruptions/', { KeyID: k }));
     return n;
   }]] : []),
+  // VIC roads: every page of unplanned disruptions (closures, crashes, hazards) with the same key.
+  ...(VIC_KEYS.length ? [['VicTraffic', () => withKeys(VIC_KEYS, async (k) => {
+    let n = 0;
+    for (let page = 1; page <= 10; page++) {
+      const res = await fetch(`https://api.opendata.transport.vic.gov.au/api/opendata/roads/disruptions/unplanned/v3?page=${page}&limit=500`, { headers: { ...UA, KeyID: k }, signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+      const d = await res.json();
+      for (const f of d.data?.features || d.features || []) { const it = vicRoadItem(f.properties || {}, point(f.geometry)); if (it?.at) { items.push(it); n++; } }
+      if (!d.meta || page >= (d.meta.total_pages || 1)) break;
+    }
+    return n;
+  })]] : []),
   ['Adelaide Metro', () => gtfsAlerts('https://gtfs.adelaidemetro.com.au/v1/realtime/service_alerts', 'SA', 'Adelaide Metro', 'https://www.adelaidemetro.com.au/service-disruptions')],
 ];
 // A source that fails keeps its items from the last good run for up to 6 hours, marked stale, so one
 // outage or quota error doesn't empty the map. `last` is when the source last worked.
 const SOURCE_OF = { TransLink: 'TransLink', 'Adelaide Metro': 'Adelaide Metro',
-  'Transport for NSW': 'Transport for NSW', 'Transport Victoria': 'Transport Victoria', 'Main Roads WA': 'Main Roads WA', 'SA Outback Road Warnings': 'SA Outback Road Warnings' };
+  'Transport for NSW': 'Transport for NSW', 'Transport Victoria': 'Transport Victoria', 'Main Roads WA': 'Main Roads WA', 'SA Outback Road Warnings': 'SA Outback Road Warnings', VicTraffic: 'VicTraffic' };
 const prev = await readFile(new URL('../data/roads.json', import.meta.url), 'utf8').then(JSON.parse, () => ({ status: [], items: [] }));
 const now = new Date().toISOString();
 for (const [name, fn] of jobs) {
