@@ -42,7 +42,7 @@ function head(rec, lang, kit, site) {
         geo: { '@type': 'GeoCoordinates', latitude: rec.centre[0], longitude: rec.centre[1] } },
       { '@type': 'Dataset', '@id': `${url}#data`, name: title, description: desc, url, inLanguage: lang, dateModified: rec.updated, spatialCoverage: { '@id': `${url}#place` },
         isBasedOn: used.map((k) => kit.sources[k]).filter(Boolean).map((s) => ({ '@type': 'Dataset', name: s.name, url: s.url, license: s.licence })),
-        license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'SettleMap Australia', url: `${site}/` } },
+        license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'SettleMap Victoria', url: `${site}/` } },
     ] };
     tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
   }

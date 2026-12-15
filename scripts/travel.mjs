@@ -24,8 +24,8 @@ const L = {
   en: {
     title: (n) => `Best time to visit ${n}: weather, stingers and crowds by month`,
     desc: (n) => `When to go to ${n}, month by month: temperature, rain, marine stingers, cyclones, school holidays and the warnings in force right now, from official sources.`,
-    h1: (n) => `When to visit ${n}`, allPlaces: 'All destinations', cue: 'See month by month', site: 'SettleMap Australia', map: 'Open the map',
-    now: (m) => `${m} at a glance`, year: 'Month by month', pick: 'Pick a month', live: 'Recent warnings near here', liveNote: 'Emergencies and road incidents within 60 km, from the official feeds SettleMap Australia collects.',
+    h1: (n) => `When to visit ${n}`, allPlaces: 'All destinations', cue: 'See month by month', site: 'SettleMap Victoria', map: 'Open the map',
+    now: (m) => `${m} at a glance`, year: 'Month by month', pick: 'Pick a month', live: 'Recent warnings near here', liveNote: 'Emergencies and road incidents within 60 km, from the official feeds SettleMap Victoria collects.',
     parksLinkH: 'Park alerts and closures', parksLinkNote: 'Closures change often: check the park agency’s page before you go.', rulesH: 'Good to know before you go', rulesNote: 'Passes and the rules visitors most often get fined for. Rules change: check the linked page.', wx: 'Weather now and this week', wxNote: 'Forecast, UV, air and sea from Open-Meteo, read by your browser when you open the page (kept for an hour).', wxCredit: 'Weather data by', wxCams: 'air quality from the Copernicus Atmosphere Monitoring Service (CAMS)',
     spotsH: 'Places to see and eat nearby', spotK: { landmark: 'Landmarks', attraction: 'Things to do', restaurant: 'Places to eat', cafe: 'Coffee' },
     liveOpen: 'See them on the map', loading: 'Loading…', liveNone: 'No warnings or road incidents within 60 km in the latest update.',
@@ -44,8 +44,8 @@ const L = {
   zh: {
     title: (n) => `${n}什么时候去最好？每月天气、水母季和人流`,
     desc: (n) => `${n}每个月适不适合去：气温、降雨、水母、旋风、学校假期，以及现在正在生效的警告，资料来自官方。`,
-    h1: (n) => `什么时候去${n}`, allPlaces: '全部目的地', cue: '往下看每个月的情况', site: '澳洲安居地图', map: '打开地图',
-    now: (m) => `${m}概况`, year: '每月一览', pick: '选一个月份', live: '附近最近的警告', liveNote: '方圆 60 公里内的应急事件和道路事故，来自澳洲安居地图汇总的官方数据。',
+    h1: (n) => `什么时候去${n}`, allPlaces: '全部目的地', cue: '往下看每个月的情况', site: '维州安居地图', map: '打开地图',
+    now: (m) => `${m}概况`, year: '每月一览', pick: '选一个月份', live: '附近最近的警告', liveNote: '方圆 60 公里内的应急事件和道路事故，来自维州安居地图汇总的官方数据。',
     parksLinkH: '公园警报和关闭', parksLinkNote: '关闭情况经常变，出发前请看一下公园管理机构的页面。', rulesH: '出发前须知', rulesNote: '门票，以及游客最常被罚款的规定。规定会变，请以链接里的官方页面为准。', wx: '现在的天气和未来一周', wxNote: '天气预报、紫外线、空气和海水数据来自 Open-Meteo，打开页面时由你的浏览器读取（保留一小时）。', wxCredit: '天气数据：', wxCams: '空气质量来自哥白尼大气监测服务（CAMS）',
     spotsH: '附近玩什么、吃什么', spotK: { landmark: '地标', attraction: '景点', restaurant: '餐厅', cafe: '咖啡' },
     liveOpen: '在地图上看', loading: '加载中…', liveNone: '最近一次更新时，方圆 60 公里内没有警告或道路事故。',
@@ -169,7 +169,7 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'TouristDestination', name: d.name.en, alternateName: d.name.zh, description: d.intro[lang], image: `${site}${img}`,
       geo: { '@type': 'GeoCoordinates', latitude: d.at[0], longitude: d.at[1] }, containedInPlace: { '@type': 'State', name: STATES.en[d.state] } },
-    { '@type': 'WebPage', url, name: t.title(name), inLanguage: zh ? 'zh-Hans' : 'en', isPartOf: { '@type': 'WebSite', name: 'SettleMap Australia', url: `${site}/` } }] };
+    { '@type': 'WebPage', url, name: t.title(name), inLanguage: zh ? 'zh-Hans' : 'en', isPartOf: { '@type': 'WebSite', name: 'SettleMap Victoria', url: `${site}/` } }] };
 
   return shell({ lang, title: t.title(name), desc: t.desc(name), path: `/travel/${slug}/`, site, jsonLd, img, script: '/travel.js', body: `
     <div class="tv-wrap">

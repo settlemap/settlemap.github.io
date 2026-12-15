@@ -1,4 +1,4 @@
-# SettleMap Australia (澳洲安居地图)
+# SettleMap Victoria (维州安居地图)
 
 A map of safety news and information across Australia, in English and Chinese: police news, live emergencies, roads and transport, suburb crime rates and schools. Every item links back to its original source.
 

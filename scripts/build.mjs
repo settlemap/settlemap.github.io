@@ -224,7 +224,7 @@ if (SITE) {
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',
-    'Every item links to its original source: police, state emergency services, transport agencies, state crime statistics and education departments, used as their licences allow. The full story is on the source\'s site. Interface in English and Simplified Chinese (澳洲安居地图).', '',
+    'Every item links to its original source: police, state emergency services, transport agencies, state crime statistics and education departments, used as their licences allow. The full story is on the source\'s site. Interface in English and Simplified Chinese (维州安居地图).', '',
     '## Sections', '', ...['news', 'live', 'roads', 'transit', 'safety', 'schools'].filter((k) => LISTED.has(k)).map((k) => `- [${META[k][0].split(' · ')[0]}](${SITE}/${k}/): ${META[k][1]}`), '',
     ...(LISTED.has('travel') ? ['## Travel', '', `- [Where to go, month by month](${SITE}/travel/): ${TRAVEL.length} places across Australia, best months first.`] : []),
     ...TRAVEL.filter(() => LISTED.has('travel')).map((slug) => { const d = JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')); return `- [When to visit ${d.name.en}](${SITE}/travel/${slug}/): ${d.intro.en}`; }), '',

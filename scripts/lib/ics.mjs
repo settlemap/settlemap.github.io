@@ -29,7 +29,7 @@ export function holidaysIcs(st, hol, { zh = false, stamp = '20260101T000000Z', s
   for (const [s, e] of hol.school || []) {
     ev.push({ uid: `sh-${st}-${s}`, start: s, end: next(e), sum: zh ? `${stateName}学校假期` : `${stateName} school holidays` });
   }
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SettleMap Australia//Holidays//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SettleMap Victoria//Holidays//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     `X-WR-CALNAME:${escText(zh ? `${stateName}公众假期和学校假期` : `${stateName} public and school holidays`)}`, 'X-WR-TIMEZONE:Australia/Sydney'];
   for (const x of ev.sort((a, b) => (a.start > b.start ? 1 : -1))) {
     lines.push('BEGIN:VEVENT', `UID:${x.uid}@settlemap`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(x.start)}`, `DTEND;VALUE=DATE:${ymd(x.end)}`,

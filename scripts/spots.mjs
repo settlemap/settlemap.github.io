@@ -74,7 +74,7 @@ export function spotPage(slug, lang, { site = '' } = {}) {
   const jsonLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': type, name: h.name.en, alternateName: h.name.zh, description: h.text.en, ...(h.source?.url ? { url: h.source.url } : {}), ...(photo ? { image: photo.thumb } : {}),
       ...(h.at ? { geo: { '@type': 'GeoCoordinates', latitude: h.at[0], longitude: h.at[1] } } : {}) },
-    { '@type': 'WebPage', url: `${site}${base}${path}`, name: t.title(name, KIND[lang][h.kind]), inLanguage: zh ? 'zh-Hans' : 'en', isPartOf: { '@type': 'WebSite', name: 'SettleMap Australia', url: `${site}/` } }] };
+    { '@type': 'WebPage', url: `${site}${base}${path}`, name: t.title(name, KIND[lang][h.kind]), inLanguage: zh ? 'zh-Hans' : 'en', isPartOf: { '@type': 'WebSite', name: 'SettleMap Victoria', url: `${site}/` } }] };
   const srcs = [h.source, h.basis, h.basis2].filter((x) => x?.url);
   const body = `
     <div class="tv-wrap sp-wrap">
