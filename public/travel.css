@@ -814,3 +814,9 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 }
 .me-today li.warn { background: #fdf0d8; border-color: #f0cd8a; color: #6b4300; }
 .me-calm { margin: 0; padding: 14px 16px; border-radius: 12px; background: #e8f5ee; color: #1d5e3d; font-weight: 600; } .me-calm small { display: block; font-weight: 500; opacity: .8; margin-top: 2px; }
+/* Australian Warning System colours, with the level in words too. */
+.me-list li.me-lv-emergency { border-left: 5px solid #d6001c; background: #fde8ea; padding-left: 10px; border-radius: 8px; }
+.me-list li.me-lv-watch { border-left: 5px solid #ff7900; background: #fff0e3; padding-left: 10px; border-radius: 8px; }
+.me-list li.me-lv-advice { border-left: 5px solid #f5c400; background: #fff9db; padding-left: 10px; border-radius: 8px; }
+.me-lv { display: inline-block; font-style: normal; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-right: 6px; color: #fff; background: #555; }
+.me-lv-emergency .me-lv { background: #d6001c; } .me-lv-watch .me-lv { background: #ff7900; color: #111; } .me-lv-advice .me-lv { background: #f5c400; color: #111; }

@@ -15,6 +15,7 @@ import { pickPlace } from '../lib/place-pick.js';
 import { nearestCell, decode } from '../lib/commute-at.js';
 import { plain } from '../lib/transit-plain.js';
 import { lineNotices } from '../lib/disrupt-view.js';
+import { ready } from '../lib/ontime-ready.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -472,6 +473,19 @@ async function dzFill() {
     return `<a class="kn-dz-i ${s.state}" href="${base}/disruptions/?l=${encodeURIComponent(k)}"><span class="rt-chip"${chipStyle(rec.transport.routes[Object.keys(rec.transport.routes).find((r) => r.split('|')[0] === k)]?.[0]?.c)}>${esc(name)}</span><span><b>${esc(when)}</b> ${esc(D.kinds[x.kind] || '')}${where ? ` · ${esc(where)}` : ''}${l.length > 1 ? ` · ${esc(fill(D.moreN, { n: l.length - 1 }))}` : ''} ›</span></a>`;
   }).join('') + '</div>';
 }
+// Each route's on-time share from our own count, once there is enough of it, beside its frequency.
+async function onTimeFill() {
+  const rows = document.querySelectorAll('.rt-li[data-route]');
+  if (!rows.length) return;
+  const pq = (await getJson('/punctuality-lines-vic.json'))?.lines;
+  if (!pq) return;
+  for (const b of rows) {
+    const q = pq[b.dataset.route.split('|')[0]];
+    if (!ready(q) || b.querySelector('.rt-on')) continue;
+    // Inside the row's text, not a link: the row is already a button.
+    b.querySelector('.rt-w')?.insertAdjacentHTML('beforeend', `<span class="rt-on${q.on < 80 ? ' low' : ''}">${esc(T('rtOnTime', { p: q.on }))}</span>`);
+  }
+}
 async function liveFill() {
   const box = document.getElementById('lv-list'); if (!box || !rec.centre) return;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -591,7 +605,8 @@ function routeList(tp) {
 }
 function routeRowHtml({ kind, r, x }) {
   const where = x?.name ? x.name.replace(/ - /g, ' → ') : T(kind === 'train' ? 'rtLineN' : kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) });
-  const freq = x ? (x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort')) : '';
+  // Daytime frequency, and the weekday morning peak when it runs more often then (most train lines do).
+  const freq = x ? (x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort')) + (x.pk && (!x.every || x.pk < x.every) ? ` · ${T('rtPeakShort', { n: x.pk })}` : '') : '';
   const cls = !x?.every ? 'rare' : x.every <= 15 ? 'often' : x.every <= 30 ? 'mid' : 'rare';
   return `<li><button type="button" class="rt-li" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span class="rt-w">${esc(where)}${x ? `<small>${esc(T('rtSpan', { a: x.first, b: x.last }))}</small>` : ''}</span>${freq ? `<b class="rt-f ${cls}">${esc(freq)}</b>` : ''}</button></li>`;
 }
@@ -915,7 +930,7 @@ async function main() {
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
   pplTags(); await spotsNear(); toc();
   fillNeighbours();
-  slideshow(); liveFill(); dzFill();
+  slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));
 }
 

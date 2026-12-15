@@ -47,6 +47,11 @@ export function transportAnswer(at, stops) {
   if (stops.routes) {
     const add = (kind, names) => { for (const n of names || []) { const k = `${kind}:${n}`; if (stops.routes[k]) routes[k] = stops.routes[k]; } };
     trains.forEach(({ s }) => add('train', s[3])); tram.slice(0, 80).forEach(({ s }) => add('tram', s[3])); bus.slice(0, 80).forEach(({ s }) => add('bus', s[3]));
+    // A train line's times at the nearest station it stops at, not across the whole line.
+    for (const k of Object.keys(routes).filter((x) => x.startsWith('train:'))) {
+      const line = k.slice(6), st = trains.find(({ s }) => stops.stationSvc?.[s[0]]?.[line]);
+      if (st) routes[k] = [{ ...routes[k][0], ...stops.stationSvc[st.s[0]][line], at: st.s[0] }];
+    }
   }
   return {
     train: trains.map((x) => ({ ...one(x), lines: x.s[3] || [] })),

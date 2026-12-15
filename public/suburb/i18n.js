@@ -69,7 +69,7 @@ export const S = {
     rtTitle: '{n} lines and routes near the centre', rtTrain: 'Train', rtTram: 'Tram', rtBus: 'Bus', rtHint: 'Most frequent first, on a normal weekday from 10 am to 3 pm. Tap a route for its stops near here.',
     rtLineN: '{r} line', rtTramN: 'Tram {r}', rtBusN: 'Bus {r}', rtEvery: 'How often (weekdays, 10 am–3 pm)', rtEveryN: 'about every {n} min', rtFew: 'fewer than 2 services an hour', rtFirst: 'First service', rtLast: 'Last service', rtWeekH: 'Across the week', rtPk: 'Weekday 7–9 am', rtDay: 'Weekday 10 am–3 pm', rtEv: 'Weekday 7–10 pm', rtSat: 'Saturday', rtSun: 'Sunday', rtGapN: 'every {n} min', rtGapFew: 'under 2 an hour', rtHours: '{a} to {b}', rtNoRun: 'does not run',
     rtNoInfo: 'No weekday timetable for this route.', rtClose: 'Close', rtStops: 'Stops near the centre ({n})', rtOnMap: 'Show its stops on the map', rtSrc: 'PTV timetable (GTFS) for a normal weekday, {d}. Times are where each trip starts; check PTV before you travel.',
-    rtShowing: 'Showing the stops of {r}.', rtShowAll: 'Show every stop', rtEveryShort: 'every {n} min', rtFewShort: 'under 2 an hour', rtSpan: 'first {a} · last {b}', rtAll: 'All {n} routes', rtAllTab: 'All', popTramStop: 'Tram stop', popBusStop: 'Bus stop', layerPt_trams: 'Tram stops', layerPt_buses: 'Bus stops',
+    rtShowing: 'Showing the stops of {r}.', rtShowAll: 'Show every stop', rtEveryShort: 'every {n} min', rtPeakShort: 'peak every {n} min', rtOnTime: 'on time {p}%', rtFewShort: 'under 2 an hour', rtSpan: 'first {a} · last {b}', rtAll: 'All {n} routes', rtAllTab: 'All', popTramStop: 'Tram stop', popBusStop: 'Bus stop', layerPt_trams: 'Tram stops', layerPt_buses: 'Bus stops',
     nearTitle: "What's nearby", nearMalls: 'Shopping centres', nearSuper: 'Supermarkets', nearParks: 'Parks', nearLib: 'Libraries', nearPools: 'Pools', nearStations: 'Stations',
     
     tipsTitle: 'Good to know', tipLocal: 'What locals say', tipFact: 'Official',
@@ -271,7 +271,7 @@ export const S = {
     rtTitle: '区中心附近有 {n} 条线路', rtTrain: '火车', rtTram: '电车', rtBus: '公交', rtHint: '按工作日 10 点到 15 点的班次排序，最密的在前。点线路看它在附近停哪些站。',
     rtLineN: '{r} 线', rtTramN: '{r} 路电车', rtBusN: '{r} 路公交', rtEvery: '多久一班（工作日 10 点到 15 点）', rtEveryN: '大约每 {n} 分钟一班', rtFew: '每小时不到 2 班', rtFirst: '首班', rtLast: '末班', rtWeekH: '一周里多久一班', rtPk: '工作日早上 7–9 点', rtDay: '工作日白天 10–15 点', rtEv: '工作日晚上 7–10 点', rtSat: '周六', rtSun: '周日', rtGapN: '每 {n} 分钟', rtGapFew: '每小时不到 2 班', rtHours: '{a} 到 {b}', rtNoRun: '不开',
     rtNoInfo: '这条线路没有工作日时刻表。', rtClose: '关闭', rtStops: '区中心附近的站（{n} 个）', rtOnMap: '在地图上显示它的站', rtSrc: 'PTV 时刻表（GTFS），按普通工作日 {d} 计算。时间是每班车的始发时间，出行前请以 PTV 为准。',
-    rtShowing: '正在显示 {r} 的站。', rtShowAll: '显示全部站', rtEveryShort: '每 {n} 分钟', rtFewShort: '每小时不到 2 班', rtSpan: '首班 {a} · 末班 {b}', rtAll: '全部 {n} 条线路', rtAllTab: '全部', popTramStop: '电车站', popBusStop: '公交站', layerPt_trams: '电车站', layerPt_buses: '公交站',
+    rtShowing: '正在显示 {r} 的站。', rtShowAll: '显示全部站', rtEveryShort: '每 {n} 分钟', rtPeakShort: '高峰每 {n} 分钟', rtOnTime: '准点 {p}%', rtFewShort: '每小时不到 2 班', rtSpan: '首班 {a} · 末班 {b}', rtAll: '全部 {n} 条线路', rtAllTab: '全部', popTramStop: '电车站', popBusStop: '公交站', layerPt_trams: '电车站', layerPt_buses: '公交站',
     nearTitle: '附近有什么', nearMalls: '购物中心', nearSuper: '超市', nearParks: '公园', nearLib: '图书馆', nearPools: '游泳馆', nearStations: '车站',
     
     tipsTitle: '生活小知识', tipLocal: '本地人常说', tipFact: '官方信息',

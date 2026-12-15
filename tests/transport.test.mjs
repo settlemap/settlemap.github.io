@@ -65,3 +65,15 @@ describe('routeService', () => {
     expect(routeService([])).toBe(null);
   });
 });
+
+describe('train frequency at the nearest station', () => {
+  it('uses the station timetable over the whole-line figure', () => {
+    const stops = {
+      train: [['Eltham Station', -37.7137, 145.1478, ['Hurstbridge']]], tram: [], bus: [],
+      routes: { 'train:Hurstbridge': [{ name: 'Hurstbridge Line', every: 20, pk: 7, c: '#bf2e29' }] },
+      stationSvc: { 'Eltham Station': { Hurstbridge: { every: 20, pk: 10, first: '04:40', last: '00:30' } } },
+    };
+    const r = transportAnswer([-37.7137, 145.1478], stops);
+    expect(r.routes['train:Hurstbridge'][0]).toMatchObject({ name: 'Hurstbridge Line', c: '#bf2e29', pk: 10, at: 'Eltham Station' });
+  });
+});

@@ -79,10 +79,18 @@ try {
     const runTrips = new Map(trips.filter((t) => dayOf(t).length && tripRoute.has(t.trip_id)).map((t) => [t.trip_id, t]));
     const running = kind === 'train' ? new Set([...runTrips.values()].filter((t) => on.has(t.service_id)).map((t) => t.trip_id)) : null;
     const firstDep = new Map(); // trip -> [seq, dep secs] of its first stop
+    // Trains: each line's departures at each station, so a station's frequency counts only the trains that stop
+    // there (short runs that start further in, or skip it, made outer stations look busier than they are).
+    const atStation = new Map();
     let prev = null;
     await eachStopTime(join(d, 'stop_times.txt'), (trip, stop, dep, arr, seq) => {
       if (runTrips.has(trip) && dep) { const f = firstDep.get(trip); if (!f || seq < f[0]) firstDep.set(trip, [seq, secs(dep)]); }
       const r = tripRoute.get(trip), k = stopKey.get(stop);
+      if (kind === 'train' && r && k && dep && runTrips.has(trip)) {
+        const t = runTrips.get(trip), key = `${k}\u0000${r}`;
+        if (!atStation.has(key)) atStation.set(key, { tue: [], sat: [], sun: [] });
+        for (const dd of dayOf(t)) atStation.get(key)[dd].push({ dir: t.direction_id, dep: secs(dep) });
+      }
       if (r && k) { if (!lines.has(k)) lines.set(k, new Set()); lines.get(k).add(r); }
       if (running?.has(trip) && k) {
         if (prev && prev.trip === trip && prev.seq < seq && prev.k !== k) conns.push({ trip: `${m}:${trip}`, from: prev.k, to: k, dep: secs(prev.dep), arr: secs(arr) });
@@ -100,6 +108,11 @@ try {
     for (const [k, { rid, tue, sat, sun }] of perRoute) {
       const svc = routeService(tue);
       if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
+    }
+    for (const [key, { tue, sat, sun }] of atStation) {
+      const svc = routeService(tue); if (!svc) continue;
+      const [st, line] = key.split('\u0000');
+      ((out.stationSvc ??= {})[st] ??= {})[line] = { ...svc, sat: wkEnd(sat), sun: wkEnd(sun) };
     }
     // Metro lines in station order with their track, for the disruptions page.
     if (m === '2') { const ls = await buildLines(d); if (Object.keys(ls).length < 15) throw new Error('too few metro lines'); await writeBoth('lines-vic.json', JSON.stringify({ updated: new Date().toISOString(), lines: ls })); }

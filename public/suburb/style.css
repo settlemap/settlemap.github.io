@@ -1012,3 +1012,4 @@ body{--muted:#56614f}
 .hero.no-photo .glance li{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08)}
 @media (max-width:600px){.hero .glance li{font-size:14px;padding:6px 11px}}
 @media (max-width:1100px){.hero{padding-bottom:84px}}
+.rt-on { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #e8f5ee; color: #1d5e3d; } .rt-on.low { background: #fdf0d8; color: #6b4300; }

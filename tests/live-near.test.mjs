@@ -36,3 +36,15 @@ describe('liveNear staleness', () => {
     expect(out.map((x) => x.title).sort()).toEqual(['New crash', 'Warn', 'Works']);
   });
 });
+
+describe('liveNear ranks warnings by level', () => {
+  it('emergency, then watch and act, then advice, then the rest by date', () => {
+    const at = [-37.8, 144.9], now = Date.parse('2026-12-16T10:00:00Z'), d = (h) => new Date(now - h * 36e5).toISOString();
+    const out = liveNear({
+      news: { live: [{ at, title: 'A', level: 'advice', date: d(0) }, { at, title: 'E', level: 'emergency', date: d(5) }, { at, title: 'W', level: 'watch', date: d(2) }] },
+      roads: { items: [{ at, title: 'R', since: d(0) }] },
+    }, at, { now });
+    expect(out.map((x) => x.title)).toEqual(['E', 'W', 'A', 'R']);
+    expect(out[0].level).toBe('emergency');
+  });
+});

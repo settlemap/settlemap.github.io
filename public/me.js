@@ -1,6 +1,7 @@
 // /me/: what is happening around the home saved on this device ('cm-home', set here or on the commute page):
 // live warnings, roads and police news within 5 km (new since the last visit marked), the 7-day forecast, the
 // saved commute, and the week's service on the nearest train line and routes.
+import { ready } from './lib/ontime-ready.js';
 import { T } from './i18n.js';
 import { status } from './lib/disrupt-view.js';
 import { melbToday } from './lib/melb.js';
@@ -83,7 +84,7 @@ async function near() {
   setToday('warn', warns ? fill(W.tdWarnN, { n: warns }) : W.tdWarn0, warns ? 'bad' : 'good');
   $('#me-near').classList.toggle('long', list.length > 4);
   body('me-near', (seen ? `<p class="me-new">${esc(n ? fill(W.newN, { n }) : W.noNew)}</p>` : '')
-    + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}">${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
+    + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}${x.level ? ` me-lv-${x.level}` : ''}">${x.level && W.lv[x.level] ? `<em class="me-lv">${esc(W.lv[x.level])}</em>` : ''}${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
       + `<span class="me-k">${esc(W.kinds[x.kind])} · ${esc(fill(W.km, { km: x.km }))}${x.date ? ` · ${esc(ago(x.date, now, L.ago || { min: '{n} min', h: '{n} h', d: '{n} d' }))}` : ''}</span>`
       + `${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}${x.sub ? `<small>${esc(subText(x.sub))}</small>` : ''}</li>`).join('')}</ul>`
       : `<p class="me-calm">${esc(W.nearNone)}<small>${esc(fill(W.checkedAt, { t: new Date(news?.updated || now).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }))}</small></p>`) + `<p class="src">${esc(W.nearSrc)}</p>`);
@@ -210,7 +211,7 @@ async function transit(sub) {
     if (!q) return '';
     timed = true;
     const link = `${zh ? '/zh' : ''}/ontime/?l=${encodeURIComponent(k)}`;
-    if (q.days < 7 || q.n < 100) return `<a class="me-on wait" href="${link}" title="${esc(fill(W.onWait, { d: q.days }))}">${esc(W.onWaitShort)}</a>`;
+    if (!ready(q)) return `<a class="me-on wait" href="${link}" title="${esc(fill(W.onWait, { d: q.days }))}">${esc(W.onWaitShort)}</a>`;
     const pk = q.bands?.am?.on;
     const full = fill(pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: pk, d: q.days });
     return `<a class="me-on ${q.on >= 90 ? 'good' : q.on >= 80 ? 'ok' : 'bad'}" href="${link}" title="${esc(full)}">${esc(fill(W.onBadge, { p: q.on }))}</a>`;
