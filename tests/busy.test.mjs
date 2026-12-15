@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { busyAhead, busyDate } from '../public/lib/busy.js';
+import { busyAhead, busyDate, schoolNow, longWeekend } from '../public/lib/busy.js';
 const VIC = JSON.parse(readFileSync(new URL('../content/travel/holidays.json', import.meta.url), 'utf8')).VIC;
 
 describe('busyAhead', () => {
@@ -25,4 +25,16 @@ describe('busyAhead', () => {
     expect(busyDate('2027-01-26', true)).toBe('1/26');
     expect(busyDate('2027-01-26', false)).toMatch(/26 Jan/);
   });
+});
+
+describe('schoolNow', () => {
+  const h = { school: [['2026-12-19', '2027-01-27'], ['2027-03-26', '2027-04-11']] };
+  it('says how long until the next break in term time', () => {
+    expect(schoolNow(h, new Date(2026, 11, 15))).toEqual({ now: 'term', from: '2026-12-19', days: 4 });
+  });
+  it('says when a break ends', () => {
+    expect(schoolNow(h, new Date(2027, 0, 5))).toEqual({ now: 'break', to: '2027-01-27' });
+  });
+  it('gives up past the list', () => { expect(schoolNow(h, new Date(2027, 5, 1))).toBe(null); });
+  it('spots long weekends', () => { expect(longWeekend('2026-12-28')).toBe(true); expect(longWeekend('2026-12-26')).toBe(false); });
 });

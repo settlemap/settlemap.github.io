@@ -23,3 +23,16 @@ export function busyAhead(h, now = new Date(), days = 42) {
   return out.sort((x, y) => x.from.localeCompare(y.from));
 }
 export const busyDate = (s, zh) => { const d = day(s); return zh ? `${d.getMonth() + 1}/${d.getDate()}` : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
+
+// Today against the school holidays in `h` (dates as busyAhead): { now: 'break', to } while a break is on (to = its
+// last day; school goes back the next day), { now: 'term', from, days } with the next break, or null past the list.
+export function schoolNow(h, now = new Date()) {
+  const a = iso(now);
+  for (const [f, t] of h?.school || []) {
+    if (f <= a && t >= a) return { now: 'break', to: t };
+    if (f > a) return { now: 'term', from: f, days: Math.round((day(f) - day(a)) / 864e5) };
+  }
+  return null;
+}
+// A public holiday on a Monday or Friday makes a long weekend.
+export const longWeekend = (s) => [1, 5].includes(day(s).getDay());

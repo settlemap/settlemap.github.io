@@ -61,6 +61,8 @@ try {
     const longName = new Map(rows(await txt('routes.txt')).map((r) => [r.route_id, r.route_long_name]));
     // Tram and bus routes are keyed number|name: PTV splits one route over several route_ids, and the same number
     // can be another town's route (903 in Melbourne and in Albury). Train lines stay by name.
+    // GTFS Realtime names train lines by route id only; punctuality.mjs reads this to put a name on them.
+    if (kind === 'train') for (const [rid, n] of route) if (/^aus:vic:vic-02-/.test(rid)) (out.rid ??= {})[rid] = n;
     const lineKey = (rid) => (kind === 'train' ? route.get(rid) : `${route.get(rid)}|${longName.get(rid) || ''}`);
     for (const t of trips) if (route.has(t.route_id)) tripRoute.set(t.trip_id, lineKey(t.route_id));
     // One plain Tuesday shared by every mode: the commute (trains) and each route's service.

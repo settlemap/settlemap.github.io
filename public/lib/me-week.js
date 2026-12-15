@@ -7,16 +7,20 @@ export function markNew(items, seenAt) {
 }
 
 /**
- * Open-Meteo daily block -> [{ date, max, min, rain, uv }] (rounded; rain is the chance in %), and the days worth
- * a warning: hot (max >= 35), wet (rain chance >= 60) and high UV (>= 8).
+ * Open-Meteo daily block -> [{ date, max, min, rain, uv, gust, mm }] (rounded; rain is the chance in %, gust in
+ * km/h, mm the day's rainfall), and the days worth a heads-up: hot (max >= 35), wet (rain chance >= 60), high UV
+ * (>= 8), windy (gusts >= 70 km/h, around where loose things start to blow about) and heavy rain (>= 25 mm).
+ * These are read off the forecast, not the Bureau's warnings; the page says so.
  */
 export function weekWeather(daily) {
   const d = daily || {}, n = d.time?.length || 0, days = [];
   for (let i = 0; i < n; i++) {
     days.push({ date: d.time[i], max: Math.round(d.temperature_2m_max[i]), min: Math.round(d.temperature_2m_min[i]),
-      rain: Math.round(d.precipitation_probability_max?.[i] ?? 0), uv: Math.round(d.uv_index_max?.[i] ?? 0) });
+      rain: Math.round(d.precipitation_probability_max?.[i] ?? 0), uv: Math.round(d.uv_index_max?.[i] ?? 0),
+      gust: Math.round(d.wind_gusts_10m_max?.[i] ?? 0), mm: Math.round(d.precipitation_sum?.[i] ?? 0) });
   }
-  return { days, hot: days.filter((x) => x.max >= 35), wet: days.filter((x) => x.rain >= 60), uv: days.filter((x) => x.uv >= 8) };
+  return { days, hot: days.filter((x) => x.max >= 35), wet: days.filter((x) => x.rain >= 60), uv: days.filter((x) => x.uv >= 8),
+    windy: days.filter((x) => x.gust >= 70), heavy: days.filter((x) => x.mm >= 25) };
 }
 
 /**

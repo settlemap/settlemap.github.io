@@ -13,7 +13,7 @@ async function cached(key, url, part) {
 }
 const ll = (at) => `latitude=${at[0].toFixed(2)}&longitude=${at[1].toFixed(2)}`;
 
-export const forecast = (at) => cached(`me-wx:${at.map((v) => v.toFixed(2)).join(',')}`,
-  `https://api.open-meteo.com/v1/forecast?${ll(at)}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=Australia%2FMelbourne&forecast_days=7`, 'daily');
+export const forecast = (at) => cached(`me-wx2:${at.map((v) => v.toFixed(2)).join(',')}`,
+  `https://api.open-meteo.com/v1/forecast?${ll(at)}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,wind_gusts_10m_max,precipitation_sum&timezone=Australia%2FMelbourne&forecast_days=7`, 'daily');
 export const pm25 = (at) => cached(`me-air:${at.map((v) => v.toFixed(2)).join(',')}`,
   `https://air-quality-api.open-meteo.com/v1/air-quality?${ll(at)}&hourly=pm2_5&timezone=Australia%2FMelbourne&forecast_days=5`, 'hourly');

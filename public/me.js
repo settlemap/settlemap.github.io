@@ -6,6 +6,7 @@ import { liveNear, ago } from './lib/live-near.js';
 import { zhKind, zhStatus } from './lib/labels.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
+import { busyAhead, busyDate, schoolNow, longWeekend } from './lib/busy.js';
 import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
 import { t as vt } from './suburb/i18n.js';
 import { suburbAt, inside } from './lib/commute-map.js';
@@ -54,7 +55,7 @@ async function render() {
     + `${sub ? `<small>${esc(fill(W.inSub, { s: sub[1] }))} · <a href="${base}/vic/${sub[0]}/">${esc(fill(W.subOpen, { s: sub[1] }))} →</a></small>` : ''}</span></p>`
     + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`;
   wkDays = wkLines = null; mapRec = mapLive = null;
-  near(); weather(); trip(sub); transit(sub);
+  near(); weather(); trip(sub); transit(sub); calendar();
 }
 
 // Within 5 km, newest first; the last visit is stamped only after this list has been drawn.
@@ -80,10 +81,10 @@ async function weather() {
   if (!daily) { body('me-wx', `<p class="mut">${esc(W.fail)}</p>`); return; }
   const air = airDays(hourly);
   const w = weekWeather(daily), days = (l) => (l.length >= 5 ? W.most : l.map((x) => day(x.date)).join(zh ? '、' : ', '));
-  const notes = [w.hot.length && fill(W.wxHot, { d: days(w.hot) }), w.wet.length && fill(W.wxWet, { d: days(w.wet) }), w.uv.length && fill(W.wxUv, { d: days(w.uv) }), air.days.length && (air.bad.length ? fill(W.airBad, { d: days(air.bad) }) : W.airOk)].filter(Boolean);
+  const notes = [w.hot.length && fill(W.wxHot, { d: days(w.hot) }), w.windy.length && fill(W.wxWindy, { d: days(w.windy) }), w.heavy.length && fill(W.wxHeavy, { d: days(w.heavy) }), w.wet.length && fill(W.wxWet, { d: days(w.wet) }), w.uv.length && fill(W.wxUv, { d: days(w.uv) }), air.days.length && (air.bad.length ? fill(W.airBad, { d: days(air.bad) }) : W.airOk)].filter(Boolean);
   body('me-wx', (notes.length ? `<ul class="me-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + `<ol class="me-days">${w.days.map((x) => `<li><b>${esc(day(x.date))}</b><span class="me-t">${x.max}°<small>${x.min}°</small></span><span class="me-r${x.rain >= 60 ? ' wet' : ''}">☂ ${x.rain}%</span><span class="me-u${x.uv >= 8 ? ' hi' : ''}">UV ${x.uv}</span></li>`).join('')}</ol>`
-    + `<div id="me-cool"></div><p class="src">${esc(W.wxSrc)}</p>`);
+    + `<div id="me-cool"></div><p class="src">${esc(W.wxSrc)}${w.windy.length || w.heavy.length || w.hot.length ? ` · ${esc(W.wxNote)} <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener">BoM ↗</a>` : ''}</p>`);
   wkDays = w.days; weekendBox();
   if (w.hot.length) cool();
 }
@@ -105,6 +106,18 @@ function weekendBox() {
   const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}, ${v.first}–${v.last}` : S.none);
   body('me-wkd', (wx.length ? `<ul class="me-wkd">${wx.map((x) => `<li><b>${esc(day(x.date))}</b> ${x.max}° / ${x.min}° · ☂ ${x.rain}% · UV ${x.uv}</li>`).join('')}</ul>` : '')
     + (wkLines.length ? `<ul class="me-pt">${wkLines.map(([label, x]) => `<li><b>${esc(label)}</b><span>${esc(`${W.sat} ${run(x.sat)} · ${W.sun} ${run(x.sun)}`)}</span></li>`).join('')}</ul>` : ''));
+}
+
+// Public holidays in the next 60 days (long weekends marked) and where the school year is.
+async function calendar() {
+  const h = (await getJ('/holidays.json'))?.VIC;
+  if (!h) { body('me-cal', `<p class="mut">${esc(W.fail)}</p>`); return; }
+  const now = new Date(), sc = schoolNow(h, now), d = (s) => `${day(s)} ${busyDate(s, zh)}`;
+  const next = (s) => { const x = new Date(`${s}T12:00:00`); x.setDate(x.getDate() + 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const pub = busyAhead(h, now, 60).filter((x) => !x.school);
+  body('me-cal', (sc ? `<p class="me-big">${esc(sc.now === 'break' ? fill(W.schBreak, { d: d(next(sc.to)) }) : fill(W.schTerm, { n: sc.days, d: d(sc.from) }))}</p>` : '')
+    + (pub.length ? `<ul class="me-wkd">${pub.map((x) => `<li><b>${esc(d(x.from))}</b> ${esc(zh ? x.zh : x.en)}${longWeekend(x.from) && !pub.some((y) => y.from < x.from && Date.parse(x.from) - Date.parse(y.from) <= 3 * 864e5) ? ` <em class="me-tag">${esc(W.longWkd)}</em>` : ''}</li>`).join('')}</ul>` : `<p class="mut">${esc(W.calNone)}</p>`)
+    + `<p class="src">${esc(W.calSrc)}</p>`);
 }
 
 // The commute saved on the commute page, by train, tram and bus, from the home suburb's centre.
@@ -138,16 +151,25 @@ async function transit(sub) {
   const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
   mapRec = rec || {}; drawMap(); plot(rec);
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
-  const S = L.wk, rows = [], lines = [];
-  const add = (label, x) => { if (x && 'pk' in x) lines.push([label, x]); if (x && 'pk' in x) rows.push(`<li><b>${esc(label)}</b><span>${esc([x.pk && fill(S.pk, { n: x.pk }), x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · '))}</span></li>`); };
+  const S = L.wk, rows = [], lines = [], pq = (await getJ('/punctuality-vic.json'))?.lines;
+  let timed = false;
+  // How often the line ran on time lately, once a week of samples is in; until then, how far along it is.
+  const onTime = (k) => {
+    const q = k && pq?.[k];
+    if (!q) return '';
+    timed = true;
+    if (q.days < 7 || q.n < 100) return fill(W.onWait, { d: q.days });
+    return fill(q.pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: q.pk, d: q.days });
+  };
+  const add = (label, x, pk) => { if (x && 'pk' in x) lines.push([label, x]); if (x && 'pk' in x) rows.push(`<li><b>${esc(label)}</b><span>${esc([x.pk && fill(S.pk, { n: x.pk }), x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · '))}</span>${(pk = onTime(pk)) ? `<small class="me-on">${esc(pk)}</small>` : ''}</li>`); };
   const st = tp.train?.[0];
-  for (const ln of (st?.lines || []).slice(0, 2)) add(fill(S.line, { l: ln, s: st.name }), tp.routes?.[`train:${ln}`]?.[0]);
+  for (const ln of (st?.lines || []).slice(0, 2)) add(fill(S.line, { l: ln, s: st.name }), tp.routes?.[`train:${ln}`]?.[0], `train:${ln}`);
   for (const kind of ['tram', 'bus']) {
     const r = tp[kind]?.nearest?.routes?.[0], key = r && Object.keys(tp.routes || {}).find((k) => k.startsWith(`${kind}:${r}|`));
-    if (key) add(fill(kind === 'tram' ? S.tram : S.bus, { r }), tp.routes[key][0]);
+    if (key) add(fill(kind === 'tram' ? S.tram : S.bus, { r }), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
   }
   wkLines = lines; weekendBox();
-  body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>` : `<p class="mut">${esc(W.fail)}</p>`);
+  body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed ? `<p class="src">${esc(W.onSrc)}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);
 }
 
 // My block, for the exact home point: school zones, what the planning map says, and the nearest emergency wait.

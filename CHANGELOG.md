@@ -2,6 +2,7 @@
 
 ## 0.12.0-beta (2026-12-15)
 
+- My place: "Holidays coming up" lists Victorian public holidays in the next 60 days, with long weekends marked, and says when school holidays start or when school goes back. The weather box now also calls out strong gusts (70 km/h or more) and heavy rain (25 mm or more), and says these come from the forecast, not the Bureau's warnings. Trains and trams near home show how often they ran on time over the last 28 days, worked out from Transport Victoria's live data every 15 minutes, once a week of it has been collected.
 - Victoria's live road closures, crashes and hazards (VicTraffic) and train and tram disruptions (Transport Victoria) now feed the road map, the suburb pages' "Happening nearby" and My place, with road events and statuses in Chinese too.
 - Commute page: choose train, tram and bus, car, or bike. Driving and cycling times come from the OpenStreetMap road network routed with OSRM on our side (no outside service); car times assume clear roads and say so, since there is no free traffic data for Victoria's arterial roads. My place shows your trip all three ways.
 - My place this week: a map around your home (5 km ring, warnings, stations, tram and bus stops, schools, nearest emergency department); "My block" for your exact address (public school zones, planning zone, flood and bushfire overlays, heritage, the nearest emergency department's wait); and on a hot week, the nearest libraries and pools to cool down.
