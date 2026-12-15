@@ -99,6 +99,12 @@ Set up once:
 
 Renew the token before it expires (the Worker logs `dispatch failed: HTTP 401` when it has).
 
+## Live trains and trams (ops/live)
+
+A second Cloudflare Worker, `safemap-live`, answers `GET /transit` for the pages: how late each train line and tram route is running now and the alerts on now, from Transport Victoria's GTFS Realtime trip updates and service alerts (CC BY 4.0). The key is the Worker secret `TRANSPORT_VIC_KEY`, never in the page. Answers are cached 60 seconds per Cloudflare location, so Transport Victoria sees at most 4 requests a minute from each, under its 20–24 a minute. Only the site's origin (and localhost) may read it from a browser. Train lines are named with `ops/live/rid.json`, which `transport.mjs` rewrites; deploy the Worker again after a timetable change adds a line.
+
+Set up once: `cd ops/live && npx wrangler secret put TRANSPORT_VIC_KEY && npx wrangler deploy`, then put its address in `LIVE` (`public/lib/live-transit.js`) and in the pages' `connect-src` (`public/index.html`, `public/suburb/template.html`, `scripts/travel.mjs`). Locally: put `TRANSPORT_VIC_KEY=…` in `ops/live/.dev.vars` (gitignored) and run `npx wrangler dev --port 8799`; `server.mjs` lets pages reach it. With `LIVE` empty or the Worker down, pages show the timetable and 15-minute data only.
+
 ## File shapes for the hazard sources
 
 Earthquakes and weather warnings are Live items: `quakes.mjs` and `warnings.mjs` write their own files, and `fetch.mjs` adds the current ones to `live` in `news.json` (with a `status` entry `{ name, live: true, ok, count, updated }`), so the Live tab shows them as it shows the state emergency feeds.

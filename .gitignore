@@ -10,3 +10,5 @@ docs/*.pdf
 
 # Local secrets (API keys for testing); never committed
 .env
+.dev.vars
+.wrangler/

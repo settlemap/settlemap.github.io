@@ -7,6 +7,7 @@ import { zhKind, zhStatus } from './lib/labels.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
 import { chipStyle } from './lib/line-colour.js';
+import { liveTransit, lineNow } from './lib/live-transit.js';
 import { busyAhead, busyDate, schoolNow, longWeekend } from './lib/busy.js';
 import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
 import { t as vt } from './suburb/i18n.js';
@@ -183,7 +184,8 @@ async function transit(sub) {
   const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
   mapRec = rec || {}; drawMap(); plot(rec);
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
-  const S = L.wk, rows = [], lines = [], pq = (await getJ('/punctuality-vic.json'))?.lines;
+  const [pqd, live] = await Promise.all([getJ('/punctuality-vic.json'), liveTransit()]);
+  const S = L.wk, rows = [], lines = [], pq = pqd?.lines;
   let timed = false;
   // How often the line ran on time lately, as a coloured tag, once a week of samples is in.
   const onTime = (k) => {
@@ -202,7 +204,16 @@ async function transit(sub) {
     const more = [x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · ');
     rows.push(`<li class="me-ln"><span class="me-chip me-chip-${kind}"${chipStyle(x.c)}>${esc(chip)}</span>`
       + `<span class="me-ln-w"><b>${esc(where)}</b><small>${esc(more)}</small></span>`
-      + `<span class="me-ln-f">${x.pk ? `<b>${esc(fill(W.everyBig, { n: x.pk }))}</b><small>${esc(W.atPeak)}</small>` : `<b>${esc(W.few)}</b>`}${onTime(pk)}</span></li>`);
+      + `<span class="me-ln-f">${x.pk ? `<b>${esc(fill(W.everyBig, { n: x.pk }))}</b><small>${esc(W.atPeak)}</small>` : `<b>${esc(W.few)}</b>`}${onTime(pk)}</span>${liveRow(pk)}</li>`);
+  };
+  // Right now, from the live Worker: how the line is running and any alert on it (in PTV's words).
+  const liveRow = (k) => {
+    if (!k || !live) return '';
+    const now = lineNow(live, k), al = (live.alerts || []).filter((a) => a.lines.includes(k)).slice(0, 3);
+    if (!now && !al.length) return '';
+    const word = !now ? '' : now.state === 'late' ? fill(W.liveLate, { n: now.mid }) : now.state === 'cancel' ? fill(W.liveCancel, { n: now.cancel }) : W.liveOk;
+    return `<div class="me-live">${word ? `<span class="me-live-w ${now.state}">${esc(word)}</span>` : ''}`
+      + al.map((a) => `<a href="${esc(a.link)}" target="_blank" rel="noopener">⚠ ${esc(a.title)}</a>`).join('') + '</div>';
   };
   const to = (x) => (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
   const st = tp.train?.[0];
@@ -212,7 +223,8 @@ async function transit(sub) {
     if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
   }
   wkLines = lines; weekendBox();
-  body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed ? `<p class="src">${esc(W.onSrc)}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);
+  const liveAt = live?.at ? new Date(live.at).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit' }) : '';
+  body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed || liveAt ? `<p class="src">${liveAt ? esc(fill(W.liveSrc, { t: liveAt })) + ' ' : ''}${timed ? esc(W.onSrc) : ''}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);
 }
 
 // My block, for the exact home point: school zones, what the planning map says, and the nearest emergency wait.

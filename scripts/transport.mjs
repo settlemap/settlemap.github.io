@@ -116,6 +116,8 @@ try {
   }
   out.commute = { day, to: CITY, stations: commute };
   out.routes = routeInfo; out.routesDay = day;
+  // The live Worker (ops/live) names train lines with the same map; it is deployed by hand, so keep its copy current.
+  await writeFile(new URL('../ops/live/rid.json', import.meta.url), `${JSON.stringify(out.rid || {}, null, 1)}\n`);
   console.log(`commute: ${Object.keys(commute).length} stations reach ${CITY} on ${day}`);
     if (out.train.length < 150 || out.bus.length < 10000) throw new Error(`too few stops: ${out.train.length} train, ${out.bus.length} bus`);
   await writeBoth('transport-vic.json', JSON.stringify({ updated: new Date().toISOString(), ...out }));

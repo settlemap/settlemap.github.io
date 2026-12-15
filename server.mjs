@@ -19,6 +19,9 @@ if (process.env.REFRESH) {
 
 const packed = new Map(); // compressed responses by file + version + encoding
 createServer(async (req, res) => {
+  // Local only: let pages reach the live Worker run with `npx wrangler dev --port 8799` (ops/live).
+  const end = res.end.bind(res);
+  res.end = (body, ...rest) => end(typeof body === 'string' && body.includes('connect-src') ? body.replace("connect-src 'self'", "connect-src 'self' http://localhost:8799") : body, ...rest);
   const url = new URL(req.url, 'http://x').pathname;
   // Sitemap built from the request's own host, so it is right wherever the site is deployed.
   const base = `${req.headers['x-forwarded-proto'] || 'http'}://${req.headers.host}`;
