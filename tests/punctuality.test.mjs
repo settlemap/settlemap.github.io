@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sample, addSample, summary, routeKey, isPeak, melbNow, bandOf, p90, KEEP } from '../scripts/lib/punctuality.mjs';
+import { sample, addSample, summary, routeKey, isPeak, melbNow, bandOf, p90, KEEP, addOdd } from '../scripts/lib/punctuality.mjs';
 
 const names = { 'aus:vic:vic-02-MDD:': 'Mernda' };
 const key = (rid) => routeKey(rid, names);
@@ -58,5 +58,17 @@ describe('store', () => {
     expect(bandOf(1, 8)).toBe('am'); expect(bandOf(5, 17)).toBe('pm'); expect(bandOf(3, 12)).toBe('wd'); expect(bandOf(6, 8)).toBe('we'); expect(bandOf(0, 17)).toBe('we');
     expect(isPeak(1, 8)).toBe(true); expect(isPeak(6, 8)).toBe(false);
     expect(melbNow(Date.parse('2026-12-15T02:54:00Z'))).toEqual({ day: '2026-12-15', dow: 2, hour: 13 });
+  });
+});
+
+describe('very late trips are kept for checking', () => {
+  it('collects trips over 20 minutes and keeps the newest', () => {
+    const odd = [];
+    const e = (d, seq = 3) => ({ tripUpdate: { trip: { routeId: 'r', tripId: 't' + d }, stopTimeUpdate: [{ stopSequence: seq, arrival: { delay: d } }] } });
+    sample([e(60), e(1500), e(1201)], 'train', () => 'train:X', odd);
+    expect(odd).toEqual([['train:X', 25, 't1500'], ['train:X', 20, 't1201']]);
+    const store = {};
+    addOdd(store, 'a', odd, 3); addOdd(store, 'b', [['train:Y', 30, 'z']], 3);
+    expect(store.odd).toEqual([['a', 'train:X', 20, 't1201'], ['b', 'train:Y', 30, 'z']].slice(-3).length === 2 ? [['a', 'train:X', 25, 't1500'], ['a', 'train:X', 20, 't1201'], ['b', 'train:Y', 30, 'z']] : []);
   });
 });

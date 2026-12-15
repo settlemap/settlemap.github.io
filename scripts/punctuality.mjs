@@ -3,7 +3,7 @@
 // Three requests a run. Only as good as how often it runs: the 15-minute timer (docs/data-sources.md) fills it.
 import { readFile, writeFile } from 'node:fs/promises';
 import GtfsRt from 'gtfs-realtime-bindings';
-import { sample, addSample, summary, melbNow, bandOf, routeKey } from './lib/punctuality.mjs';
+import { sample, addSample, addOdd, summary, melbNow, bandOf, routeKey } from './lib/punctuality.mjs';
 
 const key = (process.env.TRANSPORT_VIC_KEY || '').split(',')[0].trim();
 if (!key) { console.error('punctuality: no TRANSPORT_VIC_KEY, skipped'); process.exit(0); }
@@ -13,16 +13,17 @@ const tp = await readFile(new URL('../data/transport-vic.json', import.meta.url)
 const names = tp.rid || {};
 
 const FEED = 'https://api.opendata.transport.vic.gov.au/opendata/public-transport/gtfs/realtime/v1';
-const counts = {};
+const counts = {}, odd = [];
 for (const [path, kind] of [['metro/trip-updates', 'train'], ['tram/trip-updates', 'tram'], ['bus/trip-updates', 'bus']]) {
   const res = await fetch(`${FEED}/${path}`, { headers: { KeyID: key }, signal: AbortSignal.timeout(60e3) });
   if (!res.ok) throw new Error(`${path} ${res.status}`);
   const msg = GtfsRt.transit_realtime.FeedMessage.decode(new Uint8Array(await res.arrayBuffer()));
-  Object.assign(counts, sample(msg.entity, kind, (rid, tripId) => routeKey(rid, names, tripId)));
+  Object.assign(counts, sample(msg.entity, kind, (rid, tripId) => routeKey(rid, names, tripId), odd));
 }
 const now = melbNow(Date.now());
 addSample(store, { day: now.day, band: bandOf(now.dow, now.hour) }, counts);
 store.updated = new Date().toISOString();
+addOdd(store, store.updated, odd); // very late trips with their time, to tell a real incident from a feed glitch
 store.samples = (store.samples || 0) + 1;
 delete store.lines; // older files carried the summary inside; it now has its own small file
 // A guard on size: the store is downloaded and republished every run. Over the cap, drop the oldest days.

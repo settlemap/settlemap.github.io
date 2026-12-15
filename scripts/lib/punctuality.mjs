@@ -35,8 +35,9 @@ export function melbNow(ms) {
  * Decoded trip-update entities -> { key: [running, late, cancelled, ...6 delay buckets] }. keyOf(routeId) gives 'train:Mernda' or
  * 'tram:86' (null skips the route). A trip is running once its first update is past its first stop: trips that
  * haven't left yet carry a delay of 0 and would make every line look on time. Cancelled trips count apart.
+ * odd, when given, collects [key, minutes, tripId] for trips over 20 minutes late, so big figures can be checked.
  */
-export function sample(entities, kind, keyOf) {
+export function sample(entities, kind, keyOf, odd = null) {
   const out = {};
   for (const e of entities || []) {
     const tu = e.tripUpdate, key = tu && keyOf(tu.trip?.routeId, tu.trip?.tripId);
@@ -47,6 +48,7 @@ export function sample(entities, kind, keyOf) {
     const s = tu.stopTimeUpdate?.[0], delay = s?.arrival?.delay ?? s?.departure?.delay;
     if (delay == null || !(s.stopSequence > 1) || Math.abs(delay) > (MAX_DELAY[kind] ?? Infinity)) continue;
     c[0]++; if (delay >= LATE[kind]) c[1]++; c[3 + bucket(delay)]++;
+    if (odd && delay > 1200) odd.push([key, Math.round(delay / 60), tu.trip?.tripId || '']);
   }
   for (const k of Object.keys(out)) if (!out[k][0] && !out[k][2]) delete out[k];
   return out;
@@ -119,4 +121,12 @@ export function routeKey(rid, trainNames, tripId) {
   if (!m) return null;
   if (m[1] === '3') return /^\d+[a-z]?$/i.test(m[2]) ? `tram:${m[2]}` : null;
   return trainNames?.[rid] ? `train:${trainNames[rid]}` : null;
+}
+
+/** Keeps the last `max` trips seen over 20 minutes late, stamped with the sample time, newest last. */
+export function addOdd(store, at, odd, max = 300) {
+  const list = (store.odd ??= []);
+  for (const o of odd) list.push([at, ...o]);
+  if (list.length > max) list.splice(0, list.length - max);
+  return store;
 }
