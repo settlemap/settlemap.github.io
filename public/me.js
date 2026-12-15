@@ -86,7 +86,7 @@ async function near() {
     + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}">${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
       + `<span class="me-k">${esc(W.kinds[x.kind])} · ${esc(fill(W.km, { km: x.km }))}${x.date ? ` · ${esc(ago(x.date, now, L.ago || { min: '{n} min', h: '{n} h', d: '{n} d' }))}` : ''}</span>`
       + `${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}${x.sub ? `<small>${esc(subText(x.sub))}</small>` : ''}</li>`).join('')}</ul>`
-      : `<p class="mut">${esc(W.nearNone)}</p>`) + `<p class="src">${esc(W.nearSrc)}</p>`);
+      : `<p class="me-calm">${esc(W.nearNone)}<small>${esc(fill(W.checkedAt, { t: new Date(news?.updated || now).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }))}</small></p>`) + `<p class="src">${esc(W.nearSrc)}</p>`);
   save('me-seen', String(now));
   mapLive = list; drawMap();
 }
