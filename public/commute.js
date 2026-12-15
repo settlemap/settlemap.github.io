@@ -24,11 +24,17 @@ let home = null;
 const names = new Map(), byName = new Map();
 const SLOTS = ['7', '8', '9', '10', 'sat'];
 let slot = SLOTS.includes(q.get('when')) ? q.get('when') : '9';
-const suf = () => (slot === '9' ? '' : `-${slot}`);
+// How you travel: pt (train, tram, bus; by arrival time), car or bike (one set each, no timetable).
+const MODES = ['pt', 'car', 'bike'];
+let mode = MODES.includes(q.get('by')) ? q.get('by') : 'pt';
+const suf = () => (mode !== 'pt' ? `-${mode}` : slot === '9' ? '' : `-${slot}`);
+const road = () => mode !== 'pt';
 let limit = LIMITS.includes(+q.get('in')) ? +q.get('in') : 45;
 // dest: { id } for a common place, or { at: [lat, lng], name } for any spot. times: Map suburb id -> trip.
 let dest = null, times = new Map();
 
+// Driving and cycling grid files are flat [subIndex, minutes, ...].
+function pairs(flat, index) { const m = new Map(); for (let i = 0; i + 1 < flat.length; i += 2) m.set(index.subs[flat[i]], { min: flat[i + 1] }); return m; }
 function how(x) {
   if (x.kind === 'walk') return W.walk;
   const ride = x.kind === 'train' ? fill(W.line, { r: x.route }) : fill(x.kind === 'tram' ? W.tram : W.bus, { r: x.route });
@@ -47,14 +53,15 @@ async function choose(d, { save = true } = {}) {
   $('#cmp-res').textContent = W.loading;
   if (d.id) {
     const col = data.dests.findIndex((x) => x.id === d.id);
-    times = new Map(Object.entries(data.suburbs).filter(([, v]) => v[col]).map(([id, v]) => [id, { min: v[col][0], leave: v[col][1], kind: v[col][2], route: v[col][3], legs: v[col][4] }]));
+    times = new Map(Object.entries(data.suburbs).filter(([, v]) => v[col] != null).map(([id, v]) => [id, road() ? { min: v[col] } : { min: v[col][0], leave: v[col][1], kind: v[col][2], route: v[col][3], legs: v[col][4] }]));
     $('#cmx-common').value = d.id; $('#cmx-to').value = '';
   } else {
     $('#cmx-common').value = '';
     $('#cmx-to').value = d.name || '';
     grid ??= await fetch(`/commute-at${suf()}/index.json`).then((r) => r.json()).catch(() => null);
     const c = grid && nearestCell(grid.cells, d.at, 0.9);
-    times = c ? decode(await fetch(`/commute-at${suf()}/${c.i}.json`).then((r) => r.json()), grid) : new Map();
+    const flat = c ? await fetch(`/commute-at${suf()}/${c.i}.json`).then((r) => r.json()) : [];
+    times = !c ? new Map() : road() ? pairs(flat, grid) : decode(flat, grid);
     dest = { ...d, outside: !c };
   }
   if (save) { store('cm-dest', d.id || null); store('cm-at', d.id ? null : JSON.stringify({ at: d.at, name: d.name })); }
@@ -69,7 +76,7 @@ function results() {
   $('#cmp-res').textContent = fill(W.found, { n: list.length, m: limit, to: destName() });
   $('#cmx-hint').hidden = !list.length;
   $('#cmp-list').innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><a href="${base}/vic/${x.id}/"><i style="background:${COLOURS[band(x.min)]}"></i><span class="cmp-name">${esc(x.name)}<small>${esc(x.postcode)}</small></span>`
-    + `<b>${esc(fill(W.min, { n: x.min }))}</b><span class="cmp-how">${esc(fill(W.leave, { t: x.leave }))} · ${esc(how(x))}</span></a></li>`).join('')
+    + `<b>${esc(fill(W.min, { n: x.min }))}</b><span class="cmp-how">${esc(road() ? W[`by_${mode}`] : `${fill(W.leave, { t: x.leave })} · ${how(x)}`)}</span></a></li>`).join('')
     : `<li class="cmp-none">${esc(dest.outside ? W.outside : W.none)}</li>`;
   paint();
 }
@@ -83,6 +90,10 @@ function answer() {
   if (!home) { box.innerHTML = `<p>${esc(W.ansNeedFrom)}</p>`; return; }
   if (!home.id) { box.innerHTML = `<p>${esc(W.ansNoSub)}</p>`; return; }
   if (dest.outside || !x) { box.innerHTML = `<p>${esc(dest.outside ? W.outside : W.popNone)}</p>`; return; }
+  if (road()) {
+    box.innerHTML = `<b>${esc(fill(W.min, { n: x.min }))}</b><p>${esc(mode === 'car' ? W.ansCar : W.ansBike)}</p><small>${esc(fill(W.ansFrom, { s: names.get(home.id)[0] }))}</small>`;
+    return;
+  }
   box.innerHTML = `<b>${esc(fill(W.min, { n: x.min }))}</b><p>${esc(fill(W.ansLeave, { t: x.leave, a: slot === 'sat' ? '9:00' : `${slot}:00`, d: slot === 'sat' ? W.dSat : W.dWk }))} · ${esc(how(x))}</p>`
     + `<small>${esc(fill(W.ansFrom, { s: names.get(home.id)[0] }))}</small>`;
 }
@@ -92,7 +103,8 @@ function setUrl() {
   if (dest?.id) p.set('to', dest.id); else if (dest?.at) { p.set('at', dest.at.map((v) => v.toFixed(5)).join(',')); if (dest.name) p.set('n', dest.name); }
   if (home) { p.set('from', home.at.map((v) => v.toFixed(5)).join(',')); if (home.name) p.set('fn', home.name); }
   if (dest) p.set('in', limit);
-  if (slot !== '9') p.set('when', slot);
+  if (slot !== '9' && !road()) p.set('when', slot);
+  if (road()) p.set('by', mode);
   history.replaceState(null, '', location.pathname + (p.size ? `?${p}` : ''));
 }
 
@@ -199,6 +211,8 @@ function key() {
 }
 
 document.addEventListener('click', (e) => {
+  const mb = e.target.closest('[data-by]');
+  if (mb) { setMode(mb.dataset.by); return; }
   const wb = e.target.closest('[data-when]');
   if (wb) { setSlot(wb.dataset.when); return; }
   const l = e.target.closest('[data-in]');
@@ -212,6 +226,17 @@ document.addEventListener('click', (e) => {
   const pk = e.target.closest('[data-pick]');
   if (pk) { picking = picking === pk.dataset.pick ? null : pk.dataset.pick; pickUi(); if (picking && innerWidth < 900) $('#cmp-map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }
 });
+function modeUi() {
+  for (const b of document.querySelectorAll('[data-by]')) b.setAttribute('aria-pressed', b.dataset.by === mode);
+  $('.cmx-when').hidden = road();
+}
+async function setMode(k) {
+  if (k === mode) return;
+  const next = await fetch(`/commute-vic${k === 'pt' ? (slot === '9' ? '' : `-${slot}`) : `-${k}`}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!next) return;
+  mode = k; grid = null; modeUi(); data = next;
+  if (dest) await choose(dest, { save: false }); else { setUrl(); results(); }
+}
 // Another arrival time: a different set of files, same shape; the place stays chosen.
 async function setSlot(k) {
   if (k === slot) return;
@@ -258,7 +283,7 @@ function startMap() {
       const id = f && byName.get(f.properties.n.toLowerCase()), x = id && times.get(id), name = id ? names.get(id)[0] : '';
       popup?.remove();
       popup = new ml.Popup({ maxWidth: '280px', className: 'cmx-pop' }).setLngLat(e.lngLat).setHTML(
-        (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? fill(W.popMin, { n: x.min, t: x.leave }) : W.popNone)}</p>${x ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
+        (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? (road() ? fill(W.min, { n: x.min }) : fill(W.popMin, { n: x.min, t: x.leave })) : W.popNone)}</p>${x && !road() ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
         + `<div class="cmx-pop-b"><button type="button" data-home="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popHome)}</button>`
         + `<button type="button" data-go="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popGo)}</button></div>`).addTo(map);
     });
@@ -276,7 +301,9 @@ Promise.all([
   fetch('/suburbs/vic/index.json').then((r) => r.json()),
   fetch('/areas.geojson').then((r) => r.json()).catch(() => null),
 ]).then(async ([d, idx, g]) => {
-  data = d;
+  data = d; modeUi();
+  // Car and bike need their own files (built on a laptop); hide a choice whose file is not there.
+  for (const k of ['car', 'bike']) fetch(`/commute-vic-${k}.json`, { method: 'HEAD' }).then((r) => { if (!r.ok) document.querySelector(`[data-by="${k}"]`).hidden = true; }).catch(() => {});
   for (const b of document.querySelectorAll('[data-when]')) b.setAttribute('aria-pressed', b.dataset.when === slot);
   for (const r of idx.suburbs || []) { const id = r[0].split('/')[1]; names.set(id, [r[1], r[2] || '']); byName.set(String(r[1]).toLowerCase(), id); }
   geo = g && { type: 'FeatureCollection', features: g.features.filter((f) => f.properties.st === 'VIC') };

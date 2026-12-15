@@ -578,6 +578,10 @@ function plainTransit(tp) {
   if (p.station) li.push(T('tpPlainSt', { w: p.station.walk, name: p.station.name }) + p.station.lines.filter((l) => l.every).map((l) => T('tpPlainLine', { line: l.line, n: l.every })).join(''));
   if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : ''));
   if (p.city) li.push(T('tpPlainCity', { n: p.city }));
+  // Evenings and weekends for the nearest train line: when the last one leaves, and how often on a Sunday.
+  const ln = p.station?.lines[0]?.line, lx = ln && tp.routes?.[`train:${ln}`]?.[0];
+  if (lx && 'pk' in lx) li.push(T('tpPlainLate', { line: ln, last: lx.last, sun: lx.sun?.every ? T('rtGapN', { n: lx.sun.every }) : T('rtNoRun') }));
+  if (tp.tram?.stops && tp.tram.level != null) li.push(T(tp.tram.level ? 'tpLevel' : 'tpLevel0', { n: tp.tram.level, t: tp.tram.stops }));
   return `<div class="tp-plain ease-${p.ease}"><b>${esc(T(`tpEase_${p.ease}`))}</b>${li.length ? `<ul>${li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<small>${esc(T('tpPlainWhen'))}</small></div>`;
 }
 function routesRow(tp) {
@@ -605,6 +609,15 @@ function dlg() {
   return d;
 }
 function srcLine() { const dd = rec.transport?.routesDay; return T('rtSrc', { d: dd ? `${dd.slice(6, 8)}/${dd.slice(4, 6)}/${dd.slice(0, 4)}` : '' }); }
+// How often it runs across the week: weekday peak, daytime and evening, then Saturday and Sunday with their hours.
+// Older data files have none of this; then the table is left out.
+function weekTable(x) {
+  if (!('pk' in x)) return '';
+  const gap = (n) => esc(n ? T('rtGapN', { n }) : T('rtGapFew'));
+  const wk = (v) => (v ? `${gap(v.every)}<small>${esc(T('rtHours', { a: v.first, b: v.last }))}</small>` : esc(T('rtNoRun')));
+  const rows = [[T('rtPk'), gap(x.pk)], [T('rtDay'), gap(x.every)], [T('rtEv'), gap(x.ev)], [T('rtSat'), wk(x.sat)], [T('rtSun'), wk(x.sun)]];
+  return `<table class="rt-week"><caption>${esc(T('rtWeekH'))}</caption>${rows.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join('')}</table>`;
+}
 function routeDialog(key) {
   const [kind, r] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)], tp = rec.transport || {};
   const info = tp.routes?.[key] || [];
@@ -613,8 +626,9 @@ function routeDialog(key) {
     : [...new Map((tp[kind]?.all || []).filter((x) => x[4]?.includes(r)).map((x) => [x[0], x[3]]).reverse()).entries()].sort((a, b) => a[1] - b[1]);
   const lab = T(kind === 'train' ? 'rtLineN' : kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) });
   const body = (info.length ? info : [null]).map((x) => (x ? `<div class="rt-v"><p class="rt-name">${esc(x.name.replace(/ - /g, ' → '))}</p><dl>`
-    + `<div><dt>${esc(T('rtEvery'))}</dt><dd>${x.every ? esc(T('rtEveryN', { n: x.every })) : esc(T('rtFew'))}</dd></div>`
-    + `<div><dt>${esc(T('rtFirst'))}</dt><dd>${esc(x.first)}</dd></div><div><dt>${esc(T('rtLast'))}</dt><dd>${esc(x.last)}</dd></div></dl></div>`
+    // The week table has the daytime gap in it; older files show it here instead.
+    + ('pk' in x ? '' : `<div><dt>${esc(T('rtEvery'))}</dt><dd>${x.every ? esc(T('rtEveryN', { n: x.every })) : esc(T('rtFew'))}</dd></div>`)
+    + `<div><dt>${esc(T('rtFirst'))}</dt><dd>${esc(x.first)}</dd></div><div><dt>${esc(T('rtLast'))}</dt><dd>${esc(x.last)}</dd></div></dl>${weekTable(x)}</div>`
     : `<p class="mut">${esc(T('rtNoInfo'))}</p>`)).join('');
   const d = dlg();
   d.innerHTML = `<div class="rt-in"><header><span class="rt-chip rt-${kind} big">${esc(rNum(r))}</span><h3 id="rt-h">${esc(lab)}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>${body}`
@@ -748,7 +762,7 @@ function pointSets() {
   };
   // Every tram and bus stop within 1 km; each popup lists its routes as buttons that open the route's details.
   const stopPt = (kind, x) => ({ name: x[0], at: [x[1], x[2]], path: '', rs: `~${[...new Set(x[4] || [])].join('~')}~`,
-    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}</span>${routeRows(kind, x[4])}` });
+    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}${x[5] ? ` · ${esc(T('popLevel'))}` : ''}</span>${routeRows(kind, x[4])}` });
   const stopsOf = (kind) => (tp[kind]?.all || (tp[kind]?.nearest ? [[tp[kind].nearest.name, ...tp[kind].nearest.at, tp[kind].nearest.km, tp[kind].nearest.routes]] : [])).map((x) => stopPt(kind, x));
   sets.trams = stopsOf('tram'); sets.buses = stopsOf('bus');
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);

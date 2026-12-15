@@ -41,7 +41,7 @@ try {
     zip = join(dir, 'gtfs.zip');
     await pipeline(Readable.fromWeb(res.body), createWriteStream(zip));
   }
-  const out = { train: [], tram: [], bus: [] };
+  const out = { train: [], tram: [], bus: [], level: [] };
   const lines = new Map(); // stop key -> Set of line/route names
   const conns = []; let day = null;
   // Route details for the stop popups: kind:number -> [{ name: 'Box Hill - Mitcham via …', first, last, every }].
@@ -52,6 +52,8 @@ try {
     const txt = (f) => readFile(join(d, f), 'utf8');
     const stopsTxt = await txt('stops.txt');
     out[kind].push(...parseStops(stopsTxt, kind));
+    // Tram stops with a level platform (PTV's wheelchair_boarding 1): step-free for wheelchairs and prams.
+    if (kind === 'tram') out.level = rows(stopsTxt).filter((r) => r.wheelchair_boarding === '1').map((r) => `${(+r.stop_lat).toFixed(4)}|${(+r.stop_lon).toFixed(4)}`);
     const stopKey = new Map(rows(stopsTxt).map((r) => [r.stop_id, keyOf(kind, r.stop_name, r.stop_lat, r.stop_lon)]));
     // Train lines by their short name (Alamein, Seymour); tram and bus by route number. Replacement buses are not lines.
     const route = new Map(rows(await txt('routes.txt')).filter((r) => !/replacement/i.test(r.route_short_name)).map((r) => [r.route_id, r.route_short_name || r.route_long_name]));
@@ -65,8 +67,12 @@ try {
     const cal = rows(await txt('calendar.txt')), dates = rows(await txt('calendar_dates.txt').catch(() => 'service_id,date,exception_type'));
     day ??= plainTuesday(cal, dates, cal.map((c) => c.start_date).sort()[0]);
     const on = servicesOn(cal, dates, day);
-    const runTrips = new Map(trips.filter((t) => on.has(t.service_id) && tripRoute.has(t.trip_id)).map((t) => [t.trip_id, t]));
-    const running = kind === 'train' ? new Set(runTrips.keys()) : null;
+    // The weekend in the same week, for each route's Saturday and Sunday service.
+    const wk = (n) => { const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) + n)); return d.toISOString().slice(0, 10).replaceAll('-', ''); };
+    const onSat = servicesOn(cal, dates, wk(4)), onSun = servicesOn(cal, dates, wk(5));
+    const dayOf = (t) => [on.has(t.service_id) && 'tue', onSat.has(t.service_id) && 'sat', onSun.has(t.service_id) && 'sun'].filter(Boolean);
+    const runTrips = new Map(trips.filter((t) => dayOf(t).length && tripRoute.has(t.trip_id)).map((t) => [t.trip_id, t]));
+    const running = kind === 'train' ? new Set([...runTrips.values()].filter((t) => on.has(t.service_id)).map((t) => t.trip_id)) : null;
     const firstDep = new Map(); // trip -> [seq, dep secs] of its first stop
     let prev = null;
     await eachStopTime(join(d, 'stop_times.txt'), (trip, stop, dep, arr, seq) => {
@@ -80,17 +86,22 @@ try {
     });
     // Per route (by route_id, so two towns' route 1 stay apart), then filed under kind:number.
     const perRoute = new Map();
-    for (const [trip, [, dep]] of firstDep) { const t = runTrips.get(trip), k = tripRoute.get(trip); if (!perRoute.has(k)) perRoute.set(k, { rid: t.route_id, list: [] }); perRoute.get(k).list.push({ dir: t.direction_id, dep }); }
-    for (const [k, { rid, list }] of perRoute) {
-      const svc = routeService(list);
-      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc }];
+    for (const [trip, [, dep]] of firstDep) {
+      const t = runTrips.get(trip), k = tripRoute.get(trip);
+      if (!perRoute.has(k)) perRoute.set(k, { rid: t.route_id, tue: [], sat: [], sun: [] });
+      for (const d of dayOf(t)) perRoute.get(k)[d].push({ dir: t.direction_id, dep });
+    }
+    const wkEnd = (l) => { const v = routeService(l); return v && { first: v.first, last: v.last, every: v.every }; };
+    for (const [k, { rid, tue, sat, sun }] of perRoute) {
+      const svc = routeService(tue);
+      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun) }];
     }
     await rm(d, { recursive: true, force: true });
   }
   console.log(`routes: ${Object.keys(routeInfo).length} with weekday service`);
   // Metro and regional trains share station names: keep one each.
   out.train = [...new Map(out.train.map((s) => [s[0], s])).values()];
-  for (const kind of Object.keys(out)) for (const s of out[kind]) { const l = lines.get(keyOf(kind, s[0], s[1], s[2]) ?? ''); s.push(l ? [...l].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : []); }
+  for (const kind of ['train', 'tram', 'bus']) for (const s of out[kind]) { const l = lines.get(keyOf(kind, s[0], s[1], s[2]) ?? ''); s.push(l ? [...l].sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : []); }
   // Every station's best ride to Flinders Street leaving from 8:00, then the latest train that still arrives as early.
   conns.sort((a, b) => a.dep - b.dep);
   const commute = {}, T0 = 8 * 3600, CITY = 'Flinders Street Station';

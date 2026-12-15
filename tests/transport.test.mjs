@@ -37,11 +37,24 @@ describe('transport lines and commute', () => {
 });
 
 import { routeService } from '../scripts/lib/transport.mjs';
+describe('level tram stops', () => {
+  it('marks a tram stop with a level platform and counts them', () => {
+    const r = transportAnswer([-37.7425, 145.0041], { train: [], bus: [], tram: [['A', -37.7425, 145.005, ['86']], ['B', -37.743, 145.006, ['86']]], level: ['-37.7425|145.0050'] });
+    expect(r.tram.level).toBe(1);
+    expect(r.tram.all.find((x) => x[0] === 'A')[5]).toBe(1);
+    expect(r.tram.all.find((x) => x[0] === 'B')[5]).toBeUndefined();
+  });
+});
 describe('routeService', () => {
   const h = (x) => x * 3600;
   it('gives first, last and the midday gap in the busier direction', () => {
     const trips = [h(5.5), h(10), h(10.5), h(11), h(12), h(13), h(14), h(14.5), h(23.25)].map((dep) => ({ dir: '0', dep })).concat([{ dir: '1', dep: h(12) }]);
-    expect(routeService(trips)).toEqual({ first: '05:30', last: '23:15', every: 43 });
+    expect(routeService(trips)).toEqual({ first: '05:30', last: '23:15', every: 43, pk: null, ev: null });
+  });
+  it('gives the morning peak and evening gaps too', () => {
+    const peak = [7, 7.25, 7.5, 7.75, 8, 8.25, 8.5, 8.75].map((x) => ({ dir: '0', dep: h(x) }));
+    const eve = [19, 20, 21].map((x) => ({ dir: '0', dep: h(x) }));
+    expect(routeService([...peak, ...eve])).toMatchObject({ pk: 15, ev: 60 });
   });
   it('counts a trip filed twice (two services on one day) once', () => {
     const one = [h(10), h(11), h(12), h(13), h(14)].map((dep) => ({ dir: '0', dep }));

@@ -595,3 +595,9 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .cmx-when span { font-weight: 700; font-size: 14px; color: var(--muted); margin-right: 4px; }
 .cmx-when button { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line, #d5dbe1); background: var(--card, #fff); color: var(--ink); font: 600 15px var(--sans, inherit); cursor: pointer; }
 .cmx-when button[aria-pressed=true] { background: #0f766e; border-color: #0f766e; color: #fff; }
+/* How you travel: a segmented control, the first choice on the trip. */
+.cmx-mode { display: grid; grid-template-columns: 1.6fr 1fr 1fr; margin-top: 16px; padding: 4px; gap: 4px; border-radius: 14px; background: rgb(0 0 0 / .06); }
+.cmx-mode button { height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: 600 15px var(--sans, inherit); cursor: pointer; }
+.cmx-mode button[aria-pressed=true] { background: var(--card, #fff); color: #0f766e; font-weight: 700; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+.cmx-when[hidden] { display: none; }
+.cmx-mode button[hidden] { display: none; }

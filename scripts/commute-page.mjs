@@ -22,6 +22,7 @@ export function commutePage(lang, { site = '' } = {}) {
         <p class="cmx-intro">${esc(W.intro)}</p>
         <div class="cmx-trip">${end('from', W.from, W.fromPh)}${end('to', W.to, W.searchPh)}
           <select id="cmx-common" class="cmx-common" aria-label="${esc(W.common)}"><option value="">${esc(W.common)}…</option></select></div>
+        <div class="cmx-mode" role="group" aria-label="${esc(W.modeLab)}">${[['pt', W.mPt], ['car', W.mCar], ['bike', W.mBike]].map(([k, t]) => `<button type="button" data-by="${k}" aria-pressed="${k === 'pt'}">${esc(t)}</button>`).join('')}</div>
         <div class="cmx-when" role="group" aria-label="${esc(W.when)}"><span>${esc(W.when)}</span>${['7', '8', '9', '10', 'sat'].map((k) => `<button type="button" data-when="${k}" aria-pressed="${k === '9'}">${esc(k === 'sat' ? W.whenSat : `${k}:00`)}</button>`).join('')}</div>
         <div class="cmx-answer" id="cmx-answer" aria-live="polite"></div>
       </section>

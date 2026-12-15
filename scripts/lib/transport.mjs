@@ -38,7 +38,9 @@ export function transportAnswer(at, stops) {
   const short = (rs) => [...new Set((rs || []).map((r) => r.split('|')[0]))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   const served = (list) => { const x = list.find(({ s }) => s[3]?.length) || list[0]; return x ? { ...one(x), routes: short(x.s[3]) } : null; };
   // Every tram and bus stop in range, for the map: [name, lat, lng, km, routes]. 80 covers the busiest suburbs.
-  const all = (list) => list.slice(0, 80).map(({ s, d }) => [s[0], s[1], s[2], Math.round(d * 10) / 10, s[3] || []]);
+  // Tram stops add a 1 when the platform is level (step-free).
+  const level = new Set(stops.level || []), flat = (s) => level.has(`${s[1].toFixed(4)}|${s[2].toFixed(4)}`);
+  const all = (list, kind) => list.slice(0, 80).map(({ s, d }) => [s[0], s[1], s[2], Math.round(d * 10) / 10, s[3] || [], ...(kind === 'tram' && flat(s) ? [1] : [])]);
   const trains = train.slice(0, 3);
   // Details of every route at those stops (where it runs, how often, first and last), for the popups.
   const routes = {};
@@ -48,7 +50,7 @@ export function transportAnswer(at, stops) {
   }
   return {
     train: trains.map((x) => ({ ...one(x), lines: x.s[3] || [] })),
-    tram: { stops: tram.length, nearest: served(tram), all: all(tram) },
+    tram: { stops: tram.length, level: tram.filter(({ s }) => flat(s)).length, nearest: served(tram), all: all(tram, 'tram') },
     bus: { stops: bus.length, nearest: served(bus), all: all(bus) },
     routes, routesDay: stops.routesDay || null,
     radiusKm: { train: 1.5, tram: 1, bus: 1 }, commute: commuteFrom(at, stops), source: 'ptv-gtfs',
@@ -68,14 +70,20 @@ function commuteFrom(at, stops) {
 /**
  * One route's weekday service from its trips' first departures (seconds) on a plain Tuesday:
  * trips [{ dir, dep }] -> { first, last, every } where every is the minutes between trips from 10:00 to 15:00
- * in the busier direction (null when fewer than two run then), first and last as HH:MM.
+ * in the busier direction (null when fewer than two run then), first and last as HH:MM; pk and ev the same for
+ * 7–9 am and 7–10 pm.
  */
 export function routeService(trips) {
   if (!trips.length) return null;
   // PTV files some trips twice, under two services that both run that day: count each departure once.
   const seen = new Set(); trips = trips.filter((t) => { const k = `${t.dir}|${t.dep}`; return !seen.has(k) && seen.add(k); });
-  const deps = trips.map((t) => t.dep), byDir = new Map();
-  for (const t of trips) if (t.dep >= 10 * 3600 && t.dep < 15 * 3600) byDir.set(t.dir, (byDir.get(t.dir) || 0) + 1);
-  const n = Math.max(0, ...byDir.values());
-  return { first: hhmm(Math.min(...deps)), last: hhmm(Math.max(...deps)), every: n >= 2 ? Math.round(300 / n) : null };
+  const deps = trips.map((t) => t.dep);
+  // Minutes between trips in the busier direction over [from, to) hours; null when fewer than two run.
+  const every = (from, to) => {
+    const byDir = new Map();
+    for (const t of trips) if (t.dep >= from * 3600 && t.dep < to * 3600) byDir.set(t.dir, (byDir.get(t.dir) || 0) + 1);
+    const n = Math.max(0, ...byDir.values());
+    return n >= 2 ? Math.round(((to - from) * 60) / n) : null;
+  };
+  return { first: hhmm(Math.min(...deps)), last: hhmm(Math.max(...deps)), every: every(10, 15), pk: every(7, 9), ev: every(19, 22) };
 }

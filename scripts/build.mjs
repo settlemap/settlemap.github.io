@@ -39,7 +39,7 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
 }
 if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.test(f)) cpSync(new URL(f, data), new URL(f, dist));
 if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new URL('suburbs/', dist), { recursive: true });
-for (const f of ['', '-7', '-8', '-10', '-sat']) if (existsSync(new URL(`commute-at${f}/`, data))) cpSync(new URL(`commute-at${f}/`, data), new URL(`commute-at${f}/`, dist), { recursive: true });
+for (const f of ['', '-7', '-8', '-10', '-sat', '-car', '-bike']) if (existsSync(new URL(`commute-at${f}/`, data))) cpSync(new URL(`commute-at${f}/`, data), new URL(`commute-at${f}/`, dist), { recursive: true });
 // VIC only for now (product decision, 2026-12-13): the data scripts still fetch every state, but only Victoria is
 // published. Each file keeps its shape; items outside VIC are dropped, and state-only files are not shipped.
 const SHIP = new Set((process.env.SHIP_STATES || 'VIC').split(','));

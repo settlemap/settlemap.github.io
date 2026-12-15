@@ -2,6 +2,7 @@
 
 ## 0.12.0-beta (2026-12-15)
 
+- Suburb pages, public transport: each route now shows how often it runs across the week (weekday morning peak, daytime and evening, Saturday and Sunday with their hours). The summary adds the nearest train line's last weekday train and Sunday frequency, and how many tram stops nearby have a level platform (no step for wheelchairs and prams); tram stop popups say so too.
 - Commute page rebuilt as one question: from your home to where you are going (an address, a tap on the map, or a common place), with one answer, the trip time and when to leave. Home is a green house on the map and the place a red flag, joined by a line, with your home suburb outlined. The "thinking of moving?" map and list sit below. Arrival time can be 7:00, 8:00, 9:00 or 10:00 on a weekday, or 9:00 on a Saturday.
 - Detail pages (suburbs, travel destinations, attractions, restaurants, schools, emergency departments) open with a full-screen hero: the photo where there is one, otherwise the page's own mosaic, and a button down to the content. Suburb photos load at the size the screen needs.
 - New page background: a low-poly mosaic coloured by the page's data (crime level, month verdict, place type, school sector, emergency wait). Shapes drift and colours shift as you scroll; seams are clear at the edges and faint behind the text. A test checks every colour for text contrast (WCAG AAA headings, AA notes) and for glare, in light and dark.
