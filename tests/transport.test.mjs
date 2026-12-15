@@ -43,6 +43,10 @@ describe('routeService', () => {
     const trips = [h(5.5), h(10), h(10.5), h(11), h(12), h(13), h(14), h(14.5), h(23.25)].map((dep) => ({ dir: '0', dep })).concat([{ dir: '1', dep: h(12) }]);
     expect(routeService(trips)).toEqual({ first: '05:30', last: '23:15', every: 43 });
   });
+  it('counts a trip filed twice (two services on one day) once', () => {
+    const one = [h(10), h(11), h(12), h(13), h(14)].map((dep) => ({ dir: '0', dep }));
+    expect(routeService([...one, ...one]).every).toBe(routeService(one).every);
+  });
   it('has no gap when under two midday trips, and nothing with no trips', () => {
     expect(routeService([{ dir: '0', dep: h(7) }, { dir: '0', dep: h(17) }]).every).toBe(null);
     expect(routeService([])).toBe(null);

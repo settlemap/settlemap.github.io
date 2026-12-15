@@ -40,7 +40,7 @@ describe('server', () => {
 });
 
 describe('build', () => {
-  beforeAll(() => execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: root, env: { ...process.env, SITE_URL: 'https://example.test' } }));
+  beforeAll(() => execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: root, env: { ...process.env, SITE_URL: 'https://example.test' } }), 60000); // the build copies thousands of files
   const page = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
   it.each(['', ...SECTIONS])('/%s has its own title, description, canonical and share tags', (s) => {
     const html = page(s ? `${s}/index.html` : 'index.html');

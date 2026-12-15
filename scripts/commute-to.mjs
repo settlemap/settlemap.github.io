@@ -4,7 +4,7 @@
 // (CC BY 4.0; GTFS_ZIP=data/gtfs.zip reuses a download) and writes data/commute-vic.json:
 // { day, arriveBy, dests: [{ id, en, zh, at }], suburbs: { id: [[minutes, leave, kind, route, legs] | null per dest] } }.
 // Monthly, with transport.mjs.
-import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { execFileSync } from 'node:child_process';
@@ -72,6 +72,12 @@ for (const f of (await readdir(subDir)).filter((f) => f.endsWith('.json') && f !
   if (r.centre) subs.push([r.id.split('/')[1], r.centre, near(r.centre, HOME_KM)]);
 }
 
+// DEBUG_AT="lat,lng" prints the trip from DEBUG_FROM (a suburb id) to that point and stops: for checking a result.
+if (process.env.DEBUG_AT) {
+  const at = process.env.DEBUG_AT.split(',').map(Number), sub = subs.find(([id]) => id === process.env.DEBUG_FROM);
+  for (const r of [0.5, 0.8, 1]) { const b = bestFrom(sub[2], reverseScan(conns, new Map(near(at, r)), foot, ARRIVE)); console.log(r, 'km:', b && Math.round((ARRIVE - b.leave) / 60), 'min', b && tripInfo[b.trip], 'legs', b?.legs); }
+  process.exit(0);
+}
 const out = Object.fromEntries(subs.map(([id]) => [id, []]));
 for (const dst of dests) {
   const scan = reverseScan(conns, new Map(near(dst.at, DEST_KM)), foot, ARRIVE);
@@ -88,3 +94,33 @@ for (const dst of dests) {
   console.log(`${dst.id}: ${n} of ${subs.length} suburbs within ${MAX_MIN} min`);
 }
 await writeBoth('commute-vic.json', JSON.stringify({ day, arriveBy: '09:00', dests: dests.map(({ id, en, zh, at }) => ({ id, en, zh, at })), suburbs: out }));
+
+// Any place, not only the list: the same scan to points on a 1 km grid over Melbourne and Geelong, kept where
+// a stop is within 1 km. A reader's address or map pick uses the nearest point (at most ~0.7 km away).
+// Written as commute-at/index.json { day, arriveBy, cells: [[lat, lng]], subs: [id], routes: ['kind|route'] }
+// and commute-at/<cell>.json: flat [subIndex, minutes, legs, routeIndex, ...] for suburbs within GRID_MAX minutes.
+const GRID_KM = 1, GRID_MAX = 120, BOX = [-38.45, 144.2, -37.45, 145.65];
+const cells = [];
+for (let lat = BOX[0]; lat <= BOX[2]; lat += GRID_KM / 111) {
+  const dLng = GRID_KM / (111 * Math.cos(lat * Math.PI / 180));
+  for (let lng = BOX[1]; lng <= BOX[3]; lng += dLng) if (near([lat, lng], DEST_KM).length) cells.push([+lat.toFixed(5), +lng.toFixed(5)]);
+}
+const routes = [], routeIdx = new Map(), rid = (k) => routeIdx.get(k) ?? (routeIdx.set(k, routes.length), routes.push(k), routes.length - 1);
+const { mkdir } = await import('node:fs/promises');
+const outDirs = ['../data/commute-at/', '../content/derived/commute-at/'].map((p) => new URL(p, import.meta.url));
+for (const d of outDirs) { await rm(d, { recursive: true, force: true }); await mkdir(d, { recursive: true }); }
+const t0 = Date.now();
+for (let c = 0; c < cells.length; c++) {
+  const at = cells[c], scan = reverseScan(conns, new Map(near(at, DEST_KM)), foot, ARRIVE), flat = [];
+  subs.forEach(([, sAt, home], i) => {
+    const km = kmBetween(sAt, at), walk = walkSecs(km), b = bestFrom(home, scan);
+    if (km <= 1.5 && (!b || ARRIVE - walk >= b.leave)) flat.push(i, Math.round(walk / 60), 0, rid('walk|'));
+    else if (b && ARRIVE - b.leave <= GRID_MAX * 60) { const [kind, r] = b.trip == null ? ['walk', ''] : tripInfo[b.trip]; flat.push(i, Math.round((ARRIVE - b.leave) / 60), b.legs, rid(`${kind}|${r}`)); }
+  });
+  const text = JSON.stringify(flat);
+  for (const d of outDirs) await writeFile(new URL(`${c}.json`, d), text);
+  if (c % 100 === 0) console.log(`grid ${c}/${cells.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
+}
+const idx = JSON.stringify({ day, arriveBy: '09:00', cells, subs: subs.map(([id]) => id), routes });
+for (const d of outDirs) await writeFile(new URL('index.json', d), idx);
+console.log(`grid: ${cells.length} points`);

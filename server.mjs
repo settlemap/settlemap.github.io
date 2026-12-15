@@ -109,7 +109,7 @@ createServer(async (req, res) => {
   }
   // Generated data lives in data/; a few fixed files (state outlines) ship in public/.
   // Suburb page records (data/suburbs/**), served the way build.mjs copies them.
-  const inData = /^\/(suburbs\/[\w/-]+|[\w-]+)\.(geo)?json$/.test(url) && (await stat(join(root, 'data', url)).then(() => true, () => false));
+  const inData = /^\/(suburbs\/[\w/-]+|commute-at\/\d+|commute-at\/index|[\w-]+)\.(geo)?json$/.test(url) && (await stat(join(root, 'data', url)).then(() => true, () => false));
   const file = inData ? join(root, 'data', url)
     : join(root, 'public', normalize(url === '/' || /^(\/zh)?\/(news|live|roads|transit|safety|schools|travel|sources|about)?\/?$/.test(url) ? '/index.html' : url).replace(/^(\.\.[/\\])+/, ''));
   try {

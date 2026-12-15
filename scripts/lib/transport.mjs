@@ -72,6 +72,8 @@ function commuteFrom(at, stops) {
  */
 export function routeService(trips) {
   if (!trips.length) return null;
+  // PTV files some trips twice, under two services that both run that day: count each departure once.
+  const seen = new Set(); trips = trips.filter((t) => { const k = `${t.dir}|${t.dep}`; return !seen.has(k) && seen.add(k); });
   const deps = trips.map((t) => t.dep), byDir = new Map();
   for (const t of trips) if (t.dep >= 10 * 3600 && t.dep < 15 * 3600) byDir.set(t.dir, (byDir.get(t.dir) || 0) + 1);
   const n = Math.max(0, ...byDir.values());

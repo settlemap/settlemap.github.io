@@ -10,6 +10,9 @@ import { t } from './i18n.js';
 import { T as MAIN } from '../i18n.js';
 import { HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL, isHub } from '../lib/hubs.js';
 import { areaKm2, BIG_KM2 } from '../lib/compare.js';
+import { pickPlace } from '../lib/place-pick.js';
+import { nearestCell, decode } from '../lib/commute-at.js';
+import { plain } from '../lib/transit-plain.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -32,7 +35,7 @@ const M0 = (k) => MAIN[lang]?.[k] || MAIN.en[k] || '';
 $('#brand').href = `${base}/`; $('#brand-t').textContent = M0('title'); $('#brand-s').textContent = M0('tagline');
 $('#secnav').innerHTML = `<a href="${base}/" class="on" aria-current="page">${esc(M0('modeSafe'))}</a><a href="${base}/travel/">${esc(M0('tvGo'))}</a>`;
 $('#nav').innerHTML = `<a class="toplink" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="toplink nav-share" data-share>${esc(T('navShare'))}</button>`
-  + `<a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
+  + `<a class="toplink tl-tool" href="${base}/commute/">${esc(M0('navCommute'))}</a><a class="toplink tl-tool" href="${base}/compare/">${esc(M0('navCompare'))}</a><a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
   + `<div class="lang" id="lang"><a href="/vic/${rec.id}/" hreflang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a><a href="/zh/vic/${rec.id}/" hreflang="zh-Hans"${lang === 'zh-Hans' ? ' class="on" aria-current="true"' : ''}>中文</a></div>`;
 
 // Back to the map: when we came from it, step back in history so the map returns exactly as it was (zoom,
@@ -461,7 +464,18 @@ async function liveFill() {
 // Commute check: to a common destination by 9 am on a weekday, from the timetable (scripts/commute-to.mjs). The
 // choice is kept in the browser and shared with the compare page.
 const CM_KEY = 'cm-dest';
-const cmDest = () => { try { return localStorage.getItem(CM_KEY) || 'cbd'; } catch { return 'cbd'; } };
+// 'at' is the reader's own place (an address or a map spot, kept as cm-at): its trip comes from the grid files.
+const cmSpot = () => { try { return JSON.parse(localStorage.getItem('cm-at')); } catch { return null; } };
+const cmDest = () => { try { return localStorage.getItem(CM_KEY) || (cmSpot()?.at ? 'at' : 'cbd'); } catch { return 'cbd'; } };
+let cmMine = null; // { key, trip } for the saved spot
+async function cmLoadSpot() {
+  const sp = cmSpot(); if (!sp?.at) return;
+  const key = sp.at.join(','); if (cmMine?.key === key) return;
+  const idx = await fetch('/commute-at/index.json').then((r) => r.json()).catch(() => null);
+  const c = idx && nearestCell(idx.cells, sp.at, 0.9);
+  const trip = c ? decode(await fetch(`/commute-at/${c.i}.json`).then((r) => r.json()), idx).get(rec.id.split('/')[1]) || null : null;
+  cmMine = { key, trip, outside: !c };
+}
 const zhUI = () => lang === 'zh-Hans';
 function cmHow(x) {
   if (x.kind === 'walk') return T('cmWalk');
@@ -470,21 +484,29 @@ function cmHow(x) {
 }
 function commuteCard() {
   const c = rec.commute; if (!c?.to?.length) return '';
-  const pick = c.to.find((x) => x.id === cmDest()) || c.to[0];
+  const sp = cmSpot(), P = MAIN[lang].pp, mine = cmDest() === 'at' && sp?.at && cmMine ? { id: 'at', en: sp.name || P.spot, zh: sp.name || P.spot, min: cmMine.trip?.min ?? null, ...(cmMine.trip || {}) } : null;
+  const pick = mine || c.to.find((x) => x.id === cmDest()) || c.to[0];
   const name = (x) => (zhUI() ? x.zh : x.en);
   const max = Math.max(...c.to.map((x) => x.min || 0), 1);
   const main = pick.min != null
     ? `<div class="cm-main"><b>${esc(T('cmMin', { n: pick.min }))}</b><span>${esc(T('cmLeave', { t: pick.leave }))}</span><span class="cm-how">${esc(cmHow(pick))}</span></div>`
-    : `<div class="cm-main"><b>${esc(T('cmNone'))}</b></div>`;
+    : `<div class="cm-main"><b>${esc(pick.id === 'at' && cmMine?.outside ? P.outside : T('cmNone'))}</b></div>`;
   const rows = [...c.to].sort((a, b) => (a.min ?? 999) - (b.min ?? 999)).map((x) => `<li><button type="button" data-cm="${esc(x.id)}" aria-pressed="${x.id === pick.id}"><span>${esc(name(x))}</span>`
     + (x.min != null ? `<i style="--w:${Math.max(4, (x.min / max) * 100).toFixed(0)}%"></i><em>${esc(T('cmShort', { n: x.min }))}</em>` : `<i></i><em>${esc(T('cmNoShort'))}</em>`) + '</button></li>').join('');
-  return `<div class="card cm" id="cm-card"><h3>${esc(T('cmTitle'))}</h3><label class="cm-sel"><span>${esc(T('cmTo'))}</span><select data-cm-sel>${c.to.map((x) => `<option value="${esc(x.id)}"${x.id === pick.id ? ' selected' : ''}>${esc(name(x))}</option>`).join('')}</select></label>`
+  return `<div class="card cm" id="cm-card"><h3>${esc(T('cmTitle'))}</h3><label class="cm-sel"><span>${esc(T('cmTo'))}</span><select data-cm-sel>${c.to.map((x) => `<option value="${esc(x.id)}"${x.id === pick.id ? ' selected' : ''}>${esc(name(x))}</option>`).join('')}${sp?.at ? `<option value="at"${pick.id === 'at' ? ' selected' : ''}>${esc(sp.name || P.spot)}</option>` : ''}<option value="pick">${esc(P.other)}</option></select></label>`
     + main + `<details class="cm-all"><summary>${esc(T('cmAll'))}</summary><ul>${rows}</ul></details>`
-    + `<a class="cm-map" href="${base}/commute/?to=${esc(pick.id)}&in=45">${esc(T('cmMapLink', { to: name(pick) }))} →</a>`
+    + `<a class="cm-map" href="${base}/commute/?${pick.id === 'at' ? `at=${sp.at.map((v) => v.toFixed(5)).join(',')}&n=${encodeURIComponent(sp.name || '')}` : `to=${esc(pick.id)}`}&in=45">${esc(T('cmMapLink', { to: name(pick) }))} →</a>`
     + `<p class="src">${esc(T('cmNote', { d: c.day ? `${c.day.slice(6, 8)}/${c.day.slice(4, 6)}/${c.day.slice(0, 4)}` : '' }))}</p></div>`;
 }
-function setCm(id) {
-  try { localStorage.setItem(CM_KEY, id); } catch { /* private mode */ }
+async function setCm(id) {
+  if (id === 'pick') {
+    const got = await pickPlace(MAIN[lang].pp, { lang: zhUI() ? 'zh' : 'en', start: rec.centre });
+    if (!got) { setCm(cmDest()); return; }
+    try { localStorage.setItem('cm-at', JSON.stringify(got)); } catch { /* private mode */ }
+    id = 'at';
+  }
+  if (id === 'at') { await cmLoadSpot(); try { localStorage.removeItem(CM_KEY); } catch { /* private mode */ } }
+  else try { localStorage.setItem(CM_KEY, id); } catch { /* private mode */ }
   const old = document.getElementById('cm-card'), open = old?.querySelector('details')?.open;
   if (!old) return;
   old.outerHTML = commuteCard();
@@ -544,6 +566,15 @@ function routeRowHtml({ kind, r, x }) {
   const freq = x ? (x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort')) : '';
   const cls = !x?.every ? 'rare' : x.every <= 15 ? 'often' : x.every <= 30 ? 'mid' : 'rare';
   return `<li><button type="button" class="rt-li" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}">${esc(rNum(r))}</span><span class="rt-w">${esc(where)}${x ? `<small>${esc(T('rtSpan', { a: x.first, b: x.last }))}</small>` : ''}</span>${freq ? `<b class="rt-f ${cls}">${esc(freq)}</b>` : ''}</button></li>`;
+}
+// The transport card in a few plain lines, before any numbers or lists.
+function plainTransit(tp) {
+  const p = plain(tp, routeList(tp));
+  const li = [];
+  if (p.station) li.push(T('tpPlainSt', { w: p.station.walk, name: p.station.name }) + p.station.lines.filter((l) => l.every).map((l) => T('tpPlainLine', { line: l.line, n: l.every })).join(''));
+  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : ''));
+  if (p.city) li.push(T('tpPlainCity', { n: p.city }));
+  return `<div class="tp-plain ease-${p.ease}"><b>${esc(T(`tpEase_${p.ease}`))}</b>${li.length ? `<ul>${li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<small>${esc(T('tpPlainWhen'))}</small></div>`;
 }
 function routesRow(tp) {
   const all = routeList(tp);
@@ -626,7 +657,7 @@ function know() {
   const tp = rec.transport;
   const big = bigNote();
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${big}<div class="tp-cols">`
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}${big}<div class="tp-cols">`
     + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}${x.lines?.length ? `<small class="tp-l">${esc(x.lines.map((l) => T('tpLine', { l })).join(' · '))}</small>` : ''}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
     + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) + (tp.tram.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') })}` : '') : '')
     + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) + (tp.bus.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') })}` : '') : '')
@@ -706,8 +737,8 @@ function pointSets() {
     food: [...(rec.food?.eat || []), ...(rec.food?.fun || [])].map((x) => pt(x, [[T(`osm_${x.kind}`), x.cuisine ? x.cuisine.split(';')[0].replace(/_/g, ' ') : ''].filter(Boolean).join(' · '), kmL(x)])),
   };
   // Every tram and bus stop within 1 km; each popup lists its routes as buttons that open the route's details.
-  const stopPt = (kind, x) => ({ name: x[0], at: [x[1], x[2]], path: '', rs: `~${(x[4] || []).join('~')}~`,
-    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}</span>${routeChips(kind, x[4])}` });
+  const stopPt = (kind, x) => ({ name: x[0], at: [x[1], x[2]], path: '', rs: `~${[...new Set(x[4] || [])].join('~')}~`,
+    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}</span>${routeChips(kind, [...new Set(x[4] || [])])}` });
   const stopsOf = (kind) => (tp[kind]?.all || (tp[kind]?.nearest ? [[tp[kind].nearest.name, ...tp[kind].nearest.at, tp[kind].nearest.km, tp[kind].nearest.routes]] : [])).map((x) => stopPt(kind, x));
   sets.trams = stopsOf('tram'); sets.buses = stopsOf('bus');
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
@@ -831,6 +862,7 @@ async function main() {
   pplTags(); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill();
+  if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.
@@ -931,31 +963,41 @@ function maps() {
       big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': k === 'trams' || k === 'buses' ? ['interpolate', ['linear'], ['zoom'], 12, 3, 16, 6] : 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
       big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, ...(k === 'trams' || k === 'buses' ? { minzoom: 15.5 } : {}), layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9, 'text-padding': 1 }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
       big.on('mouseenter', `pt-${k}`, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', `pt-${k}`, () => { big.getCanvas().style.cursor = ''; });
-      big.on('click', `pt-${k}`, (e) => { const p = e.features[0].properties; new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(`<div class="pt-pop"><b>${p.path ? `<a href="${esc(base + p.path)}">${esc(p.n)}</a>` : esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`).addTo(big); });
     }
     // Spot check: a tap on the map away from any point asks the planning map about that exact spot and lists the
     // nearest stops, school and emergency department to it.
-    let spotMk = null;
+    // One popup at a time: a new one closes the last, and the map moves so it is never under the list panel.
+    let spotMk = null, cur = null;
+    const show = (lngLat, html, opts = {}) => {
+      cur?.remove();
+      cur = new ml.Popup({ closeButton: true, maxWidth: '320px', ...opts }).setLngLat(lngLat).setHTML(html).addTo(big);
+      const p = big.project(lngLat), P = pad(), W = big.getContainer().clientWidth, H = big.getContainer().clientHeight;
+      if (p.x < P.left + 170 || p.x > W - P.right - 170 || p.y < P.top + 220 || p.y > H - P.bottom - 20) big.easeTo({ center: lngLat, padding: { ...P, top: P.top + 200 }, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500 });
+      return cur;
+    };
+    const ptHtml = (k, p) => `<div class="pt-pop"><b>${p.path ? `<a href="${esc(base + p.path)}">${esc(p.n)}</a>` : esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`;
     big.on('click', (e) => {
-      const hits = big.queryRenderedFeatures(e.point, { layers: ['crash', ...Object.keys(PS).map((k) => `pt-${k}`)].filter((l) => big.getLayer(l)) });
-      if (hits.length) return;
+      // Points sit on top of each other (a tram and a bus stop on one corner): only the top one answers.
+      const hit = big.queryRenderedFeatures(e.point, { layers: ['crash', ...Object.keys(PS).map((k) => `pt-${k}`)].filter((l) => big.getLayer(l)) })[0];
+      if (hit) {
+        const p = hit.properties, ll = hit.geometry.coordinates;
+        if (hit.layer.id === 'crash') show(e.lngLat, T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) }), { closeButton: false });
+        else show(ll, ptHtml(hit.layer.id.slice(3), p));
+        return;
+      }
       const at = [e.lngLat.lat, e.lngLat.lng];
       spotMk?.remove(); spotMk = new ml.Marker({ color: '#16302c' }).setLngLat(e.lngLat).addTo(big);
-      const pop = new ml.Popup({ closeButton: true, maxWidth: '320px', className: 'spot-pop' }).setLngLat(e.lngLat).setHTML(spotHtml(at, null)).addTo(big);
+      const pop = show(e.lngLat, spotHtml(at, null), { className: 'spot-pop' });
       pop.on('close', () => { spotMk?.remove(); spotMk = null; });
       const get = (l) => fetch(spotUrl(l, at)).then((r) => (r.ok ? r.json() : null)).then((j) => j?.features?.map((f) => f.properties) ?? null).catch(() => null);
       Promise.all([get('plan_overlay'), get('plan_zone'), get('bushfire_prone_area')]).then(([ov, zn, bp]) => { if (pop.isOpen()) pop.setHTML(spotHtml(at, spotAnswers(ov, zn, bp), true)); });
-    });
-    big.on('click', 'crash', (e) => {
-      const p = e.features[0].properties;
-      new ml.Popup({ closeButton: false }).setLngLat(e.lngLat).setHTML(T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) })).addTo(big);
     });
     const PS = pointSets(), dist = (at) => { const x = (at[1] - ln) * Math.cos((la * Math.PI) / 180), y = at[0] - la; return Math.sqrt(x * x + y * y) * 111.32; };
     // A highlight ring shared by the list and the pins: hovering a row lights its pin, clicking a pin marks its row.
     big.addSource('pt-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     big.addLayer({ id: 'pt-hl', type: 'circle', source: 'pt-hl', paint: { 'circle-radius': 13, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#16302c', 'circle-stroke-width': 2.5 } });
     const hl = (at) => big.getSource('pt-hl').setData({ type: 'FeatureCollection', features: at ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [at[1], at[0]] } }] : [] });
-    const pad = () => (innerWidth > 900 ? { top: 110, bottom: 50, left: 340, right: 50 } : { top: Math.round(innerHeight * 0.22), bottom: 40, left: 24, right: 24 });
+    const pad = () => (innerWidth > 900 ? { top: 110, bottom: 50, left: Math.max(340, Math.round(($('#map-sec .ly-list')?.parentElement?.getBoundingClientRect().right || 0) + 24)), right: 50 } : { top: Math.round(innerHeight * 0.22), bottom: 40, left: 24, right: 24 });
     const listEl = $('#map-sec .ly-list');
     mapApi = {
       // Only the stops one route serves, or every stop again (r = '').
@@ -971,7 +1013,8 @@ function maps() {
         if (!listEl) return;
         const on = [...document.querySelectorAll('#map-sec [data-layer^="pt-"][aria-pressed="true"]')].map((b) => b.dataset.layer.slice(3));
         const keep = (k, x) => !routeFilter || k !== (routeFilter[0] === 'tram' ? 'trams' : 'buses') || x.rs.includes(`~${routeFilter[1]}~`);
-        const rows = on.flatMap((k) => PS[k].filter((x) => keep(k, x)).map((x) => ({ k, x, km: dist(x.at) }))).sort((a, b) => a.km - b.km).slice(0, 12);
+        const rows = on.flatMap((k) => PS[k].filter((x) => keep(k, x)).map((x) => ({ k, x, km: dist(x.at) }))).sort((a, b) => a.km - b.km)
+          .filter((r, i, all) => all.findIndex((o) => o.k === r.k && o.x.name === r.x.name) === i).slice(0, 12); // one row per stop name: a bus interchange has many bays
         listEl.innerHTML = rows.map(({ k, x, km }) => `<li tabindex="0" data-at="${x.at.join(',')}" data-n="${esc(x.name)}"><i style="background:${PT_COLOR[k]}"></i><span>${esc(x.name)}</span><em>${num(km, 1)} km</em></li>`).join('');
         listEl.hidden = !rows.length;
       },
@@ -982,7 +1025,7 @@ function maps() {
     listEl?.addEventListener('mouseleave', () => hl(null));
     listEl?.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const at = atOf(li); hl(at);
       const f = big.queryRenderedFeatures(big.project([at[1], at[0]]), { layers: Object.keys(PS).map((k) => `pt-${k}`).filter((l) => big.getLayer(l)) })[0];
-      if (f) new ml.Popup({ closeButton: false }).setLngLat([at[1], at[0]]).setHTML(`<div class="pt-pop"><b>${esc(f.properties.n)}</b>${f.properties.h || ''}</div>`).addTo(big); });
+      if (f) show([at[1], at[0]], ptHtml(f.layer.id.slice(3), f.properties)); else big.easeTo({ center: [at[1], at[0]], padding: pad(), duration: 500 }); });
     for (const k of Object.keys(PS)) if (big.getLayer(`pt-${k}`)) big.on('click', `pt-${k}`, (e) => { const n = e.features[0].properties.n;
       listEl?.querySelectorAll('li').forEach((li) => li.classList.toggle('on', li.dataset.n === n)); listEl?.querySelector('li.on')?.scrollIntoView({ block: 'nearest' }); hl([e.features[0].geometry.coordinates[1], e.features[0].geometry.coordinates[0]]); });
     document.querySelectorAll('#map-sec [data-layer]').forEach((b) => mapApi.vis(b.dataset.layer, b.getAttribute('aria-pressed') === 'true'));

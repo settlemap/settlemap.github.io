@@ -57,7 +57,7 @@ export const GROUPS = [
     { k: 'seifa', get: (r) => r.people?.seifa ?? null, better: 'high', unit: 'decile' },
   ]],
   ['around', [
-    { k: 'toDest', get: (r, o) => r.commute?.to?.find((x) => x.id === (o?.dest || 'cbd'))?.min ?? null, better: 'low', unit: 'min', centre: true },
+    { k: 'toDest', get: (r, o) => (o?.custom ? o.custom.get(r.id?.split('/')[1])?.min ?? null : r.commute?.to?.find((x) => x.id === (o?.dest || 'cbd'))?.min ?? null), better: 'low', unit: 'min', centre: true },
     { k: 'commute', get: (r) => r.transport?.commute?.minutes ?? null, better: 'low', unit: 'min', centre: true },
     { k: 'train', get: (r) => r.transport?.train?.[0]?.km ?? null, better: 'low', unit: 'km', centre: true },
     { k: 'tram', get: (r) => r.transport?.tram?.stops ?? null, better: 'high', centre: true },

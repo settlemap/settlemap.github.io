@@ -7,6 +7,8 @@ import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
 import { BAND } from './suburb/render.js';
 import { liveNear } from './lib/live-near.js';
+import { pickPlace } from './lib/place-pick.js';
+import { nearestCell, decode } from './lib/commute-at.js';
 
 const zh = location.pathname.startsWith('/zh/'), lang = zh ? 'zh-Hans' : 'en', W = T[lang].cpg, base = zh ? '/zh' : '';
 const $ = (s) => document.querySelector(s);
@@ -18,7 +20,17 @@ const SAVE = 'cpg-ids';
 let ids = idsFromQuery(location.search), index = [], diffOnly = false, feeds = null;
 if (!ids.length) { try { ids = idsFromQuery(`?s=${localStorage.getItem(SAVE) || ''}`); } catch { /* private mode */ } }
 // Destination for the commute row, shared with the suburb pages' commute check.
-let dest = (() => { try { return localStorage.getItem('cm-dest') || 'cbd'; } catch { return 'cbd'; } })();
+// 'at' means a place of the reader's own (an address or a map spot), kept as cm-at like the commute map.
+const P = T[lang].pp;
+let spot = (() => { try { return JSON.parse(localStorage.getItem('cm-at')); } catch { return null; } })(), custom = null;
+let dest = (() => { try { return localStorage.getItem('cm-dest') || (spot?.at ? 'at' : 'cbd'); } catch { return 'cbd'; } })();
+let grid = null;
+async function loadSpot() {
+  grid ??= await fetch('/commute-at/index.json').then((r) => r.json()).catch(() => null);
+  const c = grid && nearestCell(grid.cells, spot.at, 0.9);
+  custom = c ? decode(await fetch(`/commute-at/${c.i}.json`).then((r) => r.json()), grid) : new Map();
+}
+const opt = () => (dest === 'at' ? { dest, custom: custom || new Map() } : { dest });
 // One colour per suburb, the same on its chip, card, column and bars.
 const HUE = ['#0f766e', '#c2410c', '#6d28d9', '#1d4ed8', '#a16207'];
 const recs = new Map();
@@ -60,9 +72,24 @@ function chips() {
 
 function destPicker(list) {
   const to = list.find((r) => r.commute?.to)?.commute.to || [];
-  return `${esc(W.r.toDest)} <select class="cpg-dest" data-dest aria-label="${esc(W.r.toDest)}">${to.map((x) => `<option value="${esc(x.id)}"${x.id === dest ? ' selected' : ''}>${esc(lang === 'zh-Hans' ? x.zh : x.en)}</option>`).join('')}</select>`;
+  return `${esc(W.r.toDest)} <select class="cpg-dest" data-dest aria-label="${esc(W.r.toDest)}">${to.map((x) => `<option value="${esc(x.id)}"${x.id === dest ? ' selected' : ''}>${esc(lang === 'zh-Hans' ? x.zh : x.en)}</option>`).join('')}`
+    + `${spot?.at ? `<option value="at"${dest === 'at' ? ' selected' : ''}>${esc(spot.name || P.spot)}</option>` : ''}<option value="pick">${esc(P.other)}</option></select>`
+    + `${dest === 'at' && custom && !custom.size ? `<small class="cpg-c">${esc(P.outside)}</small>` : ''}`;
 }
-document.addEventListener('change', (e) => { if (e.target.matches('[data-dest]')) { dest = e.target.value; try { localStorage.setItem('cm-dest', dest); } catch { /* private mode */ } table(); $('[data-dest]')?.focus(); } });
+const destLabel = (list) => (dest === 'at' ? spot?.name || P.spot : (list[0].commute?.to?.find((x) => x.id === dest) || {})[lang === 'zh-Hans' ? 'zh' : 'en'] || '');
+document.addEventListener('change', async (e) => {
+  if (!e.target.matches('[data-dest]')) return;
+  let v = e.target.value;
+  if (v === 'pick') {
+    const got = await pickPlace(P, { lang: zh ? 'zh' : 'en', start: spot?.at });
+    if (!got) { table(); return; }
+    spot = got; v = 'at';
+  }
+  dest = v;
+  if (v === 'at') await loadSpot();
+  try { if (v === 'at') { localStorage.setItem('cm-at', JSON.stringify(spot)); localStorage.removeItem('cm-dest'); } else localStorage.setItem('cm-dest', v); } catch { /* private mode */ }
+  table(); $('[data-dest]')?.focus();
+});
 
 // One line per card: what the live feeds report within 5 km right now.
 function live(r) {
@@ -72,7 +99,7 @@ function live(r) {
 }
 
 function cards(list) {
-  const so = standouts(list, 3, { dest });
+  const so = standouts(list, 3, opt());
   const item = (x, set, cls) => `<li class="${cls}">${esc(W[set][x.k])}</li>`;
   const vic = (r) => { const c = r.answers?.crime; return c?.percentile == null ? '' : `<p class="cpg-vic"><i style="background:${BAND[c.band] || '#888'}"></i>${esc(W.vicLine.replace('{n}', Math.round(c.percentile)))}</p>`; };
   return `<div class="cpg-cards">${list.map((r, i) => `<article class="cpg-card" style="--c:${HUE[i]}">
@@ -88,9 +115,9 @@ function table() {
   const head = `<tr><th scope="col"></th>${list.map((r, i) => `<th scope="col" style="--c:${HUE[i]}"><a href="${base}/vic/${r.id.split('/')[1]}/">${esc(r.name)}</a><small>${esc(r.postcode || '')}</small></th>`).join('')}</tr>`;
   const body = GROUPS.map(([g, rows]) => {
     const lines = rows.map((row) => {
-      const vals = list.map((r) => row.get(r, { dest }));
+      const vals = list.map((r) => row.get(r, opt()));
       if (vals.every((v) => v == null) || (diffOnly && !differs(vals))) return '';
-      const mk = markable(list, row, { dest }), top = best(mk, row.better), low = worst(mk, row.better);
+      const mk = markable(list, row, opt()), top = best(mk, row.better), low = worst(mk, row.better);
       const rough = (i) => row.centre && areaKm2(list[i].outline) > BIG_KM2;
       const nums = vals.filter((v) => typeof v === 'number'), max = Math.max(...nums.map(Math.abs), 0);
       const bar = (v, i) => (typeof v === 'number' && max > 0 && row.unit !== 'change' && row.unit !== 'decile' ? `<i class="cpg-bar" style="--w:${Math.max(3, Math.abs(v) / max * 100).toFixed(1)}%;--c:${HUE[i]}"></i>` : '');
@@ -125,7 +152,7 @@ function backdrop(list) {
 const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c));
 async function shareImage() {
   const list = ids.map((id) => recs.get(id)).filter(Boolean); if (list.length < 2) return;
-  const rows = shareRows(list, { dest }), n = list.length, Wd = 1080, colL = 300, pad = 48;
+  const rows = shareRows(list, opt()), n = list.length, Wd = 1080, colL = 300, pad = 48;
   const colW = (Wd - pad * 2 - colL) / n, rowH = 104, H = 300 + rows.length * rowH + 150;
   const cv = document.createElement('canvas'); cv.width = Wd; cv.height = H;
   const g = cv.getContext('2d'), F = '"Figtree", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
@@ -142,7 +169,7 @@ async function shareImage() {
     const y = 300 + j * rowH;
     if (j % 2 === 0) { g.fillStyle = '#f3f6f6'; g.fillRect(40, y + 8, Wd - 80, rowH - 8); }
     g.fillStyle = '#4a5468'; g.font = `500 24px ${F}`;
-    const label = row.k === 'toDest' ? `${W.r.toDest} ${(list[0].commute?.to?.find((x) => x.id === dest) || {})[lang === 'zh-Hans' ? 'zh' : 'en'] || ''}` : W.r[row.k];
+    const label = row.k === 'toDest' ? `${W.r.toDest} ${destLabel(list)}` : W.r[row.k];
     wrap(g, label, pad + 8, y + 48, colL - 24, 28);
     row.vals.forEach((v, i) => {
       const x = pad + colL + i * colW, top = row.best.includes(i);
@@ -202,4 +229,5 @@ startMosaic();
 fetch('/suburbs/vic/index.json').then((r) => r.json()).then((d) => { index = d.suburbs || []; chips(); suggest(); }).catch(() => {});
 refresh();
 const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (dest === 'at' && spot?.at) loadSpot().then(table); else if (dest === 'at') dest = 'cbd';
 Promise.all([getJ('/news.json'), getJ('/roads.json'), getJ('/incidents.json')]).then(([news, roads, incidents]) => { feeds = { news, roads, incidents }; table(); });

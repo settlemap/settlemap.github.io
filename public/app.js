@@ -1411,6 +1411,7 @@ function startHtml() {
   return `<div class="start">
     <h3>${t().tagline}</h3>
     <div class="start-ex"><small>${W.try}</small>${ex.map((n) => `<button class="chip" data-n="${n}" data-st="VIC">${n}</button>`).join('')}</div>
+    <div class="start-tools"><a class="tool tool-cm" href="${urlFor('commute')}"><b>${esc(W.toolCm)} →</b><span>${esc(W.toolCmSub)}</span></a><a class="tool tool-cp" href="${urlFor('compare')}"><b>${esc(W.toolCp)} →</b><span>${esc(W.toolCpSub)}</span></a></div>
   </div>`;
 }
 function renderArea() {
@@ -2131,9 +2132,15 @@ function initMap() {
     const topH = document.querySelector('.top').getBoundingClientRect().bottom;
     document.documentElement.style.setProperty('--mtop', `${Math.round(topH + 8)}px`);
     const side = sideways() ? Math.round(document.querySelector('.panel').getBoundingClientRect().right + 8) : 0;
-    map.setPadding(innerWidth > 900 ? { left: 452, top: topH, right: 0, bottom: 0 } : side ? { left: side, top: topH, right: 0, bottom: 0 } : { left: 0, top: topH, right: 0, bottom: Math.round(innerHeight * 0.52) });
+    // Wide screens: room for the panel on whichever side it sits.
+    const pr = document.querySelector('.panel').getBoundingClientRect(), onRight = pr.left > innerWidth / 2;
+    map.setPadding(innerWidth > 900 ? { left: onRight ? 0 : Math.round(pr.right + 8), top: topH, right: onRight ? Math.round(innerWidth - pr.left + 8) : 0, bottom: 0 } : side ? { left: side, top: topH, right: 0, bottom: 0 } : { left: 0, top: topH, right: 0, bottom: Math.round(innerHeight * 0.52) });
   };
   pad(); addEventListener('resize', pad);
+  // The first view fits Victoria inside the part of the map not under the panel or the phone sheet.
+  if (!mapView0) map.fitBounds([[140.9, -39.2], [150, -34]], { padding: 20, duration: 0 });
+  // The compact credit opens itself on load; close it so it does not cover the map on phones.
+  map.once('load', () => document.querySelector('#map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.on('zoomend', layoutPins);
   map.on('moveend', syncUrl);
@@ -2873,6 +2880,7 @@ function renderAll() {
   root.style.setProperty('--brand', sec.accent);
   root.style.setProperty('--brand-soft', sec.soft);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
+  document.querySelectorAll('[data-href]').forEach((el) => { el.href = urlFor(el.dataset.href); });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/'; // the card text comes from data-t
   $('helpLink').href = lang === 'zh-Hans' ? '/zh/help/' : '/help/';
   $('esq').placeholder = t().esFind;
@@ -3031,6 +3039,8 @@ const VSRC = [
   ['living', '', 'Department of Education: School Locations', { en: 'Every open school with sector, type and position, for the school pages and nearest-school distances', zh: '所有在办学校的类型和位置，用于学校页面和最近学校的距离' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/school-locations-2026'],
   ['extra', '', 'vic.gov.au: school term dates', { en: 'School holiday dates, for the busy-days line and travel pages', zh: '学校假期日期，用于"人多"提醒和旅行页面' }, 'CC BY 4.0', 'https://www.vic.gov.au/school-term-dates-and-holidays-victoria'],
   ['extra', '', 'Business Victoria: Victorian public holidays', { en: 'Public holiday dates, for the busy-days line and travel pages', zh: '公众假期日期，用于"人多"提醒和旅行页面' }, { en: 'Dates only (facts), linked', zh: '只用日期（事实），附链接' }, 'https://business.vic.gov.au/business-information/public-holidays'],
+  ['living', '', 'Public Transport Victoria: GTFS Schedule', { en: 'Train, tram and bus stops, routes, how often they run, and door-to-door commute times (suburb pages, commute map, compare)', zh: '火车、电车、公交的站点、线路和班次，以及门到门通勤时间（区页面、通勤地图、对比）' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/gtfs-schedule'],
+  ['map', '', 'OpenStreetMap Nominatim', { en: 'Turns an address you type into a map point, only when you press search', zh: '把你输入的地址变成地图上的点，只在你按搜索时使用' }, 'ODbL', 'https://nominatim.org'],
   ['map', '', 'OpenStreetMap contributors, OpenFreeMap tiles', { en: 'The base map', zh: '底图' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
   ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
   ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],

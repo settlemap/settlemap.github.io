@@ -11,6 +11,11 @@
 - New commute map (/commute/): choose where you need to get to and how long you will travel; every suburb you can reach by 9:00 on a weekday is coloured on the map and listed shortest first, with when to leave and which route to take. Door-to-door times come from the PTV timetable (trains, trams and buses together).
 - Suburb pages: commute check (time to 16 common destinations, when to leave, which route), a "Happening nearby" list of warnings, road incidents and police news within 5 km, and "tap anywhere on the map" to check flood, bushfire, zoning and the nearest stops, school and emergency department at that exact spot.
 - Compare page: remembers your suburbs, shows what is happening near each right now, adds a commute row with a destination picker, and saves the comparison as an image to share.
+- Commute to any place: type an address or tap the map (commute map, compare page, and the suburb page's commute card). Times come from a 1 km grid of door-to-door trips over Melbourne and Geelong; the choice is remembered on every page.
+- Commute map redesigned: questions on the left, the map always in view on the right (on phones: questions, map, then the list); tap a suburb to see its time, open it, or make that spot the destination.
+- Suburb pages: public transport opens with a plain summary (how easy it is without a car, the walk to the station and how often each line runs, the most frequent tram or bus, the trip to the city). Map popups: one at a time, never hidden under the list; the stop list shows each stop name once, in full.
+- Route frequencies count a trip once even when the PTV timetable files it under two services running the same day.
+- Home: bright cards for the commute map and the compare page; both are also in the top bar on wide screens. The first map view fits Victoria beside the panel, and on phones the map credit and colour key no longer cover the map.
 - Top bar: clear glass over the photo at the top of a page, then a solid bar along the top edge once you scroll; less crowded on phones.
 - Big suburbs (over 10 km²): figures measured from the suburb centre (distances, counts within 1 km, location checks) say so on the suburb page, and on the compare page they get a ~ and are not ranked.
 - Travel: "Good this weekend" ranks the month's destinations by the coming weekend's forecast (Open-Meteo).

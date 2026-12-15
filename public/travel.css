@@ -475,3 +475,79 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 :root[data-theme=dark] .cpg-live.on { color: #f0a35e; }
 .cpg .dr-head p.cpg-cm { margin-top: 8px; } .cpg-cm a { font-weight: 700; color: var(--brand); }
 .cpg-img { margin-top: 6px; border: 0; border-radius: 999px; padding: 11px 18px; background: var(--brand, #1f6f68); color: #fff; font: 700 15px var(--sans, inherit); cursor: pointer; }
+
+/* Commute map, map-first: questions top left, answers below them, the map on the right and always in view.
+   Phones: questions, then the map, then the answers. */
+.cmx { max-width: 1440px; margin: 0 auto; padding: 18px clamp(12px, 2.4vw, 28px) 40px; display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 1fr); grid-template-areas: "ask map" "out map"; gap: 16px; align-items: start; }
+.cmx-ask { grid-area: ask; } .cmx-out { grid-area: out; } .cmx-mapbox { grid-area: map; position: sticky; top: 84px; }
+.cmx-ask, .cmx-out { margin: 0; padding: 22px; }
+.cmx h1 { margin: 0 0 6px; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.2; letter-spacing: -.01em; }
+.cmx-intro { margin: 0 0 18px; font-size: 16px; line-height: 1.5; color: var(--text); }
+.cmx h2 { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-size: 19px; }
+.cmx .cmp-n { width: 30px; height: 30px; font-size: 16px; }
+.cmx-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cmx-search { display: flex; gap: 8px; }
+.cmx-search input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border-radius: 14px; border: 2px solid rgb(var(--tint) / .2); background: var(--card-solid, #fff); color: var(--ink); font: 500 17px var(--sans, inherit); }
+.cmx-search input:focus { outline: none; border-color: var(--brand, #1f6f68); box-shadow: 0 0 0 3px rgb(31 111 104 / .18); }
+.cmx-search button, .cmx-pick, .cmx-pop button { height: 52px; padding: 0 20px; border-radius: 14px; border: 0; background: var(--brand, #1f6f68); color: #fff; font: 700 17px var(--sans, inherit); cursor: pointer; }
+.cmx-hits { list-style: none; margin: 8px 0 0; padding: 6px; border-radius: 14px; background: var(--card-solid, #fff); border: 1px solid var(--line); display: grid; gap: 2px; }
+.cmx-hits button { width: 100%; text-align: left; padding: 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 500 16px/1.35 var(--sans, inherit); cursor: pointer; }
+.cmx-hits button:hover, .cmx-hits button:focus-visible { background: rgb(var(--tint) / .08); }
+.cmx-hits .mut { padding: 10px 12px; font-size: 15px; } .cmx-osm { padding: 4px 12px; font-size: 12px; color: var(--muted); }
+.cmx-or { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 10px; }
+.cmx-pick { background: rgb(var(--wash) / .9); color: var(--ink); border: 2px solid rgb(var(--tint) / .2); }
+.cmx-pick::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 9px; border-radius: 50%; background: #d1453b; box-shadow: 0 0 0 3px rgb(209 69 59 / .25); vertical-align: 1px; }
+.cmx-pick[aria-pressed=true] { background: #d1453b; border-color: #d1453b; color: #fff; } .cmx-pick[aria-pressed=true]::before { background: #fff; }
+.cmx-common { flex: 1; min-width: 180px; height: 52px; border-radius: 14px; border: 2px solid rgb(var(--tint) / .2); padding: 0 12px; background: var(--card-solid, #fff); color: var(--ink); font: 600 16px var(--sans, inherit); }
+.cmx-dest { margin: 14px 0 0; font-size: 17px; } .cmx-dest:empty { display: none; }
+.cmx-dest b { display: block; } .cmx-dest small { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+.cmx-lims { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cmx-lims button { min-height: 52px; padding: 6px; border-radius: 12px; border: 2px solid rgb(var(--tint) / .18); background: rgb(var(--wash) / .85); color: var(--ink); font: 700 15px/1.2 var(--sans, inherit); cursor: pointer; display: grid; justify-items: center; gap: 4px; }
+.cmx-lims button[aria-pressed=true] { background: var(--brand, #1f6f68); border-color: var(--brand, #1f6f68); color: #fff; }
+.cmx-lims i { width: 22px; height: 6px; border-radius: 3px; } .cmx-lims button[aria-pressed=true] i { box-shadow: 0 0 0 2px #fff; }
+.cmx button:focus-visible, .cmx select:focus-visible, .cmx a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cmx-res { margin-top: 0 !important; font-size: 18px !important; line-height: 1.35; }
+.cmx .cmp-list { max-height: none; }
+.cmx-map { height: calc(100vh - 150px); min-height: 460px; border-radius: 20px; overflow: hidden; border: 1px solid rgb(var(--tint) / .12); box-shadow: 0 10px 30px rgb(0 0 0 / .08); }
+.cmx-mapbox .cmp-key { padding: 10px 14px; border-radius: 14px; background: rgb(var(--wash) / .9); }
+.cmx-banner { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); margin: 0; padding: 12px 20px; border-radius: 999px; background: #d1453b; color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); white-space: nowrap; z-index: 2; }
+.cmx-pin { width: 26px; height: 34px; background: #d1453b; border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 4px 10px rgb(0 0 0 / .3); }
+.cmx-pop .maplibregl-popup-content { padding: 14px 16px; border-radius: 14px; font-size: 15px; display: grid; gap: 6px; }
+.cmx-pop b { font-size: 17px; } .cmx-pop p { margin: 0; } .cmx-pop a { font-weight: 700; color: #1f6f68; }
+.cmx-pop button { height: 42px; font-size: 15px; margin-top: 4px; }
+@media (max-width: 900px) {
+  .cmx { grid-template-columns: 1fr; grid-template-areas: "ask" "map" "out"; padding-top: 10px; }
+  .cmx-mapbox { position: relative; top: 0; }
+  .cmx-map { height: 62vh; min-height: 340px; }
+  .cmx-ask, .cmx-out { padding: 18px; }
+  .cmx-or > * { flex: 1 1 100%; }
+  .cmx-banner { white-space: normal; text-align: center; width: max-content; max-width: 88%; }
+}
+:root[data-theme=dark] .cmx-search input, :root[data-theme=dark] .cmx-common, :root[data-theme=dark] .cmx-hits { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .16); }
+:root[data-theme=dark] .cmx-pick, :root[data-theme=dark] .cmx-lims button { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .14); }
+:root[data-theme=dark] .cmx-lims button[aria-pressed=true] { background: #2f8f86; border-color: #2f8f86; }
+:root[data-theme=dark] .cmx-pop .maplibregl-popup-content { background: #1d2a28; color: #e8efee; }
+
+/* Place picker dialog (lib/place-pick.js): search on top, a map to tap, the choice and "use" at the bottom. */
+.pp { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--card-solid, #fff); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .25); display: none; }
+.pp[open] { display: flex; flex-direction: column; }
+.pp::backdrop { background: rgb(10 20 18 / .45); }
+.pp-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
+.pp-head h2 { margin: 0; font-size: 20px; }
+.pp-x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .06); color: var(--ink); font-size: 18px; cursor: pointer; }
+.pp-search { display: flex; gap: 8px; padding: 8px 20px; }
+.pp-search input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--ink); font: 500 17px var(--sans, inherit); }
+.pp-search button, .pp-use { height: 50px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--brand, #1f6f68); color: #fff; font: 700 16px var(--sans, inherit); cursor: pointer; }
+.pp-use:disabled { opacity: .4; cursor: default; }
+.pp-hits { list-style: none; margin: 0 20px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; }
+.pp-hits button { width: 100%; text-align: left; padding: 11px 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 500 16px var(--sans, inherit); cursor: pointer; }
+.pp-hits button:hover { background: rgb(0 0 0 / .05); } .pp-hits .mut { padding: 10px 12px; } .pp-osm { padding: 2px 12px 6px; font-size: 12px; color: var(--muted); }
+.pp-tip { margin: 10px 20px 6px; font-size: 15px; color: var(--muted); font-weight: 600; }
+.pp-map { height: min(420px, 50dvh); margin: 0 20px; border-radius: 14px; overflow: hidden; }
+.pp-foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px 18px; }
+.pp-name { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; }
+.pp button:focus-visible, .pp input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:root[data-theme=dark] .pp { background: #17211f; }
+
+/* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
+@media (max-width: 1100px) { .toplink.tl-tool { display: none; } }

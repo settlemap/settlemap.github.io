@@ -2153,3 +2153,20 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 .tv-wkd button span { grid-column: 2; font-size: 13px; color: var(--muted); }
 .tv-wkd em { font-style: normal; opacity: .5; }
 .tv-wkd .note { margin: 6px 0 0; font-size: 12px; }
+
+/* Home: the two tools people would not find on their own, as bright cards under the search examples. */
+.start-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tool { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; color: #fff; text-decoration: none; box-shadow: 0 8px 20px rgb(0 0 0 / .12); transition: transform .15s ease, box-shadow .15s ease; }
+.tool b { font-size: 17px; letter-spacing: -.01em; }
+.tool span { font-size: 13.5px; line-height: 1.4; opacity: .95; }
+.tool:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(0 0 0 / .16); }
+.tool:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tool-cm { background: linear-gradient(135deg, #0b6b63, #0f7d6e); }
+.tool-cp { background: linear-gradient(135deg, #b33a0b, #c4501a); }
+@media (max-width: 420px) { .start-tools { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
+/* Phones: the colour key stays small so it does not hide the west of the state. */
+@media (max-width: 700px) { .legend { max-width: 168px; padding: 7px 9px; } .legend .lg-note { display: none; } .legend h5 { font-size: 11px; margin-bottom: 6px; } }
+
+/* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
+@media (max-width: 1100px) { .toplink.tl-tool { display: none; } }
