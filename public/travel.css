@@ -551,3 +551,9 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 
 /* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
 @media (max-width: 1100px) { .toplink.tl-tool { display: none; } }
+/* Commute map: the suburb under the pointer, in the list and on the map. */
+.cmx .cmp-list li.hot a { border-color: var(--brand, #1f6f68); box-shadow: 0 0 0 2px var(--brand, #1f6f68); }
+.cmx-tip .maplibregl-popup-content { padding: 6px 10px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.cmx-tip .maplibregl-popup-tip { display: none; }
+:root[data-theme=dark] .cmx-tip .maplibregl-popup-content { background: #1d2a28; color: #e8efee; }
+.cmx-tip, .cmx-tip .maplibregl-popup-content { pointer-events: none !important; }

@@ -33,8 +33,11 @@ export function decode(flat, index) {
   return out;
 }
 
+// Addresses always come back in English, as they are on street signs and in PTV: OpenStreetMap's Chinese names
+// for suburbs (Kew as 邱) are ones nobody here would recognise.
 /** Nominatim search URL for a Victorian place (no autocomplete: one request per press, as its policy asks). */
-export function geocodeUrl(q, lang = 'en') {
+export function geocodeUrl(q) {
+  const lang = 'en';
   const p = new URLSearchParams({ format: 'jsonv2', q, countrycodes: 'au', viewbox: '140.9,-33.9,150.1,-39.3', bounded: '1', limit: '5', addressdetails: '1', 'accept-language': lang });
   return `https://nominatim.openstreetmap.org/search?${p}`;
 }
@@ -50,7 +53,20 @@ export function places(json) {
     .filter((x) => Number.isFinite(x.at[0]) && Number.isFinite(x.at[1]));
 }
 
-export async function geocode(q, lang) {
-  const r = await fetch(geocodeUrl(q, lang)); if (!r.ok) throw new Error(`geocode ${r.status}`);
+export async function geocode(q) {
+  const r = await fetch(geocodeUrl(q)); if (!r.ok) throw new Error(`geocode ${r.status}`);
   return places(await r.json());
+}
+
+/** Nominatim reverse lookup URL: the street address at a tapped point. */
+export function reverseUrl(at) {
+  const lang = 'en';
+  const p = new URLSearchParams({ format: 'jsonv2', lat: at[0].toFixed(6), lon: at[1].toFixed(6), zoom: '18', addressdetails: '1', 'accept-language': lang });
+  return `https://nominatim.openstreetmap.org/reverse?${p}`;
+}
+
+/** The address at a point, like "10 Station St, Box Hill", or '' when there is none. */
+export async function reverse(at) {
+  const r = await fetch(reverseUrl(at)); if (!r.ok) return '';
+  const j = await r.json(); return j?.error ? '' : places([{ ...j, name: '' }])[0]?.name || '';
 }

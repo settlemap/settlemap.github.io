@@ -547,8 +547,12 @@ function spotHtml(at, a, done) {
 // where it runs, how often on a weekday, its first and last service, and the nearby stops it calls at.
 const byNum = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 const rNum = (r) => r.split('|')[0];
-function routeChips(kind, list) {
-  return list?.length ? `<span class="rt-chips">${[...new Set(list)].sort(byNum).map((r) => `<button type="button" class="rt-chip rt-${kind}" data-route="${kind}:${esc(r)}">${esc(rNum(r))}</button>`).join('')}</span>` : '';
+// A stop's routes as rows: number, where it runs, how often. Tapping one opens the route, as the chips do.
+function routeRows(kind, list) {
+  const info = rec.transport?.routes || {}, uniq = [...new Set(list || [])].sort(byNum);
+  if (!uniq.length) return '';
+  return `<span class="rt-prows">${uniq.map((r) => { const x = info[`${kind}:${r}`]?.[0], to = (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
+    return `<button type="button" class="rt-prow" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}">${esc(rNum(r))}</span><span>${esc(to)}${x ? `<small>${esc(x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort'))}</small>` : ''}</span></button>`; }).join('')}</span>`;
 }
 function routesOf(tp) {
   const set = (kind) => [...new Set((tp[kind]?.all || []).flatMap((x) => x[4] || []))].sort(byNum);
@@ -657,11 +661,17 @@ function know() {
   const tp = rec.transport;
   const big = bigNote();
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}${big}<div class="tp-cols">`
-    + tcol(T('tpTrain', { km: tp.radiusKm?.train ?? 1.5 }), tp.train?.length ? `<ul>${tp.train.map((x) => `<li><b>${esc(x.name.replace(/ Station$/, ''))}${x.lines?.length ? `<small class="tp-l">${esc(x.lines.map((l) => T('tpLine', { l })).join(' · '))}</small>` : ''}</b><em>${num(x.km, 1)} km</em></li>`).join('')}</ul>` : `<b class="tp-none">${esc(T('tpNone'))}</b>`, '')
-    + tcol(T('tpTram', { km: tp.radiusKm?.tram ?? 1 }), `<b class="tp-n">${tp.tram?.stops || 0}</b>`, tp.tram?.nearest ? T('tpNearest', { name: tp.tram.nearest.name, km: num(tp.tram.nearest.km, 1) }) + (tp.tram.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.tram.nearest.routes.join(', ') })}` : '') : '')
-    + tcol(T('tpBus', { km: tp.radiusKm?.bus ?? 1 }), `<b class="tp-n">${tp.bus?.stops || 0}</b>`, tp.bus?.nearest ? T('tpNearest', { name: tp.bus.nearest.name, km: num(tp.bus.nearest.km, 1) }) + (tp.bus.nearest.routes?.length ? ` · ${T('tpRoutes', { r: tp.bus.nearest.routes.join(', ') })}` : '') : '')
-    + `</div>${routesRow(tp)}${tp.commute?.minutes ? `<div class="tp-cm"><b>${esc(T('tpCommuteMin', { n: tp.commute.minutes }))}</b><span>${esc(T('tpCommute', { from: tp.commute.from, t: tp.commute.departs || '8:00' }))}${tp.commute.changes ? ` · ${esc(T('tpChanges', { n: tp.commute.changes }))}` : ''}</span></div>` : ''}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
+  // Nearest stops as plain rows: what it is, its name, which lines, and the walk from the centre.
+  const stopRow = (kind, name, lines, km) => `<li class="tp-s tp-${kind}"><i></i><span><b>${esc(name)}</b>${lines ? `<small>${esc(lines)}</small>` : ''}</span><em>${esc(T('spWalk', { n: walkMin(km) }))}</em></li>`;
+  const stopRows = tp ? [
+    ...(tp.train || []).filter((x, i) => !i || walkMin(x.km) <= 15).slice(0, 2).map((x) => stopRow('train', T('tpStation', { name: x.name.replace(/ Station$/, '') }), (x.lines || []).map((l) => T('tpLine', { l })).join(' · '), x.km)),
+    tp.tram?.nearest ? stopRow('tram', tp.tram.nearest.name, T('tpTramStop') + (tp.tram.nearest.routes?.length ? ` · ${[...new Set(tp.tram.nearest.routes.map(rNum))].join(', ')}` : ''), tp.tram.nearest.km) : '',
+    tp.bus?.nearest ? stopRow('bus', tp.bus.nearest.name, T('tpBusStop') + (tp.bus.nearest.routes?.length ? ` · ${[...new Set(tp.bus.nearest.routes.map(rNum))].join(', ')}` : ''), tp.bus.nearest.km) : '',
+  ].join('') : '';
+  const counts = tp ? T('tpCounts', { t: tp.tram?.stops || 0, b: tp.bus?.stops || 0 }) : '';
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}${big}`
+    + `<h4 class="tp-h">${esc(T('tpNearH'))}</h4><ul class="tp-stops">${stopRows}</ul><p class="tp-count">${esc(counts)}</p>`
+    + `${routesRow(tp)}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
   const near = nb ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3>${big}<div class="nr-rows">`
@@ -738,7 +748,7 @@ function pointSets() {
   };
   // Every tram and bus stop within 1 km; each popup lists its routes as buttons that open the route's details.
   const stopPt = (kind, x) => ({ name: x[0], at: [x[1], x[2]], path: '', rs: `~${[...new Set(x[4] || [])].join('~')}~`,
-    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}</span>${routeChips(kind, [...new Set(x[4] || [])])}` });
+    h: `<span>${esc(T(kind === 'tram' ? 'popTramStop' : 'popBusStop'))} · ${esc(T('popKm', { km: num(x[3], 1) }))}</span>${routeRows(kind, x[4])}` });
   const stopsOf = (kind) => (tp[kind]?.all || (tp[kind]?.nearest ? [[tp[kind].nearest.name, ...tp[kind].nearest.at, tp[kind].nearest.km, tp[kind].nearest.routes]] : [])).map((x) => stopPt(kind, x));
   sets.trams = stopsOf('tram'); sets.buses = stopsOf('bus');
   for (const k of Object.keys(sets)) sets[k] = sets[k].filter(Boolean);
@@ -945,6 +955,7 @@ function maps() {
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(track); } }, { passive: true });
   addEventListener('resize', track);
   track();
+  const ptData = (v) => ({ type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, h: x.h, path: x.path, rs: x.rs || '' }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
   big.on('load', () => {
     if (cam && !matchMedia('(prefers-reduced-motion: reduce)').matches) big.easeTo({ center: [ln, la], zoom: 14.4, duration: 1400, easing: (x) => 1 - Math.pow(1 - x, 3) });
     else if (cam) big.jumpTo({ center: [ln, la], zoom: 14.4 });
@@ -959,10 +970,16 @@ function maps() {
     }
     for (const [k, v] of Object.entries(pointSets())) {
       if (!v.length) continue;
-      big.addSource(`pt-${k}`, { type: 'geojson', data: { type: 'FeatureCollection', features: v.map((x) => ({ type: 'Feature', properties: { n: x.name, h: x.h, path: x.path, rs: x.rs || '' }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) } });
-      big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, layout: { visibility: 'none' }, paint: { 'circle-radius': k === 'trams' || k === 'buses' ? ['interpolate', ['linear'], ['zoom'], 12, 3, 16, 6] : 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, ...(k === 'trams' || k === 'buses' ? { minzoom: 15.5 } : {}), layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9, 'text-padding': 1 }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-      big.on('mouseenter', `pt-${k}`, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', `pt-${k}`, () => { big.getCanvas().style.cursor = ''; });
+      // Tram and bus stops crowd together when zoomed out: they gather into numbered circles that split as you zoom in.
+      const stopKind = k === 'trams' || k === 'buses';
+      big.addSource(`pt-${k}`, { type: 'geojson', data: ptData(v), ...(stopKind ? { cluster: true, clusterMaxZoom: 14, clusterRadius: 34 } : {}) });
+      if (stopKind) {
+        big.addLayer({ id: `pt-${k}-cl`, type: 'circle', source: `pt-${k}`, filter: ['has', 'point_count'], layout: { visibility: 'none' }, paint: { 'circle-color': PT_COLOR[k], 'circle-opacity': 0.9, 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 17, 30, 21], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+        big.addLayer({ id: `pt-${k}-cn`, type: 'symbol', source: `pt-${k}`, filter: ['has', 'point_count'], layout: { visibility: 'none', 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 12.5, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } });
+      }
+      big.addLayer({ id: `pt-${k}`, type: 'circle', source: `pt-${k}`, ...(stopKind ? { filter: ['!', ['has', 'point_count']] } : {}), layout: { visibility: 'none' }, paint: { 'circle-radius': k === 'trams' || k === 'buses' ? ['interpolate', ['linear'], ['zoom'], 12, 3, 16, 6] : 6, 'circle-color': PT_COLOR[k], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+      big.addLayer({ id: `pt-${k}-lb`, type: 'symbol', source: `pt-${k}`, ...(stopKind ? { minzoom: 15.5, filter: ['!', ['has', 'point_count']] } : {}), layout: { visibility: 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9, 'text-padding': 1 }, paint: { 'text-color': '#16302c', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+      for (const l of [`pt-${k}`, `pt-${k}-cl`]) if (big.getLayer(l)) { big.on('mouseenter', l, () => { big.getCanvas().style.cursor = 'pointer'; }); big.on('mouseleave', l, () => { big.getCanvas().style.cursor = ''; }); }
     }
     // Spot check: a tap on the map away from any point asks the planning map about that exact spot and lists the
     // nearest stops, school and emergency department to it.
@@ -978,7 +995,11 @@ function maps() {
     const ptHtml = (k, p) => `<div class="pt-pop"><b>${p.path ? `<a href="${esc(base + p.path)}">${esc(p.n)}</a>` : esc(p.n)}</b>${p.h || ''}${k === 'food' ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.n} ${rec.name} VIC`)}" target="_blank" rel="noopener">${esc(T('seeReviews'))} ↗</a>` : ''}</div>`;
     big.on('click', (e) => {
       // Points sit on top of each other (a tram and a bus stop on one corner): only the top one answers.
-      const hit = big.queryRenderedFeatures(e.point, { layers: ['crash', ...Object.keys(PS).map((k) => `pt-${k}`)].filter((l) => big.getLayer(l)) })[0];
+      const hit = big.queryRenderedFeatures(e.point, { layers: ['crash', ...Object.keys(PS).flatMap((k) => [`pt-${k}-cl`, `pt-${k}`])].filter((l) => big.getLayer(l)) })[0];
+      if (hit?.layer.id.endsWith('-cl')) {
+        big.getSource(hit.layer.id.slice(0, -3)).getClusterExpansionZoom(hit.properties.cluster_id).then((z) => big.easeTo({ center: hit.geometry.coordinates, zoom: z + 0.3, duration: 500 }));
+        return;
+      }
       if (hit) {
         const p = hit.properties, ll = hit.geometry.coordinates;
         if (hit.layer.id === 'crash') show(e.lngLat, T('crashPop', { kind: esc(T(p.sev === 'fatal' ? 'fatal' : 'serious')), year: esc(p.year) }), { closeButton: false });
@@ -1001,11 +1022,12 @@ function maps() {
     const listEl = $('#map-sec .ly-list');
     mapApi = {
       // Only the stops one route serves, or every stop again (r = '').
-      route: (kind, r) => { const id = kind === 'tram' ? 'pt-trams' : 'pt-buses'; const f = r ? ['in', `~${r}~`, ['get', 'rs']] : null;
-        [id, `${id}-lb`].forEach((l) => big.getLayer(l) && big.setFilter(l, f));
-        const pts = PS[id.slice(3)].filter((x) => !r || x.rs.includes(`~${r}~`)); if (!pts.length) return;
+      route: (kind, r) => { const id = kind === 'tram' ? 'pt-trams' : 'pt-buses';
+        const pts = PS[id.slice(3)].filter((x) => !r || x.rs.includes(`~${r}~`));
+        big.getSource(id)?.setData(ptData(pts)); // only that route's stops, so the numbered circles count them alone
+        if (!pts.length) return;
         const b = new ml.LngLatBounds([pts[0].at[1], pts[0].at[0]], [pts[0].at[1], pts[0].at[0]]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: pad(), maxZoom: 15.5, duration: 800 }); },
-      vis: (id, on) => [id, `${id}-lb`].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none')),
+      vis: (id, on) => [id, `${id}-lb`, `${id}-cl`, `${id}-cn`].forEach((l) => big.getLayer(l) && big.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none')),
       fitOutline: () => { if (outlineBounds) big.fitBounds(outlineBounds, { padding: pad(), maxZoom: 15, duration: 800 }); },
       fitPoints: (id) => { const pts = PS[id.replace(/^pt-/, '')]; if (!pts?.length) return; const b = new ml.LngLatBounds([ln, la], [ln, la]); pts.forEach((x) => b.extend([x.at[1], x.at[0]])); big.fitBounds(b, { padding: pad(), maxZoom: 14.4, duration: 800 }); },
       // Nearest first, across the point layers that are on.
@@ -1015,7 +1037,7 @@ function maps() {
         const keep = (k, x) => !routeFilter || k !== (routeFilter[0] === 'tram' ? 'trams' : 'buses') || x.rs.includes(`~${routeFilter[1]}~`);
         const rows = on.flatMap((k) => PS[k].filter((x) => keep(k, x)).map((x) => ({ k, x, km: dist(x.at) }))).sort((a, b) => a.km - b.km)
           .filter((r, i, all) => all.findIndex((o) => o.k === r.k && o.x.name === r.x.name) === i).slice(0, 12); // one row per stop name: a bus interchange has many bays
-        listEl.innerHTML = rows.map(({ k, x, km }) => `<li tabindex="0" data-at="${x.at.join(',')}" data-n="${esc(x.name)}"><i style="background:${PT_COLOR[k]}"></i><span>${esc(x.name)}</span><em>${num(km, 1)} km</em></li>`).join('');
+        listEl.innerHTML = rows.map(({ k, x, km }) => `<li tabindex="0" data-at="${x.at.join(',')}" data-n="${esc(x.name)}" data-k="${k}"><i style="background:${PT_COLOR[k]}"></i><span>${esc(x.name)}</span><em>${num(km, 1)} km</em></li>`).join('');
         listEl.hidden = !rows.length;
       },
     };
@@ -1024,8 +1046,10 @@ function maps() {
     listEl?.addEventListener('focusin', (e) => { const li = e.target.closest('li'); if (li) hl(atOf(li)); });
     listEl?.addEventListener('mouseleave', () => hl(null));
     listEl?.addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; const at = atOf(li); hl(at);
-      const f = big.queryRenderedFeatures(big.project([at[1], at[0]]), { layers: Object.keys(PS).map((k) => `pt-${k}`).filter((l) => big.getLayer(l)) })[0];
-      if (f) show([at[1], at[0]], ptHtml(f.layer.id.slice(3), f.properties)); else big.easeTo({ center: [at[1], at[0]], padding: pad(), duration: 500 }); });
+      // From the stop's own data, so it works when the stop is inside a numbered circle; zoom in far enough to see it.
+      const k = li.dataset.k, x = PS[k]?.find((y) => y.name === li.dataset.n && y.at.join(',') === li.dataset.at);
+      if (big.getZoom() < 15) big.jumpTo({ zoom: 15.2 });
+      if (x) show([at[1], at[0]], ptHtml(k, { n: x.name, h: x.h, path: x.path })); });
     for (const k of Object.keys(PS)) if (big.getLayer(`pt-${k}`)) big.on('click', `pt-${k}`, (e) => { const n = e.features[0].properties.n;
       listEl?.querySelectorAll('li').forEach((li) => li.classList.toggle('on', li.dataset.n === n)); listEl?.querySelector('li.on')?.scrollIntoView({ block: 'nearest' }); hl([e.features[0].geometry.coordinates[1], e.features[0].geometry.coordinates[0]]); });
     document.querySelectorAll('#map-sec [data-layer]').forEach((b) => mapApi.vis(b.dataset.layer, b.getAttribute('aria-pressed') === 'true'));

@@ -1,7 +1,7 @@
 // "Where do you need to get to?" as a dialog: type an address, or tap the map. Resolves { at: [lat, lng], name }
 // or null when closed. Used by the compare page and the suburb page's commute card; /commute/ has it inline.
 // words: { title, searchPh, searchBtn, tapMap, use, cancel, noHit, geoFail, osm, loading }.
-import { geocode } from './commute-at.js';
+import { geocode, reverse } from './commute-at.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -14,7 +14,7 @@ function maplibre() {
   });
 }
 
-export function pickPlace(words, { lang = 'en', start } = {}) {
+export function pickPlace(words, { start } = {}) {
   return new Promise((done) => {
     const d = document.createElement('dialog'); d.className = 'pp';
     d.innerHTML = `<form method="dialog" class="pp-head"><h2>${esc(words.title)}</h2><button value="x" class="pp-x" aria-label="${esc(words.cancel)}">✕</button></form>
@@ -36,7 +36,7 @@ export function pickPlace(words, { lang = 'en', start } = {}) {
       e.preventDefault();
       const q = $('.pp-search input').value.trim(); if (!q) return;
       const box = $('.pp-hits'); box.hidden = false; box.innerHTML = `<li class="mut">${esc(words.loading)}</li>`;
-      try { hits = await geocode(q, lang); } catch { box.innerHTML = `<li class="mut">${esc(words.geoFail)}</li>`; return; }
+      try { hits = await geocode(q); } catch { box.innerHTML = `<li class="mut">${esc(words.geoFail)}</li>`; return; }
       if (hits.length === 1) { box.hidden = true; set(hits[0].at, hits[0].name); return; }
       box.innerHTML = hits.length ? hits.map((x, i) => `<li><button type="button" data-i="${i}">${esc(x.name)}</button></li>`).join('') + `<li class="pp-osm">${esc(words.osm)}</li>` : `<li class="mut">${esc(words.noHit)}</li>`;
     });
@@ -48,7 +48,11 @@ export function pickPlace(words, { lang = 'en', start } = {}) {
       const el = document.createElement('div'); el.className = 'cmx-pin'; marker = new ml.Marker({ element: el, anchor: 'bottom' });
       map.getCanvas().style.cursor = 'crosshair';
       map.on('load', () => d.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
-      map.on('click', (e) => set([e.lngLat.lat, e.lngLat.lng], ''));
+      // A tap names the spot by its street address, so the reader can see they picked the right place.
+      map.on('click', (e) => {
+        const at = [e.lngLat.lat, e.lngLat.lng]; set(at, ''); $('.pp-name').textContent = words.loading;
+        reverse(at).then((name) => { if (chosen?.at === at) set(at, name); }).catch(() => { if (chosen?.at === at) set(at, ''); });
+      });
     }).catch(() => { $('.pp-tip').hidden = true; $('.pp-map').hidden = true; });
   });
 }

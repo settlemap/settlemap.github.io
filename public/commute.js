@@ -3,7 +3,7 @@
 // (?to=monash&in=45, or ?at=-37.8,145.1&n=Name&in=45) so it can be shared, and is remembered.
 import { T } from './i18n.js';
 import { LIMITS, COLOURS, FAR, band, destFrom } from './lib/commute-map.js';
-import { nearestCell, decode, geocode } from './lib/commute-at.js';
+import { nearestCell, decode, geocode, reverse } from './lib/commute-at.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
 
@@ -59,7 +59,7 @@ function results() {
   const list = [...times].filter(([id, x]) => x.min <= limit && names.has(id)).map(([id, x]) => ({ id, ...x, name: names.get(id)[0], postcode: names.get(id)[1] }))
     .sort((a, b) => a.min - b.min || a.name.localeCompare(b.name));
   $('#cmp-res').textContent = fill(W.found, { n: list.length, m: limit, to: destName() });
-  $('#cmp-list').innerHTML = list.length ? list.map((x) => `<li><a href="${base}/vic/${x.id}/"><i style="background:${COLOURS[band(x.min)]}"></i><span class="cmp-name">${esc(x.name)}<small>${esc(x.postcode)}</small></span>`
+  $('#cmp-list').innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><a href="${base}/vic/${x.id}/"><i style="background:${COLOURS[band(x.min)]}"></i><span class="cmp-name">${esc(x.name)}<small>${esc(x.postcode)}</small></span>`
     + `<b>${esc(fill(W.min, { n: x.min }))}</b><span class="cmp-how">${esc(fill(W.leave, { t: x.leave }))} · ${esc(how(x))}</span></a></li>`).join('')
     : `<li class="cmp-none">${esc(dest.outside ? W.outside : W.none)}</li>`;
   paint();
@@ -86,9 +86,54 @@ function drawDest(move) {
   const at = destAt(); if (!map || !at) return;
   if (!marker) { const el = document.createElement('div'); el.className = 'cmx-pin'; marker = new window.maplibregl.Marker({ element: el, anchor: 'bottom' }); }
   marker.setLngLat([at[1], at[0]]).addTo(map);
-  if (move) map.easeTo({ center: [at[1], at[0]], zoom: limit <= 30 ? 10.6 : limit <= 60 ? 9.8 : 9.2, duration: reduce ? 0 : 700 });
+  if (!move) return;
+  // Frame the destination and every suburb you can reach in time, so nothing coloured is off screen.
+  const b = new window.maplibregl.LngLatBounds([at[1], at[0]], [at[1], at[0]]);
+  for (const f of geo.features) { const m = times.get(byName.get(f.properties.n.toLowerCase()))?.min; if (m != null && m <= limit) b.extend(centre(f)); }
+  map.fitBounds(b, { padding: 70, maxZoom: 12.5, duration: reduce ? 0 : 700 });
 }
 
+// Hover (or focus) a suburb in the list or on the map: its outline lights up, its name and time show beside it, and
+// a line runs from it to the destination. The list card for a suburb hovered on the map lights up too.
+const centreOf = new Map(); // feature name -> [lng, lat], the middle of its outline's bounding box
+function centre(f) {
+  if (centreOf.has(f.properties.n)) return centreOf.get(f.properties.n);
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  const walk = (x) => { if (typeof x[0] === 'number') { a = Math.min(a, x[0]); b = Math.min(b, x[1]); c = Math.max(c, x[0]); d = Math.max(d, x[1]); } else x.forEach(walk); };
+  walk(f.geometry.coordinates); const m = [(a + c) / 2, (b + d) / 2]; centreOf.set(f.properties.n, m); return m;
+}
+let hot = null, hotN = null, tip = null;
+function hover(id) {
+  if (hot === id || !map?.getSource('sub')) return;
+  if (hotN) map.setFeatureState({ source: 'sub', id: hotN }, { hot: false });
+  hotN = null;
+  document.querySelector('#cmp-list li.hot')?.classList.remove('hot');
+  hot = id; tip?.remove(); tip = null;
+  const link = { type: 'FeatureCollection', features: [] };
+  if (id) {
+    const name = names.get(id)?.[0], f = geo.features.find((g) => g.properties.n.toLowerCase() === name?.toLowerCase());
+    document.querySelector(`#cmp-list li[data-id="${id}"]`)?.classList.add('hot');
+    if (f) {
+      hotN = f.properties.n; map.setFeatureState({ source: 'sub', id: hotN }, { hot: true });
+      const c = centre(f), x = times.get(id), at = destAt();
+      tip = new window.maplibregl.Popup({ closeButton: false, closeOnClick: false, className: 'cmx-tip', offset: 8 }).setLngLat(c)
+        .setHTML(`<b>${esc(name)}</b>${x ? ` · ${esc(fill(W.min, { n: x.min }))}` : ''}`).addTo(map);
+      if (at && x) link.features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [c, [at[1], at[0]]] } });
+    }
+  }
+  map.getSource('link')?.setData(link);
+}
+const listEl = document.getElementById('cmp-list');
+listEl.addEventListener('mouseover', (e) => { const li = e.target.closest('li[data-id]'); if (li) hover(li.dataset.id); });
+listEl.addEventListener('focusin', (e) => { const li = e.target.closest('li[data-id]'); if (li) hover(li.dataset.id); });
+listEl.addEventListener('mouseleave', () => hover(null));
+
+// A spot picked on the map gets its street address once the lookup answers (it stays "the spot you picked" if not).
+async function named(at) {
+  const name = await reverse(at).catch(() => '');
+  if (!name || dest?.at !== at) return;
+  dest = { ...dest, name }; store('cm-at', JSON.stringify({ at, name })); setUrl(); results();
+}
 function pickUi() {
   $('#cmx-pick').setAttribute('aria-pressed', picking); $('#cmx-banner').hidden = !picking;
   if (map) map.getCanvas().style.cursor = picking ? 'crosshair' : '';
@@ -105,7 +150,7 @@ document.addEventListener('click', (e) => {
   const h = e.target.closest('[data-hit]');
   if (h) { const x = hits[+h.dataset.hit]; $('#cmx-hits').hidden = true; choose({ at: x.at, name: x.name }); return; }
   const g = e.target.closest('[data-go]');
-  if (g) { const [lat, lng] = g.dataset.go.split(',').map(Number); choose({ at: [lat, lng], name: g.dataset.n || '' }); }
+  if (g) { const at = g.dataset.go.split(',').map(Number); choose({ at, name: '' }).then(() => named(at)); }
 });
 $('#cmx-pick').addEventListener('click', () => { picking = !picking; pickUi(); if (picking && innerWidth < 900) $('#cmp-map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); });
 $('#cmx-common').addEventListener('change', (e) => { if (e.target.value) choose({ id: e.target.value }); });
@@ -113,7 +158,7 @@ $('#cmx-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const text = $('#cmx-q').value.trim(); if (!text) return;
   const box = $('#cmx-hits'); box.hidden = false; box.innerHTML = `<li class="mut">${esc(W.loading)}</li>`;
-  try { hits = await geocode(text, zh ? 'zh' : 'en'); } catch { box.innerHTML = `<li class="mut">${esc(W.geoFail)}</li>`; return; }
+  try { hits = await geocode(text); } catch { box.innerHTML = `<li class="mut">${esc(W.geoFail)}</li>`; return; }
   if (hits.length === 1) { box.hidden = true; choose({ at: hits[0].at, name: hits[0].name }); return; }
   box.innerHTML = hits.length ? hits.map((x, i) => `<li><button type="button" data-hit="${i}">${esc(x.name)}</button></li>`).join('') + `<li class="cmx-osm">${esc(W.osm)}</li>`
     : `<li class="mut">${esc(W.noHit)}</li>`;
@@ -127,13 +172,16 @@ function startMap() {
   map.on('load', () => {
     // The compact credit opens itself on load; close it so it does not cover the map on phones.
     document.querySelector('#cmp-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
-    map.addSource('sub', { type: 'geojson', data: geo });
+    map.addSource('sub', { type: 'geojson', data: geo, promoteId: 'n' });
+    map.addSource('link', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'sub-f', type: 'fill', source: 'sub', paint: { 'fill-color': ['coalesce', ['get', 'c'], FAR], 'fill-opacity': ['coalesce', ['get', 'o'], 0.15] } });
     map.addLayer({ id: 'sub-l', type: 'line', source: 'sub', paint: { 'line-color': '#fff', 'line-width': 0.6 } });
+    map.addLayer({ id: 'sub-hot', type: 'line', source: 'sub', paint: { 'line-color': '#16302c', 'line-width': ['case', ['boolean', ['feature-state', 'hot'], false], 3, 0] } });
+    map.addLayer({ id: 'link', type: 'line', source: 'link', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#d1453b', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
     // One tap: in pick mode it sets the place; otherwise it shows that suburb's time, with a link and "go here".
     map.on('click', (e) => {
       const at = [e.lngLat.lat, e.lngLat.lng];
-      if (picking) { choose({ at, name: '' }); return; }
+      if (picking) { choose({ at, name: '' }).then(() => named(at)); return; }
       const f = map.queryRenderedFeatures(e.point, { layers: ['sub-f'] })[0];
       const id = f && byName.get(f.properties.n.toLowerCase()), x = id && times.get(id), name = id ? names.get(id)[0] : '';
       popup?.remove();
@@ -141,8 +189,8 @@ function startMap() {
         (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? fill(W.popMin, { n: x.min, t: x.leave }) : W.popNone)}</p>${x ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
         + `<button type="button" data-go="${at.map((v) => v.toFixed(5)).join(',')}" data-n="${esc(name)}">${esc(W.popGo)}</button>`).addTo(map);
     });
-    map.on('mousemove', 'sub-f', () => { if (!picking) map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'sub-f', () => { if (!picking) map.getCanvas().style.cursor = ''; });
+    map.on('mousemove', 'sub-f', (e) => { if (!picking) map.getCanvas().style.cursor = 'pointer'; const id = byName.get(e.features[0].properties.n.toLowerCase()); if (id && times.get(id)?.min <= limit) hover(id); else hover(null); });
+    map.on('mouseleave', 'sub-f', () => { if (!picking) map.getCanvas().style.cursor = ''; hover(null); });
     paint(); drawDest(true);
   });
 }
