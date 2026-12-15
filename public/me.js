@@ -56,7 +56,7 @@ async function render() {
     + `${sub ? `<small>${esc(fill(W.inSub, { s: sub[1] }))} · <a href="${base}/vic/${sub[0]}/">${esc(fill(W.subOpen, { s: sub[1] }))} →</a></small>` : ''}</span></p>`
     + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`;
   wkDays = wkLines = null; mapRec = mapLive = null;
-  near(); weather(); trip(sub); transit(sub); calendar();
+  near(); weather(); trip(sub); transit(sub); calendar(); fire();
 }
 
 // Within 5 km, newest first; the last visit is stamped only after this list has been drawn.
@@ -88,6 +88,17 @@ async function weather() {
     + `<div id="me-cool"></div><p class="src">${esc(W.wxSrc)}${w.windy.length || w.heavy.length || w.hot.length ? ` · ${esc(W.wxNote)} <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener">BoM ↗</a>` : ''}</p>`);
   wkDays = w.days; weekendBox();
   if (w.hot.length) cool();
+  epaAir();
+}
+
+// The nearest EPA Victoria air station's last hour of PM2.5, measured rather than modelled, when it is close.
+async function epaAir() {
+  const d = await getJ('/air-epa-vic.json'), el = $('#me-wx .me-days');
+  const s = d?.sites && nearest(d.sites.map((x) => ({ ...x, at: x.at })), home.at, 1)[0];
+  if (!s || s.km > 20 || s.pm1h == null || !el) return;
+  const a = s.advice ? (zh ? W.adv[s.advice.toLowerCase()] || s.advice : s.advice) : '';
+  el.insertAdjacentHTML('beforebegin', `<p class="me-epa">${s.color ? `<i style="background:${esc(s.color)}"></i>` : ''}${esc(fill(W.epaLine, { name: s.name, km: Math.round(s.km * 10) / 10, v: s.pm1h, a }))}</p>`);
+  const src = $('#me-wx .src'); if (src) src.insertAdjacentText('beforeend', W.epaSrc);
 }
 
 // On a hot day: the nearest public libraries and pools, places with air conditioning or water.
@@ -107,6 +118,26 @@ function weekendBox() {
   const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}, ${v.first}–${v.last}` : S.none);
   body('me-wkd', (wx.length ? `<ul class="me-wkd">${wx.map((x) => `<li><b>${esc(day(x.date))}</b> ${x.max}° / ${x.min}° · ☂ ${x.rain}% · UV ${x.uv}</li>`).join('')}</ul>` : '')
     + (wkLines.length ? `<ul class="me-pt">${wkLines.map(([label, x]) => `<li><b>${esc(label)}</b><span>${esc(`${W.sat} ${run(x.sat)} · ${W.sun} ${run(x.sun)}`)}</span></li>`).join('')}</ul>` : ''));
+}
+
+// Fire danger: the home's CFA fire district (Vicmap, looked up once per home), then each day's rating and any
+// Total Fire Ban from CFA's forecast. Ratings are shown as CFA publishes them, with a translation beside.
+const FDR = { MODERATE: ['#64BF30', '#111111'], HIGH: ['#FFE300', '#111111'], EXTREME: ['#F78100', '#111111'], CATASTROPHIC: ['#AD0909', '#FFFFFF'] };
+async function fire() {
+  const key = `me-fd:${home.at.map((v) => v.toFixed(3)).join(',')}`;
+  let dist = localStorage.getItem(key);
+  const [d, got] = await Promise.all([getJ('/firedanger-vic.json'), dist ? null : fetch(spotUrl('cfa_tfb_district', home.at)).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+  if (!dist) { dist = got?.features?.[0]?.properties?.tfb_district || ''; if (dist) save(key, dist); }
+  if (!d?.days?.length) { body('me-fire', `<p class="mut">${esc(W.fail)}</p>`); return; }
+  if (!dist) { body('me-fire', `<p class="mut">${esc(W.fireNoDist)}</p>`); return; }
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+  const days = d.days.filter((x) => x.date >= today && (x.fdr[dist] || x.tfb[dist] != null)).slice(0, 4);
+  const bans = days.filter((x) => x.tfb[dist]), label = (x) => (x.date === today ? W.today : day(x.date));
+  const name = dist.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/ And /g, ' and ');
+  body('me-fire', (bans.length ? `<p class="me-tfb">${esc(fill(W.tfbOn, { d: bans.map(label).join(zh ? '、' : ', ') }))}</p>` : `<p class="me-big">${esc(W.tfbNone)}</p>`)
+    + `<ul class="me-fdr">${days.map((x) => { const v = x.fdr[dist] || '', c = FDR[v];
+      return `<li><b>${esc(label(x))}</b><span class="me-fdr-c"${c ? ` style="background:${c[0]};color:${c[1]}"` : ''}>${esc(v || '—')}</span>${zh && W.fdr[v] ? `<small>${esc(W.fdr[v])}</small>` : ''}</li>`; }).join('')}</ul>`
+    + `<p class="src">${esc(fill(W.fireSrc, { d: name }))} <a href="https://www.cfa.vic.gov.au/warnings-restrictions/total-fire-bans-and-ratings" target="_blank" rel="noopener">CFA ↗</a></p>`);
 }
 
 // Public holidays in the next 60 days (long weekends marked) and where the school year is.

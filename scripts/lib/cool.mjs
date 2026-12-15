@@ -5,7 +5,7 @@ export function coolKind(p) {
   if (/^(private|no|members|customers)$/.test(p.access || '')) return null;
   // Street book boxes (little free libraries) and swim schools are not places to sit out the heat.
   const name = p.name || '';
-  if (/little (free )?library|street library|book (box|exchange|nook)|pantry/i.test(name) || p.library === 'little_free_library' || p.amenity === 'public_bookcase') return null;
+  if (/little (free )?library|street library|book (box|exchange|nook|fridge|swap|shelf|library)|pantry/i.test(name) || p.library === 'little_free_library' || p.amenity === 'public_bookcase') return null;
   if (/swim(ming)? school|elite swimming|learn to swim|swim academy/i.test(name)) return null;
   if (p.amenity === 'library') return 'library';
   if (p.leisure === 'water_park' || (p.leisure === 'sports_centre' && /swimming/.test(p.sport || ''))) return 'pool';

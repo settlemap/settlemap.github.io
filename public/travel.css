@@ -625,6 +625,11 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .me-big { font-size: 17px; font-weight: 600; line-height: 1.45; margin: 0 0 12px; }
 .me-pt { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .me-pt li { display: grid; gap: 2px; } .me-pt span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.me-tfb { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #AD0909; color: #fff; font-weight: 700; line-height: 1.4; }
+.me-fdr { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.me-fdr li { display: grid; gap: 4px; justify-items: start; } .me-fdr small { font-size: 12px; color: var(--muted); }
+.me-fdr-c { font-weight: 800; font-size: 13px; letter-spacing: .02em; padding: 3px 10px; border-radius: 6px; background: #e5e7eb; color: #111; }
+.me-epa { margin: 0 0 10px; font-size: 14px; line-height: 1.45; } .me-epa i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 .me-pt .me-ln { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
 .me-pt:has(.me-ln) { gap: 0; } .me-pt .me-ln:first-child { border-top: 0; padding-top: 0; }
 .me-chip { --rc: #334155; min-width: 40px; padding: 4px 10px; border-radius: 8px; background: var(--rc); color: #fff; font-weight: 700; font-size: 14px; text-align: center; white-space: nowrap; }
