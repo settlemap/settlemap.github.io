@@ -1,8 +1,10 @@
-// /commute/: step 1 says where you need to get to (an address, a spot on the map, or a common place), step 2 how
-// long you will travel; the list (shortest first) and the map follow. The choice lives in the address
-// (?to=monash&in=45, or ?at=-37.8,145.1&n=Name&in=45) so it can be shared, and is remembered.
+// /commute/: "from" your home "to" where you go (an address, a tap on the map, or a common place) gives one answer,
+// the trip time; below it, every suburb coloured by its trip to the same place, for anyone thinking of moving.
+// Both ends live in the address (?from=lat,lng&fn=Name & ?to=monash or ?at=lat,lng&n=Name, &in=45) so it can be
+// shared, and are remembered on this device.
 import { T } from './i18n.js';
-import { LIMITS, COLOURS, FAR, band, destFrom } from './lib/commute-map.js';
+import { LIMITS, COLOURS, FAR, band, destFrom, suburbAt } from './lib/commute-map.js';
+import { pinEl } from './lib/place-pick.js';
 import { nearestCell, decode, geocode, reverse } from './lib/commute-at.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
@@ -16,7 +18,9 @@ const read = (k) => { try { return localStorage.getItem(k); } catch { return nul
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const q = new URLSearchParams(location.search);
-let data = null, grid = null, geo = null, map = null, marker = null, popup = null, picking = false, hits = [];
+let data = null, grid = null, geo = null, map = null, marker = null, homeMk = null, popup = null, picking = null, hits = { from: [], to: [] };
+// home: { at: [lat, lng], name, id } where id is the suburb the spot is in (null outside every suburb).
+let home = null;
 const names = new Map(), byName = new Map();
 let limit = LIMITS.includes(+q.get('in')) ? +q.get('in') : 45;
 // dest: { id } for a common place, or { at: [lat, lng], name } for any spot. times: Map suburb id -> trip.
@@ -36,14 +40,15 @@ function limits() {
 }
 
 async function choose(d, { save = true } = {}) {
-  dest = d; picking = false; pickUi(); popup?.remove();
+  dest = d; picking = null; pickUi(); popup?.remove();
   $('#cmp-res').textContent = W.loading;
   if (d.id) {
     const col = data.dests.findIndex((x) => x.id === d.id);
     times = new Map(Object.entries(data.suburbs).filter(([, v]) => v[col]).map(([id, v]) => [id, { min: v[col][0], leave: v[col][1], kind: v[col][2], route: v[col][3], legs: v[col][4] }]));
-    $('#cmx-common').value = d.id;
+    $('#cmx-common').value = d.id; $('#cmx-to').value = '';
   } else {
     $('#cmx-common').value = '';
+    $('#cmx-to').value = d.name || '';
     grid ??= await fetch('/commute-at/index.json').then((r) => r.json()).catch(() => null);
     const c = grid && nearestCell(grid.cells, d.at, 0.9);
     times = c ? decode(await fetch(`/commute-at/${c.i}.json`).then((r) => r.json()), grid) : new Map();
@@ -54,8 +59,8 @@ async function choose(d, { save = true } = {}) {
 }
 
 function results() {
-  if (!dest) { $('#cmx-hint').hidden = true; $('#cmx-dest').textContent = ''; $('#cmp-res').textContent = W.pick; $('#cmp-list').innerHTML = ''; paint(); return; }
-  $('#cmx-dest').innerHTML = `<b>${esc(fill(W.destIs, { to: destName() }))}</b>${dest.id ? '' : `<small>${esc(dest.outside ? W.outside : W.destNear)}</small>`}`;
+  answer();
+  if (!dest) { $('#cmx-hint').hidden = true; $('#cmp-res').textContent = W.pick; $('#cmp-list').innerHTML = ''; paint(); return; }
   const list = [...times].filter(([id, x]) => x.min <= limit && names.has(id)).map(([id, x]) => ({ id, ...x, name: names.get(id)[0], postcode: names.get(id)[1] }))
     .sort((a, b) => a.min - b.min || a.name.localeCompare(b.name));
   $('#cmp-res').textContent = fill(W.found, { n: list.length, m: limit, to: destName() });
@@ -66,11 +71,25 @@ function results() {
   paint();
 }
 
+// The one answer: how long from home to the place, and when to leave.
+function answer() {
+  const box = $('#cmx-answer'), x = home?.id && dest && times.get(home.id);
+  box.classList.toggle('wait', !x);
+  if (!home && !dest) { box.innerHTML = ''; return; }
+  if (!dest) { box.innerHTML = `<p>${esc(W.ansNeedTo)}</p>`; return; }
+  if (!home) { box.innerHTML = `<p>${esc(W.ansNeedFrom)}</p>`; return; }
+  if (!home.id) { box.innerHTML = `<p>${esc(W.ansNoSub)}</p>`; return; }
+  if (dest.outside || !x) { box.innerHTML = `<p>${esc(dest.outside ? W.outside : W.popNone)}</p>`; return; }
+  box.innerHTML = `<b>${esc(fill(W.min, { n: x.min }))}</b><p>${esc(fill(W.ansLeave, { t: x.leave }))} · ${esc(how(x))}</p>`
+    + `<small>${esc(fill(W.ansFrom, { s: names.get(home.id)[0] }))}</small>`;
+}
+
 function setUrl() {
   const p = new URLSearchParams();
   if (dest?.id) p.set('to', dest.id); else if (dest?.at) { p.set('at', dest.at.map((v) => v.toFixed(5)).join(',')); if (dest.name) p.set('n', dest.name); }
+  if (home) { p.set('from', home.at.map((v) => v.toFixed(5)).join(',')); if (home.name) p.set('fn', home.name); }
   if (dest) p.set('in', limit);
-  history.replaceState(null, '', location.pathname + (dest ? `?${p}` : ''));
+  history.replaceState(null, '', location.pathname + (p.size ? `?${p}` : ''));
 }
 
 // Map: suburb outlines filled by band; suburbs past the limit grey, so the reachable area stands out.
@@ -85,8 +104,8 @@ function paint() {
 }
 function drawDest(move) {
   const at = destAt(); if (!map || !at) return;
-  if (!marker) { const el = document.createElement('div'); el.className = 'cmx-pin'; marker = new window.maplibregl.Marker({ element: el, anchor: 'bottom' }); }
-  marker.setLngLat([at[1], at[0]]).addTo(map);
+  if (!marker) marker = new window.maplibregl.Marker({ element: pinEl('to'), anchor: 'bottom', offset: [0, -4] });
+  marker.setLngLat([at[1], at[0]]).addTo(map); trip();
   if (!move) return;
   // Frame the destination and every suburb you can reach in time, so nothing coloured is off screen.
   const b = new window.maplibregl.LngLatBounds([at[1], at[0]], [at[1], at[0]]);
@@ -96,6 +115,35 @@ function drawDest(move) {
 
 // Hover (or focus) a suburb in the list or on the map: its outline lights up, its name and time show beside it, and
 // a line runs from it to the destination. The list card for a suburb hovered on the map lights up too.
+// Home marker, its suburb outlined, and a solid line from home to the place.
+function drawHome(move) {
+  if (!map?.getSource('sub')) return;
+  homeMk?.remove();
+  if (home) { homeMk ??= new window.maplibregl.Marker({ element: pinEl('from'), anchor: 'bottom', offset: [0, -4] }); homeMk.setLngLat([home.at[1], home.at[0]]).addTo(map); }
+  const n = home?.id && geo.features.find((f) => byName.get(f.properties.n.toLowerCase()) === home.id)?.properties.n;
+  map.setFilter('sub-home', ['==', ['get', 'n'], n || '']);
+  trip();
+  if (move && home) {
+    const at = destAt(), b = new window.maplibregl.LngLatBounds([home.at[1], home.at[0]], [home.at[1], home.at[0]]);
+    if (at) b.extend([at[1], at[0]]);
+    map.fitBounds(b, { padding: 90, maxZoom: 13, duration: reduce ? 0 : 700 });
+  }
+}
+function trip() {
+  const at = destAt(), fc = { type: 'FeatureCollection', features: [] };
+  if (home && at) fc.features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[home.at[1], home.at[0]], [at[1], at[0]]] } });
+  map?.getSource('trip')?.setData(fc);
+}
+async function setHome(h, { save = true } = {}) {
+  const f = geo && suburbAt(geo.features, h.at);
+  home = { ...h, id: (f && byName.get(f.properties.n.toLowerCase())) || null };
+  picking = null; pickUi(); popup?.remove();
+  $('#cmx-from').value = home.name || '';
+  if (save) store('cm-home', JSON.stringify({ at: home.at, name: home.name }));
+  setUrl(); answer(); drawHome(true);
+  if (!home.name) { const name = await reverse(home.at).catch(() => ''); if (name && home?.at === h.at) { home.name = name; $('#cmx-from').value = name; if (save) store('cm-home', JSON.stringify({ at: home.at, name })); setUrl(); } }
+}
+
 const centreOf = new Map(); // feature name -> [lng, lat], the middle of its outline's bounding box
 function centre(f) {
   if (centreOf.has(f.properties.n)) return centreOf.get(f.properties.n);
@@ -133,10 +181,11 @@ listEl.addEventListener('mouseleave', () => hover(null));
 async function named(at) {
   const name = await reverse(at).catch(() => '');
   if (!name || dest?.at !== at) return;
-  dest = { ...dest, name }; store('cm-at', JSON.stringify({ at, name })); setUrl(); results();
+  dest = { ...dest, name }; $('#cmx-to').value = name; store('cm-at', JSON.stringify({ at, name })); setUrl(); results();
 }
 function pickUi() {
-  $('#cmx-pick').setAttribute('aria-pressed', picking); $('#cmx-banner').hidden = !picking;
+  for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', b.dataset.pick === picking);
+  $('#cmx-banner').hidden = !picking; $('#cmx-banner').textContent = picking === 'from' ? W.pickingFrom : W.picking;
   if (map) map.getCanvas().style.cursor = picking ? 'crosshair' : '';
 }
 
@@ -149,19 +198,23 @@ document.addEventListener('click', (e) => {
   const l = e.target.closest('[data-in]');
   if (l) { limit = +l.dataset.in; limits(); setUrl(); results(); drawDest(true); return; }
   const h = e.target.closest('[data-hit]');
-  if (h) { const x = hits[+h.dataset.hit]; $('#cmx-hits').hidden = true; choose({ at: x.at, name: x.name }); return; }
+  if (h) { const k = h.dataset.end, x = hits[k][+h.dataset.hit]; document.querySelector(`[data-hits=${k}]`).hidden = true; pickEnd(k, { at: x.at, name: x.name }); return; }
   const g = e.target.closest('[data-go]');
-  if (g) { const at = g.dataset.go.split(',').map(Number); choose({ at, name: '' }).then(() => named(at)); }
+  if (g) { const at = g.dataset.go.split(',').map(Number); choose({ at, name: '' }).then(() => named(at)); return; }
+  const hm = e.target.closest('[data-home]');
+  if (hm) { setHome({ at: hm.dataset.home.split(',').map(Number), name: '' }); return; }
+  const pk = e.target.closest('[data-pick]');
+  if (pk) { picking = picking === pk.dataset.pick ? null : pk.dataset.pick; pickUi(); if (picking && innerWidth < 900) $('#cmp-map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); }
 });
-$('#cmx-pick').addEventListener('click', () => { picking = !picking; pickUi(); if (picking && innerWidth < 900) $('#cmp-map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); });
+function pickEnd(k, p) { if (k === 'from') setHome(p); else choose(p).then(() => { if (!p.name) named(p.at); }); }
 $('#cmx-common').addEventListener('change', (e) => { if (e.target.value) choose({ id: e.target.value }); });
-$('#cmx-form').addEventListener('submit', async (e) => {
+for (const form of document.querySelectorAll('form.cmx-search')) form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const text = $('#cmx-q').value.trim(); if (!text) return;
-  const box = $('#cmx-hits'); box.hidden = false; box.innerHTML = `<li class="mut">${esc(W.loading)}</li>`;
-  try { hits = await geocode(text); } catch { box.innerHTML = `<li class="mut">${esc(W.geoFail)}</li>`; return; }
-  if (hits.length === 1) { box.hidden = true; choose({ at: hits[0].at, name: hits[0].name }); return; }
-  box.innerHTML = hits.length ? hits.map((x, i) => `<li><button type="button" data-hit="${i}">${esc(x.name)}</button></li>`).join('') + `<li class="cmx-osm">${esc(W.osm)}</li>`
+  const k = form.dataset.end, text = form.querySelector('input').value.trim(); if (!text) return;
+  const box = document.querySelector(`[data-hits=${k}]`); box.hidden = false; box.innerHTML = `<li class="mut">${esc(W.loading)}</li>`;
+  let found; try { found = hits[k] = await geocode(text); } catch { box.innerHTML = `<li class="mut">${esc(W.geoFail)}</li>`; return; }
+  if (found.length === 1) { box.hidden = true; pickEnd(k, found[0]); return; }
+  box.innerHTML = found.length ? found.map((x, i) => `<li><button type="button" data-end="${k}" data-hit="${i}">${esc(x.name)}</button></li>`).join('') + `<li class="cmx-osm">${esc(W.osm)}</li>`
     : `<li class="mut">${esc(W.noHit)}</li>`;
 });
 
@@ -175,24 +228,29 @@ function startMap() {
     document.querySelector('#cmp-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     map.addSource('sub', { type: 'geojson', data: geo, promoteId: 'n' });
     map.addSource('link', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addSource('trip', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'sub-f', type: 'fill', source: 'sub', paint: { 'fill-color': ['coalesce', ['get', 'c'], FAR], 'fill-opacity': ['coalesce', ['get', 'o'], 0.15] } });
     map.addLayer({ id: 'sub-l', type: 'line', source: 'sub', paint: { 'line-color': '#fff', 'line-width': 0.6 } });
     map.addLayer({ id: 'sub-hot', type: 'line', source: 'sub', paint: { 'line-color': '#16302c', 'line-width': ['case', ['boolean', ['feature-state', 'hot'], false], 3, 0] } });
+    map.addLayer({ id: 'sub-home', type: 'line', source: 'sub', filter: ['==', ['get', 'n'], ''], paint: { 'line-color': '#0f766e', 'line-width': 3.5 } });
+    map.addLayer({ id: 'trip-w', type: 'line', source: 'trip', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': 7 } });
+    map.addLayer({ id: 'trip', type: 'line', source: 'trip', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#16302c', 'line-width': 3.5 } });
     map.addLayer({ id: 'link', type: 'line', source: 'link', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#d1453b', 'line-width': 3, 'line-dasharray': [1.5, 1.5] } });
     // One tap: in pick mode it sets the place; otherwise it shows that suburb's time, with a link and "go here".
     map.on('click', (e) => {
       const at = [e.lngLat.lat, e.lngLat.lng];
-      if (picking) { choose({ at, name: '' }).then(() => named(at)); return; }
+      if (picking) { pickEnd(picking, { at, name: '' }); return; }
       const f = map.queryRenderedFeatures(e.point, { layers: ['sub-f'] })[0];
       const id = f && byName.get(f.properties.n.toLowerCase()), x = id && times.get(id), name = id ? names.get(id)[0] : '';
       popup?.remove();
       popup = new ml.Popup({ maxWidth: '280px', className: 'cmx-pop' }).setLngLat(e.lngLat).setHTML(
         (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? fill(W.popMin, { n: x.min, t: x.leave }) : W.popNone)}</p>${x ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
-        + `<button type="button" data-go="${at.map((v) => v.toFixed(5)).join(',')}" data-n="${esc(name)}">${esc(W.popGo)}</button>`).addTo(map);
+        + `<div class="cmx-pop-b"><button type="button" data-home="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popHome)}</button>`
+        + `<button type="button" data-go="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popGo)}</button></div>`).addTo(map);
     });
     map.on('mousemove', 'sub-f', (e) => { if (!picking) map.getCanvas().style.cursor = 'pointer'; const id = byName.get(e.features[0].properties.n.toLowerCase()); if (id && times.get(id)?.min <= limit) hover(id); else hover(null); });
     map.on('mouseleave', 'sub-f', () => { if (!picking) map.getCanvas().style.cursor = ''; hover(null); });
-    paint(); drawDest(true);
+    paint(); drawDest(!home); drawHome(!!home);
   });
 }
 
@@ -208,9 +266,13 @@ Promise.all([
   for (const r of idx.suburbs || []) { const id = r[0].split('/')[1]; names.set(id, [r[1], r[2] || '']); byName.set(String(r[1]).toLowerCase(), id); }
   geo = g && { type: 'FeatureCollection', features: g.features.filter((f) => f.properties.st === 'VIC') };
   $('#cmx-common').insertAdjacentHTML('beforeend', d.dests.map((x) => `<option value="${x.id}">${esc(zh ? x.zh : x.en)}</option>`).join(''));
+  const fr = q.get('from')?.split(',').map(Number);
+  let sh = null; try { sh = JSON.parse(read('cm-home')); } catch { /* bad value */ }
+  if (fr?.length === 2 && fr.every(Number.isFinite)) await setHome({ at: fr, name: q.get('fn') || '' }, { save: false });
+  else if (sh?.at) await setHome(sh, { save: false });
   const at = q.get('at')?.split(',').map(Number);
   let saved = null; try { saved = JSON.parse(read('cm-at')); } catch { /* bad value */ }
-  const id = destFrom(location.search, q.get('at') ? null : read('cm-dest'), d.dests.map((x) => x.id));
+  const id = destFrom(q.toString(), q.get('at') ? null : read('cm-dest'), d.dests.map((x) => x.id));
   if (at?.length === 2 && at.every(Number.isFinite)) await choose({ at, name: q.get('n') || '' }, { save: false });
   else if (id) await choose({ id }, { save: false });
   else if (saved?.at) await choose(saved, { save: false });

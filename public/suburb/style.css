@@ -980,3 +980,10 @@ body{--muted:#56614f}
 .tp-s b{display:block;font-size:16px}.tp-s small{display:block;font-size:13px;color:var(--muted,#5d6b68);margin-top:1px}
 .tp-s em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
 .tp-count{margin:8px 0 0;font-size:13px;color:var(--muted,#5d6b68)}
+
+/* Trip markers: home is a house on green, the place you are going a flag on red; the same in the form and on the map. */
+.cmx-mk{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgb(0 0 0 / .28)}
+.cmx-mk::after{content:'';width:16px;height:16px;transform:rotate(45deg);background:center/contain no-repeat}
+.cmx-mk-from{background:#0f766e}.cmx-mk-from::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z'/%3E%3C/svg%3E")}
+.cmx-mk-to{background:#d1453b}.cmx-mk-to::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z'/%3E%3C/svg%3E")}
+.cmx-mkbox { padding: 4px 4px 8px; }

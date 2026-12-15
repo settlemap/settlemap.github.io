@@ -35,3 +35,13 @@ export function destFrom(search, saved, ids) {
   if (q && ids.includes(q)) return q;
   return saved && ids.includes(saved) ? saved : null;
 }
+
+/** Ray-casting test: is [lat, lng] inside a GeoJSON Polygon or MultiPolygon geometry (holes respected)? */
+export function inside(geom, at) {
+  const [y, x] = at, ring = (r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const poly = (p) => ring(p[0]) && !p.slice(1).some(ring);
+  return geom?.type === 'Polygon' ? poly(geom.coordinates) : geom?.type === 'MultiPolygon' ? geom.coordinates.some(poly) : false;
+}
+
+/** The outline feature a point falls in, or null. */
+export const suburbAt = (features, at) => features.find((f) => inside(f.geometry, at)) || null;

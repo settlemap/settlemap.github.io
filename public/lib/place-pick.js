@@ -45,7 +45,7 @@ export function pickPlace(words, { start } = {}) {
       const c = start || [-37.8136, 144.9631];
       map = new ml.Map({ container: $('.pp-map'), style: 'https://tiles.openfreemap.org/styles/positron', center: [c[1], c[0]], zoom: 10, attributionControl: { compact: true } });
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
-      const el = document.createElement('div'); el.className = 'cmx-pin'; marker = new ml.Marker({ element: el, anchor: 'bottom' });
+      marker = new ml.Marker({ element: pinEl('to'), anchor: 'bottom' });
       map.getCanvas().style.cursor = 'crosshair';
       map.on('load', () => d.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
       // A tap names the spot by its street address, so the reader can see they picked the right place.
@@ -55,4 +55,11 @@ export function pickPlace(words, { start } = {}) {
       });
     }).catch(() => { $('.pp-tip').hidden = true; $('.pp-map').hidden = true; });
   });
+}
+
+/** A map marker for one end of a trip: 'from' is a house on green, 'to' a flag on red. Same look everywhere. */
+export function pinEl(kind = 'to') {
+  // The map library sets its own transform on the element it is given, so the tilted pin sits inside a plain box.
+  const el = document.createElement('div'); el.className = 'cmx-mkbox'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="cmx-mk cmx-mk-${kind}"></span>`; return el;
 }

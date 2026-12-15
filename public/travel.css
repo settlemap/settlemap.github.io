@@ -558,3 +558,35 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 :root[data-theme=dark] .cmx-tip .maplibregl-popup-content { background: #1d2a28; color: #e8efee; }
 .cmx-tip, .cmx-tip .maplibregl-popup-content { pointer-events: none !important; }
 .cmx-hint { margin: -4px 0 12px; font-size: 15px; color: var(--text); }
+
+/* Trip markers: home is a house on green, the place you are going a flag on red; the same in the form and on the map. */
+.cmx-mk{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgb(0 0 0 / .28)}
+.cmx-mk::after{content:'';width:16px;height:16px;transform:rotate(45deg);background:center/contain no-repeat}
+.cmx-mk-from{background:#0f766e}.cmx-mk-from::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z'/%3E%3C/svg%3E")}
+.cmx-mk-to{background:#d1453b}.cmx-mk-to::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M5 2h2v20H5zM8 3h11l-2.5 4.5L19 12H8z'/%3E%3C/svg%3E")}
+/* Trip rows: marker, address box, "tap on the map" under it. */
+.cmx-trip { display: grid; gap: 14px; margin-top: 6px; }
+.cmx-end { display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; row-gap: 6px; align-items: center; }
+.cmx-end .cmx-mk { grid-row: 1; margin-top: 18px; }
+.cmx-end .cmx-search { grid-column: 2; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.cmx-end .cmx-search label { grid-column: 1 / -1; font-weight: 700; font-size: 15px; }
+.cmx-end .cmx-pick { grid-column: 2; justify-self: start; height: 40px; padding: 0 14px; font-size: 15px; }
+.cmx-end .cmx-hits { grid-column: 2; margin: 0; }
+.cmx-trip .cmx-common { margin-left: 46px; height: 46px; font-size: 15px; }
+.cmx-answer:empty { display: none; }
+.cmx-answer { margin-top: 18px; padding: 16px 18px; border-radius: 16px; background: rgb(15 118 110 / .09); border-left: 5px solid #0f766e; }
+.cmx-answer.wait { background: rgb(0 0 0 / .04); border-left-color: #c4cad3; }
+.cmx-answer b { display: block; font-size: 30px; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
+.cmx-answer p { margin: 6px 0 0; font-size: 16px; line-height: 1.45; }
+.cmx-answer small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.cmx-out h2 { margin: 0 0 10px !important; font-size: 19px; }
+.cmx-lab { margin: 0 0 6px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.cmx-res { margin: 16px 0 4px; font-weight: 700; font-size: 17px; line-height: 1.35; }
+.cmx-how { margin-top: 14px; font-size: 13.5px; color: var(--muted); }
+.cmx-how summary { cursor: pointer; font-weight: 600; }
+.cmx-how p { margin: 6px 0 0; line-height: 1.5; }
+:root[data-theme=dark] .cmx-answer { background: rgb(47 143 134 / .14); }
+.cmx-pop-b { display: flex; gap: 8px; flex-wrap: wrap; }
+.cmx-pop .cmx-pop-b button { height: 42px; padding: 0 14px; font-size: 15px; }
+.cmx-pop .cmx-pop-b button[data-home] { background: #0f766e; }
+.cmx-mkbox { padding: 4px 4px 8px; }
