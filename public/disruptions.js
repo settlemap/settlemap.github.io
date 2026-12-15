@@ -26,18 +26,32 @@ function where(x) {
 const dia = (line, sp) => `<ol class="dz-dia" style="--lc:${esc(lines[line].c || '#334155')}" aria-label="${esc(line)}">${diagram(lines[line].stations, sp.a, sp.b)
   .map((d) => (d.gap ? `<li class="gap${d.hit ? ' hit' : ''}">${esc(fill(W.more, { n: d.gap }))}</li>` : `<li class="${d.hit ? 'hit' : ''}${d.end ? ' end' : ''}">${esc(d.name)}</li>`)).join('')}</ol>`;
 
+const hm = (m) => new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+const day = (ymd) => new Date(`${ymd}T12:00:00`).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+const melbDay = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
+// PTV writes 11:59 pm today when it does not know the end yet.
+const openEnded = (x) => x.end && new Date(x.end).toLocaleTimeString('en-GB', { timeZone: 'Australia/Melbourne', hour: '2-digit', minute: '2-digit' }) === '23:59' && melbDay(new Date(x.end)) === melbDay(new Date());
+// When it starts, short: "Tonight from 7:45 pm", "From Wed 9:00 am"; '' when on now.
+function startText(x) {
+  const s = x.st;
+  if (s.state === 'now') return '';
+  if (x.hours) return fill(s.tonight ? W.tonight : W.nextNight, { t: hm(x.hours.from) });
+  return x.start ? fill(W.soon, { t: new Date(x.start).toLocaleString(loc, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }) : '';
+}
+// The first sentence of PTV's notice, which usually says why.
+const firstLine = (x) => { const d = (x.desc || '').replace(/\s+/g, ' ').trim(); const m = d.match(/^.{20,220}?[.!?](\s|$)/); return m ? m[0].trim() : d.slice(0, 220); };
+
 function card(x) {
-  const s = x.st, hm = (m) => { const d = new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60); return d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }); };
-  const day = (ymd) => new Date(`${ymd}T12:00:00`).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+  const s = x.st;
   // Works on some hours each night: say the hours and the last night, and whether it is on right now.
   const tag = s.state === 'now' ? `<b class="dz-now">${esc(W.nowTag)}</b>` : x.hours && s.tonight ? `<b class="dz-later">${esc(fill(W.tonight, { t: hm(x.hours.from) }))}</b>` : x.hours ? `<b class="dz-later">${esc(fill(W.nextNight, { t: hm(x.hours.from) }))}</b>` : esc(fill(W.soon, { t: when(x.start) }));
-  const tm = x.hours ? `${tag} · ${esc(fill(W.nightly, { f: hm(x.hours.from), t: x.hours.to == null ? W.lastSvc : hm(x.hours.to) }))}${s.lastNight ? ` · ${esc(fill(W.lastNight, { d: day(s.lastNight) }))}` : ''}`
-    : s.state === 'now' ? `${tag}${x.end ? ` · ${esc(fill(W.until, { t: when(x.end) }))}` : ''}` : tag;
+  const tm = x.hours ? `${tag} · ${esc(fill(W.nightly, { f: hm(x.hours.from), t: x.hours.to == null ? W.lastSvc : hm(x.hours.to) }))}${s.lastNight ? ` · ${esc(s.tonight && s.lastNight === melbDay(new Date()) ? W.onlyTonight : fill(W.lastNight, { d: day(s.lastNight) }))}` : ''}`
+    : s.state === 'now' ? `${tag}${x.end ? ` · ${esc(openEnded(x) ? W.tfn : fill(W.until, { t: when(x.end) }))}` : ''}` : tag;
   const spans = Object.entries(x.spans);
   const desc = x.desc && x.desc !== x.title ? `<details class="dz-ptv"><summary>${esc(W.ptv)}</summary><p lang="en">${esc(x.title)}</p><p lang="en">${esc(x.desc)}</p></details>` : `<p class="dz-ptv1" lang="en">${esc(x.title)}</p>`;
   return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
     <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
-    <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : ''}${desc}
+    <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : x.desc ? `<p class="dz-why" lang="en">${esc(firstLine(x))}</p>` : ''}${desc}
     <p class="dz-act">${spans.length || x.lines.some((k) => lines[k.replace(/^train:/, '')]) ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
 }
 
@@ -55,10 +69,16 @@ function statusStrip() {
   }
   const keys = Object.keys(lines).map((n) => `train:${n}`).sort((a, b) => (worst[a] ? rank[worst[a].st.state] : 9) - (worst[b] ? rank[worst[b].st.state] : 9) || a.localeCompare(b));
   const bad = keys.filter((k) => worst[k]), ok = keys.filter((k) => !worst[k]);
-  $('#dz-status').innerHTML = bad.map((k) => {
-    const x = worst[k], txt = x.st.state === 'now' ? W.kinds[x.kind] : fill(W.laterShort, { k: W.kinds[x.kind] });
-    return `<button type="button" class="dz-st-i ${x.st.state}" data-line="${esc(k)}">${chip(k)}<span>${esc(txt)}</span></button>`;
-  }).join('') + (ok.length ? `<div class="dz-st-ok"><span class="dz-st-okl">${esc(bad.length ? W.restGood : W.allGood)}</span>${ok.map((k) => `<button type="button" class="dz-st-c" data-line="${esc(k)}">${chip(k)}</button>`).join('')}</div>` : '');
+  const tiles = bad.map((k) => {
+    const x = worst[k], st = startText(x), wh = where(x);
+    return `<button type="button" class="dz-st-i ${x.st.state}" data-line="${esc(k)}">${chip(k)}<span>${st ? `<b>${esc(st)}</b> · ` : ''}${esc(W.kinds[x.kind])}${wh ? `<small>${esc(wh)}</small>` : ''}</span></button>`;
+  });
+  const grp = (cls, h, list) => (list.length ? `<div class="dz-st-g ${cls}"><h3>${esc(h)}</h3>${list.join('')}</div>` : '');
+  const okHtml = ok.map((k) => `<button type="button" class="dz-st-c" data-line="${esc(k)}">${chip(k)}</button>`).join('');
+  // Same three groups TfL uses: disrupted now, planned for later, and good service (folded away on a phone).
+  $('#dz-status').innerHTML = grp('now', W.grpNow, tiles.filter((h, i) => worst[bad[i]].st.state === 'now'))
+    + grp('later', W.grpLater, tiles.filter((h, i) => worst[bad[i]].st.state !== 'now'))
+    + (ok.length ? `<details class="dz-st-ok"${innerWidth >= 600 ? ' open' : ''}><summary class="dz-st-okl">${esc(bad.length ? fill(W.restGoodN, { n: ok.length }) : W.allGood)}</summary><div>${okHtml}</div></details>` : '');
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-line]');
