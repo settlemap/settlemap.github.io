@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { yearTo } from '../public/lib/labels.js';
+import { atLeast } from './lib/guard.mjs';
 
 const XLSX = createRequire(import.meta.url)('xlsx');
 const UA = 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io; reads government open data)';
@@ -303,4 +304,5 @@ if (prev?.suburbs) {
   }
 }
 await mkdir(new URL('../data/', import.meta.url), { recursive: true });
+atLeast('stats suburbs', out.suburbs.length, 7000);
 await writeFile(outUrl, JSON.stringify(out));

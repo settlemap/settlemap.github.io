@@ -68,7 +68,7 @@ const local = (due) => (script) => !process.env.GITHUB_ACTIONS && due(script);
 // Intervals follow how often each source publishes:
 const JOBS = [
   ['stats.mjs', every(7 * DAY), ['stats.json']], // state crime statistics: published monthly or quarterly
-  ['areas.mjs', every(7 * DAY), ['areas.geojson']], // suburb shapes coloured by stats: redone with them
+  ['areas.mjs', every(7 * DAY), ['areas.geojson', 'stats.json']], // suburb shapes coloured by stats: redone with them
   // places.mjs (police stations) is off: it read the public Overpass API, which asks automated users to run their own.
   ['localities.mjs', every(30 * DAY), ['localities.json']], // ABS suburbs and localities for the place search: 8 requests, new edition every 5 years
   ['hospitals.mjs', every(30 * DAY), ['hospitals.json']], // AIHW ED times: yearly figures
@@ -91,7 +91,7 @@ const JOBS = [
   ['air-epa.mjs', every(HOUR), ['air-epa-vic.json']], // EPA Victoria air sites: hourly averages; 1 request; off without EPA_VIC_KEY
   ['hotspots.mjs', every(30 * MIN), ['hotspots.json']], // satellite passes are hours apart
   ['air.mjs', every(HOUR), ['air.json']], // hourly averages
-  ['toilets.mjs', every(30 * DAY), ['toilets.json']], // national toilet map: monthly export, 2 requests a run
+  ['toilets.mjs', every(30 * DAY), ['toilets.json', ...['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'].map((s) => `toilets-${s}.json`)]], // national toilet map: monthly export, 2 requests a run
   ['eatsafe.mjs', every(7 * DAY), ['eatsafe.json']], // Brisbane Eat Safe ratings: audits change slowly, 1 request a run
   ['firedanger.mjs', every(2 * HOUR), ['firedanger.json']], // NSW RFS ratings and fire bans: issued daily, 1 request a run
   ['beaches.mjs', every(3 * HOUR), ['beaches.json']], // Beachwatch NSW: pollution forecast is issued daily, samples weekly

@@ -55,7 +55,7 @@ document.querySelectorAll('[data-ot-mode]').forEach((x) => x.setAttribute('aria-
   // Line colours from the timetable: train lines by name, trams and buses by number.
   for (const [k, v] of Object.entries(tp?.routes || {})) { const key = k.split('|')[0]; if (v[0]?.c && !colours[key]) colours[key] = v[0].c; }
   const n = Object.values(d.lines).reduce((a, x) => a + x.n, 0);
-  const at = new Date(d.updated).toLocaleString(zh ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const at = new Date(d.updated).toLocaleString(zh ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' });
   const full = d.since ? new Date(new Date(`${d.since}T12:00:00`).getTime() + 27 * 864e5).toISOString().slice(0, 10) : '';
   const dd = d.days || 0;
   $('#ot-stamp').innerHTML = esc(fill(W.stamp, { t: at, d: dd === 1 ? W.day1 : fill(W.dayN, { n: dd }), n: num(n) })) + (dd < 28 && d.since ? `<br>${esc(fill(W.early, { d: dateOf(d.since), f: dateOf(full) }))}` : '');

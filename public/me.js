@@ -2,6 +2,7 @@
 // live warnings, roads and police news within 5 km (new since the last visit marked), the 7-day forecast, the
 // saved commute, and the week's service on the nearest train line and routes.
 import { T } from './i18n.js';
+import { melbToday } from './lib/melb.js';
 import { liveNear, ago } from './lib/live-near.js';
 import { zhKind, zhStatus } from './lib/labels.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
@@ -114,7 +115,7 @@ async function cool() {
 // This weekend: Saturday and Sunday's weather, and how the nearby lines run on those days.
 function weekendBox() {
   if (!wkDays || !wkLines) return;
-  const [sa, su] = weekend(new Date()), S = L.wk;
+  const [sa, su] = weekend(melbToday()), S = L.wk;
   const wx = [sa, su].map((dt) => wkDays.find((x) => x.date === dt)).filter(Boolean);
   const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}, ${v.first}–${v.last}` : S.none);
   body('me-wkd', (wx.length ? `<ul class="me-wkd">${wx.map((x) => `<li><b>${esc(day(x.date))}</b> ${x.max}° / ${x.min}° · ☂ ${x.rain}% · UV ${x.uv}</li>`).join('')}</ul>` : '')
@@ -145,7 +146,7 @@ async function fire() {
 async function calendar() {
   const h = (await getJ('/holidays.json'))?.VIC;
   if (!h) { body('me-cal', `<p class="mut">${esc(W.fail)}</p>`); return; }
-  const now = new Date(), sc = schoolNow(h, now), d = (s) => `${day(s)} ${busyDate(s, zh)}`;
+  const now = melbToday(), sc = schoolNow(h, now), d = (s) => `${day(s)} ${busyDate(s, zh)}`;
   const next = (s) => { const x = new Date(`${s}T12:00:00`); x.setDate(x.getDate() + 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const pub = busyAhead(h, now, 60).filter((x) => !x.school);
   body('me-cal', (sc ? `<p class="me-big">${esc(sc.now === 'break' ? fill(W.schBreak, { d: d(next(sc.to)) }) : fill(W.schTerm, { n: sc.days, d: d(sc.from) }))}</p>` : '')
@@ -225,7 +226,7 @@ async function transit(sub) {
     if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
   }
   wkLines = lines; weekendBox();
-  const liveAt = live?.at ? new Date(live.at).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit' }) : '';
+  const liveAt = live?.at ? new Date(live.at).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) : '';
   body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed || liveAt ? `<p class="src">${liveAt ? esc(fill(W.liveSrc, { t: liveAt })) + ' ' : ''}${timed ? esc(W.onSrc) : ''}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);
 }
 

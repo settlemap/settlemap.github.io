@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readDbf, readShp, readKml, simplify, inRings, bbox } from './lib/shp.mjs';
 import { zoneName } from './lib/zones.mjs';
+import { atLeast } from './lib/guard.mjs';
 
 const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
 const CKAN = {
@@ -103,6 +104,7 @@ for (const [name, st, lat, lon] of locs) {
 }
 
 const updated = new Date().toISOString();
+atLeast('school zones', list.length, 4500);
 await writeFile(new URL('../data/zones.json', import.meta.url), JSON.stringify({
   updated, sources: SOURCES, status, zones: list.map((z) => [z.st, z.lv, z.n]), at }));
 for (const st of Object.keys(SOURCES)) {

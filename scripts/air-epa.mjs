@@ -2,6 +2,7 @@
 // portal.api.epa.vic.gov.au, product "environment-monitoring"). One request a run. Skipped without a key.
 import { writeFile } from 'node:fs/promises';
 import { epaSites } from './lib/epa-air.mjs';
+import { atLeast } from './lib/guard.mjs';
 
 const key = (process.env.EPA_VIC_KEY || '').trim();
 if (!key) { console.error('air-epa: no EPA_VIC_KEY, skipped'); process.exit(0); }
@@ -14,6 +15,6 @@ for (const h of ['X-API-Key', 'Ocp-Apim-Subscription-Key']) {
 }
 if (!res.ok) throw new Error(`epa ${res.status}`);
 const sites = epaSites(await res.json());
-if (!sites.length) throw new Error('epa: no sites with PM2.5');
+atLeast('EPA air sites', sites.length, 15);
 await writeFile(new URL('../data/air-epa-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), sites }));
 console.log(`air-epa: ${sites.length} sites`);

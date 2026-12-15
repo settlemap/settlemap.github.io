@@ -59,8 +59,9 @@ async function translate(batch, from, to) {
     return d.translations.map((x) => x.text);
   }
   if (PROVIDER === 'google') {
-    const d = await post(`https://translation.googleapis.com/language/translate/v2?key=${env.GOOGLE_TRANSLATE_KEY}`, {
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: batch, target, format: 'text' }),
+    const d = await post('https://translation.googleapis.com/language/translate/v2', {
+      // The key in a header, not the URL, so it can never end up in a logged URL.
+      headers: { 'Content-Type': 'application/json', 'X-goog-api-key': env.GOOGLE_TRANSLATE_KEY }, body: JSON.stringify({ q: batch, target, format: 'text' }),
     });
     return d.data.translations.map((x) => x.translatedText);
   }

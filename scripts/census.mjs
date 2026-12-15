@@ -4,6 +4,7 @@
 // suburb tables are due from mid-2027. Writes data/census.json, read by the Area safety page.
 import { writeFile } from 'node:fs/promises';
 import { csvRows, buildProfiles } from './lib/census.mjs';
+import { atLeast } from './lib/guard.mjs';
 
 const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
 const API = 'https://data.api.abs.gov.au/rest';
@@ -29,6 +30,7 @@ const rows = {
   seifa: await csv('ABS_SEIFA2021_SAL', '.IRSAD.RWSD'), // advantage/disadvantage decile within the state
 };
 const suburbs = buildProfiles(rows, names);
+atLeast('census suburbs', Object.keys(suburbs).length, 12000);
 await writeFile(new URL('../data/census.json', import.meta.url), JSON.stringify({
   updated: new Date().toISOString(), census: 2021,
   source: 'Australian Bureau of Statistics, Census of Population and Housing 2021 and SEIFA 2021, CC BY 4.0',

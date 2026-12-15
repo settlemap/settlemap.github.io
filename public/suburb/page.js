@@ -461,7 +461,7 @@ async function liveFill() {
   box.innerHTML = (items.length ? `<ul class="lvn">${items.map((x) => `<li class="lvn-${x.kind}"><span class="lvn-tag">${esc(T(`lvK_${x.kind}`))}</span><div><b>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>` : esc(x.title)}</b>`
     + `<small>${esc([x.sub, T('spKm', { km: num(x.km, 1) }), x.date ? ago(x.date, now, words) : ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>`
     : `<p class="lvn-none">${esc(T('lvNone'))}</p>`)
-    + `<p class="src">${esc(T('lvSrc', { t: upd ? new Date(upd).toLocaleString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–' }))}</p>`;
+    + `<p class="src">${esc(T('lvSrc', { t: upd ? new Date(upd).toLocaleString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Australia/Melbourne' }) : '–' }))}</p>`;
 }
 
 // Commute check: to a common destination by 9 am on a weekday, from the timetable (scripts/commute-to.mjs). The

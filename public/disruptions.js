@@ -7,7 +7,7 @@ const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
-const when = (iso) => new Date(iso).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const when = (iso) => new Date(iso).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' });
 const MAJOR = new Set(['stop', 'bus', 'delay', 'cancel']);
 let mode = 'all', data = null, lines = {}, map = null, ready = false;
 const pick = new URLSearchParams(location.search).get('l') || '';
@@ -46,8 +46,29 @@ function visible() {
   for (const x of data.items) x.st = status(x, now);
   return data.items.filter((x) => x.st.state !== 'off').filter((x) => (!want || x.lines.includes(want)) && (mode === 'all' || x.lines.some((k) => k.startsWith(`${mode}:`))));
 }
+// Every train line at a glance, as TfL lists its lines: worst state first, then name. A tap filters to that line.
+function statusStrip() {
+  const rank = { now: 0, later: 1 }, worst = {};
+  for (const x of data.items) {
+    if (x.st.state === 'off' || x.kind === 'station' || (x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b))) continue;
+    for (const k of x.lines) if (!worst[k] || rank[x.st.state] < rank[worst[k].st.state]) worst[k] = x;
+  }
+  const keys = Object.keys(lines).map((n) => `train:${n}`).sort((a, b) => (worst[a] ? rank[worst[a].st.state] : 9) - (worst[b] ? rank[worst[b].st.state] : 9) || a.localeCompare(b));
+  const bad = keys.filter((k) => worst[k]), ok = keys.filter((k) => !worst[k]);
+  $('#dz-status').innerHTML = bad.map((k) => {
+    const x = worst[k], txt = x.st.state === 'now' ? W.kinds[x.kind] : fill(W.laterShort, { k: W.kinds[x.kind] });
+    return `<button type="button" class="dz-st-i ${x.st.state}" data-line="${esc(k)}">${chip(k)}<span>${esc(txt)}</span></button>`;
+  }).join('') + (ok.length ? `<div class="dz-st-ok"><span class="dz-st-okl">${esc(bad.length ? W.restGood : W.allGood)}</span>${ok.map((k) => `<button type="button" class="dz-st-c" data-line="${esc(k)}">${chip(k)}</button>`).join('')}</div>` : '');
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-line]');
+  if (!b) return;
+  $('#dz-line').value = b.dataset.line; $('#dz-line').dispatchEvent(new Event('change'));
+  document.getElementById('dz-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 function draw() {
-  const xs = visible(), big = xs.filter((x) => MAJOR.has(x.kind) || x.kind === 'works' || x.kind === 'other');
+  const xs = visible(); statusStrip();
+  const big = xs.filter((x) => MAJOR.has(x.kind) || x.kind === 'works' || x.kind === 'other');
   const st = xs.filter((x) => x.kind === 'station' || (x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b)));
   const sig = (x) => `${x.lines.join()}|${JSON.stringify(x.spans)}`;
   const bigSig = new Set(big.filter((x) => MAJOR.has(x.kind)).map(sig));
@@ -128,7 +149,7 @@ $('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; 
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   $('#dz-line').innerHTML += keys.map((k) => { const [m, id] = k.split(':'); return `<option value="${esc(k)}">${esc(m === 'tram' ? fill(W.tram, { r: id }) : id)}</option>`; }).join('');
   if (keys.includes(pick)) $('#dz-line').value = pick;
-  $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) });
+  $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) });
   draw();
 })();
 if (window.maplibregl) initMap(); else window.addEventListener('load', initMap);

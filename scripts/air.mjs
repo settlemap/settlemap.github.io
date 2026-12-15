@@ -4,6 +4,7 @@
 // Rated with the NSW 1-hour PM2.5 categories so stations from all states compare on one scale.
 // Writes data/air.json { updated, points: [{ name, state, at, pm25, cat, time, link }] }.
 import { readFile, writeFile } from 'node:fs/promises';
+import { atLeast } from './lib/guard.mjs';
 
 const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
 const get = (url, init = {}) => fetch(url, { headers: UA, signal: AbortSignal.timeout(30000), ...init }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; });
@@ -15,7 +16,7 @@ const title = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 async function nsw() {
   const sites = await (await get('https://data.airquality.nsw.gov.au/api/Data/get_SiteDetails')).json();
-  const day = (d) => new Date(d.getTime() + 10 * 36e5).toISOString().slice(0, 10); // AEST date
+  const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(d); // Sydney date, daylight saving included
   // The API takes ~10-20 s per request whatever its size, so ask in batches, four at a time,
   // and stop asking after 3 minutes (stations already answered are kept).
   const obs = [], batches = [], stop = Date.now() + 180000;
@@ -76,5 +77,6 @@ const status = await Promise.all([['NSW', nsw], ['QLD', qld], ['ACT', act]].map(
   }
 }));
 points.sort((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name));
+atLeast('air points', points.length, 50);
 await writeFile(new URL('../data/air.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), status, points }));
 console.log('air', status.map((s) => `${s.name} ${s.ok ? s.n : 'x'}`).join(', '));

@@ -5,6 +5,7 @@
 // hoursAgo is counted from `updated` (the moment this run read the feed); `seen` is the satellite observation
 // time itself, in Unix seconds, so the page can count "h ago" from the reader's now: (Date.now()/1000 - seen) / 3600.
 import { writeFile } from 'node:fs/promises';
+import { atLeast } from './lib/guard.mjs';
 
 const FEED = 'https://hotspots.dea.ga.gov.au/data/recent-hotspots.json';
 const res = await fetch(FEED, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(5 * 60e3) }); // ~150 MB
@@ -26,6 +27,8 @@ const points = [...cells.values()].map((p) => [
   r3(p.latitude), r3(p.longitude), Math.round(p.power || 0), Math.round((now - Date.parse(p.datetime)) / 36e5 * 10) / 10,
   (p.australian_state || '').trim().toUpperCase(), Math.round(Date.parse(p.datetime) / 1000),
 ]);
+// Somewhere in Australia is always burning on satellite passes; none at all means a bad feed.
+atLeast('hotspots', points.length, 1);
 await writeFile(new URL('../data/hotspots.json', import.meta.url),
   JSON.stringify({ updated: new Date(now).toISOString(), source: 'Digital Earth Australia Hotspots (Geoscience Australia), CC BY 4.0', points }));
 console.log(`hotspots: ${points.length}`);

@@ -3,6 +3,7 @@
 // within 200 m of a freeway, a highway/arterial road or an open railway (Vicmap Transport). Monthly.
 import { readFile, writeFile } from 'node:fs/promises';
 import { samplePoints, gridIndex, shareNear, shareInside, nearestLine } from './lib/area.mjs';
+import { atLeast } from './lib/guard.mjs';
 
 const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
 const WFS = 'https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json';
@@ -54,5 +55,6 @@ for (const f of geo.features.filter((f) => f.properties.st === 'VIC' && f.geomet
     openSpace: metro.has(inventoryLga) ? shareInside(pts, parks) : null,
   };
 }
+atLeast('area suburbs', Object.keys(out).length, 1000);
 await writeFile(new URL('../data/area-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), ...out }));
 console.log(`area: ${Object.keys(out).length} suburbs; ${Object.values(out).filter((x) => x.openSpace != null).length} with open space; ${open.length} spaces, ${roads.length} roads, ${rail.length} rail`);

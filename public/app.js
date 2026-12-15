@@ -1,5 +1,6 @@
 import { LANGS, T } from './i18n.js';
 import { scene } from './scenes.js';
+import { melbToday } from './lib/melb.js';
 import { summary as vicSummary, pills as vicPills, facts as vicFacts, crimeView as vicCrime } from './suburb/render.js';
 import { t as vicT } from './suburb/i18n.js';
 import { cover as vicCover } from './suburb/cover.js';
@@ -1037,7 +1038,7 @@ $('wcnear').addEventListener('click', (e) => {
 // Public and school holidays in the next six weeks: popular places get crowded and stays book out.
 function busyLine(W) {
   if (!hols) { holsLoading ??= getData('/holidays.json', []).then((d) => { if (d?.NSW) { hols = d; renderTravel(); } else holsLoading = null; }); return ''; }
-  const Z = lang === 'zh-Hans', b = busyAhead(hols.VIC);
+  const Z = lang === 'zh-Hans', b = busyAhead(hols.VIC, melbToday());
   if (!b.length) return '';
   const it = b.slice(0, 5).map((x) => x.school ? `${esc(W.busySchool)} ${busyDate(x.from, Z)}–${busyDate(x.to, Z)}` : `${esc(Z ? x.zh : x.en)} ${busyDate(x.from, Z)}`);
   return `<p class="tv-busy" title="${esc(W.busyTip)}"><b>${esc(W.busyHead)}</b> ${it.join(' · ')} <a href="${BUSY_SOURCES[1].url}" target="_blank" rel="noopener">${esc(W.busySrc)}</a></p>`;
@@ -1068,7 +1069,7 @@ let tvFlown = null;
 // kept an hour in localStorage (docs/data-sources.md). Only for the month we are in; any other month has no forecast.
 let wkd = null, wkdKey = '';
 function loadWeekend(list) {
-  const dates = weekendDates(), key = dates.join() + '|' + list.map((p) => p.slug).join();
+  const dates = weekendDates(melbToday()), key = dates.join() + '|' + list.map((p) => p.slug).join();
   if (wkdKey === key) return; wkdKey = key; wkd = null;
   let cached = null; try { cached = JSON.parse(localStorage.getItem('tv-wkd')); } catch { /* private mode */ }
   if (cached?.key === key && Date.now() - cached.t < 3600e3) { wkd = cached.d; return; }
@@ -1085,7 +1086,7 @@ function weekendHtml(list) {
   if (tvMonth !== new Date().getMonth() || list.length < 2) return '';
   loadWeekend(list);
   if (!wkd) return '';
-  const W = t().tv, dates = weekendDates(), picks = weekendPicks(list, wkd, dates, 3);
+  const W = t().tv, dates = weekendDates(melbToday()), picks = weekendPicks(list, wkd, dates, 3);
   if (!picks.length) return '';
   const day = (d) => new Date(d + 'T12:00').toLocaleDateString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { weekday: 'short' });
   return `<section class="tv-wkd"><h4>${esc(W.wkdTitle)}</h4><ol>${picks.map(({ place: p, days }) => `<li><button type="button" data-tvplace="${esc(p.slug)}"><i class="tv-dot" style="--v:${TV_C[p.v[tvMonth]]}"></i><b>${esc(tvName(p))}</b><span>${days.map((x) => `${esc(day(x.date))} ${Math.round(x.hi)}°${x.rain != null ? ` · ${esc(W.wkdRain.replace('{p}', x.rain))}` : ''}`).join(' <em>/</em> ')}</span></button></li>`).join('')}</ol><p class="note">${esc(W.wkdNote)} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></p></section>`;

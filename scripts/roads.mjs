@@ -16,6 +16,7 @@ import { dropRepeats } from './lib/dedupe.mjs';
 import { isOver } from './lib/stale.mjs';
 import { waItem, outbackItem, vicRoadItem } from './lib/road-feeds.mjs';
 import { readFile } from 'node:fs/promises';
+import { atLeast } from './lib/guard.mjs';
 
 const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
 // TFNSW_KEY and TRANSPORT_VIC_KEY hold one key or several, comma-separated (GitHub secrets, never in the repo).
@@ -194,4 +195,6 @@ for (const x of items) {
 }
 // The same event listed twice at one spot (same kind, direction and wording) shows once.
 const same = (a, b) => a.type === b.type && a.kind === b.kind && (a.dir || '') === (b.dir || '') && (a.status || '') === (b.status || '');
+// Every source failing writes nothing: keep the last good list.
+if (!status.some((s) => s.ok)) throw new Error('roads: every source failed; previous file kept');
 await writeFile(new URL('../data/roads.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), status, items: dropRepeats(items, 0.05, same) }));
