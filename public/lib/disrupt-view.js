@@ -57,3 +57,19 @@ export function status(x, now = new Date()) {
   if (lastNight && m.day > lastNight) return { state: 'off' };
   return { state: 'later', startsMin: from, lastNight, tonight: t + (from - m.min) * 6e4 >= start && m.min < from };
 }
+
+/**
+ * PTV notices for one line ('train:Upfield'), in force now or coming up, on-now first. Station-only notices (a lift,
+ * a car park) are left out. lines: lines-vic.json's lines, to name the stretch. -> [{ x, s, from, to }] where from/to
+ * are station names (equal for one station), or null when the line is not in lines-vic.json.
+ */
+export function lineNotices(items, key, lines = {}, now = new Date()) {
+  return (items || []).filter((x) => x.lines?.includes(key) && x.kind !== 'station')
+    .map((x) => {
+      const s = status(x, now), sp = Object.entries(x.spans || {}).find(([l]) => `train:${l}` === key) || Object.entries(x.spans || {})[0];
+      const st = sp && lines[sp[0]]?.stations;
+      return { x, s, from: st?.[sp[1].a]?.[1] ?? null, to: st?.[sp[1].b]?.[1] ?? null };
+    })
+    .filter((o) => o.s.state !== 'off')
+    .sort((a, b) => (a.s.state === 'now' ? 0 : 1) - (b.s.state === 'now' ? 0 : 1) || (Date.parse(a.x.start) || 0) - (Date.parse(b.x.start) || 0));
+}

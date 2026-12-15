@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 const when = (iso) => new Date(iso).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' });
 const MAJOR = new Set(['stop', 'bus', 'delay', 'cancel']);
-let mode = 'all', data = null, lines = {}, map = null, ready = false;
+let mode = 'all', data = null, lines = {}, map = null, ready = false, sel = null;
 const pick = new URLSearchParams(location.search).get('l') || '';
 
 const chip = (k) => {
@@ -38,7 +38,7 @@ function card(x) {
   return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
     <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
     <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : ''}${desc}
-    <p class="dz-act">${spans.length ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
+    <p class="dz-act">${spans.length || x.lines.some((k) => lines[k.replace(/^train:/, '')]) ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
 }
 
 function visible() {
@@ -78,6 +78,7 @@ function draw() {
     : group(W.nowH, main.filter((x) => x.st.state === 'now')) + group(W.soonH, main.filter((x) => x.st.state !== 'now'))
       + (st.length ? `<details class="tv-box dz-st"><summary>${esc(fill(W.stH, { n: st.length }))}</summary><ul>${st.map((x) => `<li>${x.lines.map(chip).join('')} <b>${esc(where(x))}</b> <span lang="en">${esc(x.title.replace(/^Planned work:\s*/i, ''))}</span> · <a href="${esc(x.link)}" rel="noopener" target="_blank">PTV ↗</a></li>`).join('')}</ul></details>` : '');
   paint(xs);
+  if (sel) select(xs.some((x) => x.id === sel) ? sel : null);
 }
 
 // Map: every line faint in its own colour, disrupted stretches thick red on top, affected stations as dots.
@@ -86,6 +87,10 @@ function paint(xs) {
   const want = $('#dz-line').value.replace(/^train:/, '');
   const base = mode === 'tram' ? [] : Object.entries(lines).filter(([n]) => !want || n === want).map(([n, l]) => ({ type: 'Feature', properties: { c: l.c || '#64748b' }, geometry: { type: 'LineString', coordinates: l.path } }));
   const hit = [], dots = [];
+  for (const x of xs) {
+    // A notice for the whole line (delays, a timetable change) has no stretch: draw the whole line.
+    if (x.kind !== 'station' && !Object.keys(x.spans).length) for (const k of x.lines) { const l = lines[k.replace(/^train:/, '')]; if (l) hit.push({ type: 'Feature', properties: { id: x.id, on: x.st?.state === 'now' }, geometry: { type: 'LineString', coordinates: l.path } }); }
+  }
   for (const x of xs) if (x.kind !== 'station' && !(x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b))) for (const [line, sp] of Object.entries(x.spans)) {
     const l = lines[line];
     if (sp.a !== sp.b) hit.push({ type: 'Feature', properties: { id: x.id, on: x.st?.state === 'now' }, geometry: { type: 'LineString', coordinates: segment(l.path, l.stations, sp.a, sp.b) } });
@@ -97,9 +102,16 @@ function paint(xs) {
   const all = (want ? base : hit.length ? hit : base).flatMap((f) => f.geometry.coordinates).concat(dots.map((d) => d.geometry.coordinates));
   if (all.length) fit(all);
 }
-function fit(pts) {
+function fit(pts, animate = false) {
   const b = pts.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [180, 90, -180, -90]);
-  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, maxZoom: 14, duration: 0 });
+  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 60, maxZoom: 14, duration: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 0 });
+}
+// The picked disruption is drawn thicker on the map and its card is marked in the list.
+function select(id) {
+  sel = id;
+  document.querySelectorAll('.dz-card.sel').forEach((c) => c.classList.remove('sel'));
+  document.getElementById(`d-${id}`)?.classList.add('sel');
+  if (ready) for (const l of ['sel-line', 'sel-dots']) map.setFilter(l, ['==', ['get', 'id'], id || '']);
 }
 function initMap() {
   const ml = window.maplibregl;
@@ -113,8 +125,10 @@ function initMap() {
     map.addLayer({ id: 'hit', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'line-width': 6, 'line-dasharray': [1.4, 0.8] } });
     map.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'names', type: 'symbol', source: 'dots', layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#7a160f', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+    map.addLayer({ id: 'sel-line', type: 'line', source: 'hit', filter: ['==', ['get', 'id'], ''], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'line-width': 10 } }, 'dots');
+    map.addLayer({ id: 'sel-dots', type: 'circle', source: 'dots', filter: ['==', ['get', 'id'], ''], paint: { 'circle-radius': 9, 'circle-color': '#fff', 'circle-stroke-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'circle-stroke-width': 4 } }, 'names');
     for (const id of ['hit', 'dots']) {
-      map.on('click', id, (e) => document.getElementById(`d-${e.features[0].properties.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      map.on('click', id, (e) => { const k = e.features[0].properties.id; select(k); document.getElementById(`d-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
     }
     document.querySelector('#dz-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
@@ -132,11 +146,18 @@ document.addEventListener('click', (e) => {
     if ($('#dz-line').selectedOptions[0]?.hidden) $('#dz-line').value = '';
     draw(); return;
   }
-  const b = e.target.closest('[data-fly]');
+  // A tap anywhere on a card (not its links or PTV notice) shows that disruption on the map.
+  const b = e.target.closest('[data-fly]') || (!e.target.closest('a, summary, details, [data-line]') && e.target.closest('.dz-card'));
   if (!b || !ready) return;
-  const x = data.items.find((i) => i.id === b.dataset.fly);
-  const pts = Object.entries(x.spans).flatMap(([line, sp]) => segment(lines[line].path, lines[line].stations, sp.a, sp.b));
-  fit(pts); $('#dz-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const id = b.dataset.fly || b.id.slice(2), x = data.items.find((i) => i.id === id);
+  if (!x) return;
+  const whole = !Object.keys(x.spans).length ? x.lines.map((k) => lines[k.replace(/^train:/, '')]?.path).filter(Boolean).flat() : [];
+  const pts = whole.length ? whole : Object.entries(x.spans).filter(([line]) => lines[line])
+    .flatMap(([line, sp]) => (sp.a === sp.b ? [[lines[line].stations[sp.a][3], lines[line].stations[sp.a][2]]] : segment(lines[line].path, lines[line].stations, sp.a, sp.b)));
+  select(id);
+  if (pts.length) fit(pts, true);
+  // On a phone the map sits above the list; on a wide screen it stays in view beside it.
+  if (innerWidth < 900) $('#dz-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
 $('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; history.replaceState(null, '', v ? `?l=${encodeURIComponent(v)}` : location.pathname); draw(); });
 

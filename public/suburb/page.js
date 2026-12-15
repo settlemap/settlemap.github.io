@@ -14,7 +14,8 @@ import { areaKm2, BIG_KM2 } from '../lib/compare.js';
 import { pickPlace } from '../lib/place-pick.js';
 import { nearestCell, decode } from '../lib/commute-at.js';
 import { plain } from '../lib/transit-plain.js';
-import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, photoCredit, rankIndex, hm } from './render.js';
+import { lineNotices } from '../lib/disrupt-view.js';
+import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
 const rec = JSON.parse(document.getElementById('rec').textContent);
@@ -451,6 +452,26 @@ document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'
 function liveShell() {
   return sec('suburb', 'nearnow', T('lvEyebrow'), T('lvTitle', { name: rec.name }), T('lvNote'), '<div class="card lv-card" id="lv-list"><p class="mut">' + esc(T('lvLoading')) + '</p></div>');
 }
+// PTV notices on the lines that serve this suburb, from the 15-minute file: on now or coming up, one line each,
+// linking to that line on the Trains and trams page.
+async function dzFill() {
+  const el = document.getElementById('kn-dz'), keys = Object.keys(rec.transport?.routes || {}).map((k) => k.split('|')[0]).filter((k) => k.startsWith('train:') || k.startsWith('tram:'));
+  if (!el || !keys.length) return;
+  const [dz, lv] = await Promise.all([getJson('/disruptions-vic.json'), getJson('/lines-vic.json')]);
+  if (!dz?.items) return;
+  const D = MAIN[lang]?.dz || MAIN.en.dz, loc = lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', now = new Date();
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+  const hm = (m) => new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60).toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+  const rows = [...new Set(keys)].map((k) => ({ k, l: lineNotices(dz.items, k, lv?.lines, now) })).filter((r) => r.l.length);
+  if (!rows.length) return;
+  el.innerHTML = `<div class="kn-dz"><h4>${esc(D.nearH)}</h4>` + rows.map(({ k, l }) => {
+    const { x, s, from, to } = l[0];
+    const when = s.state === 'now' ? D.nowTag : x.hours && s.tonight ? fill(D.tonight, { t: hm(x.hours.from) }) : x.start ? fill(D.soon, { t: new Date(x.start).toLocaleString(loc, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }) : '';
+    const where = from ? (from === to ? fill(D.at, { a: from }) : fill(D.stretch, { a: from, b: to })) : '';
+    const name = k.startsWith('train:') ? k.slice(6) : k.slice(5);
+    return `<a class="kn-dz-i ${s.state}" href="${base}/disruptions/?l=${encodeURIComponent(k)}"><span class="rt-chip"${chipStyle(rec.transport.routes[Object.keys(rec.transport.routes).find((r) => r.split('|')[0] === k)]?.[0]?.c)}>${esc(name)}</span><span><b>${esc(when)}</b> ${esc(D.kinds[x.kind] || '')}${where ? ` · ${esc(where)}` : ''}${l.length > 1 ? ` · ${esc(fill(D.moreN, { n: l.length - 1 }))}` : ''} ›</span></a>`;
+  }).join('') + '</div>';
+}
 async function liveFill() {
   const box = document.getElementById('lv-list'); if (!box || !rec.centre) return;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -686,7 +707,7 @@ function know() {
     tp.bus?.nearest ? stopRow('bus', tp.bus.nearest.name, T('tpBusStop') + (tp.bus.nearest.routes?.length ? ` · ${[...new Set(tp.bus.nearest.routes.map(rNum))].join(', ')}` : ''), tp.bus.nearest.km) : '',
   ].join('') : '';
   const counts = tp ? T('tpCounts', { t: tp.tram?.stops || 0, b: tp.bus?.stops || 0 }) : '';
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}${big}`
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}<div id="kn-dz"></div>${big}`
     + `<h4 class="tp-h">${esc(T('tpNearH'))}</h4><ul class="tp-stops">${stopRows}</ul><p class="tp-count">${esc(counts)}</p>`
     + `${routesRow(tp)}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
@@ -869,6 +890,12 @@ async function main() {
   backdrop();
   heroActs();
   const lede = $('.hero .lede'); if (lede) lede.textContent = summary(rec, lang, sources || {});
+  // The page at a glance, the way UK property sites open an area: a few short verdicts before any detail.
+  if (lede && !$('.hero .glance')) {
+    const tp = rec.transport, ease = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? plain(tp, routeList(tp)).ease : null;
+    const items = pills(rec, lang).concat(ease ? [{ color: { great: '#2e9d6a', ok: '#7cb342', poor: '#e2b32f', none: '#9aa3ad' }[ease], html: esc(T(`tpEase_${ease}`)) }] : []);
+    lede.insertAdjacentHTML('afterend', `<ul class="glance">${items.map((x) => `<li><i style="background:${x.color}"></i><span>${x.html}</span></li>`).join('')}</ul>`);
+  }
 
   const bento = $('#checks .bento'); if (bento) { bento.innerHTML = checksHtml(rec, lang, sources || {}); if (!$('#checks .big-note')) bento.insertAdjacentHTML('beforebegin', bigNote()); }
 
@@ -888,7 +915,7 @@ async function main() {
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
   pplTags(); await spotsNear(); toc();
   fillNeighbours();
-  slideshow(); liveFill();
+  slideshow(); liveFill(); dzFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));
 }
 

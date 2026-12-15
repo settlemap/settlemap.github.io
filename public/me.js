@@ -57,9 +57,20 @@ async function render() {
   const sub = f && byName.get(f.properties.n.toLowerCase());
   $('#me-home').innerHTML = `<p class="me-addr"><span class="cmx-mk cmx-mk-from" aria-hidden="true"></span><span><b>${esc(fill(W.where, { a: home.name || L.pp.spot }))}</b>`
     + `${sub ? `<small>${esc(fill(W.inSub, { s: sub[1] }))} · <a href="${base}/vic/${sub[0]}/">${esc(fill(W.subOpen, { s: sub[1] }))} →</a></small>` : ''}</span></p>`
-    + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`;
+    + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`
+    + `<div class="me-today"><b>${esc(W.tdH)}</b><ul id="me-today"></ul></div>`;
   wkDays = wkLines = null; mapRec = mapLive = null;
   near(); weather(); trip(sub); transit(sub); calendar(); fire();
+}
+
+// "Today at home" in one line at the top: each box adds its own short verdict as it loads.
+const ORDER = ['warn', 'wx', 'fire'];
+function setToday(k, text, tone = '') {
+  const ul = $('#me-today'); if (!ul) return;
+  ul.querySelector(`[data-k="${k}"]`)?.remove();
+  const li = document.createElement('li'); li.dataset.k = k; li.className = tone; li.textContent = text;
+  const after = [...ul.children].find((c) => ORDER.indexOf(c.dataset.k) > ORDER.indexOf(k));
+  ul.insertBefore(li, after || null);
 }
 
 // Within 5 km, newest first; the last visit is stamped only after this list has been drawn.
@@ -68,7 +79,8 @@ async function near() {
   if (!news && !roads && !incidents) { body('me-near', `<p class="mut">${esc(W.fail)}</p>`); return; }
   const seen = +localStorage.getItem('me-seen') || 0, now = Date.now();
   const list = markNew(liveNear({ news, roads, incidents }, home.at, { r: 5, n: 20, now }), seen);
-  const n = list.filter((x) => x.isNew).length;
+  const n = list.filter((x) => x.isNew).length, warns = list.filter((x) => x.kind === 'warn').length;
+  setToday('warn', warns ? fill(W.tdWarnN, { n: warns }) : W.tdWarn0, warns ? 'bad' : 'good');
   $('#me-near').classList.toggle('long', list.length > 4);
   body('me-near', (seen ? `<p class="me-new">${esc(n ? fill(W.newN, { n }) : W.noNew)}</p>` : '')
     + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}">${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
@@ -89,6 +101,7 @@ async function weather() {
   body('me-wx', (notes.length ? `<ul class="me-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + `<ol class="me-days">${w.days.map((x) => `<li><b>${esc(day(x.date))}</b><span class="me-t">${x.max}°<small>${x.min}°</small></span><span class="me-r${x.rain >= 60 ? ' wet' : ''}">☂ ${x.rain}%</span><span class="me-u${x.uv >= 8 ? ' hi' : ''}">UV ${x.uv}</span></li>`).join('')}</ol>`
     + `<div id="me-cool"></div><p class="src">${esc(W.wxSrc)}${w.windy.length || w.heavy.length || w.hot.length ? ` · ${esc(W.wxNote)} <a href="https://www.bom.gov.au/weather-and-climate/warnings-and-alerts" target="_blank" rel="noopener">BoM ↗</a>` : ''}</p>`);
+  if (w.days[0]) setToday('wx', fill(W.tdWx, { t: w.days[0].max, r: w.days[0].rain }), w.days[0].max >= 35 ? 'bad' : '');
   wkDays = w.days; weekendBox();
   if (w.hot.length) cool();
   epaAir();
@@ -136,6 +149,8 @@ async function fire() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
   const days = d.days.filter((x) => x.date >= today && (x.fdr[dist] || x.tfb[dist] != null)).slice(0, 4);
   const bans = days.filter((x) => x.tfb[dist]), label = (x) => (x.date === today ? W.today : day(x.date));
+  const t0 = days.find((x) => x.date === today);
+  if (t0) setToday('fire', t0.tfb[dist] ? W.tdBan : fill(W.tdFire, { v: (zh && W.fdr[t0.fdr[dist]]) || (t0.fdr[dist] || '—').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) }), t0.tfb[dist] || /extreme|catastrophic/i.test(t0.fdr[dist] || '') ? 'bad' : '');
   const name = dist.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/ And /g, ' and ');
   body('me-fire', (bans.length ? `<p class="me-tfb">${esc(fill(W.tfbOn, { d: bans.map(label).join(zh ? '、' : ', ') }))}</p>` : `<p class="me-big">${esc(W.tfbNone)}</p>`)
     + `<ul class="me-fdr">${days.map((x) => { const v = x.fdr[dist] || '', c = FDR[v];

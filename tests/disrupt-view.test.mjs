@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { segment, diagram } from '../public/lib/disrupt-view.js';
+import { segment, diagram, lineNotices } from '../public/lib/disrupt-view.js';
 
 const st = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((n, i) => [n, n, -37 - i * 0.01, 145]);
 const path = Array.from({ length: 71 }, (_, k) => [145, -37 - k * 0.001]);
@@ -51,5 +51,23 @@ describe('nightly works', () => {
   });
   it('keeps plain windows as they are', () => {
     expect(status({ start: '2026-12-15T00:00:00Z', end: null }, new Date('2026-12-15T05:00:00Z')).state).toBe('now');
+  });
+});
+
+describe('lineNotices', () => {
+  const lines = { Upfield: { stations: [[0, 'Flinders Street'], [1, 'Coburg'], [2, 'Upfield']] } };
+  const now = new Date('2026-12-16T02:00:00Z');
+  const items = [
+    { id: 'a', kind: 'buses', lines: ['train:Upfield'], spans: { Upfield: { a: 1, b: 2 } }, start: '2026-12-17T00:00:00Z' },
+    { id: 'b', kind: 'buses', lines: ['train:Upfield'], spans: { Upfield: { a: 0, b: 1 } }, start: '2026-12-15T00:00:00Z' },
+    { id: 'c', kind: 'station', lines: ['train:Upfield'], spans: {} },
+    { id: 'd', kind: 'buses', lines: ['train:Upfield'], spans: {}, start: '2026-12-01T00:00:00Z', end: '2026-12-10T00:00:00Z' },
+    { id: 'e', kind: 'buses', lines: ['train:Sunbury'], spans: {} },
+  ];
+  it('keeps this line only, on-now first, names the stretch', () => {
+    const r = lineNotices(items, 'train:Upfield', lines, now);
+    expect(r.map((o) => o.x.id)).toEqual(['b', 'a']);
+    expect(r[0]).toMatchObject({ from: 'Flinders Street', to: 'Coburg' });
+    expect(r[0].s.state).toBe('now');
   });
 });
