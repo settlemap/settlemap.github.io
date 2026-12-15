@@ -1,7 +1,7 @@
 /* Travel pages (/travel/<place>/): the site's Liquid Glass look (style.css) on the Sources/About poly background.
    Only the rules these pages use are copied here, so the map's full stylesheet isn't loaded. */
 :root {
-  --brand: #1f6f68; --a: #1f6f68; --ink: #16302c; --text: #33405a; --muted: #6f7a90; --line: #e5e8ef; --page: #f7f3ec;
+  --brand: #1f6f68; --a: #1f6f68; --ink: #16302c; --text: #33405a; --muted: #555e72; --line: #e5e8ef; --page: #f7f3ec;
   --wash: 255 255 255; --tint: 15 27 51;
   --glass: rgba(255,255,255,.66); --glass-edge: rgba(255,255,255,.75); --glass-blur: blur(26px) saturate(1.8);
   --glass-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(255,255,255,.5), 0 1px 2px rgba(15,27,51,.06), 0 14px 44px rgba(15,27,51,.16);
@@ -740,14 +740,19 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .ot-stamp { line-height: 1.6; }
 .ot-empty { margin: 8px 0; padding: 16px; background: var(--bg); border-radius: 12px; color: var(--text); }
 /* Wide screens: list on the left, the map fixed on the right while you scroll (as TfL and Citymapper do). */
-.dz-main { display: flex; flex-direction: column-reverse; gap: 16px; } .dz-main > #dz-list { margin-top: 0; }
+.dz-main { display: flex; flex-direction: column-reverse; gap: 16px; } .dz-main > .dz-left { margin-top: 0; }
 @media (min-width: 1100px) {
   .ot.dz { max-width: 1480px; }
   .dz-main { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(480px, 1.25fr); align-items: start; }
   .dz-main .dz-mapbox { position: sticky; top: calc(var(--top, 64px) + 24px); grid-column: 2; grid-row: 1; margin: 0; }
   .dz-main .dz-map { height: calc(100vh - var(--top, 64px) - 140px); min-height: 480px; }
-  .dz-main #dz-list { grid-column: 1; grid-row: 1; }
+  .dz-main .dz-left { grid-column: 1; grid-row: 1; }
   .dz-main .dz-cards { grid-template-columns: 1fr; }
   .dz-main .dz-h:first-child { margin-top: 0; }
   .ot:not(.dz) { max-width: 1280px; }
 }
+/* Both transport pages: same width, same header card, same filter bar. */
+@media (min-width: 1100px) { .ot.dz, .ot:not(.dz) { max-width: 1320px; } }
+.dz-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .dz-left > .tv-box { margin: 0; }
+.dz-left .ot-tools { margin: 0; }
+.ot-tools button[aria-pressed]:not([aria-pressed="true"]):hover { border-color: var(--ink); }

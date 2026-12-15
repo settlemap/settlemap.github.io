@@ -16,9 +16,11 @@ export function disruptionsPage(lang, { site = '' } = {}) {
     <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
     <div class="ot dz">
       ${ptTabs(zh, 'dz')}
-      <header class="tv-box ot-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p><p class="ot-stamp" id="dz-stamp"></p>
-        <label class="ot-sort dz-pick">${esc(W.lineLab)} <select id="dz-line"><option value="">${esc(W.allLines)}</option></select></label></header>
-      <div class="dz-main"><div id="dz-list" aria-live="polite"><p class="mut">…</p></div><section class="tv-box dz-mapbox"><div id="dz-map" class="dz-map" role="img" aria-label="${esc(W.mapLab)}"></div>
+      <header class="tv-box ot-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p><p class="ot-stamp" id="dz-stamp"></p></header>
+      <div class="dz-main"><div class="dz-left"><section class="tv-box"><div class="ot-tools" role="group" aria-label="${esc(W.modeLab)}">
+        ${['all', 'train', 'tram'].map((m, i) => `<button type="button" data-dz-mode="${m}" aria-pressed="${i === 0}">${esc(W.modes[m])}</button>`).join('')}
+        <label class="ot-sort">${esc(W.lineLab)} <select id="dz-line"><option value="">${esc(W.allLines)}</option></select></label></div></section>
+      <div id="dz-list" aria-live="polite"><p class="mut">…</p></div></div><section class="tv-box dz-mapbox"><div id="dz-map" class="dz-map" role="img" aria-label="${esc(W.mapLab)}"></div>
         <div class="me-key"><span><i class="dz-k-hit"></i>${esc(W.keyHit)}</span><span><i class="dz-k-line"></i>${esc(W.keyLine)}</span><span><i class="dz-k-st"></i>${esc(W.keySt)}</span></div></section></div>
       <section class="tv-box ot-how"><h2>${esc(W.howH)}</h2>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}<p class="src">${esc(W.src)}</p></section>
     </div>`;

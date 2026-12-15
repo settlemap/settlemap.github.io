@@ -1,5 +1,5 @@
 :root {
-  --brand: #2f4bd6; --brand-soft: #eef1ff; --ink: #161c2d; --text: #3a4256; --muted: #737b8f;
+  --brand: #2f4bd6; --brand-soft: #eef1ff; --ink: #161c2d; --text: #3a4256; --muted: #555e72;
   --line: #e6e9f0; --bg: #f5f6f9; --card: #fff; --r: 14px;
   --shadow: 0 1px 2px rgba(22,28,45,.06), 0 4px 14px rgba(22,28,45,.06);
   --c-violence: #e5484d; --c-property: #f5a524; --c-road: #3e8bff; --c-missing: #8e5cf7;
@@ -294,7 +294,7 @@ body { background: var(--page, #f4f3ee); }
    ===================================================================== */
 :root {
   --display: "Bricolage Grotesque", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
-  --ink: #0f1b33; --text: #33405a; --muted: #6f7a90; --line: #e5e8ef;
+  --ink: #0f1b33; --text: #33405a; --muted: #555e72; --line: #e5e8ef;
   --top: 60px; --panel-w: 428px; --gap: 12px;
 }
 body { font-family: Figtree, ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif; background: var(--page, #e9edf2); }
@@ -1668,7 +1668,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
    like a map app with its sheet; Victoria opens a preview that hands over to the suburb's own page. */
 :root:not([data-theme=dark]) {
   --bg: #f5ede3; --page: #f5ede3; --card: #fffbf6; --surface: #fffbf6; --fill: #efe5d8; --line: #eadfd2; --line-soft: #f1e8dc;
-  --ink: #16302c; --text: #3d4a46; --muted: #73806f; --sun: #e8894a;
+  --ink: #16302c; --text: #3d4a46; --muted: #56614f; --sun: #e8894a;
   --wash: 255 251 246; --tint: 22 48 44; --sheet-bg: rgba(255,251,246,.97);
   --glass: rgba(255,250,243,.78); --glass-strong: rgba(255,250,243,.9); --glass-edge: rgba(255,255,255,.7);
   --glass-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(60,40,20,.06), 0 18px 48px -12px rgba(120,72,30,.28);
@@ -1753,7 +1753,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .srcpage::before { display: none !important; }
 .srcpage::after { background: url(/vic-poly.svg) right -4vw top 90px / min(70vw, 900px) auto no-repeat !important; opacity: .22 !important; }
 .vp-page { max-width: 1080px; }
-.vp-page .sp-eyebrow { color: var(--sun); letter-spacing: .02em; }
+.vp-page .sp-eyebrow { color: #a4501b; letter-spacing: .02em; }
 .vp-page h2 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; letter-spacing: -.03em; color: var(--ink); margin: 0; }
 .vp-hero { padding: 24px 0 8px; max-width: 760px; }
 .vp-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0; margin: 28px 0 0; }
@@ -1788,7 +1788,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .vp-how li{counter-increment:h;padding:16px;border-radius:14px;background:var(--surface,#fffbf6)}
 .vp-how li::before{content:counter(h);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1f6f68;color:#fff;font-weight:700;margin-bottom:8px}
 .vp-how p{margin:4px 0 0;opacity:.8}
-.ab-why .beta{font-size:.7rem;vertical-align:middle;padding:3px 8px;border-radius:99px;background:#e8894a;color:#fff;font-weight:700;margin-left:6px}
+.ab-why .beta{font-size:.7rem;vertical-align:middle;padding:3px 8px;border-radius:99px;background:#a4501b;color:#fff;font-weight:700;margin-left:6px}
 .ab-note{margin:24px 0;padding:22px 24px;border-radius:16px;background:var(--surface,#fffbf6);border-left:4px solid #e8894a}
 .ab-note h3{margin:0 0 8px}.ab-note .sign{font-style:italic;opacity:.7;margin-bottom:0}
 /* VIC map: one section only, so no tab bar */
@@ -2177,3 +2177,22 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 @media (max-width: 1100px) { .mnav { display: flex; justify-content: space-around; gap: 4px; position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 900; padding: 6px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(15, 23, 42, .14); } body { padding-bottom: 72px; } .mnav::-webkit-scrollbar { display: none; }
   .mnav a { flex: 1 1 0; text-align: center; white-space: nowrap; padding: 9px 6px; border-radius: 999px; background: none; border: 1px solid transparent; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
   .mnav a[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); } .mnav a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; } }
+
+/* Sources and About: use the width of a wide screen; filter and search the sources. */
+@media (min-width: 1100px) {
+  .sp-in, .ab-in, .vp-page { max-width: 1320px; }
+  .ab-why, .ab-note, .ab-grid { max-width: 1320px !important; }
+  .ab-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  .vp-hero-src { padding-left: max(24px, calc(50vw - 660px)) !important; padding-right: max(24px, calc(50vw - 660px)) !important; }
+  .vp-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+.vp-stats dd { white-space: nowrap; }
+.vp-filter { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 18px; padding: 10px; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(15, 27, 51, .08); }
+.vp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vp-chips button { border: 1px solid var(--line); background: none; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--text); cursor: pointer; }
+.vp-chips button small { color: var(--muted); font-weight: 600; margin-left: 2px; }
+.vp-chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); } .vp-chips button[aria-pressed="true"] small { color: #d6dbe6; }
+.vp-filter input { flex: 1 1 220px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; background: var(--bg, #fff); color: var(--ink); }
+.vp-filter :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.vp-none { padding: 16px 0; }
+.vp-group h3 { font-size: 18px; color: var(--ink); margin: 26px 0 12px; }

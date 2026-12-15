@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
 const when = (iso) => new Date(iso).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const MAJOR = new Set(['stop', 'bus', 'delay', 'cancel']);
-let data = null, lines = {}, map = null, ready = false;
+let mode = 'all', data = null, lines = {}, map = null, ready = false;
 const pick = new URLSearchParams(location.search).get('l') || '';
 
 const chip = (k) => {
@@ -38,7 +38,7 @@ function card(x) {
 
 function visible() {
   const want = $('#dz-line').value;
-  return data.items.filter((x) => !want || x.lines.includes(want));
+  return data.items.filter((x) => (!want || x.lines.includes(want)) && (mode === 'all' || x.lines.some((k) => k.startsWith(`${mode}:`))));
 }
 function draw() {
   const xs = visible(), big = xs.filter((x) => MAJOR.has(x.kind) || x.kind === 'works' || x.kind === 'other');
@@ -57,7 +57,7 @@ function draw() {
 function paint(xs) {
   if (!ready) return;
   const want = $('#dz-line').value.replace(/^train:/, '');
-  const base = Object.entries(lines).filter(([n]) => !want || n === want).map(([n, l]) => ({ type: 'Feature', properties: { c: l.c || '#64748b' }, geometry: { type: 'LineString', coordinates: l.path } }));
+  const base = mode === 'tram' ? [] : Object.entries(lines).filter(([n]) => !want || n === want).map(([n, l]) => ({ type: 'Feature', properties: { c: l.c || '#64748b' }, geometry: { type: 'LineString', coordinates: l.path } }));
   const hit = [], dots = [];
   for (const x of xs) if (x.kind !== 'station' && !(x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b))) for (const [line, sp] of Object.entries(x.spans)) {
     const l = lines[line];
@@ -96,6 +96,15 @@ function initMap() {
 }
 
 document.addEventListener('click', (e) => {
+  const m = e.target.closest('[data-dz-mode]');
+  if (m) {
+    mode = m.dataset.dzMode;
+    document.querySelectorAll('[data-dz-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === m)));
+    // The line list follows the mode, so a tram can't be picked under Trains.
+    for (const o of $('#dz-line').options) o.hidden = !!o.value && mode !== 'all' && !o.value.startsWith(`${mode}:`);
+    if ($('#dz-line').selectedOptions[0]?.hidden) $('#dz-line').value = '';
+    draw(); return;
+  }
   const b = e.target.closest('[data-fly]');
   if (!b || !ready) return;
   const x = data.items.find((i) => i.id === b.dataset.fly);

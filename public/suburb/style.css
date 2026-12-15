@@ -1,6 +1,6 @@
 /* Suburb page. Tokens at the top; the crime colours b1–b5 match the main map. */
 :root{
-  --ground:#f7f7f4; --surface:#ffffff; --ink:#16302c; --text:#3d4a46; --muted:#73806f; --rule:#e8e8e2;
+  --ground:#f7f7f4; --surface:#ffffff; --ink:#16302c; --text:#3d4a46; --muted:#56614f; --rule:#e8e8e2;
   --accent:#1f6f68; --accent-soft:#dcefe9; --sun:#e8894a; --dusk:#f3c9a5;
   --b1:#2e7d5b; --b2:#8cbf7a; --b3:#e9c46a; --b4:#e8834a; --b5:#c8443c;
   --good:#1f8a5b; --warn:#c2410c;

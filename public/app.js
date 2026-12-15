@@ -3081,12 +3081,33 @@ function renderSourcesPage() {
       <ul class="vp-rules">${V.rules.map((r) => `<li>${r}</li>`).join('')}</ul></header>
     <section class="vp-from"><h3>${V.from}</h3><ul>${[...new Set(VSRC.filter((x) => x[1]).map((x) => x[2].split(/[,(:]/)[0].trim()))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
     <section class="vp-how"><h3>${V.howH}</h3><ol>${V.how.map(([h, p]) => `<li><b>${h}</b><p>${p}</p></li>`).join('')}</ol></section>
-    ${groups.map(([k, list]) => `<section class="vp-group" id="sp-${k}"><h3>${V.groups[k]}</h3><div class="vp-cards">${list.map(([, id, name, use, lic, url]) => `<a class="vp-card" href="${esc(url)}" target="_blank" rel="noopener">
+    <div class="vp-filter" role="search"><div class="vp-chips" role="group" aria-label="${esc(V.filterLab)}"><button type="button" data-vp-g="" aria-pressed="true">${esc(V.all)} <small>${VSRC.length}</small></button>${groups.map(([k, list]) => `<button type="button" data-vp-g="${k}" aria-pressed="false">${esc(V.groups[k])} <small>${list.length}</small></button>`).join('')}</div><input type="search" id="vp-q" placeholder="${esc(V.searchPh)}" aria-label="${esc(V.searchPh)}"></div><p class="vp-none mut" hidden>${esc(V.none)}</p>
+    ${groups.map(([k, list]) => `<section class="vp-group" id="sp-${k}" data-g="${k}"><h3>${V.groups[k]}</h3><div class="vp-cards">${list.map(([, id, name, use, lic, url]) => `<a class="vp-card" href="${esc(url)}" target="_blank" rel="noopener">
       <b>${esc(name)}</b><p>${esc(zh ? use.zh : use.en)}</p>
       <div class="vp-meta"><span>${esc(typeof lic === 'object' ? (zh ? lic.zh : lic.en) : lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
     <p class="sp-foot">${V.foot}</p>
   </div>`;
 }
+// Sources page: a category and a word narrow the cards; a section with no card left hides.
+let vpG = '';
+function vpFilter() {
+  const q = ($('vp-q')?.value || '').trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('.vp-group').forEach((s) => {
+    let n = 0;
+    s.querySelectorAll('.vp-card').forEach((c) => { const ok = (!vpG || s.dataset.g === vpG) && (!q || c.textContent.toLowerCase().includes(q)); c.hidden = !ok; if (ok) n++; });
+    s.hidden = !n; shown += n;
+  });
+  const none = document.querySelector('.vp-none'); if (none) none.hidden = shown > 0;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-vp-g]');
+  if (!b) return;
+  vpG = b.dataset.vpG;
+  document.querySelectorAll('[data-vp-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  vpFilter();
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'vp-q') vpFilter(); });
 // Where partners reach us: a mailto: or form URL. Empty hides the button until the owner sets one.
 const SP_CONTACT = '';
 // ---------- about page (/about) ----------
