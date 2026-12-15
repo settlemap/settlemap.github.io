@@ -2,6 +2,7 @@
 // live warnings, roads and police news within 5 km (new since the last visit marked), the 7-day forecast, the
 // saved commute, and the week's service on the nearest train line and routes.
 import { T } from './i18n.js';
+import { status } from './lib/disrupt-view.js';
 import { melbToday } from './lib/melb.js';
 import { liveNear, ago } from './lib/live-near.js';
 import { zhKind, zhStatus } from './lib/labels.js';
@@ -185,7 +186,7 @@ async function transit(sub) {
   const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
   mapRec = rec || {}; drawMap(); plot(rec);
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
-  const [pqd, live] = await Promise.all([getJ('/punctuality-lines-vic.json'), liveTransit()]);
+  const [pqd, live, dz, lnv] = await Promise.all([getJ('/punctuality-lines-vic.json'), liveTransit(), getJ('/disruptions-vic.json'), getJ('/lines-vic.json')]);
   const S = L.wk, rows = [], lines = [], pq = pqd?.lines;
   let timed = false;
   // How often the line ran on time lately, as a coloured tag, once a week of samples is in.
@@ -210,10 +211,24 @@ async function transit(sub) {
       + `<span class="me-ln-f">${x.pk ? `<b>${esc(fill(W.everyBig, { n: x.pk }))}</b><small>${esc(W.atPeak)}</small>` : `<b>${esc(W.few)}</b>`}${onTime(pk)}</span>${liveRow(pk)}</li>`);
   };
   // Right now, from the live Worker: how the line is running and any alert on it (in PTV's words).
+  // PTV notices for this line from the 15-minute file, so My place shows them even without the live Worker:
+  // on now first, then the next one, as "where" in plain words with a link to the disruptions page.
+  const dzRow = (k) => {
+    const key = k?.split('|')[0], D = L.dz, now = new Date();
+    if (!key || !dz?.items) return '';
+    const list = dz.items.filter((x) => x.lines.includes(key) && x.kind !== 'station').map((x) => ({ x, s: status(x, now) })).filter((o) => o.s.state !== 'off')
+      .sort((a, b) => (a.s.state === 'now' ? 0 : 1) - (b.s.state === 'now' ? 0 : 1));
+    if (!list.length) return '';
+    const { x, s } = list[0], sp = Object.entries(x.spans)[0], st = sp && lnv?.lines?.[sp[0]]?.stations;
+    const where = st ? (sp[1].a === sp[1].b ? fill(D.at, { a: st[sp[1].a][1] }) : fill(D.stretch, { a: st[sp[1].a][1], b: st[sp[1].b][1] })) : '';
+    const hm = (mm) => new Date(2000, 0, 1, Math.floor(mm / 60) % 24, mm % 60).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit' });
+    const when = s.state === 'now' ? D.nowTag : x.hours && s.tonight ? fill(D.tonight, { t: hm(x.hours.from) }) : x.start ? fill(D.soon, { t: new Date(x.start).toLocaleString(zh ? 'zh-CN' : 'en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }) : '';
+    return `<a class="me-dz ${s.state}" href="${base}/disruptions/?l=${encodeURIComponent(key)}"><b>${esc(when)}</b> ${esc(D.kinds[x.kind])}${where ? ` · ${esc(where)}` : ''}${list.length > 1 ? ` · ${esc(fill(D.moreN, { n: list.length - 1 }))}` : ''} ›</a>`;
+  };
   const liveRow = (k) => {
-    if (!k || !live) return '';
+    if (!k || !live) return dzRow(k);
     const now = lineNow(live, k), al = (live.alerts || []).filter((a) => a.lines.includes(k)).slice(0, 3);
-    if (!now && !al.length) return '';
+    if (!now && !al.length) return dzRow(k);
     const word = !now ? '' : now.state === 'late' ? fill(W.liveLate, { n: now.mid }) : now.state === 'cancel' ? fill(W.liveCancel, { n: now.cancel }) : W.liveOk;
     return `<div class="me-live">${word ? `<span class="me-live-w ${now.state}">${esc(word)}</span>` : ''}`
       + al.map((a) => `<a href="${esc(a.link)}" target="_blank" rel="noopener">⚠ ${esc(a.title)}</a>`).join('') + '</div>';

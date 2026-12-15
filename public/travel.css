@@ -776,3 +776,6 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .dz-st-c { border: 0; background: none; padding: 0; cursor: pointer; } .dz-st-c .me-chip { font-size: 12.5px; padding: 3px 8px; min-width: 0; }
 .dz-st-c:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
 @media (max-width: 640px) { .dz-status { grid-template-columns: 1fr; } }
+/* My place: the line's PTV notice, linking to the disruptions page. */
+.me-dz { grid-column: 1 / -1; display: block; margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #fdf0d8; color: #6b4300; }
+.me-dz.now { background: #fbe4e1; color: #7a160f; } .me-dz:hover { text-decoration: underline; }
