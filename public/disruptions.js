@@ -3,6 +3,7 @@ import { T } from './i18n.js';
 import { segment, diagram, status } from './lib/disrupt-view.js';
 import { chipStyle } from './lib/line-colour.js';
 import { icsEvent } from './lib/ics-event.js';
+import { inWindow, melbAt, melb } from './lib/dz-window.js';
 
 const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W = L.dz, loc = zh ? 'zh-CN' : 'en-AU';
 const $ = (s) => document.querySelector(s);
@@ -176,6 +177,7 @@ document.addEventListener('click', (e) => {
   const pts = whole.length ? whole : Object.entries(x.spans).filter(([line]) => lines[line])
     .flatMap(([line, sp]) => (sp.a === sp.b ? [[lines[line].stations[sp.a][3], lines[line].stations[sp.a][2]]] : segment(lines[line].path, lines[line].stations, sp.a, sp.b)));
   select(id);
+  if (b.closest('#dz-am')) document.getElementById(`d-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (pts.length) fit(pts, true);
   // On a phone the map sits above the list; on a wide screen it stays in view beside it.
   if (innerWidth < 900) $('#dz-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -192,11 +194,22 @@ $('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; 
   $('#dz-line').innerHTML += keys.map((k) => { const [m, id] = k.split(':'); return `<option value="${esc(k)}">${esc(m === 'tram' ? fill(W.tram, { r: id }) : id)}</option>`; }).join('');
   if (keys.includes(pick)) $('#dz-line').value = pick;
   $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) });
+  amFill();
   histFill(d.hours?.d30);
   // The 15-minute timer can miss runs; say so rather than show old notices as current.
   if (Date.now() - new Date(d.updated) > 45 * 60e3) $('#dz-stamp').insertAdjacentHTML('beforeend', ` <b class="dz-stale">${esc(W.stale)}</b>`);
   draw();
 })();
+// Tomorrow's morning peak (7 to 9:30 am), the trip people plan the night before: which lines have a notice then.
+const AM = [7 * 60, 9 * 60 + 30];
+function amFill() {
+  const day1 = melb(Date.now() + 864e5), from = melbAt(day1, AM[0]), to = melbAt(day1, AM[1]);
+  const hit = inWindow(data.items.filter((x) => x.kind !== 'station'), from, to);
+  $('#dz-am-h').textContent = fill(W.amH, { d: day(day1) });
+  $('#dz-am-list').innerHTML = hit.length ? hit.map((x) => `<li><button type="button" data-fly="${esc(x.id)}">${x.lines.map(chip).join('')}<span><b>${esc(W.kinds[x.kind])}</b> ${esc(where(x))}</span></button></li>`).join('')
+    : `<li class="dz-am-ok">${esc(W.amNone)}</li>`;
+  $('#dz-am').hidden = false;
+}
 // Hours in the last 30 days each train line had no trains or buses instead, from our own record of PTV's
 // notices (the feed keeps no past). Lines with none are summed in one line, not listed.
 function histFill(h) {

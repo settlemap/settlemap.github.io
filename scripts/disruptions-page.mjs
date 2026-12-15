@@ -18,6 +18,7 @@ export function disruptionsPage(lang, { site = '' } = {}) {
       ${ptTabs(zh, 'dz')}
       <header class="tv-box ot-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p><p class="ot-stamp" id="dz-stamp"></p><p class="dz-sub"><a href="${zh ? '/zh' : ''}/disruptions.xml" type="application/rss+xml">${esc(W.rss)}</a></p></header>
       <section class="tv-box dz-status-box" aria-labelledby="dz-status-h"><h2 id="dz-status-h">${esc(W.statusH)}</h2><div id="dz-status" class="dz-status"></div></section>
+      <section class="tv-box dz-am" id="dz-am" hidden aria-labelledby="dz-am-h"><h2 id="dz-am-h"></h2><ul id="dz-am-list" class="dz-am-l"></ul></section>
       <section class="tv-box dz-hist" id="dz-hist" hidden aria-labelledby="dz-hist-h"><h2 id="dz-hist-h">${esc(W.histH)}</h2><p class="mut" id="dz-hist-note"></p><ol id="dz-hist-list" class="dz-hist-l"></ol></section>
       <div class="dz-main"><div class="dz-left"><section class="tv-box"><div class="ot-tools" role="group" aria-label="${esc(W.modeLab)}">
         ${['all', 'train', 'tram'].map((m, i) => `<button type="button" data-dz-mode="${m}" aria-pressed="${i === 0}">${esc(W.modes[m])}</button>`).join('')}

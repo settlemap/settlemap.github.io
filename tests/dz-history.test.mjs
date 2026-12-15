@@ -14,7 +14,8 @@ describe('dz-history', () => {
   });
 });
 
-import { lineHours, intervals, melbAt } from '../scripts/lib/dz-history.mjs';
+import { lineHours } from '../scripts/lib/dz-history.mjs';
+import { intervals, melbAt, inWindow } from '../public/lib/dz-window.js';
 describe('lineHours', () => {
   it('converts Melbourne time through daylight saving', () => {
     expect(new Date(melbAt('2026-12-16', 19 * 60 + 45)).toISOString()).toBe('2026-12-16T08:45:00.000Z'); // AEDT +11
@@ -33,5 +34,17 @@ describe('lineHours', () => {
     } };
     const r = lineHours(h, { now: Date.parse('2026-12-16T00:00:00Z') });
     expect(r.lines['train:Lilydale']).toEqual({ h: 11, n: 3 });
+  });
+});
+
+describe('inWindow', () => {
+  it('finds live notices running during tomorrow morning, nightly works only on their hours', () => {
+    const am = [melbAt('2026-12-17', 420), melbAt('2026-12-17', 570)];
+    const items = [
+      { id: 'day', start: '2026-12-16T19:00:00Z', end: '2026-12-17T03:00:00Z' }, // 6 am to 2 pm Melbourne
+      { id: 'night', start: '2026-12-16T08:45:00Z', end: '2026-12-18T14:00:00Z', hours: { from: 1185, to: null } },
+      { id: 'later', start: '2026-12-17T05:00:00Z', end: '2026-12-17T08:00:00Z' },
+    ];
+    expect(inWindow(items, ...am).map((x) => x.id)).toEqual(['day']);
   });
 });

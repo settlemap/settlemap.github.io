@@ -834,3 +834,7 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .cx-list dd { margin: 0; }
 @media (max-width: 520px) { .cx-list dl { grid-template-columns: 1fr; } .cx-list dd { margin-bottom: 6px; } }
 .dz-hist-l small { color: var(--mut, #64748b); }
+.dz-am-l { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.dz-am-l button { all: unset; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; cursor: pointer; background: color-mix(in srgb, #c2410c 8%, transparent); }
+.dz-am-l button:focus-visible { outline: 2px solid var(--a, #195c56); }
+.dz-am-ok { color: var(--mut, #64748b); }
