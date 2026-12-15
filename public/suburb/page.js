@@ -256,6 +256,14 @@ async function spotsNear() {
 async function pplTags() {
   const box = document.querySelector('[data-ppl-tags]'), p = rec.people; if (!box || !p) return;
   const b = await fetch('/suburbs/vic/_baseline.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!b) return;
+  // Each headline figure against the typical Victorian suburb: a short bar, with the typical one as a tick.
+  const st = document.querySelectorAll('[data-py="2021"] .pp-st, .ppl-y > .pp-stats .pp-st');
+  const vs = [null, [p.medianAge, b.medianAge, (v) => num(v)], [p.weeklyIncome, b.weeklyIncome, (v) => `$${num(v)}`], [p.rentedShare, b.rentedShare, (v) => pct(v)]];
+  st.forEach((el, i) => {
+    const c = vs[i % 4]; if (!c || c[0] == null || c[1] == null || el.querySelector('.pp-cmp')) return;
+    const max = Math.max(c[0], c[1]) * 1.25;
+    el.insertAdjacentHTML('beforeend', `<span class="pp-cmp" aria-hidden="true"><i style="width:${(100 * c[0] / max).toFixed(1)}%"></i><em style="left:${(100 * c[1] / max).toFixed(1)}%"></em></span><small class="pp-vs">${esc(T('ppVs', { v: c[2](c[1]) }))}</small>`);
+  });
   const tags = [];
   if (p.medianAge != null && p.medianAge <= b.medianAge - 5) tags.push([T('tgYoung'), T('tgAgeRule', { a: p.medianAge, b: b.medianAge })]);
   if (p.medianAge != null && p.medianAge >= b.medianAge + 7) tags.push([T('tgOlder'), T('tgAgeRule', { a: p.medianAge, b: b.medianAge })]);

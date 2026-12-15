@@ -529,9 +529,9 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 :root[data-theme=dark] .cmx-pop .maplibregl-popup-content { background: #1d2a28; color: #e8efee; }
 
 /* Place picker dialog (lib/place-pick.js): search on top, a map to tap, the choice and "use" at the bottom. */
-.pp { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--card-solid, #fff); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .25); display: none; }
-.pp[open] { display: flex; flex-direction: column; }
-.pp::backdrop { background: rgb(10 20 18 / .45); }
+dialog.pp { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--card-solid, #fff); color: var(--ink); box-shadow: 0 24px 60px rgb(0 0 0 / .25); display: none; }
+dialog.pp[open] { display: flex; flex-direction: column; }
+dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .pp-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px; }
 .pp-head h2 { margin: 0; font-size: 20px; }
 .pp-x { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgb(0 0 0 / .06); color: var(--ink); font-size: 18px; cursor: pointer; }
@@ -547,7 +547,7 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .pp-foot { display: flex; align-items: center; gap: 12px; padding: 14px 20px 18px; }
 .pp-name { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; }
 .pp button:focus-visible, .pp input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-:root[data-theme=dark] .pp { background: #17211f; }
+:root[data-theme=dark] dialog.pp { background: #17211f; }
 
 /* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
 @media (max-width: 1100px) { .toplink.tl-tool { display: none; } }
