@@ -16,6 +16,7 @@ import { nearestCell, decode } from '../lib/commute-at.js';
 import { plain } from '../lib/transit-plain.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
+import { riskRows } from '../lib/risk-list.js';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -481,6 +482,17 @@ async function dzFill() {
     return `<a class="kn-dz-i ${s.state}" href="${base}/disruptions/?l=${encodeURIComponent(k)}"><span class="rt-chip"${chipStyle(rec.transport.routes[Object.keys(rec.transport.routes).find((r) => r.split('|')[0] === k)]?.[0]?.c)}>${esc(name)}</span><span><b>${esc(when)}</b> ${esc(D.kinds[x.kind] || '')}${where ? ` · ${esc(where)}` : ''}${l.length > 1 ? ` · ${esc(fill(D.moreN, { n: l.length - 1 }))}` : ''} ›</span></a>`;
   }).join('') + '</div>';
 }
+const fill2 = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+// Print: a plain page with just the place, its summary and the checklist, which prints cleanly on any printer.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-rk-print]')) return;
+  const w = open('', '_blank'); if (!w) return;
+  const card = $('.rk').cloneNode(true); card.querySelector('.rk-print')?.remove();
+  w.document.write(`<!DOCTYPE html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>${esc(rec.name)} · ${esc(document.title)}</title>`
+    + '<style>body{font:15px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif;color:#111;margin:32px;max-width:760px}h1{margin:0 0 6px;font-size:30px}ul{list-style:none;padding:0}li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:9px 0;border-top:1px solid #ddd}small{grid-column:1/-1;color:#555;font-size:12px}.rk-s{font-weight:700}.rk-in .rk-s{color:#a3180f}h3{font-size:18px;margin:22px 0 4px}.src{color:#555;font-size:12px}footer{margin-top:24px;color:#555;font-size:12px}</style>'
+    + `<h1>${esc(rec.name)}</h1><p>${esc($('.hero .lede')?.textContent || '')}</p>${card.innerHTML}<footer>${esc(location.href)}</footer>`);
+  w.document.close(); w.focus(); w.print();
+});
 // Each route's on-time share from our own count, once there is enough of it, beside its frequency.
 async function onTimeFill() {
   const rows = document.querySelectorAll('.rt-li[data-route]');
@@ -921,6 +933,14 @@ async function main() {
   }
 
   const bento = $('#checks .bento'); if (bento) { bento.innerHTML = checksHtml(rec, lang, sources || {}); if (!$('#checks .big-note')) bento.insertAdjacentHTML('beforebegin', bigNote()); }
+  // Every hazard and planning check in one printable list, the ones that apply first.
+  if (bento && !$('#checks .rk')) {
+    const R = t(lang, 'rk'), when = (rec.updated ? new Date(rec.updated) : new Date()).toLocaleDateString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+    const srcName = (k) => sources?.[k]?.name || (k === 'vic-bpa' ? 'Bushfire Prone Areas (Vicmap)' : 'Vicmap Planning');
+    bento.insertAdjacentHTML('afterend', `<div class="card rk"><div class="rk-h"><h3>${esc(R.title)}</h3><button type="button" class="rk-print" data-rk-print>${esc(R.print)}</button></div>`
+      + `<ul>${riskRows(rec.answers).map((r) => `<li class="rk-${r.status}"><b>${esc(R.k[r.key])}</b><span class="rk-s">${esc(R[r.status])}</span><small>${esc(srcName(r.source))}</small></li>`).join('')}</ul>`
+      + `<p class="src">${esc(fill2(R.note, { d: when }))}</p></div>`);
+  }
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c && isHub(rec.id)) hubNote(c);
