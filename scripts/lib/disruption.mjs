@@ -102,9 +102,26 @@ export function disruptions(entities, nowSec, { rid = {}, lines = {}, ahead = 2 
       if (sp) spans[k.slice(6)] = sp;
     }
     const desc = text(a.descriptionText);
-    out.push({ id: String(e.id), lines: [...keys].sort(), kind: kindOf(title), title, desc, start: win?.[0] ? new Date(win[0] * 1000).toISOString() : null,
+    out.push({ id: String(e.id), lines: [...keys].sort(), kind: kindOf(title), title, desc, hours: dailyHours(desc), start: win?.[0] ? new Date(win[0] * 1000).toISOString() : null,
       end: win?.[1] ? new Date(win[1] * 1000).toISOString() : null, now: !win || win[0] <= nowSec, spans, link: text(a.url) || 'https://www.ptv.vic.gov.au/disruptions/' });
   }
   // On now before coming up; then by how much of the network it hits.
   return out.sort((x, y) => Number(y.now) - Number(x.now) || ({ stop: 0, bus: 1, delay: 2, cancel: 3, works: 4, other: 5, station: 6 }[x.kind] - { stop: 0, bus: 1, delay: 2, cancel: 3, works: 4, other: 5, station: 6 }[y.kind]) || (x.start || '').localeCompare(y.start || ''));
+}
+
+const clock = (s) => {
+  const m = /^(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)$/i.exec(s.trim());
+  if (!m) return null;
+  return ((+m[1] % 12) + (/pm/i.test(m[3]) ? 12 : 0)) * 60 + (+m[2] || 0);
+};
+/**
+ * Works that run only part of each day, as PTV writes them: "7.45pm to last service each night" -> { from: 1185,
+ * to: null } in minutes after midnight (to null = last service, about 1am). PTV's active period covers the whole
+ * span, so without this a nightly closure reads as on all day. null when the notice gives no daily hours.
+ */
+export function dailyHours(desc = '') {
+  const m = /(\d{1,2}(?:[.:]\d{2})?\s*[ap]m)\s+(?:to|until|-|–)\s+(last service|\d{1,2}(?:[.:]\d{2})?\s*[ap]m)\s+(?:each|every)\s+(?:night|evening|day)/i.exec(desc);
+  if (!m) return null;
+  const from = clock(m[1]), to = /last/i.test(m[2]) ? null : clock(m[2]);
+  return from == null ? null : { from, to };
 }

@@ -27,3 +27,29 @@ describe('disrupt view', () => {
     expect(diagram(st, 6, 7).map((x) => x.gap ?? x.name)).toEqual(['A', 4, 'F', 'G', 'H']);
   });
 });
+
+import { status } from '../public/lib/disrupt-view.js';
+import { dailyHours } from '../scripts/lib/disruption.mjs';
+describe('nightly works', () => {
+  const x = { start: '2026-12-14T09:45:00Z', end: '2026-12-16T16:45:00Z', hours: dailyHours('7.45pm to last service each night, Monday 14 December to Wednesday 16 December') };
+  // Melbourne is UTC+11 in December.
+  const at = (local) => new Date(`${local}+11:00`);
+  it('reads daily hours from PTV words', () => {
+    expect(x.hours).toEqual({ from: 1185, to: null });
+    expect(dailyHours('9pm to 4am each night')).toEqual({ from: 1260, to: 240 });
+    expect(dailyHours('Until mid December')).toBeNull();
+  });
+  it('is not on during the day, starts tonight', () => {
+    expect(status(x, at('2026-12-15T16:56:00'))).toMatchObject({ state: 'later', startsMin: 1185, lastNight: '2026-12-16', tonight: true });
+  });
+  it('is on in the evening and after midnight until last service', () => {
+    expect(status(x, at('2026-12-15T21:00:00')).state).toBe('now');
+    expect(status(x, at('2026-12-16T00:30:00')).state).toBe('now');
+  });
+  it('is over after the last night', () => {
+    expect(status(x, at('2026-12-17T10:00:00')).state).toBe('off');
+  });
+  it('keeps plain windows as they are', () => {
+    expect(status({ start: '2026-12-15T00:00:00Z', end: null }, new Date('2026-12-15T05:00:00Z')).state).toBe('now');
+  });
+});

@@ -32,3 +32,28 @@ export function diagram(stations, a, b, most = 9) {
   }
   return out;
 }
+
+// Last service is taken as 1am: Melbourne's metro trains mostly stop between midnight and 1am on weeknights.
+const LAST = 25 * 60;
+const melb = (d) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute }; };
+
+/**
+ * Whether a notice is in force right now, in Melbourne time: 'now', 'later' (starts later, the same day for daily
+ * hours) or 'off' (daily hours, not tonight any more or not yet started). For daily hours also the last night it runs.
+ * -> { state, startsMin?, lastNight? }
+ */
+export function status(x, now = new Date()) {
+  const t = now.getTime(), start = x.start ? Date.parse(x.start) : -Infinity, end = x.end ? Date.parse(x.end) : Infinity;
+  if (t >= end) return { state: 'off' };
+  if (!x.hours) return { state: t >= start ? 'now' : 'later' };
+  const { from, to } = x.hours, stop = to == null ? LAST : to <= from ? to + 1440 : to;
+  const m = melb(now), endM = Number.isFinite(end) ? melb(new Date(end)) : null;
+  // The last evening it runs: the end date, or the day before when it ends in the small hours.
+  const lastNight = endM ? (endM.min < from ? new Date(Date.parse(`${endM.day}T12:00:00Z`) - 864e5).toISOString().slice(0, 10) : endM.day) : null;
+  const inTonight = m.min >= from && m.min < Math.min(stop, 1440);
+  const inLastNight = stop > 1440 && m.min < stop - 1440 && t >= start;
+  if (t >= start && (inTonight || inLastNight)) return { state: 'now', startsMin: from, lastNight };
+  if (lastNight && m.day > lastNight) return { state: 'off' };
+  return { state: 'later', startsMin: from, lastNight, tonight: t + (from - m.min) * 6e4 >= start && m.min < from };
+}

@@ -1,6 +1,6 @@
 // /disruptions/: PTV's train and tram notices, each with the stretch it covers on one map and as a station diagram.
 import { T } from './i18n.js';
-import { segment, diagram } from './lib/disrupt-view.js';
+import { segment, diagram, status } from './lib/disrupt-view.js';
 import { chipStyle } from './lib/line-colour.js';
 
 const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W = L.dz, loc = zh ? 'zh-CN' : 'en-AU';
@@ -27,18 +27,24 @@ const dia = (line, sp) => `<ol class="dz-dia" style="--lc:${esc(lines[line].c ||
   .map((d) => (d.gap ? `<li class="gap${d.hit ? ' hit' : ''}">${esc(fill(W.more, { n: d.gap }))}</li>` : `<li class="${d.hit ? 'hit' : ''}${d.end ? ' end' : ''}">${esc(d.name)}</li>`)).join('')}</ol>`;
 
 function card(x) {
-  const tm = x.now ? `<b class="dz-now">${esc(W.nowTag)}</b>${x.end ? ` · ${esc(fill(W.until, { t: when(x.end) }))}` : ''}` : esc(fill(W.soon, { t: when(x.start) }));
+  const s = x.st, hm = (m) => { const d = new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60); return d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' }); };
+  const day = (ymd) => new Date(`${ymd}T12:00:00`).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+  // Works on some hours each night: say the hours and the last night, and whether it is on right now.
+  const tag = s.state === 'now' ? `<b class="dz-now">${esc(W.nowTag)}</b>` : x.hours && s.tonight ? `<b class="dz-later">${esc(fill(W.tonight, { t: hm(x.hours.from) }))}</b>` : x.hours ? `<b class="dz-later">${esc(fill(W.nextNight, { t: hm(x.hours.from) }))}</b>` : esc(fill(W.soon, { t: when(x.start) }));
+  const tm = x.hours ? `${tag} · ${esc(fill(W.nightly, { f: hm(x.hours.from), t: x.hours.to == null ? W.lastSvc : hm(x.hours.to) }))}${s.lastNight ? ` · ${esc(fill(W.lastNight, { d: day(s.lastNight) }))}` : ''}`
+    : s.state === 'now' ? `${tag}${x.end ? ` · ${esc(fill(W.until, { t: when(x.end) }))}` : ''}` : tag;
   const spans = Object.entries(x.spans);
   const desc = x.desc && x.desc !== x.title ? `<details class="dz-ptv"><summary>${esc(W.ptv)}</summary><p lang="en">${esc(x.title)}</p><p lang="en">${esc(x.desc)}</p></details>` : `<p class="dz-ptv1" lang="en">${esc(x.title)}</p>`;
-  return `<article class="dz-card k-${x.kind}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
+  return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
     <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
     <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : ''}${desc}
     <p class="dz-act">${spans.length ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
 }
 
 function visible() {
-  const want = $('#dz-line').value;
-  return data.items.filter((x) => (!want || x.lines.includes(want)) && (mode === 'all' || x.lines.some((k) => k.startsWith(`${mode}:`))));
+  const want = $('#dz-line').value, now = new Date();
+  for (const x of data.items) x.st = status(x, now);
+  return data.items.filter((x) => x.st.state !== 'off').filter((x) => (!want || x.lines.includes(want)) && (mode === 'all' || x.lines.some((k) => k.startsWith(`${mode}:`))));
 }
 function draw() {
   const xs = visible(), big = xs.filter((x) => MAJOR.has(x.kind) || x.kind === 'works' || x.kind === 'other');
@@ -48,7 +54,7 @@ function draw() {
   const main = big.filter((x) => !st.includes(x) && !(x.kind === 'works' && bigSig.has(sig(x))));
   const group = (h, list) => (list.length ? `<h2 class="dz-h">${esc(h)}</h2><div class="dz-cards">${list.map(card).join('')}</div>` : '');
   $('#dz-list').innerHTML = !xs.length ? `<p class="tv-box mut">${esc($('#dz-line').value ? W.noneLine : W.none)}</p>`
-    : group(W.nowH, main.filter((x) => x.now)) + group(W.soonH, main.filter((x) => !x.now))
+    : group(W.nowH, main.filter((x) => x.st.state === 'now')) + group(W.soonH, main.filter((x) => x.st.state !== 'now'))
       + (st.length ? `<details class="tv-box dz-st"><summary>${esc(fill(W.stH, { n: st.length }))}</summary><ul>${st.map((x) => `<li>${x.lines.map(chip).join('')} <b>${esc(where(x))}</b> <span lang="en">${esc(x.title.replace(/^Planned work:\s*/i, ''))}</span> · <a href="${esc(x.link)}" rel="noopener" target="_blank">PTV ↗</a></li>`).join('')}</ul></details>` : '');
   paint(xs);
 }
@@ -61,8 +67,8 @@ function paint(xs) {
   const hit = [], dots = [];
   for (const x of xs) if (x.kind !== 'station' && !(x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b))) for (const [line, sp] of Object.entries(x.spans)) {
     const l = lines[line];
-    if (sp.a !== sp.b) hit.push({ type: 'Feature', properties: { id: x.id }, geometry: { type: 'LineString', coordinates: segment(l.path, l.stations, sp.a, sp.b) } });
-    for (const i of new Set([sp.a, sp.b])) dots.push({ type: 'Feature', properties: { id: x.id, name: l.stations[i][1] }, geometry: { type: 'Point', coordinates: [l.stations[i][3], l.stations[i][2]] } });
+    if (sp.a !== sp.b) hit.push({ type: 'Feature', properties: { id: x.id, on: x.st?.state === 'now' }, geometry: { type: 'LineString', coordinates: segment(l.path, l.stations, sp.a, sp.b) } });
+    for (const i of new Set([sp.a, sp.b])) dots.push({ type: 'Feature', properties: { id: x.id, name: l.stations[i][1], on: x.st?.state === 'now' }, geometry: { type: 'Point', coordinates: [l.stations[i][3], l.stations[i][2]] } });
   }
   map.getSource('base').setData({ type: 'FeatureCollection', features: base });
   map.getSource('hit').setData({ type: 'FeatureCollection', features: hit });
@@ -83,8 +89,8 @@ function initMap() {
     for (const s of ['base', 'hit', 'dots']) map.addSource(s, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'base', type: 'line', source: 'base', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.45 } });
     map.addLayer({ id: 'hit-halo', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } });
-    map.addLayer({ id: 'hit', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c0261b', 'line-width': 6, 'line-dasharray': [1.4, 0.8] } });
-    map.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#c0261b', 'circle-stroke-width': 3 } });
+    map.addLayer({ id: 'hit', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'line-width': 6, 'line-dasharray': [1.4, 0.8] } });
+    map.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': ['case', ['get', 'on'], '#c0261b', '#c27a00'], 'circle-stroke-width': 3 } });
     map.addLayer({ id: 'names', type: 'symbol', source: 'dots', layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#7a160f', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     for (const id of ['hit', 'dots']) {
       map.on('click', id, (e) => document.getElementById(`d-${e.features[0].properties.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));

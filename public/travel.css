@@ -756,3 +756,8 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .dz-left { display: flex; flex-direction: column; gap: 16px; min-width: 0; } .dz-left > .tv-box { margin: 0; }
 .dz-left .ot-tools { margin: 0; }
 .ot-tools button[aria-pressed]:not([aria-pressed="true"]):hover { border-color: var(--ink); }
+.dz-later { color: #8a5a00; }
+.dz-k-later { width: 22px; height: 5px; background: repeating-linear-gradient(90deg, #c27a00 0 7px, transparent 7px 10px); border-radius: 3px; }
+.dz-card.later { border-left-color: #c27a00 !important; } .dz-card.later .dz-kind { color: #8a5a00; }
+.dz-card.later .dz-dia li.hit::before { background: repeating-linear-gradient(180deg, #c27a00 0 6px, transparent 6px 9px); }
+.dz-card.later .dz-dia li.hit::after { border-color: #c27a00; }
