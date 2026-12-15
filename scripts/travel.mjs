@@ -257,6 +257,7 @@ export function shell({ lang, title, desc, path, site, jsonLd, img, script, body
     <div class="top-right"><a class="toplink tl-tool${path === '/me/' ? ' on' : ''}" href="${base}/me/">${esc(TT.me.nav)}</a><a class="toplink tl-tool${path === '/disruptions/' || path === '/ontime/' ? ' on' : ''}" href="${base}/disruptions/">${esc(TT.dz.nav)}</a><a class="toplink tl-tool${path === '/commute/' ? ' on' : ''}" href="${base}/commute/">${esc(TT.navCommute)}</a><a class="toplink tl-tool${path === '/compare/' ? ' on' : ''}" href="${base}/compare/">${esc(TT.navCompare)}</a><a class="toplink" href="${base}/sources/">${esc(TT.navSources)}</a><a class="toplink" href="${base}/about/">${esc(TT.navAbout)}</a>
       <div class="lang" id="lang"><a href="${path}"${zh ? '' : ' class="on" aria-current="true"'}>EN</a><a href="/zh${path}"${zh ? ' class="on" aria-current="true"' : ''}>中文</a></div></div>
   </header>
+  <nav class="mnav" aria-label="${esc(TT.mnavLab)}">${[['me', TT.mnav.me], ['disruptions', TT.mnav.pt], ['commute', TT.mnav.commute], ['compare', TT.mnav.compare]].map(([k, n]) => `<a href="${base}/${k}/"${path === `/${k}/` || (k === 'disruptions' && path === '/ontime/') ? ' aria-current="page"' : ''}>${esc(n)}</a>`).join('')}</nav>
   <main>${body}
   </main>
 </body>

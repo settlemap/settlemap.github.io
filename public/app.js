@@ -2894,6 +2894,7 @@ function renderAll() {
   root.style.setProperty('--brand', sec.accent);
   root.style.setProperty('--brand-soft', sec.soft);
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t()[el.dataset.t]; });
+  document.querySelectorAll('[data-tm]').forEach((el) => { el.textContent = t().mnav[el.dataset.tm]; });
   document.querySelectorAll('[data-href]').forEach((el) => { el.href = urlFor(el.dataset.href); });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/'; // the card text comes from data-t
   $('helpLink').href = lang === 'zh-Hans' ? '/zh/help/' : '/help/';

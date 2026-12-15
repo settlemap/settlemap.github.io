@@ -728,3 +728,26 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .dz-dia li.gap { font-size: 13px; font-style: italic; padding: 2px 0 2px 26px; letter-spacing: 0; }
 .ot { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; position: relative; }
 .dz-dia li.gap::after { display: none; }
+
+/* Phones and tablets: the tool links the top bar hides, as one row under it. */
+.mnav { display: none; }
+@media (max-width: 1100px) { .mnav { display: flex; justify-content: space-around; gap: 4px; position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 900; padding: 6px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(15, 23, 42, .14); } body { padding-bottom: 72px; } .mnav::-webkit-scrollbar { display: none; }
+  .mnav a { flex: 1 1 0; text-align: center; white-space: nowrap; padding: 9px 6px; border-radius: 999px; background: none; border: 1px solid transparent; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
+  .mnav a[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); } .mnav a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; } }
+/* Boxes on the transport pages stand apart, as on My place. */
+.ot > * + *, #dz-list > * + * { margin-top: 16px; }
+#dz-list:not(:empty) { margin-top: 16px; }
+.ot-stamp { line-height: 1.6; }
+.ot-empty { margin: 8px 0; padding: 16px; background: var(--bg); border-radius: 12px; color: var(--text); }
+/* Wide screens: list on the left, the map fixed on the right while you scroll (as TfL and Citymapper do). */
+.dz-main { display: flex; flex-direction: column-reverse; gap: 16px; } .dz-main > #dz-list { margin-top: 0; }
+@media (min-width: 1100px) {
+  .ot.dz { max-width: 1480px; }
+  .dz-main { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(480px, 1.25fr); align-items: start; }
+  .dz-main .dz-mapbox { position: sticky; top: calc(var(--top, 64px) + 24px); grid-column: 2; grid-row: 1; margin: 0; }
+  .dz-main .dz-map { height: calc(100vh - var(--top, 64px) - 140px); min-height: 480px; }
+  .dz-main #dz-list { grid-column: 1; grid-row: 1; }
+  .dz-main .dz-cards { grid-template-columns: 1fr; }
+  .dz-main .dz-h:first-child { margin-top: 0; }
+  .ot:not(.dz) { max-width: 1280px; }
+}

@@ -14,6 +14,7 @@ const monthOf = (ym) => new Date(`${ym}-15T12:00:00`).toLocaleDateString(zh ? 'z
 
 // A line can be opened straight from My place: /ontime/?l=train:Upfield
 const want = new URLSearchParams(location.search).get('l') || '';
+let week = '';
 let mode = /^(train|tram|bus):/.test(want) ? want.split(':')[0] : 'train', data = null, colours = {};
 
 const pct = (on) => (on == null ? `<span class="mut">${esc(W.na)}</span>` : `<span class="ot-p ${grade(on)}">${on}%</span>`);
@@ -30,8 +31,8 @@ function draw() {
       + (months.length > 1 ? `<details class="ot-mo"><summary>${esc(W.months)}</summary>${months.map(([m, on]) => `<span>${esc(monthOf(m))} ${pct(on)}</span>`).join('')}</details>` : '')
       + `</th><td>${pct(r.on)}${r.cancel ? `<small class="mut">${esc(fill(W.cancelled, { p: r.cancel }))}</small>` : ''}</td><td class="ot-x">${pct(r.bands?.am?.on)}</td><td class="ot-x">${pct(r.bands?.pm?.on)}</td><td class="ot-x">${pct(r.bands?.we?.on)}</td><td>${p90(r.p90)}</td><td class="ot-x">${esc(num(r.n))}</td></tr>`;
   }).join('');
-  $('#ot-table').innerHTML = (t.rows.length ? `<div class="ot-wrap"><table class="ot-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>` : `<p class="mut">${esc(W.none)}</p>`)
-    + (t.waiting ? `<p class="mut ot-wait">${esc(fill(W.collecting, { n: t.waiting }))}</p>` : '');
+  $('#ot-table').innerHTML = (t.rows.length ? `<div class="ot-wrap"><table class="ot-t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>` : `<p class="ot-empty">${esc(t.waiting && !$('#ot-q').value ? fill(W.allWait, { d: week }) : W.none)}</p>`)
+    + (t.waiting && t.rows.length ? `<p class="mut ot-wait">${esc(fill(W.collecting, { n: t.waiting }))}</p>` : '');
   document.getElementById(`l-${want}`)?.scrollIntoView({ block: 'center' });
 }
 
@@ -56,6 +57,8 @@ document.querySelectorAll('[data-ot-mode]').forEach((x) => x.setAttribute('aria-
   const n = Object.values(d.lines).reduce((a, x) => a + x.n, 0);
   const at = new Date(d.updated).toLocaleString(zh ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const full = d.since ? new Date(new Date(`${d.since}T12:00:00`).getTime() + 27 * 864e5).toISOString().slice(0, 10) : '';
-  $('#ot-stamp').textContent = fill(W.stamp, { t: at, d: d.days || 0, n: num(n) }) + ((d.days || 0) < 28 && d.since ? ` ${fill(W.early, { d: dateOf(d.since), f: dateOf(full) })}` : '');
+  const dd = d.days || 0;
+  $('#ot-stamp').innerHTML = esc(fill(W.stamp, { t: at, d: dd === 1 ? W.day1 : fill(W.dayN, { n: dd }), n: num(n) })) + (dd < 28 && d.since ? `<br>${esc(fill(W.early, { d: dateOf(d.since), f: dateOf(full) }))}` : '');
+  week = d.since ? dateOf(new Date(new Date(`${d.since}T12:00:00`).getTime() + 7 * 864e5).toISOString().slice(0, 10)) : '';
   draw();
 })();
