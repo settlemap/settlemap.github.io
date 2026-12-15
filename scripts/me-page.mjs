@@ -16,7 +16,7 @@ export function mePage(lang, { site = '' } = {}) {
         <div class="me-home" id="me-home"><p class="mut">…</p></div></header>
       <div class="me-grid" id="me-grid" hidden>
         <section class="tv-box me-box me-mapbox"><h2>${esc(W.mapH)}</h2><div id="me-map" class="me-map" role="img" aria-label="${esc(W.mapH)}"></div><div class="me-key" id="me-key"></div></section>
-        ${box('me-near', W.nearH)}${box('me-wx', W.wxH)}${box('me-wkd', W.wkdH)}${box('me-trip', W.tripH)}${box('me-pt', W.ptH)}
+        ${box('me-plot', W.plotH)}${box('me-near', W.nearH)}${box('me-wx', W.wxH)}${box('me-wkd', W.wkdH)}${box('me-trip', W.tripH)}${box('me-pt', W.ptH)}
       </div>
     </div>`;
   return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/me/', site, nav: 'safety', script: '/me.js',

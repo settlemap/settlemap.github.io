@@ -3056,6 +3056,7 @@ const VSRC = [
   ['living', '', 'Public Transport Victoria: GTFS Schedule', { en: 'Train, tram and bus stops, routes, how often they run through the week, last services, step-free tram stops, and door-to-door commute times (suburb pages, commute map, compare, My place)', zh: '火车、电车、公交的站点、线路、一周里的班次、末班车、无台阶电车站，以及门到门通勤时间（区页面、通勤地图、对比、我家这周）' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/gtfs-schedule'],
   ['map', '', 'OpenStreetMap Nominatim', { en: 'Turns an address you type into a map point, only when you press search', zh: '把你输入的地址变成地图上的点，只在你按搜索时使用' }, 'ODbL', 'https://nominatim.org'],
   ['map', '', 'OpenStreetMap contributors, OpenFreeMap tiles', { en: 'The base map', zh: '底图' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
+  ['map', '', 'OpenStreetMap road network, routed with OSRM', { en: 'Driving and cycling times on the commute map; libraries and pools for hot days on My place', zh: '通勤地图上的开车、骑车时间；“我家这周”里热天可以去的图书馆和游泳馆' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
   ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
   ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],
   ['extra', '', 'Geoscience Australia: satellite hotspots and earthquakes', { en: 'Fire hotspots and recent earthquakes', zh: '卫星火点和近期地震' }, 'CC BY 4.0', 'https://www.ga.gov.au'],

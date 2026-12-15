@@ -5,7 +5,9 @@ import { T } from './i18n.js';
 import { liveNear, ago } from './lib/live-near.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
-import { suburbAt } from './lib/commute-map.js';
+import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
+import { t as vt } from './suburb/i18n.js';
+import { suburbAt, inside } from './lib/commute-map.js';
 import { nearestCell, decode } from './lib/commute-at.js';
 import { pickPlace } from './lib/place-pick.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
@@ -78,10 +80,20 @@ async function weather() {
   const notes = [w.hot.length && fill(W.wxHot, { d: days(w.hot) }), w.wet.length && fill(W.wxWet, { d: days(w.wet) }), w.uv.length && fill(W.wxUv, { d: days(w.uv) }), air.days.length && (air.bad.length ? fill(W.airBad, { d: days(air.bad) }) : W.airOk)].filter(Boolean);
   body('me-wx', (notes.length ? `<ul class="me-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + `<ol class="me-days">${w.days.map((x) => `<li><b>${esc(day(x.date))}</b><span class="me-t">${x.max}°<small>${x.min}°</small></span><span class="me-r${x.rain >= 60 ? ' wet' : ''}">☂ ${x.rain}%</span><span class="me-u${x.uv >= 8 ? ' hi' : ''}">UV ${x.uv}</span></li>`).join('')}</ol>`
-    + `<p class="src">${esc(W.wxSrc)}</p>`);
+    + `<div id="me-cool"></div><p class="src">${esc(W.wxSrc)}</p>`);
   wkDays = w.days; weekendBox();
+  if (w.hot.length) cool();
 }
 
+// On a hot day: the nearest public libraries and pools, places with air conditioning or water.
+async function cool() {
+  const d = await getJ('/cool-vic.json'), el = $('#me-cool');
+  if (!d?.places || !el) return;
+  const pick = (k) => nearest(d.places.filter((x) => x[0] === k).map((x) => ({ name: x[1], at: [x[2], x[3]] })), home.at, 2).filter((x) => x.km <= 8);
+  const rows = [...pick('library'), ...pick('pool')];
+  if (!rows.length) return;
+  el.innerHTML = `<p class="me-cool-h">${esc(W.coolH)}</p><ul class="me-cool">${rows.map((x) => `<li>${esc(x.name)}<small>${esc(fill(W.km, { km: Math.round(x.km * 10) / 10 }))}</small></li>`).join('')}</ul>`;
+}
 // This weekend: Saturday and Sunday's weather, and how the nearby lines run on those days.
 function weekendBox() {
   if (!wkDays || !wkLines) return;
@@ -105,13 +117,23 @@ async function trip(sub) {
     const g = await getJ('/commute-at/index.json'), c = g && nearestCell(g.cells, at.at, 0.9);
     to = at.name || L.pp.spot; if (c) x = decode(await getJ(`/commute-at/${c.i}.json`) || [], g).get(sub[0]) || null;
   }
-  body('me-trip', `<p class="me-big">${x ? esc(fill(W.tripTo, { to, n: x.min, t: x.leave })) : esc(L.cmp.popNone)}</p>${link}`);
+  // The same trip by car and bike, when those files exist.
+  const road = await Promise.all(['car', 'bike'].map(async (m) => {
+    if (id) { const d = await getJ(`/commute-vic-${m}.json`), col = d?.dests.findIndex((v) => v.id === id) ?? -1; return col >= 0 ? d.suburbs[sub[0]]?.[col] ?? null : null; }
+    const g = await getJ(`/commute-at-${m}/index.json`), c = g && nearestCell(g.cells, at.at, 0.9), f = c && await getJ(`/commute-at-${m}/${c.i}.json`);
+    const si = g?.subs.indexOf(sub[0]); if (!f || si < 0) return null;
+    for (let i = 0; i + 1 < f.length; i += 2) if (f[i] === si) return f[i + 1];
+    return null;
+  }));
+  const more = [road[0] != null && fill(W.tripCar, { n: road[0] }), road[1] != null && fill(W.tripBike, { n: road[1] })].filter(Boolean);
+  body('me-trip', `<p class="me-big">${x ? esc(fill(W.tripTo, { to, n: x.min, t: x.leave })) : esc(L.cmp.popNone)}</p>`
+    + (more.length ? `<p class="me-more">${esc(more.join(' · '))}</p>` : '') + link);
 }
 
 // The nearest station's lines and the nearest tram and bus routes, each with its week: peak, evening, Sunday, last.
 async function transit(sub) {
   const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
-  mapRec = rec || {}; drawMap();
+  mapRec = rec || {}; drawMap(); plot(rec);
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
   const S = L.wk, rows = [], lines = [];
   const add = (label, x) => { if (x && 'pk' in x) lines.push([label, x]); if (x && 'pk' in x) rows.push(`<li><b>${esc(label)}</b><span>${esc([x.pk && fill(S.pk, { n: x.pk }), x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · '))}</span></li>`); };
@@ -123,6 +145,28 @@ async function transit(sub) {
   }
   wkLines = lines; weekendBox();
   body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>` : `<p class="mut">${esc(W.fail)}</p>`);
+}
+
+// My block, for the exact home point: school zones, what the planning map says, and the nearest emergency wait.
+async function plot(rec) {
+  const V = (k, v) => vt(lang, k, v), row = (lab, val, bad) => `<div class="sp-r${bad ? ' bad' : ''}"><span>${esc(lab)}</span><b>${val}</b></div>`;
+  const get = (l) => fetch(spotUrl(l, home.at)).then((r) => (r.ok ? r.json() : null)).then((j) => j?.features?.map((f) => f.properties) ?? null).catch(() => null);
+  const [zl, zg, ov, zn, bp] = await Promise.all([getJ('/zones.json'), getJ('/zones-VIC.json'), get('plan_overlay'), get('plan_zone'), get('bushfire_prone_area')]);
+  const hit = (lv) => { const i = (zl?.zones || []).findIndex((z, i) => z[0] === 'VIC' && z[1] === lv && zg?.geo?.[i] && inside({ type: 'Polygon', coordinates: zg.geo[i] }, home.at)); return i >= 0 ? zl.zones[i][2] : null; };
+  const link = (name) => { const s = [rec?.schools?.primary, rec?.schools?.secondary].find((x) => x?.name === name && x.path); return s ? `<a href="${base}${s.path}">${esc(name)}</a>` : esc(name); };
+  const a = spotAnswers(ov, zn, bp), yn = (v, yes) => (v == null ? `<em>${esc(V('spNoData'))}</em>` : esc(V(v ? yes : 'spNo')));
+  const p = zg ? hit('p') : undefined, sc = zg ? hit('s') : undefined;
+  const h = rec?.health || {}, ed = nearest([h.nearestEd, ...(h.otherEds || [])].filter(Boolean), home.at)[0];
+  const edLine = ed && ed.medianStayMin ? fill(W.edWait, { name: ed.name, km: Math.round(ed.km * 10) / 10, h: Math.floor(ed.medianStayMin / 60), m: ed.medianStayMin % 60, p: Math.round((ed.within4h || 0) * 100) }) : ed ? `${ed.name}, ${fill(W.km, { km: Math.round(ed.km * 10) / 10 })}` : '';
+  body('me-plot', `<div class="spot me-spot">`
+    + row(W.zoneP, p === undefined ? `<em>${esc(V('spNoData'))}</em>` : p ? link(p) : esc(W.zoneNone))
+    + row(W.zoneS, sc === undefined ? `<em>${esc(V('spNoData'))}</em>` : sc ? link(sc) : esc(W.zoneNone))
+    + row(V('spZone'), a.kind ? esc(V(`spZone_${a.kind}`) + (a.zone ? ` (${a.zone})` : '')) : `<em>${esc(V('spNoData'))}</em>`)
+    + row(V('spFlood'), yn(a.flood == null ? null : a.flood.length > 0, 'spYesFlood'), a.flood?.length)
+    + row(V('spFire'), yn(a.bushfire, 'spYesFire'), a.bushfire)
+    + row(V('spHeritage'), yn(a.heritage, 'spYes'))
+    + (edLine ? row(W.edH, esc(edLine)) : '')
+    + `</div><p class="src">${esc(W.plotSrc)}</p>`);
 }
 
 function points() {

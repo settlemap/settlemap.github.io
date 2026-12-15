@@ -637,3 +637,13 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .me-key i.cmx-mk { width: 16px; height: 16px; border-width: 2px; } .me-key i.cmx-mk::after { width: 8px; height: 8px; }
 .me-key i.ring { border: 2px dashed #0f766e; box-shadow: none; background: transparent; }
 @media (max-width: 860px) { .me-map { height: 320px; } }
+.me-spot { display: grid; gap: 0; }
+.me-spot .sp-r { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.me-spot .sp-r:first-child { border-top: 0; }
+.me-spot .sp-r > span { color: var(--muted); font-size: 14px; }
+.me-spot .sp-r.bad b { color: #c2410c; }
+.me-spot em { font-weight: 400; color: var(--muted); }
+.me-cool-h { margin: 12px 0 4px; font-weight: 600; font-size: 14px; }
+.me-cool { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.me-cool small { color: var(--muted); margin-left: 6px; }
+.me-more { margin: -6px 0 12px; color: var(--muted); font-size: 15px; }

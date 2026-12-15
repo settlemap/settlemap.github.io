@@ -89,7 +89,7 @@ function answer() {
   if (!dest) { box.innerHTML = `<p>${esc(W.ansNeedTo)}</p>`; return; }
   if (!home) { box.innerHTML = `<p>${esc(W.ansNeedFrom)}</p>`; return; }
   if (!home.id) { box.innerHTML = `<p>${esc(W.ansNoSub)}</p>`; return; }
-  if (dest.outside || !x) { box.innerHTML = `<p>${esc(dest.outside ? W.outside : W.popNone)}</p>`; return; }
+  if (dest.outside || !x) { box.innerHTML = `<p>${esc(dest.outside ? W.outside : road() ? W[`none_${mode}`] : W.popNone)}</p>`; return; }
   if (road()) {
     box.innerHTML = `<b>${esc(fill(W.min, { n: x.min }))}</b><p>${esc(mode === 'car' ? W.ansCar : W.ansBike)}</p><small>${esc(fill(W.ansFrom, { s: names.get(home.id)[0] }))}</small>`;
     return;
@@ -283,7 +283,7 @@ function startMap() {
       const id = f && byName.get(f.properties.n.toLowerCase()), x = id && times.get(id), name = id ? names.get(id)[0] : '';
       popup?.remove();
       popup = new ml.Popup({ maxWidth: '280px', className: 'cmx-pop' }).setLngLat(e.lngLat).setHTML(
-        (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? (road() ? fill(W.min, { n: x.min }) : fill(W.popMin, { n: x.min, t: x.leave })) : W.popNone)}</p>${x && !road() ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
+        (id ? `<b>${esc(name)}</b>${dest ? `<p>${esc(x && x.min <= 150 ? (road() ? fill(W.min, { n: x.min }) : fill(W.popMin, { n: x.min, t: x.leave })) : road() ? W[`none_${mode}`] : W.popNone)}</p>${x && !road() ? `<p class="mut">${esc(how(x))}</p>` : ''}` : ''}<a href="${base}/vic/${id}/">${esc(fill(W.popOpen, { name }))} →</a>` : '')
         + `<div class="cmx-pop-b"><button type="button" data-home="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popHome)}</button>`
         + `<button type="button" data-go="${at.map((v) => v.toFixed(5)).join(',')}">${esc(W.popGo)}</button></div>`).addTo(map);
     });

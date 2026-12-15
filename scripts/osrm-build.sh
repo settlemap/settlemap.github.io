@@ -1,12 +1,12 @@
 #!/bin/sh
 # Builds local OSRM routing for driving and cycling over greater Melbourne and Geelong, for commute-road.mjs.
-# Needs osmium and Docker, and data/osm/australia-latest.osm.pbf from Geofabrik (OpenStreetMap, ODbL).
+# Needs osmium and Docker, and data/victoria.osm.pbf (Geofabrik's Victoria cut of OpenStreetMap, ODbL).
 # Clips to the commute grid's box with a margin, so the build fits a small Docker VM.
 # Then serves car on :5101 and bike on :5102 (stop with: docker rm -f sm-osrm-car sm-osrm-bike).
 set -e
 cd "$(dirname "$0")/../data/osm"
 IMG=ghcr.io/project-osrm/osrm-backend:latest
-[ -f melb.osm.pbf ] || osmium extract -b 143.2,-39.0,146.6,-36.9 australia-latest.osm.pbf -o melb.osm.pbf --overwrite
+[ -f melb.osm.pbf ] || osmium extract -b 143.2,-39.0,146.6,-36.9 ../victoria.osm.pbf -o melb.osm.pbf --overwrite
 for m in car bicycle; do
   mkdir -p "$m" && cp -n melb.osm.pbf "$m/melb.osm.pbf" 2>/dev/null || true
   if [ ! -f "$m/melb.osrm.mldgr" ]; then
