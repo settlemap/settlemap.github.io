@@ -510,6 +510,22 @@ function weather() {
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
   // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
   c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
+// PM2.5 at the nearest EPA air site within 15 km, against the 1-day standard, and how many days were over it
+// in our own daily record (EPA's API keeps no past).
+async function airFill() {
+  const host = $('#wx .wrap'); if (!host || !rec.centre) return;
+  const d = await fetch('/air-epa-vic.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
+  const s = d?.sites?.filter((x) => Number.isFinite(x.pm24h) && x.until && Date.now() - Date.parse(x.until) < 6 * 36e5).map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 15).sort((p, q) => p.km - q.km)[0];
+  if (!s) return;
+  const A = T('air'), loc = lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', h = d.days?.sites?.[s.id], since = d.days?.since && new Date(d.days.since).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+  const over = s.pm24h > 25;
+  host.insertAdjacentHTML('afterbegin', `<div class="lv-one"><div class="card lv bch air ${over ? 'bch-over' : 'bch-ok'}"><h3>${esc(fill2(A.title, { s: s.name, km: num(s.km, 1) }))}</h3>`
+    + `<p class="bch-v"><b>${esc(over ? A.over : A.ok)}</b> · ${esc(fill2(A.now, { v: num(s.pm24h, 1) }))}</p>`
+    // A full year from EPA's own yearly figures where we have them; our daily record takes over once it covers a year.
+    + `<p class="lv-sub">${esc(h?.n >= 365 ? fill2(h.over ? A.daysN : A.days0, { d: since, n: h.n, o: h.over }) : rec.air?.pm25?.daysOver != null ? fill2(A.year, { y: rec.air.year, n: rec.air.pm25.daysOver, s: rec.air.name }) : h?.n ? fill2(h.over ? A.daysN : A.days0, { d: since, n: h.n, o: h.over }) : fill2(A.start, { d: since || '' }))}</p>`
+    + `<p class="src">${esc(A.how)}</p><p class="src">${esc(A.src)}</p></div></div>`);
+}
 // The nearest bay beach EPA samples, within 3 km: its latest lab results against the swimming standard.
 // Results are days old by the time they are published, so the card links to Beach Report for today's forecast.
 async function beachFill() {
@@ -1031,7 +1047,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); beachFill(); await spotsNear(); toc();
+  pplTags(); resFill(); airFill(); beachFill(); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

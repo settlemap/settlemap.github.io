@@ -3,6 +3,8 @@
 import { writeFile } from 'node:fs/promises';
 import { epaSites } from './lib/epa-air.mjs';
 import { atLeast } from './lib/guard.mjs';
+import { recordAir, airDays } from './lib/air-history.mjs';
+import { readFile } from 'node:fs/promises';
 
 const key = (process.env.EPA_VIC_KEY || '').trim();
 if (!key) { console.error('air-epa: no EPA_VIC_KEY, skipped'); process.exit(0); }
@@ -16,5 +18,9 @@ for (const h of ['X-API-Key', 'Ocp-Apim-Subscription-Key']) {
 if (!res.ok) throw new Error(`epa ${res.status}`);
 const sites = epaSites(await res.json());
 atLeast('EPA air sites', sites.length, 15);
-await writeFile(new URL('../data/air-epa-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), sites }));
+// The live site's history file is downloaded first (update.mjs), so the daily record carries on run to run.
+const histUrl = new URL('../data/air-history-vic.json', import.meta.url);
+const hist = recordAir(await readFile(histUrl, 'utf8').then(JSON.parse, () => null), sites);
+await writeFile(histUrl, JSON.stringify(hist));
+await writeFile(new URL('../data/air-epa-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), sites, days: airDays(hist) }));
 console.log(`air-epa: ${sites.length} sites`);
