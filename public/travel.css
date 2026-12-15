@@ -557,3 +557,4 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .cmx-tip .maplibregl-popup-tip { display: none; }
 :root[data-theme=dark] .cmx-tip .maplibregl-popup-content { background: #1d2a28; color: #e8efee; }
 .cmx-tip, .cmx-tip .maplibregl-popup-content { pointer-events: none !important; }
+.cmx-hint { margin: -4px 0 12px; font-size: 15px; color: var(--text); }

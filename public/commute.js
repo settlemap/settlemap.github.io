@@ -54,11 +54,12 @@ async function choose(d, { save = true } = {}) {
 }
 
 function results() {
-  if (!dest) { $('#cmx-dest').textContent = ''; $('#cmp-res').textContent = W.pick; $('#cmp-list').innerHTML = ''; paint(); return; }
+  if (!dest) { $('#cmx-hint').hidden = true; $('#cmx-dest').textContent = ''; $('#cmp-res').textContent = W.pick; $('#cmp-list').innerHTML = ''; paint(); return; }
   $('#cmx-dest').innerHTML = `<b>${esc(fill(W.destIs, { to: destName() }))}</b>${dest.id ? '' : `<small>${esc(dest.outside ? W.outside : W.destNear)}</small>`}`;
   const list = [...times].filter(([id, x]) => x.min <= limit && names.has(id)).map(([id, x]) => ({ id, ...x, name: names.get(id)[0], postcode: names.get(id)[1] }))
     .sort((a, b) => a.min - b.min || a.name.localeCompare(b.name));
   $('#cmp-res').textContent = fill(W.found, { n: list.length, m: limit, to: destName() });
+  $('#cmx-hint').hidden = !list.length;
   $('#cmp-list').innerHTML = list.length ? list.map((x) => `<li data-id="${x.id}"><a href="${base}/vic/${x.id}/"><i style="background:${COLOURS[band(x.min)]}"></i><span class="cmp-name">${esc(x.name)}<small>${esc(x.postcode)}</small></span>`
     + `<b>${esc(fill(W.min, { n: x.min }))}</b><span class="cmp-how">${esc(fill(W.leave, { t: x.leave }))} · ${esc(how(x))}</span></a></li>`).join('')
     : `<li class="cmp-none">${esc(dest.outside ? W.outside : W.none)}</li>`;

@@ -28,7 +28,7 @@ export function commutePage(lang, { site = '' } = {}) {
         <div class="cmx-lims" id="cmp-lims" role="group"></div>
       </section>
       <section class="cmx-out tv-box">
-        <h2 class="cmx-res" id="cmp-res" aria-live="polite">${esc(W.pick)}</h2>
+        <h2 class="cmx-res" id="cmp-res" aria-live="polite">${esc(W.pick)}</h2><p class="cmx-hint" id="cmx-hint" hidden>${esc(W.listHint)}</p>
         <ol class="cmp-list" id="cmp-list"></ol>
         <p class="mut fine cmp-src">${esc(W.src)}</p>
       </section>
