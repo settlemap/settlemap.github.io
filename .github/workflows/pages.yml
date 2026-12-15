@@ -57,6 +57,7 @@ jobs:
       - name: Build site
         run: node scripts/build.mjs
         env:
+          REQUIRE_DATA: '1' # the tests build without data; only this build must refuse to ship without it
           SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:

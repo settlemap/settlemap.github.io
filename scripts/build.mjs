@@ -42,7 +42,7 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
 }
 if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.test(f)) cpSync(new URL(f, data), new URL(f, dist));
 // Without the suburb pages' data every suburb page would 404: stop here so the last good deploy stays live.
-if (process.env.CI && !existsSync(new URL('suburbs/vic/index.json', data))) throw new Error('build: data/suburbs/vic/index.json is missing; not deploying a site without suburb data');
+if (process.env.REQUIRE_DATA && !existsSync(new URL('suburbs/vic/index.json', data))) throw new Error('build: data/suburbs/vic/index.json is missing; not deploying a site without suburb data');
 if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new URL('suburbs/', dist), { recursive: true });
 for (const f of ['', '-7', '-8', '-10', '-sat', '-car', '-bike']) if (existsSync(new URL(`commute-at${f}/`, data))) cpSync(new URL(`commute-at${f}/`, data), new URL(`commute-at${f}/`, dist), { recursive: true });
 // VIC only for now (product decision, 2026-12-13): the data scripts still fetch every state, but only Victoria is
