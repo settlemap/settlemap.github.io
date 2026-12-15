@@ -99,6 +99,12 @@ Set up once:
 
 Renew the token before it expires (the Worker logs `dispatch failed: HTTP 401` when it has).
 
+## Disruptions and on-time counts
+
+`disruptions-vic.mjs` (every 15 minutes, 2 requests) reads the metro and tram service alerts and writes `disruptions-vic.json`: each notice in PTV's words, its kind, lines, and on train lines the stretch it covers (`scripts/lib/disruption.mjs`: two station names in the headline first, then the stations PTV lists, else the whole line, never a guess). The stations in order and the track come from `lines-vic.json`, which `transport.mjs` builds from the GTFS metro feed with the rest of the timetable.
+
+`punctuality.mjs` (every 15 minutes, 3 requests) samples trip updates for trains, trams and buses. It keeps a delay histogram per line per day and time band for 28 days and monthly totals for 24 months, capped at 5 MB, and writes the small summary `punctuality-lines-vic.json` that /ontime/ and My place read. On time uses PTV's limits (train under 5 minutes, tram and bus under 6). Bus delays over an hour are dropped as feed noise.
+
 ## Live trains and trams (ops/live)
 
 A second Cloudflare Worker, `safemap-live`, answers `GET /transit` for the pages: how late each train line and tram route is running now and the alerts on now, from Transport Victoria's GTFS Realtime trip updates and service alerts (CC BY 4.0). The key is the Worker secret `TRANSPORT_VIC_KEY`, never in the page. Answers are cached 60 seconds per Cloudflare location, so Transport Victoria sees at most 4 requests a minute from each, under its 20–24 a minute. Only the site's origin (and localhost) may read it from a browser. Train lines are named with `ops/live/rid.json`, which `transport.mjs` rewrites; deploy the Worker again after a timetable change adds a line.

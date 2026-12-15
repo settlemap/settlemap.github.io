@@ -30,6 +30,9 @@ The scripts in `scripts/` each write one file to `data/`:
 | `schools.mjs` | `schools.json` | State education departments |
 | `crashes.mjs`, `cameras.mjs` | `crashes.json`, `cameras.json` | State road crash data, TfNSW cameras |
 | `places.mjs` | `places.json` | OpenStreetMap police stations |
+| `disruptions-vic.mjs` | `disruptions-vic.json` | Transport Victoria service alerts, with the stretch of line each covers (Trains and trams page) |
+| `punctuality.mjs` | `punctuality-vic.json`, `punctuality-lines-vic.json` | Our own on-time count from Transport Victoria trip updates (How on time page) |
+| `transport.mjs` | `transport-vic.json`, `lines-vic.json` | PTV GTFS timetable: stops, routes, lines in station order |
 
 How often each source is read, its limits and the API keys: [docs/data-sources.md](docs/data-sources.md). The full list of sources, their terms and update status is on the site's `/sources` page.
 

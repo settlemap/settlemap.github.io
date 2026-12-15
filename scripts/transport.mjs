@@ -15,6 +15,7 @@ import { readFile } from 'node:fs/promises';
 import { parseStops, MODE, routeService } from './lib/transport.mjs';
 import { rows, secs, stationName, plainTuesday, servicesOn, earliest } from './lib/commute.mjs';
 import { csvLine } from './lib/schools-near.mjs';
+import { buildLines } from './lib/lines.mjs';
 
 // Stops are stored at 5 decimals: key on that rounded value so the raw and stored positions agree.
 const r4 = (v) => (+(+v).toFixed(5)).toFixed(4);
@@ -100,6 +101,8 @@ try {
       const svc = routeService(tue);
       if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
     }
+    // Metro lines in station order with their track, for the disruptions page.
+    if (m === '2') { const ls = await buildLines(d); if (Object.keys(ls).length < 15) throw new Error('too few metro lines'); await writeBoth('lines-vic.json', JSON.stringify({ updated: new Date().toISOString(), lines: ls })); }
     await rm(d, { recursive: true, force: true });
   }
   console.log(`routes: ${Object.keys(routeInfo).length} with weekday service`);

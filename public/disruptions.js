@@ -1,0 +1,119 @@
+// /disruptions/: PTV's train and tram notices, each with the stretch it covers on one map and as a station diagram.
+import { T } from './i18n.js';
+import { segment, diagram } from './lib/disrupt-view.js';
+import { chipStyle } from './lib/line-colour.js';
+
+const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W = L.dz, loc = zh ? 'zh-CN' : 'en-AU';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+const when = (iso) => new Date(iso).toLocaleString(loc, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const MAJOR = new Set(['stop', 'bus', 'delay', 'cancel']);
+let data = null, lines = {}, map = null, ready = false;
+const pick = new URLSearchParams(location.search).get('l') || '';
+
+const chip = (k) => {
+  const [mode, id] = k.split(':'), c = mode === 'train' ? lines[id]?.c : null;
+  return `<span class="me-chip me-chip-${mode}"${chipStyle(c)}>${esc(mode === 'tram' ? fill(W.tram, { r: id }) : id)}</span>`;
+};
+// Where: "North Melbourne to Newport" on one train line; "At Glen Waverley" for one station; else the whole line.
+function where(x) {
+  const [line, sp] = Object.entries(x.spans)[0] || [];
+  if (!sp) return W.whole;
+  const st = lines[line].stations;
+  return sp.a === sp.b ? fill(W.at, { a: st[sp.a][1] }) : fill(W.stretch, { a: st[sp.a][1], b: st[sp.b][1] });
+}
+const dia = (line, sp) => `<ol class="dz-dia" style="--lc:${esc(lines[line].c || '#334155')}" aria-label="${esc(line)}">${diagram(lines[line].stations, sp.a, sp.b)
+  .map((d) => (d.gap ? `<li class="gap${d.hit ? ' hit' : ''}">${esc(fill(W.more, { n: d.gap }))}</li>` : `<li class="${d.hit ? 'hit' : ''}${d.end ? ' end' : ''}">${esc(d.name)}</li>`)).join('')}</ol>`;
+
+function card(x) {
+  const tm = x.now ? `<b class="dz-now">${esc(W.nowTag)}</b>${x.end ? ` · ${esc(fill(W.until, { t: when(x.end) }))}` : ''}` : esc(fill(W.soon, { t: when(x.start) }));
+  const spans = Object.entries(x.spans);
+  const desc = x.desc && x.desc !== x.title ? `<details class="dz-ptv"><summary>${esc(W.ptv)}</summary><p lang="en">${esc(x.title)}</p><p lang="en">${esc(x.desc)}</p></details>` : `<p class="dz-ptv1" lang="en">${esc(x.title)}</p>`;
+  return `<article class="dz-card k-${x.kind}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
+    <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
+    <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : ''}${desc}
+    <p class="dz-act">${spans.length ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
+}
+
+function visible() {
+  const want = $('#dz-line').value;
+  return data.items.filter((x) => !want || x.lines.includes(want));
+}
+function draw() {
+  const xs = visible(), big = xs.filter((x) => MAJOR.has(x.kind) || x.kind === 'works' || x.kind === 'other');
+  const st = xs.filter((x) => x.kind === 'station' || (x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b)));
+  const sig = (x) => `${x.lines.join()}|${JSON.stringify(x.spans)}`;
+  const bigSig = new Set(big.filter((x) => MAJOR.has(x.kind)).map(sig));
+  const main = big.filter((x) => !st.includes(x) && !(x.kind === 'works' && bigSig.has(sig(x))));
+  const group = (h, list) => (list.length ? `<h2 class="dz-h">${esc(h)}</h2><div class="dz-cards">${list.map(card).join('')}</div>` : '');
+  $('#dz-list').innerHTML = !xs.length ? `<p class="tv-box mut">${esc($('#dz-line').value ? W.noneLine : W.none)}</p>`
+    : group(W.nowH, main.filter((x) => x.now)) + group(W.soonH, main.filter((x) => !x.now))
+      + (st.length ? `<details class="tv-box dz-st"><summary>${esc(fill(W.stH, { n: st.length }))}</summary><ul>${st.map((x) => `<li>${x.lines.map(chip).join('')} <b>${esc(where(x))}</b> <span lang="en">${esc(x.title.replace(/^Planned work:\s*/i, ''))}</span> · <a href="${esc(x.link)}" rel="noopener" target="_blank">PTV ↗</a></li>`).join('')}</ul></details>` : '');
+  paint(xs);
+}
+
+// Map: every line faint in its own colour, disrupted stretches thick red on top, affected stations as dots.
+function paint(xs) {
+  if (!ready) return;
+  const want = $('#dz-line').value.replace(/^train:/, '');
+  const base = Object.entries(lines).filter(([n]) => !want || n === want).map(([n, l]) => ({ type: 'Feature', properties: { c: l.c || '#64748b' }, geometry: { type: 'LineString', coordinates: l.path } }));
+  const hit = [], dots = [];
+  for (const x of xs) if (x.kind !== 'station' && !(x.kind === 'other' && Object.values(x.spans).every((s) => s.a === s.b))) for (const [line, sp] of Object.entries(x.spans)) {
+    const l = lines[line];
+    if (sp.a !== sp.b) hit.push({ type: 'Feature', properties: { id: x.id }, geometry: { type: 'LineString', coordinates: segment(l.path, l.stations, sp.a, sp.b) } });
+    for (const i of new Set([sp.a, sp.b])) dots.push({ type: 'Feature', properties: { id: x.id, name: l.stations[i][1] }, geometry: { type: 'Point', coordinates: [l.stations[i][3], l.stations[i][2]] } });
+  }
+  map.getSource('base').setData({ type: 'FeatureCollection', features: base });
+  map.getSource('hit').setData({ type: 'FeatureCollection', features: hit });
+  map.getSource('dots').setData({ type: 'FeatureCollection', features: dots });
+  const all = (want ? base : hit.length ? hit : base).flatMap((f) => f.geometry.coordinates).concat(dots.map((d) => d.geometry.coordinates));
+  if (all.length) fit(all);
+}
+function fit(pts) {
+  const b = pts.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [180, 90, -180, -90]);
+  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, maxZoom: 14, duration: 0 });
+}
+function initMap() {
+  const ml = window.maplibregl;
+  if (!ml) return;
+  map = new ml.Map({ container: 'dz-map', style: 'https://tiles.openfreemap.org/styles/positron', center: [144.96, -37.81], zoom: 10, attributionControl: { compact: true }, cooperativeGestures: innerWidth < 900 });
+  map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+  map.on('load', () => {
+    for (const s of ['base', 'hit', 'dots']) map.addSource(s, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'base', type: 'line', source: 'base', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.45 } });
+    map.addLayer({ id: 'hit-halo', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': 10 } });
+    map.addLayer({ id: 'hit', type: 'line', source: 'hit', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c0261b', 'line-width': 6, 'line-dasharray': [1.4, 0.8] } });
+    map.addLayer({ id: 'dots', type: 'circle', source: 'dots', paint: { 'circle-radius': 6, 'circle-color': '#fff', 'circle-stroke-color': '#c0261b', 'circle-stroke-width': 3 } });
+    map.addLayer({ id: 'names', type: 'symbol', source: 'dots', layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#7a160f', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
+    for (const id of ['hit', 'dots']) {
+      map.on('click', id, (e) => document.getElementById(`d-${e.features[0].properties.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+    }
+    document.querySelector('#dz-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    ready = true; if (data) paint(visible());
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-fly]');
+  if (!b || !ready) return;
+  const x = data.items.find((i) => i.id === b.dataset.fly);
+  const pts = Object.entries(x.spans).flatMap(([line, sp]) => segment(lines[line].path, lines[line].stations, sp.a, sp.b));
+  fit(pts); $('#dz-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; history.replaceState(null, '', v ? `?l=${encodeURIComponent(v)}` : location.pathname); draw(); });
+
+(async () => {
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [d, l] = await Promise.all([get('/disruptions-vic.json'), get('/lines-vic.json')]);
+  if (!d?.items || !l?.lines) { $('#dz-list').innerHTML = `<p class="tv-box mut">${esc(W.fail)}</p>`; return; }
+  data = d; lines = l.lines;
+  const keys = [...new Set([...Object.keys(lines).map((n) => `train:${n}`), ...d.items.flatMap((x) => x.lines)])]
+    .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  $('#dz-line').innerHTML += keys.map((k) => { const [m, id] = k.split(':'); return `<option value="${esc(k)}">${esc(m === 'tram' ? fill(W.tram, { r: id }) : id)}</option>`; }).join('');
+  if (keys.includes(pick)) $('#dz-line').value = pick;
+  $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) });
+  draw();
+})();
+if (window.maplibregl) initMap(); else window.addEventListener('load', initMap);

@@ -184,7 +184,7 @@ async function transit(sub) {
   const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
   mapRec = rec || {}; drawMap(); plot(rec);
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
-  const [pqd, live] = await Promise.all([getJ('/punctuality-vic.json'), liveTransit()]);
+  const [pqd, live] = await Promise.all([getJ('/punctuality-lines-vic.json'), liveTransit()]);
   const S = L.wk, rows = [], lines = [], pq = pqd?.lines;
   let timed = false;
   // How often the line ran on time lately, as a coloured tag, once a week of samples is in.
@@ -192,9 +192,11 @@ async function transit(sub) {
     const q = k && pq?.[k];
     if (!q) return '';
     timed = true;
-    if (q.days < 7 || q.n < 100) return `<em class="me-on wait" title="${esc(fill(W.onWait, { d: q.days }))}">${esc(W.onWaitShort)}</em>`;
-    const full = fill(q.pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: q.pk, d: q.days });
-    return `<em class="me-on ${q.on >= 90 ? 'good' : q.on >= 80 ? 'ok' : 'bad'}" title="${esc(full)}">${esc(fill(W.onBadge, { p: q.on }))}</em>`;
+    const link = `${zh ? '/zh' : ''}/ontime/?l=${encodeURIComponent(k)}`;
+    if (q.days < 7 || q.n < 100) return `<a class="me-on wait" href="${link}" title="${esc(fill(W.onWait, { d: q.days }))}">${esc(W.onWaitShort)}</a>`;
+    const pk = q.bands?.am?.on;
+    const full = fill(pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: pk, d: q.days });
+    return `<a class="me-on ${q.on >= 90 ? 'good' : q.on >= 80 ? 'ok' : 'bad'}" href="${link}" title="${esc(full)}">${esc(fill(W.onBadge, { p: q.on }))}</a>`;
   };
   // One line per row, as transit apps do: the line's own colour and number, where it goes, and one big number
   // (how often at the morning peak); evenings, Sunday and the last service sit underneath in small type.

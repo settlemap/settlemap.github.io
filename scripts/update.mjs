@@ -15,7 +15,7 @@ mkdirSync(data, { recursive: true });
 
 const FILES = ['news.json', 'media.json', 'incidents.json', 'roads.json', 'hotspots.json', 'air.json',
   'quakes.json', 'beaches.json', 'localities.json', 'census.json', 'census-2016.json', 'hospitals.json', 'rents.json', 'firedanger.json', 'eatsafe.json', 'toilets.json', 'toilets-NSW.json', 'toilets-VIC.json', 'toilets-QLD.json', 'toilets-SA.json', 'toilets-WA.json', 'toilets-TAS.json', 'toilets-ACT.json', 'toilets-NT.json', 'zones.json', 'zones-NSW.json', 'zones-VIC.json', 'zones-QLD.json', 'zones-SA.json',
-  'translations.json', 'stats.json', 'areas.geojson', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json', 'planning-vic.json', 'photos-vic.json', 'fires-vic.json', 'nearby-vic.json', 'schools-vic.json', 'civic-vic.json', 'transport-vic.json', 'food-vic.json', 'air-vic.json', 'area-vic.json', 'punctuality-vic.json', 'firedanger-vic.json', 'air-epa-vic.json'];
+  'translations.json', 'stats.json', 'areas.geojson', 'crashes.json', 'schools.json', 'cameras.json', 'health.json', 'runs.json', 'planning-vic.json', 'photos-vic.json', 'fires-vic.json', 'nearby-vic.json', 'schools-vic.json', 'civic-vic.json', 'transport-vic.json', 'food-vic.json', 'air-vic.json', 'area-vic.json', 'punctuality-vic.json', 'firedanger-vic.json', 'air-epa-vic.json', 'punctuality-lines-vic.json', 'disruptions-vic.json', 'lines-vic.json'];
 // In CI a run without the live site's files would rebuild every archive from nothing and publish that.
 if (!SITE && process.env.GITHUB_ACTIONS) { console.error('SITE_URL is not set: refusing to rebuild from nothing'); process.exit(1); }
 // A file the site doesn't have yet (404) is built below. A file the site has but we couldn't fetch (network
@@ -85,7 +85,8 @@ const JOBS = [
   ['media.mjs', every(30 * MIN, 'news'), ['media.json']], // advisory RSS feeds (ACSC)
   ['incidents.mjs', every(30 * MIN, 'news'), ['incidents.json']], // built from news and media, no API of its own
   ['roads.mjs', every(15 * MIN, 'roads'), ['roads.json']], // road and transit alerts
-  ['punctuality.mjs', every(15 * MIN, 'roads'), ['punctuality-vic.json']], // train and tram lateness: a sample each run, 28 days kept
+  ['punctuality.mjs', every(15 * MIN, 'roads'), ['punctuality-vic.json', 'punctuality-lines-vic.json']], // train and tram lateness: a sample each run, 28 days kept
+  ['disruptions-vic.mjs', every(15 * MIN, 'roads'), ['disruptions-vic.json']], // PTV train and tram notices with the stretch each covers; 2 requests
   ['firedanger-vic.mjs', every(HOUR), ['firedanger-vic.json']], // CFA bans and ratings: issued daily, changed on bad days; 1 request
   ['air-epa.mjs', every(HOUR), ['air-epa-vic.json']], // EPA Victoria air sites: hourly averages; 1 request; off without EPA_VIC_KEY
   ['hotspots.mjs', every(30 * MIN), ['hotspots.json']], // satellite passes are hours apart

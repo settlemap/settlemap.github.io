@@ -1,0 +1,28 @@
+// /disruptions/: train and tram disruptions on now and in the next 2 days, each with the stretch of line it covers,
+// on one map and as a station diagram. public/disruptions.js fills it from disruptions-vic.json and lines-vic.json.
+import { shell } from './travel.mjs';
+import { T } from '../public/i18n.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The two transport pages share a small tab bar. */
+export const ptTabs = (zh, on) => { const L = T[zh ? 'zh-Hans' : 'en'].dz, b = zh ? '/zh' : '';
+  return `<nav class="dz-tabs" aria-label="${esc(L.nav)}"><a href="${b}/disruptions/"${on === 'dz' ? ' aria-current="page"' : ''}>${esc(L.tabs.now)}</a><a href="${b}/ontime/"${on === 'ot' ? ' aria-current="page"' : ''}>${esc(L.tabs.ontime)}</a></nav>`; };
+
+export function disruptionsPage(lang, { site = '' } = {}) {
+  const zh = lang === 'zh', L = T[zh ? 'zh-Hans' : 'en'], W = L.dz;
+  const body = `
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+    <div class="ot dz">
+      ${ptTabs(zh, 'dz')}
+      <header class="tv-box ot-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p><p class="ot-stamp" id="dz-stamp"></p>
+        <label class="ot-sort dz-pick">${esc(W.lineLab)} <select id="dz-line"><option value="">${esc(W.allLines)}</option></select></label></header>
+      <section class="tv-box dz-mapbox"><div id="dz-map" class="dz-map" role="img" aria-label="${esc(W.mapLab)}"></div>
+        <div class="me-key"><span><i class="dz-k-hit"></i>${esc(W.keyHit)}</span><span><i class="dz-k-line"></i>${esc(W.keyLine)}</span><span><i class="dz-k-st"></i>${esc(W.keySt)}</span></div></section>
+      <div id="dz-list" aria-live="polite"><p class="mut">…</p></div>
+      <section class="tv-box ot-how"><h2>${esc(W.howH)}</h2>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}<p class="src">${esc(W.src)}</p></section>
+    </div>`;
+  return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/disruptions/', site, nav: 'safety', script: '/disruptions.js', body,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: W.title, description: W.intro, inLanguage: zh ? 'zh-Hans' : 'en' } });
+}

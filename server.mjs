@@ -75,6 +75,16 @@ createServer(async (req, res) => {
     const { mePage } = await import(`./scripts/me-page.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(mePage(mem[1] ? 'zh' : 'en'));
   }
+  const dzm = url.match(/^(\/zh)?\/disruptions\/?$/);
+  if (dzm) {
+    const { disruptionsPage } = await import(`./scripts/disruptions-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(disruptionsPage(dzm[1] ? 'zh' : 'en'));
+  }
+  const otm = url.match(/^(\/zh)?\/ontime\/?$/);
+  if (otm) {
+    const { ontimePage } = await import(`./scripts/ontime-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(ontimePage(otm[1] ? 'zh' : 'en'));
+  }
   const cpm = url.match(/^(\/zh)?\/compare\/?$/);
   if (cpm) {
     const { comparePage } = await import(`./scripts/compare-page.mjs?t=${Date.now()}`);
