@@ -64,7 +64,7 @@ async function render() {
 }
 
 // "Today at home" in one line at the top: each box adds its own short verdict as it loads.
-const ORDER = ['warn', 'wx', 'fire'];
+const ORDER = ['warn', 'dz', 'wx', 'fire'];
 function setToday(k, text, tone = '') {
   const ul = $('#me-today'); if (!ul) return;
   ul.querySelector(`[data-k="${k}"]`)?.remove();
@@ -131,13 +131,13 @@ function weekendBox() {
   if (!wkDays || !wkLines) return;
   const [sa, su] = weekend(melbToday()), S = L.wk;
   const wx = [sa, su].map((dt) => wkDays.find((x) => x.date === dt)).filter(Boolean);
-  const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}, ${v.first}–${v.last}` : S.none);
+  const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}${zh ? '，' : ', '}${v.first}–${v.last}` : S.none);
   body('me-wkd', (wx.length ? `<ul class="me-wkd">${wx.map((x) => `<li><b>${esc(day(x.date))}</b> ${x.max}° / ${x.min}° · ☂ ${x.rain}% · UV ${x.uv}</li>`).join('')}</ul>` : '')
-    + (wkLines.length ? `<ul class="me-pt">${wkLines.map(([label, x]) => `<li><b>${esc(label)}</b><span>${esc(`${W.sat} ${run(x.sat)} · ${W.sun} ${run(x.sun)}`)}</span></li>`).join('')}</ul>` : ''));
+    + (wkLines.length ? `<ul class="me-pt">${wkLines.map(([label, x]) => `<li><b>${esc(label)}</b><span>${esc(`${W.sat}${zh ? '' : ' '}${run(x.sat)} · ${W.sun}${zh ? '' : ' '}${run(x.sun)}`)}</span></li>`).join('')}</ul>` : ''));
 }
 
 // Fire danger: the home's CFA fire district (Vicmap, looked up once per home), then each day's rating and any
-// Total Fire Ban from CFA's forecast. Ratings are shown as CFA publishes them, with a translation beside.
+// Total Fire Ban from CFA's forecast. Ratings in CFA's colours, in the reader's language.
 const FDR = { MODERATE: ['#64BF30', '#111111'], HIGH: ['#FFE300', '#111111'], EXTREME: ['#F78100', '#111111'], CATASTROPHIC: ['#AD0909', '#FFFFFF'] };
 async function fire() {
   const key = `me-fd:${home.at.map((v) => v.toFixed(3)).join(',')}`;
@@ -154,7 +154,7 @@ async function fire() {
   const name = dist.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/ And /g, ' and ');
   body('me-fire', (bans.length ? `<p class="me-tfb">${esc(fill(W.tfbOn, { d: bans.map(label).join(zh ? '、' : ', ') }))}</p>` : `<p class="me-big">${esc(W.tfbNone)}</p>`)
     + `<ul class="me-fdr">${days.map((x) => { const v = x.fdr[dist] || '', c = FDR[v];
-      return `<li><b>${esc(label(x))}</b><span class="me-fdr-c"${c ? ` style="background:${c[0]};color:${c[1]}"` : ''}>${esc(v || '—')}</span>${zh && W.fdr[v] ? `<small>${esc(W.fdr[v])}</small>` : ''}</li>`; }).join('')}</ul>`
+      return `<li><b>${esc(label(x))}</b><span class="me-fdr-c"${c ? ` style="background:${c[0]};color:${c[1]}"` : ''}>${esc((zh && W.fdr[v]) || v || '—')}</span></li>`; }).join('')}</ul>`
     + `<p class="src">${esc(fill(W.fireSrc, { d: name }))} <a href="https://www.cfa.vic.gov.au/warnings-restrictions/total-fire-bans-and-ratings" target="_blank" rel="noopener">CFA ↗</a></p>`);
 }
 
@@ -238,6 +238,7 @@ async function transit(sub) {
     const where = st ? (sp[1].a === sp[1].b ? fill(D.at, { a: st[sp[1].a][1] }) : fill(D.stretch, { a: st[sp[1].a][1], b: st[sp[1].b][1] })) : '';
     const hm = (mm) => new Date(2000, 0, 1, Math.floor(mm / 60) % 24, mm % 60).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit' });
     const when = s.state === 'now' ? D.nowTag : x.hours && s.tonight ? fill(D.tonight, { t: hm(x.hours.from) }) : x.start ? fill(D.soon, { t: new Date(x.start).toLocaleString(zh ? 'zh-CN' : 'en-AU', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) }) : '';
+    if (!$('#me-today [data-k="dz"]')) setToday('dz', `${key.split(':')[1]}: ${when} ${D.kinds[x.kind]}`.replace(/\s+/g, ' '), s.state === 'now' ? 'bad' : 'warn');
     return `<a class="me-dz ${s.state}" href="${base}/disruptions/?l=${encodeURIComponent(key)}"><b>${esc(when)}</b> ${esc(D.kinds[x.kind])}${where ? ` · ${esc(where)}` : ''}${list.length > 1 ? ` · ${esc(fill(D.moreN, { n: list.length - 1 }))}` : ''} ›</a>`;
   };
   const liveRow = (k) => {

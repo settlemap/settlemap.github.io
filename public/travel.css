@@ -812,3 +812,4 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
   .cpg-t thead th { font-size: 15px; }
   .cpg-t:has(thead th:nth-child(4)) { min-width: 520px; }
 }
+.me-today li.warn { background: #fdf0d8; border-color: #f0cd8a; color: #6b4300; }
