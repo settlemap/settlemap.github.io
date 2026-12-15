@@ -18,6 +18,7 @@ import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
+import { beachRating, daysAgo } from '../lib/beach-rating.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
 const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
@@ -509,6 +510,24 @@ function weather() {
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
   // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
   c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
+// The nearest bay beach EPA samples, within 3 km: its latest lab results against the swimming standard.
+// Results are days old by the time they are published, so the card links to Beach Report for today's forecast.
+async function beachFill() {
+  const host = $('#wx .wrap'); if (!host || !rec.centre) return;
+  const d = await fetch('/beaches-vic.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
+  const b = d?.sites?.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 3).sort((p, q) => p.km - q.km)[0];
+  if (!b) return;
+  const B = T('bch'), r = beachRating(b.s), last = b.s[0], age = daysAgo(last.at), loc = lang === 'zh-Hans' ? 'zh-CN' : 'en-AU';
+  const when = (iso) => new Date(`${iso}:00`).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' });
+  const val = (x) => `${x.q === '<' ? (lang === 'zh-Hans' ? '低于 ' : 'under ') : x.q === '>' ? (lang === 'zh-Hans' ? '高于 ' : 'over ') : ''}${num(x.v)}`;
+  host.insertAdjacentHTML('beforeend', `<div class="lv-one lv-gap"><div class="card lv bch bch-${r}"><h3>${esc(fill2(B.title, { b: b.name }))}</h3>`
+    + `<p class="bch-v"><b>${esc(B.r[r])}</b> · ${esc(fill2(B.last, { d: when(last.at), v: val(last) }))}</p>`
+    + (age > 14 ? `<p class="lv-sub">${esc(fill2(B.old, { n: age }))}</p>` : '')
+    + `<ol class="bch-s">${b.s.slice(0, 6).reverse().map((x) => `<li title="${esc(`${when(x.at)} · ${val(x)}`)}"><i style="height:${Math.min(100, Math.round((x.v / 500) * 100))}%" class="${x.v > 500 ? 'over' : x.v > 200 ? 'high' : ''}"></i><span>${esc(new Date(`${x.at}:00`).toLocaleDateString(loc, { day: 'numeric', month: 'short' }))}</span></li>`).join('')}</ol>`
+    + `<p class="src">${esc(B.how)} <a href="https://www.epa.vic.gov.au/check-air-and-water-quality" target="_blank" rel="noopener">${esc(B.today)} ↗</a></p>`
+    + `<p class="src">${esc(fill2(B.src, { km: num(b.km, 1) }))}</p></div></div>`);
+}
 // Right now nearby: the site's live feeds within 5 km of the centre (updated every 15 minutes on the server).
 function liveShell() {
   return sec('suburb', 'nearnow', T('lvEyebrow'), T('lvTitle', { name: rec.name }), T('lvNote'), '<div class="card lv-card" id="lv-list"><p class="mut">' + esc(T('lvLoading')) + '</p></div>');
@@ -1012,7 +1031,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); await spotsNear(); toc();
+  pplTags(); resFill(); beachFill(); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

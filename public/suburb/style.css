@@ -1040,3 +1040,14 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .rk-w { margin-top: 10px; }
 .rk-w summary { cursor: pointer; font-weight: 600; }
 .rk-w ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.bch-v { margin: 4px 0 6px; }
+.bch-ok .bch-v b { color: #1f7a4d; }
+.bch-high .bch-v b { color: #a16207; }
+.bch-over .bch-v b { color: #a3180f; }
+.bch-s { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 90px; }
+.bch-s li { display: grid; grid-template-rows: 1fr auto; gap: 4px; text-align: center; font-size: 12px; color: var(--mut, #64748b); }
+.bch-s li { align-items: end; }
+.bch-s i { display: block; min-height: 3px; border-radius: 4px 4px 0 0; background: #2e9d6a; }
+.bch-s i.high { background: #d4a017; }
+.bch-s i.over { background: #c0392b; }
+.lv-one .card.lv.bch>h3 { display: block; }
