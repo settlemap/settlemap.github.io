@@ -25,10 +25,10 @@ export const leaveAt = (min, by = 9 * 60) => { const t = by - min; return `${Str
  * flat: [subIndex, minutes, legs, routeIndex, ...]; index: { subs, routes: ['kind|route'] }.
  */
 export function decode(flat, index) {
-  const out = new Map();
+  const out = new Map(), [h, m] = (index.arriveBy || '09:00').split(':').map(Number), by = h * 60 + m;
   for (let i = 0; i + 3 < flat.length; i += 4) {
     const [kind, route] = (index.routes[flat[i + 3]] || 'walk|').split('|');
-    out.set(index.subs[flat[i]], { min: flat[i + 1], leave: leaveAt(flat[i + 1]), kind, route, legs: flat[i + 2] });
+    out.set(index.subs[flat[i]], { min: flat[i + 1], leave: leaveAt(flat[i + 1], by), kind, route, legs: flat[i + 2] });
   }
   return out;
 }

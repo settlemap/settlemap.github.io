@@ -16,19 +16,24 @@ export function rows(text) {
 }
 
 /** The first Tuesday on or after `from` (YYYYMMDD) that no calendar_dates exception touches: a plain weekday. */
-export function plainTuesday(calendar, dates, from) {
+export function plainTuesday(calendar, dates, from) { return plainDay(calendar, dates, from, 2); }
+
+/** The first date from `from` on weekday `dow` (0 Sunday … 6 Saturday) with no calendar exception: a normal week. */
+export function plainDay(calendar, dates, from, dow) {
   const hit = new Set(dates.map((d) => d.date));
   const d = new Date(Date.UTC(+from.slice(0, 4), +from.slice(4, 6) - 1, +from.slice(6, 8)));
   for (let i = 0; i < 60; i++, d.setUTCDate(d.getUTCDate() + 1)) {
     const ymd = d.toISOString().slice(0, 10).replaceAll('-', '');
-    if (d.getUTCDay() === 2 && !hit.has(ymd)) return ymd;
+    if (d.getUTCDay() === dow && !hit.has(ymd)) return ymd;
   }
   return null;
 }
 
-/** service_ids running on ymd (a Tuesday). */
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+/** service_ids running on ymd. */
 export function servicesOn(calendar, dates, ymd) {
-  const on = new Set(calendar.filter((c) => c.tuesday === '1' && c.start_date <= ymd && c.end_date >= ymd).map((c) => c.service_id));
+  const dn = DAYS[new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8))).getUTCDay()];
+  const on = new Set(calendar.filter((c) => c[dn] === '1' && c.start_date <= ymd && c.end_date >= ymd).map((c) => c.service_id));
   for (const d of dates) if (d.date === ymd) (d.exception_type === '1' ? on.add(d.service_id) : on.delete(d.service_id));
   return on;
 }

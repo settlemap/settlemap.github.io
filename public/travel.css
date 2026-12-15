@@ -590,3 +590,8 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .cmx-pop .cmx-pop-b button { height: 42px; padding: 0 14px; font-size: 15px; }
 .cmx-pop .cmx-pop-b button[data-home] { background: #0f766e; }
 .cmx-mkbox { padding: 4px 4px 8px; }
+/* Arrival time: one row of small toggles above the answer. */
+.cmx-when { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; }
+.cmx-when span { font-weight: 700; font-size: 14px; color: var(--muted); margin-right: 4px; }
+.cmx-when button { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line, #d5dbe1); background: var(--card, #fff); color: var(--ink); font: 600 15px var(--sans, inherit); cursor: pointer; }
+.cmx-when button[aria-pressed=true] { background: #0f766e; border-color: #0f766e; color: #fff; }

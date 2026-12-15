@@ -12,6 +12,7 @@ describe('commute-at', () => {
     expect(m.get('b')).toEqual({ min: 35, leave: '08:25', kind: 'bus', route: '903', legs: 2 });
     expect(m.get('a').kind).toBe('walk');
   });
+  it('leave time counts back from the file\'s arrival time', () => { expect(decode([0, 30, 1, 0], { subs: ['a'], routes: ['bus|1'], arriveBy: '07:00' }).get('a').leave).toBe('06:30'); });
   it('leave time pads hours and minutes', () => { expect(leaveAt(61)).toBe('07:59'); expect(leaveAt(0)).toBe('09:00'); });
   it('builds a bounded Victorian search and reads answers', () => {
     expect(geocodeUrl('1 Main St')).toMatch(/bounded=1.*accept-language=en/);

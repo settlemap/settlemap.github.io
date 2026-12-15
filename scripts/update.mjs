@@ -39,7 +39,7 @@ const have = (f) => existsSync(new URL(f, data));
 // Files built only on a laptop (huge downloads, or tools CI lacks) are committed in content/derived:
 // a newer committed copy replaces the live one, so CI never rebuilds them or publishes an older shape.
 for (const f of readdirSync(new URL('../content/derived/', import.meta.url))) {
-  if (f === 'commute-at') { cpSync(new URL('../content/derived/commute-at/', import.meta.url), new URL('commute-at/', data), { recursive: true }); continue; } // a folder: one file per map point
+  if (f.startsWith('commute-at')) { cpSync(new URL(`../content/derived/${f}/`, import.meta.url), new URL(`${f}/`, data), { recursive: true }); continue; } // a folder: one file per map point
   const seed = new URL(`../content/derived/${f}`, import.meta.url), at = (u) => { try { return JSON.parse(readFileSync(u, 'utf8')).updated || ''; } catch { return ''; } };
   if (!have(f) || at(seed) > at(new URL(f, data))) copyFileSync(seed, new URL(f, data));
 }

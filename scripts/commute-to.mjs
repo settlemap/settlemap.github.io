@@ -12,11 +12,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { writeBoth } from './lib/derived.mjs';
 import { MODE } from './lib/transport.mjs';
-import { rows, secs, hhmm, plainTuesday, servicesOn } from './lib/commute.mjs';
+import { rows, secs, hhmm, plainDay, servicesOn } from './lib/commute.mjs';
 import { csvLine } from './lib/schools-near.mjs';
 import { reverseScan, bestFrom, nearPairs, kmBetween, walkSecs } from './lib/reach.mjs';
 
-const ARRIVE = 9 * 3600, FROM = 5 * 3600, MAX_MIN = 150, HOME_KM = 1.2, DEST_KM = 1;
+// SLOT picks the arrival: 7, 8, 9 (the default, unsuffixed files) or 10 on a weekday, or sat (9 am on a Saturday).
+const SLOT = process.env.SLOT || '9', SAT = SLOT === 'sat', SUF = SLOT === '9' ? '' : `-${SLOT}`;
+const ARRIVE = (SAT ? 9 : +SLOT) * 3600, FROM = ARRIVE - 4 * 3600, ARR = `${String(ARRIVE / 3600).padStart(2, '0')}:00`, MAX_MIN = 150, HOME_KM = 1.2, DEST_KM = 1;
 const zip = process.env.GTFS_ZIP || new URL('../data/gtfs.zip', import.meta.url).pathname;
 const { dests } = JSON.parse(await readFile(new URL('../content/commute-destinations.json', import.meta.url), 'utf8'));
 const dir = await mkdtemp(join(tmpdir(), 'reach-'));
@@ -34,7 +36,7 @@ try {
     }
     const route = new Map(rows(await txt('routes.txt')).filter((r) => !/replacement/i.test(r.route_short_name)).map((r) => [r.route_id, r.route_short_name || r.route_long_name]));
     const cal = rows(await txt('calendar.txt')), dates = rows(await txt('calendar_dates.txt').catch(() => 'service_id,date,exception_type'));
-    day ??= plainTuesday(cal, dates, cal.map((c) => c.start_date).sort()[0]);
+    day ??= plainDay(cal, dates, cal.map((c) => c.start_date).sort()[0], SAT ? 6 : 2);
     const on = servicesOn(cal, dates, day), tripIdx = new Map();
     for (const t of rows(await txt('trips.txt'))) if (on.has(t.service_id) && route.has(t.route_id)) { tripIdx.set(t.trip_id, tripInfo.length); tripInfo.push([kind, route.get(t.route_id)]); }
     let h, prev = null;
@@ -93,7 +95,7 @@ for (const dst of dests) {
   }
   console.log(`${dst.id}: ${n} of ${subs.length} suburbs within ${MAX_MIN} min`);
 }
-await writeBoth('commute-vic.json', JSON.stringify({ day, arriveBy: '09:00', dests: dests.map(({ id, en, zh, at }) => ({ id, en, zh, at })), suburbs: out }));
+await writeBoth(`commute-vic${SUF}.json`, JSON.stringify({ day, arriveBy: ARR, dests: dests.map(({ id, en, zh, at }) => ({ id, en, zh, at })), suburbs: out }));
 
 // Any place, not only the list: the same scan to points on a 1 km grid over Melbourne and Geelong, kept where
 // a stop is within 1 km. A reader's address or map pick uses the nearest point (at most ~0.7 km away).
@@ -107,7 +109,7 @@ for (let lat = BOX[0]; lat <= BOX[2]; lat += GRID_KM / 111) {
 }
 const routes = [], routeIdx = new Map(), rid = (k) => routeIdx.get(k) ?? (routeIdx.set(k, routes.length), routes.push(k), routes.length - 1);
 const { mkdir } = await import('node:fs/promises');
-const outDirs = ['../data/commute-at/', '../content/derived/commute-at/'].map((p) => new URL(p, import.meta.url));
+const outDirs = [`../data/commute-at${SUF}/`, `../content/derived/commute-at${SUF}/`].map((p) => new URL(p, import.meta.url));
 for (const d of outDirs) { await rm(d, { recursive: true, force: true }); await mkdir(d, { recursive: true }); }
 const t0 = Date.now();
 for (let c = 0; c < cells.length; c++) {
@@ -121,6 +123,6 @@ for (let c = 0; c < cells.length; c++) {
   for (const d of outDirs) await writeFile(new URL(`${c}.json`, d), text);
   if (c % 100 === 0) console.log(`grid ${c}/${cells.length} (${Math.round((Date.now() - t0) / 1000)} s)`);
 }
-const idx = JSON.stringify({ day, arriveBy: '09:00', cells, subs: subs.map(([id]) => id), routes });
+const idx = JSON.stringify({ day, arriveBy: ARR, cells, subs: subs.map(([id]) => id), routes });
 for (const d of outDirs) await writeFile(new URL('index.json', d), idx);
 console.log(`grid: ${cells.length} points`);
