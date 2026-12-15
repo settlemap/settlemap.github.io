@@ -85,5 +85,8 @@ export function routeService(trips) {
     const n = Math.max(0, ...byDir.values());
     return n >= 2 ? Math.round(((to - from) * 60) / n) : null;
   };
-  return { first: hhmm(Math.min(...deps)), last: hhmm(Math.max(...deps)), every: every(10, 15), pk: every(7, 9), ev: every(19, 22) };
+  // First: the earliest from 4 am, so a Saturday's Night Network trips (Friday night, after midnight) do not read
+  // as the day's first service.
+  const day = deps.filter((d) => d >= 4 * 3600);
+  return { first: hhmm(Math.min(...(day.length ? day : deps))), last: hhmm(Math.max(...deps)), every: every(10, 15), pk: every(7, 9), ev: every(19, 22) };
 }

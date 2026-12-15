@@ -1,0 +1,24 @@
+// /me/: "my place this week". A shell; public/me.js fills it from the home saved on this device (the commute
+// page's 'cm-home'), so nothing about the reader leaves their browser except the forecast's coordinates.
+import { shell } from './travel.mjs';
+import { T } from '../public/i18n.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export function mePage(lang, { site = '' } = {}) {
+  const zh = lang === 'zh', L = T[zh ? 'zh-Hans' : 'en'], W = L.me;
+  const box = (id, h) => `<section class="tv-box me-box" id="${id}"><h2>${esc(h)}</h2><div class="me-body"><p class="mut">…</p></div></section>`;
+  const body = `
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+    <div class="me">
+      <header class="tv-box me-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p>
+        <div class="me-home" id="me-home"><p class="mut">…</p></div></header>
+      <div class="me-grid" id="me-grid" hidden>
+        <section class="tv-box me-box me-mapbox"><h2>${esc(W.mapH)}</h2><div id="me-map" class="me-map" role="img" aria-label="${esc(W.mapH)}"></div><div class="me-key" id="me-key"></div></section>
+        ${box('me-near', W.nearH)}${box('me-wx', W.wxH)}${box('me-wkd', W.wkdH)}${box('me-trip', W.tripH)}${box('me-pt', W.ptH)}
+      </div>
+    </div>`;
+  return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/me/', site, nav: 'safety', script: '/me.js',
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: W.title, inLanguage: zh ? 'zh-Hans' : 'en' }, body });
+}

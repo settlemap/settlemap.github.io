@@ -12,7 +12,7 @@ export function liveNear(feeds, at, { r = 5, n = 8, now = Date.now() } = {}) {
   const add = (kind, x, title, sub, link) => {
     if (!Array.isArray(x?.at) || x.at[0] == null) return;
     const d = km(at, x.at); if (d > r) return;
-    out.push({ kind, title: title || '', sub: sub || '', km: Math.round(d * 10) / 10, date: x.date || x.since || null, link: link || x.link || null });
+    out.push({ kind, title: title || '', sub: sub || '', at: x.at, km: Math.round(d * 10) / 10, date: x.date || x.since || null, link: link || x.link || null });
   };
   for (const x of feeds.news?.live || []) add('warn', x, x.title, [x.kind, x.level, x.status].filter(Boolean).join(' · '), x.link);
   for (const x of feeds.roads?.items || []) { if (x.until && Date.parse(x.until) < now) continue; add('road', x, x.title, [x.kind, x.status].filter(Boolean).join(' · '), x.link); }

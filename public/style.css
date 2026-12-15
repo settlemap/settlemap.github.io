@@ -2170,3 +2170,4 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 
 /* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
 @media (max-width: 1100px) { .toplink.tl-tool { display: none; } }
+.tool-me { grid-column: 1 / -1; background: linear-gradient(135deg, #1d4f91, #2b67b8); }

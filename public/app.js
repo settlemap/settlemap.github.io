@@ -7,6 +7,8 @@ import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
 import { weekendDates, weekendPicks } from './lib/weekend.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
+import { forecast, pm25 } from './lib/me-wx.js';
+import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
@@ -1404,6 +1406,17 @@ function placeHtml(p) {
     ${sec.safety}
     </section>${agRest(sec)}`;
 }
+// The "my place" card: with a home saved on this device, today's weather, UV and air there, from the same
+// hour-long cache /me/ uses; without one it keeps its invitation.
+async function meToday() {
+  let home = null; try { home = JSON.parse(localStorage.getItem('cm-home')); } catch { /* none */ }
+  if (!home?.at) return;
+  const [daily, hourly] = await Promise.all([forecast(home.at), pm25(home.at)]);
+  const el = document.getElementById('tool-me-sub'), W = t().home;
+  if (!el || !daily) return;
+  const d = weekWeather(daily).days[0], a = airDays(hourly).days[0];
+  el.textContent = W.toolMeNow.replace('{a}', home.name || '').replace('{max}', d.max).replace('{uv}', d.uv).replace('{air}', a ? (a.pm > 25 ? W.airBad : W.airOk) : '');
+}
 // Home, before a place is picked: the slogan, one search, a few suburbs to try. Nothing else.
 function startHtml() {
   const W = t().home;
@@ -1411,7 +1424,7 @@ function startHtml() {
   return `<div class="start">
     <h3>${t().tagline}</h3>
     <div class="start-ex"><small>${W.try}</small>${ex.map((n) => `<button class="chip" data-n="${n}" data-st="VIC">${n}</button>`).join('')}</div>
-    <div class="start-tools"><a class="tool tool-cm" href="${urlFor('commute')}"><b>${esc(W.toolCm)} →</b><span>${esc(W.toolCmSub)}</span></a><a class="tool tool-cp" href="${urlFor('compare')}"><b>${esc(W.toolCp)} →</b><span>${esc(W.toolCpSub)}</span></a></div>
+    <div class="start-tools"><a class="tool tool-me" href="${urlFor('me')}"><b>${esc(W.toolMe)} →</b><span id="tool-me-sub">${esc(W.toolMeSub)}</span></a><a class="tool tool-cm" href="${urlFor('commute')}"><b>${esc(W.toolCm)} →</b><span>${esc(W.toolCmSub)}</span></a><a class="tool tool-cp" href="${urlFor('compare')}"><b>${esc(W.toolCp)} →</b><span>${esc(W.toolCpSub)}</span></a></div>
   </div>`;
 }
 function renderArea() {
@@ -1419,6 +1432,7 @@ function renderArea() {
   if (!stats || !areaName) {
     if (cmpOpen && stats) { $('area').innerHTML = cmpHtml(); return; }
     $('area').innerHTML = (scope ? '' : startHtml()) + cmpBar(); // no suburb open: what a place page gives, above the state ranking
+    meToday();
     return;
   }
   const s = stats.suburbs.find((x) => x.name === areaName && x.state === areaState);
@@ -3039,13 +3053,13 @@ const VSRC = [
   ['living', '', 'Department of Education: School Locations', { en: 'Every open school with sector, type and position, for the school pages and nearest-school distances', zh: '所有在办学校的类型和位置，用于学校页面和最近学校的距离' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/school-locations-2026'],
   ['extra', '', 'vic.gov.au: school term dates', { en: 'School holiday dates, for the busy-days line and travel pages', zh: '学校假期日期，用于"人多"提醒和旅行页面' }, 'CC BY 4.0', 'https://www.vic.gov.au/school-term-dates-and-holidays-victoria'],
   ['extra', '', 'Business Victoria: Victorian public holidays', { en: 'Public holiday dates, for the busy-days line and travel pages', zh: '公众假期日期，用于"人多"提醒和旅行页面' }, { en: 'Dates only (facts), linked', zh: '只用日期（事实），附链接' }, 'https://business.vic.gov.au/business-information/public-holidays'],
-  ['living', '', 'Public Transport Victoria: GTFS Schedule', { en: 'Train, tram and bus stops, routes, how often they run, and door-to-door commute times (suburb pages, commute map, compare)', zh: '火车、电车、公交的站点、线路和班次，以及门到门通勤时间（区页面、通勤地图、对比）' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/gtfs-schedule'],
+  ['living', '', 'Public Transport Victoria: GTFS Schedule', { en: 'Train, tram and bus stops, routes, how often they run through the week, last services, step-free tram stops, and door-to-door commute times (suburb pages, commute map, compare, My place)', zh: '火车、电车、公交的站点、线路、一周里的班次、末班车、无台阶电车站，以及门到门通勤时间（区页面、通勤地图、对比、我家这周）' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/gtfs-schedule'],
   ['map', '', 'OpenStreetMap Nominatim', { en: 'Turns an address you type into a map point, only when you press search', zh: '把你输入的地址变成地图上的点，只在你按搜索时使用' }, 'ODbL', 'https://nominatim.org'],
   ['map', '', 'OpenStreetMap contributors, OpenFreeMap tiles', { en: 'The base map', zh: '底图' }, 'ODbL', 'https://www.openstreetmap.org/copyright'],
   ['map', '', 'Wikimedia Commons', { en: 'Suburb photos; author and licence shown on each photo', zh: '各区照片；作者和授权标在每张照片旁' }, 'CC BY / BY-SA / CC0', 'https://commons.wikimedia.org'],
   ['extra', '', 'National Public Toilet Map', { en: 'Public toilets near the suburb', zh: '附近的公共厕所' }, 'CC BY 3.0 AU', 'https://data.gov.au'],
   ['extra', '', 'Geoscience Australia: satellite hotspots and earthquakes', { en: 'Fire hotspots and recent earthquakes', zh: '卫星火点和近期地震' }, 'CC BY 4.0', 'https://www.ga.gov.au'],
-  ['extra', '', 'Open-Meteo', { en: 'Weather and UV forecast; the weekend forecast for travel destinations', zh: '天气和紫外线预报；旅行目的地的周末天气预报' }, 'CC BY 4.0', 'https://open-meteo.com'],
+  ['extra', '', 'Open-Meteo', { en: 'Weather, UV and air-quality (PM2.5) forecast, including at your home on My place this week; the weekend forecast for travel destinations', zh: '天气、紫外线和空气质量（PM2.5）预报，包括“我家这周”里你家的预报；旅行目的地的周末天气预报' }, 'CC BY 4.0', 'https://open-meteo.com'],
 ];
 let vSources;
 function renderSourcesPage() {

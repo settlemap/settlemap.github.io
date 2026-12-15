@@ -1,0 +1,180 @@
+// /me/: what is happening around the home saved on this device ('cm-home', set here or on the commute page):
+// live warnings, roads and police news within 5 km (new since the last visit marked), the 7-day forecast, the
+// saved commute, and the week's service on the nearest train line and routes.
+import { T } from './i18n.js';
+import { liveNear, ago } from './lib/live-near.js';
+import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
+import { forecast, pm25 } from './lib/me-wx.js';
+import { suburbAt } from './lib/commute-map.js';
+import { nearestCell, decode } from './lib/commute-at.js';
+import { pickPlace } from './lib/place-pick.js';
+import { startMosaic, redrawMosaic } from './lib/mosaic.js';
+import { startPreview } from './lib/preview.js';
+
+const zh = location.pathname.startsWith('/zh/'), lang = zh ? 'zh-Hans' : 'en', L = T[lang], W = L.me, base = zh ? '/zh' : '';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch { /* private mode */ } };
+const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const body = (id, html) => { $(`#${id} .me-body`).innerHTML = html; };
+const day = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { weekday: 'short' });
+
+let home = read('cm-home');
+// Filled by weather() and transit(); weekendBox() draws once both are in.
+let wkDays = null, wkLines = null;
+// The map around home: points from the suburb record and the live list, drawn when both have loaded.
+let map = null, homeMk = null, mapRec = null, mapLive = null;
+const KEY = [['warn', '#d1453b', 'keyWarn'], ['news', '#e2a72f', 'keyNews'], ['st', '#16302c', 'keySt'], ['tram', '#2e9e57', 'keyTram'], ['bus', '#8a96a3', 'keyBus'], ['sch', '#7b4fc9', 'keySch'], ['ed', '#c2185b', 'keyEd']];
+
+async function askHome() {
+  const got = await pickPlace({ ...L.pp, title: W.set }, { start: home?.at });
+  if (!got) return;
+  home = { at: got.at, name: got.name }; save('cm-home', home); render();
+}
+$('#me-home').addEventListener('click', (e) => { if (e.target.closest('[data-me-set]')) askHome(); });
+
+async function render() {
+  if (!home?.at) {
+    $('#me-home').innerHTML = `<p>${esc(W.none)}</p><button type="button" class="me-btn" data-me-set>${esc(W.set)}</button>`;
+    $('#me-grid').hidden = true; return;
+  }
+  $('#me-grid').hidden = false;
+  const [geo, idx] = await Promise.all([getJ('/areas.geojson'), getJ('/suburbs/vic/index.json')]);
+  const byName = new Map((idx?.suburbs || []).map((r) => [String(r[1]).toLowerCase(), [r[0].split('/')[1], r[1]]]));
+  const f = geo && suburbAt(geo.features.filter((x) => x.properties.st === 'VIC'), home.at);
+  const sub = f && byName.get(f.properties.n.toLowerCase());
+  $('#me-home').innerHTML = `<p class="me-addr"><span class="cmx-mk cmx-mk-from" aria-hidden="true"></span><span><b>${esc(fill(W.where, { a: home.name || L.pp.spot }))}</b>`
+    + `${sub ? `<small>${esc(fill(W.inSub, { s: sub[1] }))} · <a href="${base}/vic/${sub[0]}/">${esc(fill(W.subOpen, { s: sub[1] }))} →</a></small>` : ''}</span></p>`
+    + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`;
+  wkDays = wkLines = null; mapRec = mapLive = null;
+  near(); weather(); trip(sub); transit(sub);
+}
+
+// Within 5 km, newest first; the last visit is stamped only after this list has been drawn.
+async function near() {
+  const [news, roads, incidents] = await Promise.all([getJ('/news.json'), getJ('/roads.json'), getJ('/incidents.json')]);
+  if (!news && !roads && !incidents) { body('me-near', `<p class="mut">${esc(W.fail)}</p>`); return; }
+  const seen = +localStorage.getItem('me-seen') || 0, now = Date.now();
+  const list = markNew(liveNear({ news, roads, incidents }, home.at, { r: 5, n: 20, now }), seen);
+  const n = list.filter((x) => x.isNew).length;
+  $('#me-near').classList.toggle('long', list.length > 4);
+  body('me-near', (seen ? `<p class="me-new">${esc(n ? fill(W.newN, { n }) : W.noNew)}</p>` : '')
+    + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}">${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
+      + `<span class="me-k">${esc(W.kinds[x.kind])} · ${esc(fill(W.km, { km: x.km }))}${x.date ? ` · ${esc(ago(x.date, now, L.ago || { min: '{n} min', h: '{n} h', d: '{n} d' }))}` : ''}</span>`
+      + `${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>`
+      : `<p class="mut">${esc(W.nearNone)}</p><p class="src">${esc(W.nearSrc)}</p>`));
+  save('me-seen', String(now));
+  mapLive = list; drawMap();
+}
+
+// Seven days from Open-Meteo, kept an hour on this device; the days worth knowing about are said in words first.
+async function weather() {
+  const [daily, hourly] = await Promise.all([forecast(home.at), pm25(home.at)]);
+  if (!daily) { body('me-wx', `<p class="mut">${esc(W.fail)}</p>`); return; }
+  const air = airDays(hourly);
+  const w = weekWeather(daily), days = (l) => (l.length >= 5 ? W.most : l.map((x) => day(x.date)).join(zh ? '、' : ', '));
+  const notes = [w.hot.length && fill(W.wxHot, { d: days(w.hot) }), w.wet.length && fill(W.wxWet, { d: days(w.wet) }), w.uv.length && fill(W.wxUv, { d: days(w.uv) }), air.days.length && (air.bad.length ? fill(W.airBad, { d: days(air.bad) }) : W.airOk)].filter(Boolean);
+  body('me-wx', (notes.length ? `<ul class="me-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+    + `<ol class="me-days">${w.days.map((x) => `<li><b>${esc(day(x.date))}</b><span class="me-t">${x.max}°<small>${x.min}°</small></span><span class="me-r${x.rain >= 60 ? ' wet' : ''}">☂ ${x.rain}%</span><span class="me-u${x.uv >= 8 ? ' hi' : ''}">UV ${x.uv}</span></li>`).join('')}</ol>`
+    + `<p class="src">${esc(W.wxSrc)}</p>`);
+  wkDays = w.days; weekendBox();
+}
+
+// This weekend: Saturday and Sunday's weather, and how the nearby lines run on those days.
+function weekendBox() {
+  if (!wkDays || !wkLines) return;
+  const [sa, su] = weekend(new Date()), S = L.wk;
+  const wx = [sa, su].map((dt) => wkDays.find((x) => x.date === dt)).filter(Boolean);
+  const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}, ${v.first}–${v.last}` : S.none);
+  body('me-wkd', (wx.length ? `<ul class="me-wkd">${wx.map((x) => `<li><b>${esc(day(x.date))}</b> ${x.max}° / ${x.min}° · ☂ ${x.rain}% · UV ${x.uv}</li>`).join('')}</ul>` : '')
+    + (wkLines.length ? `<ul class="me-pt">${wkLines.map(([label, x]) => `<li><b>${esc(label)}</b><span>${esc(`${W.sat} ${run(x.sat)} · ${W.sun} ${run(x.sun)}`)}</span></li>`).join('')}</ul>` : ''));
+}
+
+// The commute saved on the commute page, by train, tram and bus, from the home suburb's centre.
+async function trip(sub) {
+  const id = localStorage.getItem('cm-dest'), at = read('cm-at');
+  const link = `<a class="me-btn ghost" href="${base}/commute/?from=${home.at.map((v) => v.toFixed(5)).join(',')}">${esc(W.tripOpen)} →</a>`;
+  if (!sub || (!id && !at?.at)) { body('me-trip', `<p class="mut">${esc(W.tripNone)}</p>${link}`); return; }
+  let x = null, to = '';
+  if (id) {
+    const d = await getJ('/commute-vic.json'), col = d?.dests.findIndex((v) => v.id === id) ?? -1, v = col >= 0 && d.suburbs[sub[0]]?.[col];
+    to = col >= 0 ? (zh ? d.dests[col].zh : d.dests[col].en) : ''; if (v) x = { min: v[0], leave: v[1] };
+  } else {
+    const g = await getJ('/commute-at/index.json'), c = g && nearestCell(g.cells, at.at, 0.9);
+    to = at.name || L.pp.spot; if (c) x = decode(await getJ(`/commute-at/${c.i}.json`) || [], g).get(sub[0]) || null;
+  }
+  body('me-trip', `<p class="me-big">${x ? esc(fill(W.tripTo, { to, n: x.min, t: x.leave })) : esc(L.cmp.popNone)}</p>${link}`);
+}
+
+// The nearest station's lines and the nearest tram and bus routes, each with its week: peak, evening, Sunday, last.
+async function transit(sub) {
+  const rec = sub && await getJ(`/suburbs/vic/${sub[0]}.json`), tp = rec?.transport;
+  mapRec = rec || {}; drawMap();
+  if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
+  const S = L.wk, rows = [], lines = [];
+  const add = (label, x) => { if (x && 'pk' in x) lines.push([label, x]); if (x && 'pk' in x) rows.push(`<li><b>${esc(label)}</b><span>${esc([x.pk && fill(S.pk, { n: x.pk }), x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · '))}</span></li>`); };
+  const st = tp.train?.[0];
+  for (const ln of (st?.lines || []).slice(0, 2)) add(fill(S.line, { l: ln, s: st.name }), tp.routes?.[`train:${ln}`]?.[0]);
+  for (const kind of ['tram', 'bus']) {
+    const r = tp[kind]?.nearest?.routes?.[0], key = r && Object.keys(tp.routes || {}).find((k) => k.startsWith(`${kind}:${r}|`));
+    if (key) add(fill(kind === 'tram' ? S.tram : S.bus, { r }), tp.routes[key][0]);
+  }
+  wkLines = lines; weekendBox();
+  body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>` : `<p class="mut">${esc(W.fail)}</p>`);
+}
+
+function points() {
+  const f = [], pt = (k, at, name, sub) => { if (Array.isArray(at) && at[0] != null) f.push({ type: 'Feature', properties: { k, name, sub: sub || '' }, geometry: { type: 'Point', coordinates: [at[1], at[0]] } }); };
+  const tp = mapRec?.transport || {};
+  for (const x of tp.bus?.all || []) pt('bus', [x[1], x[2]], x[0], (x[4] || []).map((r) => r.split('|')[0]).join(', '));
+  for (const x of tp.tram?.all || []) pt('tram', [x[1], x[2]], x[0], (x[4] || []).map((r) => r.split('|')[0]).join(', '));
+  for (const x of tp.train || []) pt('st', x.at, x.name, (x.lines || []).join(', '));
+  for (const x of mapRec?.schools?.near || []) pt('sch', x.at, x.name);
+  const h = mapRec?.health; if (h?.nearestEd) pt('ed', h.nearestEd.at, h.nearestEd.name);
+  for (const x of mapLive || []) pt(x.kind === 'warn' ? 'warn' : 'news', x.at, x.title, x.sub);
+  return { type: 'FeatureCollection', features: f };
+}
+// A 5 km ring as a polygon, so the reader sees what "within 5 km" covers.
+function ring(at, km = 5) {
+  const c = [];
+  for (let i = 0; i <= 64; i++) { const a = (i / 64) * 2 * Math.PI; c.push([at[1] + (km / (111.32 * Math.cos(at[0] * Math.PI / 180))) * Math.cos(a), at[0] + (km / 110.57) * Math.sin(a)]); }
+  return { type: 'Feature', geometry: { type: 'LineString', coordinates: c } };
+}
+function drawMap() {
+  const ml = window.maplibregl;
+  if (!ml || !home?.at || mapRec == null || mapLive == null) return;
+  $('#me-key').innerHTML = `<span><i class="cmx-mk cmx-mk-from"></i>${esc(W.keyHome)}</span><span><i class="ring"></i>${esc(W.key5)}</span>`
+    + KEY.map(([, c, k]) => `<span><i style="background:${c}"></i>${esc(W[k])}</span>`).join('');
+  const put = () => {
+    map.getSource('pts').setData(points()); map.getSource('ring').setData(ring(home.at));
+    homeMk.setLngLat([home.at[1], home.at[0]]).addTo(map);
+    map.jumpTo({ center: [home.at[1], home.at[0]], zoom: 12.3 });
+  };
+  if (map) { if (map.loaded()) put(); else map.once('load', put); return; }
+  map = new ml.Map({ container: 'me-map', style: 'https://tiles.openfreemap.org/styles/positron', center: [home.at[1], home.at[0]], zoom: 12.3, attributionControl: { compact: true }, cooperativeGestures: innerWidth < 900 });
+  map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+  const el = document.createElement('div'); el.className = 'cmx-mkbox'; el.innerHTML = '<span class="cmx-mk cmx-mk-from"></span>';
+  homeMk = new ml.Marker({ element: el, anchor: 'bottom' });
+  map.on('load', () => {
+    document.querySelector('#me-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    map.addSource('ring', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'ring', type: 'line', source: 'ring', paint: { 'line-color': '#0f766e', 'line-width': 2, 'line-dasharray': [2, 2] } });
+    const colour = ['match', ['get', 'k'], ...KEY.flatMap(([k, c]) => [k, c]), '#888'];
+    // Stops small and under; places and events bigger, on top.
+    map.addLayer({ id: 'pts-s', type: 'circle', source: 'pts', filter: ['in', ['get', 'k'], ['literal', ['bus', 'tram']]], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 15, 6], 'circle-color': colour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
+    map.addLayer({ id: 'pts-b', type: 'circle', source: 'pts', filter: ['!', ['in', ['get', 'k'], ['literal', ['bus', 'tram']]]], paint: { 'circle-radius': 7, 'circle-color': colour, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    for (const id of ['pts-s', 'pts-b']) {
+      map.on('click', id, (e) => { const p = e.features[0].properties; new ml.Popup({ maxWidth: '260px' }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.name)}</b>${p.sub ? `<p class="mut">${esc(p.sub)}</p>` : ''}`).addTo(map); });
+      map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+    }
+    put();
+  });
+}
+addEventListener('load', drawMap, { once: true });
+
+startPreview(redrawMosaic);
+startMosaic();
+render();

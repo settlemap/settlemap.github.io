@@ -7,6 +7,7 @@ import { travelPage, travelList, travelSlugs } from './travel.mjs';
 import { spotPage, spotSlugs } from './spots.mjs';
 import { schoolPage, schoolSlugs, hospitalPage, hospitalSlugs } from './facility-pages.mjs';
 import { comparePage } from './compare-page.mjs';
+import { mePage } from './me-page.mjs';
 import { commutePage } from './commute-page.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
@@ -196,6 +197,7 @@ for (const [dir, slugs, page] of FAC) for (const slug of slugs) for (const zh of
 console.log(`facility pages: ${FAC.reduce((n, f) => n + f[1].length * 2, 0)}`);
 // The compare page (scripts/compare-page.mjs), in both languages.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}commute/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), commutePage(zh ? 'zh' : 'en', { site: SITE })); }
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}me/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), mePage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}compare/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), comparePage(zh ? 'zh' : 'en', { site: SITE })); }
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
