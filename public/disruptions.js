@@ -192,10 +192,24 @@ $('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; 
   $('#dz-line').innerHTML += keys.map((k) => { const [m, id] = k.split(':'); return `<option value="${esc(k)}">${esc(m === 'tram' ? fill(W.tram, { r: id }) : id)}</option>`; }).join('');
   if (keys.includes(pick)) $('#dz-line').value = pick;
   $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) });
+  histFill(d.hours?.d30);
   // The 15-minute timer can miss runs; say so rather than show old notices as current.
   if (Date.now() - new Date(d.updated) > 45 * 60e3) $('#dz-stamp').insertAdjacentHTML('beforeend', ` <b class="dz-stale">${esc(W.stale)}</b>`);
   draw();
 })();
+// Hours in the last 30 days each train line had no trains or buses instead, from our own record of PTV's
+// notices (the feed keeps no past). Lines with none are summed in one line, not listed.
+function histFill(h) {
+  if (!h?.lines) return;
+  const span = (Date.parse(h.to) - Date.parse(h.from)) / 864e5;
+  const rows = Object.keys(lines).map((n) => [`train:${n}`, h.lines[`train:${n}`]]).filter((r) => r[1]?.h).sort((a, b) => b[1].h - a[1].h);
+  const none = Object.keys(lines).length - rows.length, max = rows[0]?.[1].h || 1;
+  const hrs = (v) => (v < 1 ? fill(W.histMin, { n: Math.round(v * 60) }) : fill(W.histH1, { n: v >= 10 ? Math.round(v) : v }));
+  $('#dz-hist-note').textContent = fill(span < 29.5 ? W.histSince : W.hist30, { d: day(h.from.slice(0, 10)) });
+  $('#dz-hist-list').innerHTML = rows.map(([k, v]) => `<li>${chip(k)}<span class="dz-hist-bar" style="--w:${Math.round((v.h / max) * 100)}%"></span><b>${esc(hrs(v.h))}</b><small>${esc(fill(v.n === 1 ? W.histN1 : W.histNN, { n: v.n }))}</small></li>`).join('')
+    + (none ? `<li class="dz-hist-none">${esc(rows.length ? fill(W.histNone, { n: none }) : W.histAll)}</li>` : '');
+  $('#dz-hist').hidden = false;
+}
 // Planned works into the phone calendar: nightly works repeat each night until the last one.
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-cal]'); if (!b) return;

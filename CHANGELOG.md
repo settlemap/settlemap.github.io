@@ -15,6 +15,8 @@
 - Planned works: "Add to calendar" downloads an .ics file; nightly works repeat each night until the last one. The page says when its data may be out of date.
 - Fixed: the "Who lives here" card was hidden on suburb pages.
 - Updates run only the jobs whose files are published, so each run is shorter.
+- Trains and trams: hours without trains on each line over the last 30 days, from our own record of PTV's notices (the feed keeps no past), and an RSS feed of the notices. My place shows the last 7 days on the home lines.
+- New page /corrections/: each time something on the site was wrong, what it said and what it says now.
 
 ## 1.0.1 (2026-12-15)
 

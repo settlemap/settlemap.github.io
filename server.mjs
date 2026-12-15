@@ -70,6 +70,11 @@ createServer(async (req, res) => {
     const { helpPage } = await import(`./scripts/help.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(helpPage(hm[1] ? 'zh' : 'en'));
   }
+  const cxm = url.match(/^(\/zh)?\/corrections\/?$/);
+  if (cxm) {
+    const { correctionsPage } = await import(`./scripts/corrections.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(correctionsPage(cxm[1] ? 'zh' : 'en'));
+  }
   const mem = url.match(/^(\/zh)?\/me\/?$/);
   if (mem) {
     const { mePage } = await import(`./scripts/me-page.mjs?t=${Date.now()}`);
@@ -79,6 +84,12 @@ createServer(async (req, res) => {
   if (dzm) {
     const { disruptionsPage } = await import(`./scripts/disruptions-page.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(disruptionsPage(dzm[1] ? 'zh' : 'en'));
+  }
+  const dzf = url.match(/^(\/zh)?\/disruptions\.xml$/);
+  if (dzf) {
+    const { dzFeed } = await import(`./scripts/lib/dz-feed.mjs?t=${Date.now()}`);
+    const dz = JSON.parse(await readFile(new URL('./data/disruptions-vic.json', import.meta.url), 'utf8').catch(() => 'null'));
+    res.writeHead(200, { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(dzFeed(dz, { lang: dzf[1] ? 'zh' : 'en' }));
   }
   const otm = url.match(/^(\/zh)?\/ontime\/?$/);
   if (otm) {

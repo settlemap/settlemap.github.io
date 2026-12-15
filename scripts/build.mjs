@@ -10,12 +10,14 @@ import { comparePage } from './compare-page.mjs';
 import { mePage } from './me-page.mjs';
 import { ontimePage } from './ontime-page.mjs';
 import { disruptionsPage } from './disruptions-page.mjs';
+import { dzFeed } from './lib/dz-feed.mjs';
 import { commutePage } from './commute-page.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
+import { correctionsPage } from './corrections.mjs';
 import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
@@ -177,6 +179,7 @@ for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: tr
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}corrections/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), correctionsPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
 // VIC-only build: travel pages and the travel list carry only the shipped states' places.
 const stateOf = (slug) => JSON.parse(readFileSync(new URL(`../content/travel/${slug}.json`, import.meta.url), 'utf8')).state;
@@ -205,6 +208,8 @@ for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}commute/`
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}me/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), mePage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}ontime/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), ontimePage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}disruptions/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), disruptionsPage(zh ? 'zh' : 'en', { site: SITE })); }
+{ const u = new URL('disruptions-vic.json', data), dz = existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null;
+  writeFileSync(new URL('disruptions.xml', dist), dzFeed(dz, { site: SITE })); writeFileSync(new URL('zh/disruptions.xml', dist), dzFeed(dz, { lang: 'zh', site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}compare/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), comparePage(zh ? 'zh' : 'en', { site: SITE })); }
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
@@ -228,7 +233,7 @@ if (SITE) {
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',

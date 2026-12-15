@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "date": "2026-12-16",
+      "where": { "en": "Suburb pages: train frequency", "zh": "区页面：火车班次" },
+      "was": { "en": "How often trains run was counted for the whole line, so outer stations looked more frequent than they are (some trains turn back before reaching them).", "zh": "火车多久一班是按整条线算的，所以外围车站看起来比实际更频繁（有些车没开到那里就折返）。" },
+      "now": { "en": "Counted at the nearest station, with the peak frequency shown separately.", "zh": "改为按最近的车站算，高峰班次单独显示。" }
+    },
+    {
+      "date": "2026-12-16",
+      "where": { "en": "Suburb pages: Who lives here", "zh": "区页面：住在这里的人" },
+      "was": { "en": "The card with Census figures was hidden by a style meant for another part of the page.", "zh": "人口普查数据的卡片被页面上另一处的样式隐藏了。" },
+      "now": { "en": "The card shows again, with the typical Victorian suburb beside each figure.", "zh": "卡片恢复显示，每个数字旁边列出维州一般的区。" }
+    }
+  ]
+}

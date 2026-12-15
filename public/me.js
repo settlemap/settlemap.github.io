@@ -65,7 +65,7 @@ async function render() {
 }
 
 // "Today at home" in one line at the top: each box adds its own short verdict as it loads.
-const ORDER = ['warn', 'dz', 'wx', 'fire'];
+const ORDER = ['warn', 'dz', 'wx', 'fire', 'week'];
 function setToday(k, text, tone = '') {
   const ul = $('#me-today'); if (!ul) return;
   ul.querySelector(`[data-k="${k}"]`)?.remove();
@@ -258,6 +258,12 @@ async function transit(sub) {
     if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
   }
   wkLines = lines; weekendBox();
+  // The week on the home train lines, from our record of PTV's notices: how many of the last 7 days had no trains.
+  if (dz?.hours?.d7?.lines) {
+    const wk = (st?.lines || []).slice(0, 2).map((ln) => [ln, dz.hours.d7.lines[`train:${ln}`]?.h || 0]);
+    const hrs = (v) => (v < 1 ? fill(W.tdMin, { n: Math.round(v * 60) }) : fill(W.tdHrs, { n: v >= 10 ? Math.round(v) : v }));
+    if (wk.length) setToday('week', wk.map(([ln, v]) => (v ? fill(W.tdWeekN, { l: ln, t: hrs(v) }) : fill(W.tdWeek0, { l: ln }))).join(zh ? '；' : '; '), wk.some(([, v]) => v) ? 'warn' : 'good');
+  }
   const liveAt = live?.at ? new Date(live.at).toLocaleTimeString(zh ? 'zh-CN' : 'en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) : '';
   body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed || liveAt ? `<p class="src">${liveAt ? esc(fill(W.liveSrc, { t: liveAt })) + ' ' : ''}${timed ? esc(W.onSrc) : ''}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);
 }

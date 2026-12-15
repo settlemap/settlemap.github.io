@@ -822,3 +822,15 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .me-lv-emergency .me-lv { background: #d6001c; } .me-lv-watch .me-lv { background: #ff7900; color: #111; } .me-lv-advice .me-lv { background: #f5c400; color: #111; }
 .dz-act button.dz-cal { background: transparent; color: var(--a, #195c56); box-shadow: inset 0 0 0 1.5px currentColor; }
 .dz-stale { color: #9a3412; font-weight: 600; }
+.dz-hist-l { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.dz-hist-l li { display: grid; grid-template-columns: minmax(96px, max-content) 1fr auto auto; align-items: center; gap: 10px; }
+.dz-hist-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #c2410c var(--w), color-mix(in srgb, currentColor 10%, transparent) var(--w)); }
+.dz-hist-l li.dz-hist-none { display: block; color: var(--mut, #64748b); }
+.dz-sub { margin: 4px 0 0; font-size: 0.9em; }
+.cx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.cx-d { margin: 0 0 6px; }
+.cx-list dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+.cx-list dt { color: var(--mut, #64748b); }
+.cx-list dd { margin: 0; }
+@media (max-width: 520px) { .cx-list dl { grid-template-columns: 1fr; } .cx-list dd { margin-bottom: 6px; } }
+.dz-hist-l small { color: var(--mut, #64748b); }

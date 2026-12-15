@@ -3,6 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import GtfsRt from 'gtfs-realtime-bindings';
 import { disruptions } from './lib/disruption.mjs';
+import { record, lineHours } from './lib/dz-history.mjs';
 
 const KEY = (process.env.TRANSPORT_VIC_KEY || '').split(',')[0].trim();
 if (!KEY) throw new Error('TRANSPORT_VIC_KEY is not set');
@@ -15,5 +16,8 @@ for (const m of ['metro', 'tram']) {
   entities.push(...GtfsRt.transit_realtime.FeedMessage.decode(Buffer.from(await res.arrayBuffer())).entity.map((e) => ({ ...e, id: `${m}-${e.id}` })));
 }
 const items = disruptions(entities, Date.now() / 1000, { rid: tp.rid || {}, lines: ln.lines || {} });
-await writeFile(new URL('../data/disruptions-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), items }));
+// The live site's history file is downloaded first (update.mjs), so the record carries on run to run.
+const hist = record(await json('dz-history-vic.json'), items);
+await writeFile(new URL('../data/dz-history-vic.json', import.meta.url), JSON.stringify(hist));
+await writeFile(new URL('../data/disruptions-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), items, hours: { d30: lineHours(hist), d7: lineHours(hist, { days: 7 }) } }));
 console.log(`disruptions-vic: ${items.length} (${items.filter((x) => Object.keys(x.spans).length).length} with a stretch)`);

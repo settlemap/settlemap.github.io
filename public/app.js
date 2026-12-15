@@ -3079,7 +3079,7 @@ function renderSourcesPage() {
     <button class="sp-close icon-btn" data-sp-close aria-label="${t().close}">✕</button>
     <header class="vp-hero vp-hero-src"><img class="vp-mosaic" src="/vic-poly.svg" alt=""><p class="sp-eyebrow">${t().title}</p><h2 id="srcpage-h">${V.title}</h2><p class="sp-lead">${V.lead}</p>
       <dl class="vp-stats">${V.stats.map(([k, l]) => `<div><dd>${val[k]}</dd><dt>${l}</dt></div>`).join('')}</dl>
-      <ul class="vp-rules">${V.rules.map((r) => `<li>${r}</li>`).join('')}</ul></header>
+      <ul class="vp-rules">${V.rules.map((r) => `<li>${r}</li>`).join('')}</ul><p><a href="${zh ? '/zh' : ''}/corrections/">${esc(t().cx.link)} →</a></p></header>
     <section class="vp-from"><h3>${V.from}</h3><ul>${[...new Set(VSRC.filter((x) => x[1]).map((x) => x[2].split(/[,(:]/)[0].trim()))].map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>
     <section class="vp-how"><h3>${V.howH}</h3><ol>${V.how.map(([h, p]) => `<li><b>${h}</b><p>${p}</p></li>`).join('')}</ol></section>
     <div class="vp-filter" role="search"><div class="vp-chips" role="group" aria-label="${esc(V.filterLab)}"><button type="button" data-vp-g="" aria-pressed="true">${esc(V.all)} <small>${VSRC.length}</small></button>${groups.map(([k, list]) => `<button type="button" data-vp-g="${k}" aria-pressed="false">${esc(V.groups[k])} <small>${list.length}</small></button>`).join('')}</div><input type="search" id="vp-q" placeholder="${esc(V.searchPh)}" aria-label="${esc(V.searchPh)}"></div><p class="vp-none mut" hidden>${esc(V.none)}</p>
