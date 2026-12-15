@@ -122,7 +122,8 @@ const META_ZH = {
   sources: [`${Z.spTitle} · ${Z.title}`, Z.spLead],
   about: [Z.ab.title, Z.ab.lead],
 };
-const page = readFileSync(new URL('index.html', pub), 'utf8');
+// The Eat Safe box only works with eatsafe.json, which ships with QLD; without it the box would only show an error.
+const page = readFileSync(new URL('index.html', pub), 'utf8').replace(SHIP.has('QLD') ? /^$/ : /\s*<details class="es" id="eatsafe">[\s\S]*?<\/details>/, '');
 const pathOf = (key, zh) => `${zh ? '/zh' : ''}/${key}${key ? '/' : ''}`;
 const attr = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function jsonLd(key, title, desc, url, zh) {

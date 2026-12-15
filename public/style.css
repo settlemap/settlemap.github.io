@@ -2196,3 +2196,11 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 .vp-filter :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .vp-none { padding: 16px 0; }
 .vp-group h3 { font-size: 18px; color: var(--ink); margin: 26px 0 12px; }
+/* Map view on a laptop: the header only spans the map, so keep the two most used tools and let Commute and
+   Compare go (they are in the home panel and the phone bar); otherwise the language switch is pushed off. */
+@media (min-width: 901px) and (max-width: 1700px) {
+  body:not(.on-page) .top .tl-tool[data-href="commute"], body:not(.on-page) .top .tl-tool[data-href="compare"] { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1100px) { body:not(.on-page) .mnav { right: calc(var(--panel-w) + 20px); } }
+@media (max-width: 1100px) { .sp-in { padding-bottom: 120px !important; } }
+@media (max-width: 1100px) { .panel-body { padding-bottom: 104px !important; } }

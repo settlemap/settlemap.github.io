@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { problems } from '../scripts/lib/health.mjs';
+import { problems } from '../scripts/lib/freshness.mjs';
 
 describe('data health', () => {
   const now = Date.parse('2026-12-15T10:00:00Z'), L = { 'a.json': 3600e3, 'b.json': 0, 'c.json': 3600e3 };

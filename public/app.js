@@ -1585,8 +1585,8 @@ const esAt = (sub) => {
   const l = all.sort((a, b) => Math.hypot(a[2] + 27.47, a[3] - 153.02) - Math.hypot(b[2] + 27.47, b[3] - 153.02))[0];
   return l ? `${l[2]},${l[3]}` : '';
 };
-$('eatsafe').addEventListener('toggle', () => { if ($('eatsafe').open) { if (!localities) loadLocalities().then(renderEatSafe); renderEatSafe(); } else clearRowPin(); });
-$('esq').addEventListener('input', () => renderEatSafe());
+$('eatsafe')?.addEventListener('toggle', () => { if ($('eatsafe').open) { if (!localities) loadLocalities().then(renderEatSafe); renderEatSafe(); } else clearRowPin(); });
+$('esq')?.addEventListener('input', () => renderEatSafe());
 
 let hospitals = null, hospitalsLoading = null;
 // Today at the suburb: high temperature, peak UV and the sun protection window (UV 3 and above, as SunSmart uses).
@@ -2899,8 +2899,8 @@ function renderAll() {
   document.querySelectorAll('[data-href]').forEach((el) => { el.href = urlFor(el.dataset.href); });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/'; // the card text comes from data-t
   $('helpLink').href = lang === 'zh-Hans' ? '/zh/help/' : '/help/';
-  $('esq').placeholder = t().esFind;
-  if ($('eatsafe').open) renderEatSafe();
+  if ($('esq')) $('esq').placeholder = t().esFind;
+  if ($('eatsafe')?.open) renderEatSafe();
   // The box's real width decides: the tabs beside it squeeze it on laptop screens too.
   const qw = $('q').clientWidth || innerWidth / 6;
   $('q').placeholder = kwTab() ? (qw < 130 ? t().searchTiny : t().searchAny) : qw < 130 ? t().searchTiny : qw < 230 ? t().searchShort : t().search;

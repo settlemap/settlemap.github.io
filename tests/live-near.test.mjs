@@ -24,3 +24,15 @@ describe('liveNear', () => {
     expect(ago('2026-12-12T03:00:00Z', now, w)).toBe('3 days ago');
   });
 });
+
+describe('liveNear staleness', () => {
+  const now = Date.parse('2026-12-15T10:00:00Z'), at = [-37.8, 144.9];
+  const old = '2026-08-18T10:00:00Z', recent = '2026-12-14T10:00:00Z';
+  it('drops old crashes and news but keeps works with a future end', () => {
+    const out = liveNear({
+      roads: { items: [{ at, title: 'Old crash', since: old }, { at, title: 'Works', since: old, until: '2027-01-01T00:00:00Z' }, { at, title: 'New crash', since: recent }] },
+      news: { items: [{ at, title: 'Old news', date: old }], live: [{ at, title: 'Warn', date: old }] },
+    }, at, { now });
+    expect(out.map((x) => x.title).sort()).toEqual(['New crash', 'Warn', 'Works']);
+  });
+});

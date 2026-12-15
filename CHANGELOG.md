@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Trains and trams: works that run only at night (such as buses replacing trains from 7.45 pm to the last train) no longer show as "on now" during the day. They say when they start tonight and which night is the last, in amber on the map and the list.
+- Trains and trams: a status strip at the top lists the lines with disruptions first, then every other line as running normally. Tap a line to see only its notices.
+- My place: each nearby line shows its PTV notice in one line, with a link to its details. "Within 5 km" no longer lists old crashes and news (older than 14 days); warnings and road works that are still running stay.
+- All times are shown in Melbourne time, whatever the device's time zone.
+- Fixed: on wide screens the language switch no longer overlaps the header, and on phones and tablets the bottom bar no longer covers the end of the page. The Brisbane Eat Safe box is hidden on the Victorian site, where its data is not published.
+- Behind the scenes: a daily check opens an issue when any live data file has stopped updating, and the update scripts refuse to replace a file when a source suddenly returns far fewer items than usual.
+
 ## 1.0.0 (2026-12-15)
 
 First full release for Victoria; the Beta tag is gone.

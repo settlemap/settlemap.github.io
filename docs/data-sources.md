@@ -83,6 +83,8 @@ Set in GitHub: Settings → Secrets and variables → Actions → Secrets. All o
 - `fetch.mjs` and `media.mjs` exit without writing when every feed fails (offline or blocked): the previous file stays.
 - `roads.mjs` keeps a failed source's items from its last good run for up to 6 hours, marked `stale`, and records `last` (when it last worked). The sources page shows "not reachable" with that time.
 - `quakes.mjs` and `beaches.mjs` exit without writing when their source fails, so the previous file stays. `fetch.mjs` only takes the still-current items from `quakes.json` (last 7 days) into the Live list.
+- The fetch scripts check counts before writing (`scripts/lib/guard.mjs`): when a source returns far fewer items than it always has (for example fewer than 7,000 suburbs of crime figures), the script fails and the previous file stays.
+- Once a day, `.github/workflows/health.yml` runs `scripts/freshness.mjs`: it reads each file on the live site and opens an issue labelled `data-health` when one is older than its limit (`scripts/lib/freshness.mjs`), and closes it when all are fresh again.
 - `update.mjs` carries on past a failed script; the file downloaded from the live site at the start of the run stays in place.
 
 ## The 15-minute timer

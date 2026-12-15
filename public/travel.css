@@ -607,7 +607,7 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .me-addr b { display: block; font-size: 18px; } .me-addr small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
 .me-btn { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: #0f766e; color: #fff; font: 700 16px var(--sans, inherit); cursor: pointer; text-decoration: none; }
 .me-btn.ghost { background: transparent; color: #0f766e; border: 1.5px solid #0f766e; }
-.me-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.me-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
 .me-grid[hidden] { display: none; }
 .me-box h2 { margin: 0 0 10px; font-size: 19px; }
 #me-near.long { grid-row: span 2; }
@@ -779,3 +779,4 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 /* My place: the line's PTV notice, linking to the disruptions page. */
 .me-dz { grid-column: 1 / -1; display: block; margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #fdf0d8; color: #6b4300; }
 .me-dz.now { background: #fbe4e1; color: #7a160f; } .me-dz:hover { text-decoration: underline; }
+@media (max-width: 1100px) { body > main { padding-bottom: 96px; } }
