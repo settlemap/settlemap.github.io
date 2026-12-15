@@ -64,6 +64,13 @@ const changed = (script) => codeDue(runs, script, codeOf(script), RERUN);
 // Laptop-only jobs (see content/derived): never run in CI, where their committed output is used instead.
 const local = (due) => (script) => !process.env.GITHUB_ACTIONS && due(script);
 
+// Only the states the site ships (as in build.mjs) need their files: the others are dropped from the site, so a
+// "missing" file of theirs must not make its job run again every 15 minutes.
+const SHIP = new Set((process.env.SHIP_STATES || 'VIC').split(','));
+const ONLY = { 'cameras.json': 'NSW', 'firedanger.json': 'NSW', 'beaches.json': 'NSW', 'eatsafe.json': 'QLD' };
+const shipped = (f) => { const m = f.match(/-([A-Z]{2,3})\.json$/); return m ? SHIP.has(m[1]) : !ONLY[f] || SHIP.has(ONLY[f]); };
+const ships = (state) => (due) => (script) => SHIP.has(state) && due(script);
+let ranPhotos = false;
 // [script, due now, files it writes]; order matters: areas reads stats, media reads both, translate reads the rest.
 // Intervals follow how often each source publishes:
 const JOBS = [
@@ -78,7 +85,7 @@ const JOBS = [
   ['census-history.mjs', every(90 * DAY), ['census-2016.json']], // Census 2016 for suburbs whose boundary held: fixed data
   ['crashes.mjs', every(30 * DAY), ['crashes.json']], // crash datasets: published once a year
   ['schools.mjs', every(30 * DAY), ['schools.json']], // school lists: yearly
-  ['cameras.mjs', every(7 * DAY), ['cameras.json']], // speed camera list: changes now and then
+  ['cameras.mjs', ships('NSW')(every(7 * DAY)), ['cameras.json']], // speed camera list: changes now and then
   // Earthquakes run before fetch.mjs, which adds their current items to the Live list.
   ['quakes.mjs', every(30 * MIN), ['quakes.json']], // Geoscience Australia, 1 request a run
   ['fetch.mjs', every(15 * MIN), ['news.json']], // police news + live emergencies: fires and floods need to be current
@@ -92,9 +99,9 @@ const JOBS = [
   ['hotspots.mjs', every(30 * MIN), ['hotspots.json']], // satellite passes are hours apart
   ['air.mjs', every(HOUR), ['air.json']], // hourly averages
   ['toilets.mjs', every(30 * DAY), ['toilets.json', ...['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'].map((s) => `toilets-${s}.json`)]], // national toilet map: monthly export, 2 requests a run
-  ['eatsafe.mjs', every(7 * DAY), ['eatsafe.json']], // Brisbane Eat Safe ratings: audits change slowly, 1 request a run
-  ['firedanger.mjs', every(2 * HOUR), ['firedanger.json']], // NSW RFS ratings and fire bans: issued daily, 1 request a run
-  ['beaches.mjs', every(3 * HOUR), ['beaches.json']], // Beachwatch NSW: pollution forecast is issued daily, samples weekly
+  ['eatsafe.mjs', ships('QLD')(every(7 * DAY)), ['eatsafe.json']], // Brisbane Eat Safe ratings: audits change slowly, 1 request a run
+  ['firedanger.mjs', ships('NSW')(every(2 * HOUR)), ['firedanger.json']], // NSW RFS ratings and fire bans: issued daily, 1 request a run
+  ['beaches.mjs', ships('NSW')(every(3 * HOUR)), ['beaches.json']], // Beachwatch NSW: pollution forecast is issued daily, samples weekly
   ['translate.mjs', every(30 * MIN, 'news'), ['translations.json']], // new headlines only, capped by TRANSLATE_BUDGET
   // Suburb pages: rebuilt every run from the files above (no network) plus a capped batch of month-old planning lookups.
   ['suburbs.mjs', () => true, ['planning-vic.json']],
@@ -107,16 +114,19 @@ const JOBS = [
   ['food.mjs', local(every(30 * DAY)), ['food-vic.json']], // OSM places (250 MB download, needs osmium): monthly
   ['civic.mjs', every(DAY), ['civic-vic.json']], // council, ward and electorates per suburb: re-checked every 90 days
   ['nearby.mjs', every(DAY), ['nearby-vic.json']], // Vicmap FOI near each suburb: re-checked every 90 days per suburb // DEECA fire history near each suburb: re-checked every 90 days per suburb
-  ['suburbs.mjs', () => true, ['planning-vic.json']], // again, so the new photos land in the records
+  ['suburbs.mjs', () => ranPhotos, ['planning-vic.json']], // again, only when new photos came in, so they land in the records
   ['health.mjs', () => true, ['health.json']], // no network: notes which sources failed, and for how long
 ];
 let failed = 0;
 for (const [script, due, out] of JOBS) {
-  if (!due(script) && out.every(have)) continue;
+  const need = out.filter(shipped);
+  if (!due(script) && need.every(have)) continue;
+  if (out.length && !need.length) continue; // writes nothing the site ships
   const t = Date.now();
   try {
     execFileSync(process.execPath, [new URL(script, import.meta.url).pathname], { stdio: ['ignore', 'ignore', 'inherit'], maxBuffer: 1 << 26, timeout: 15 * 60e3 });
     console.log(`${script} ${((Date.now() - t) / 1000).toFixed(0)}s`);
+    if (script === 'photos.mjs') ranPhotos = true;
     runs[script] = Date.now(); (runs._code ??= {})[script] = codeOf(script); if (RERUN[script]) (runs._tag ??= {})[script] = RERUN[script]; writeFileSync(runsUrl, JSON.stringify(runs));
   } catch (e) {
     // One broken feed must not stop the rest; the previous file (downloaded above) stays in place.
