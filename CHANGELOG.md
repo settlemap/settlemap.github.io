@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Trains and trams: tap any notice to see it on the map, including notices for a whole line (such as delays across the Hurstbridge line). The status board now has three groups, as TfL does: disrupted now, planned for later (with the start time and the stretch), and good service. Whole-line notices show PTV's reason up front; "until 11:59 pm" placeholders read "until further notice"; one-night works say "tonight only".
+- Suburb pages: a row of short verdicts under the title (crime, rent, crashes, bushfire, flood, planning, getting around), and any PTV notice on the suburb's train lines in the transport card.
+- My place opens with "Today at home": warnings within 5 km, the nearest line's notice, today's weather and fire danger.
+- Compare: on a phone two suburbs fit side by side.
+- Fixed: the site no longer asks for a speed camera file it does not publish.
+
+## 1.0.1 (2026-12-15)
+
 - Trains and trams: works that run only at night (such as buses replacing trains from 7.45 pm to the last train) no longer show as "on now" during the day. They say when they start tonight and which night is the last, in amber on the map and the list.
 - Trains and trams: a status strip at the top lists the lines with disruptions first, then every other line as running normally. Tap a line to see only its notices.
 - My place: each nearby line shows its PTV notice in one line, with a link to its details. "Within 5 km" no longer lists old crashes and news (older than 14 days); warnings and road works that are still running stay.
