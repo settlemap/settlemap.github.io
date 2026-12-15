@@ -2,6 +2,7 @@
 import { T } from './i18n.js';
 import { segment, diagram, status } from './lib/disrupt-view.js';
 import { chipStyle } from './lib/line-colour.js';
+import { icsEvent } from './lib/ics-event.js';
 
 const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W = L.dz, loc = zh ? 'zh-CN' : 'en-AU';
 const $ = (s) => document.querySelector(s);
@@ -52,7 +53,7 @@ function card(x) {
   return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
     <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
     <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : x.desc ? `<p class="dz-why" lang="en">${esc(firstLine(x))}</p>` : ''}${desc}
-    <p class="dz-act">${spans.length || x.lines.some((k) => lines[k.replace(/^train:/, '')]) ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
+    <p class="dz-act">${spans.length || x.lines.some((k) => lines[k.replace(/^train:/, '')]) ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}${s.state !== 'now' && (x.start || x.hours) ? `<button type="button" class="dz-cal" data-cal="${esc(x.id)}">${esc(W.addCal)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
 }
 
 function visible() {
@@ -191,6 +192,17 @@ $('#dz-line').addEventListener('change', () => { const v = $('#dz-line').value; 
   $('#dz-line').innerHTML += keys.map((k) => { const [m, id] = k.split(':'); return `<option value="${esc(k)}">${esc(m === 'tram' ? fill(W.tram, { r: id }) : id)}</option>`; }).join('');
   if (keys.includes(pick)) $('#dz-line').value = pick;
   $('#dz-stamp').textContent = fill(W.stamp, { t: new Date(d.updated).toLocaleString(loc, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }) });
+  // The 15-minute timer can miss runs; say so rather than show old notices as current.
+  if (Date.now() - new Date(d.updated) > 45 * 60e3) $('#dz-stamp').insertAdjacentHTML('beforeend', ` <b class="dz-stale">${esc(W.stale)}</b>`);
   draw();
 })();
+// Planned works into the phone calendar: nightly works repeat each night until the last one.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cal]'); if (!b) return;
+  const x = data.items.find((i) => i.id === b.dataset.cal); if (!x) return;
+  const s = x.st, first = x.hours ? (s.tonight ? melbDay(new Date()) : melbDay(new Date(x.start || Date.now()))) : undefined;
+  const ics = icsEvent(x, { title: `${W.kinds[x.kind]}: ${x.lines.map((k) => k.split(':')[1]).join(', ')} · ${where(x)}`, desc: x.title, url: x.link, firstNight: first, lastNight: s.lastNight });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: `ptv-${x.id}.ics` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 if (window.maplibregl) initMap(); else window.addEventListener('load', initMap);

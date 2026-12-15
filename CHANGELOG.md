@@ -7,6 +7,14 @@
 - My place opens with "Today at home": warnings within 5 km, the nearest line's notice, today's weather and fire danger.
 - Compare: on a phone two suburbs fit side by side.
 - Fixed: the site no longer asks for a speed camera file it does not publish.
+- Warnings near you are ordered by level (emergency, watch and act, advice), and items older than 14 days drop off.
+- Train frequency is counted at your station, with the peak beside it ("every 18 min · peak every 11").
+- Suburb routes show their on-time share once a line has 7 days and 100 trips counted.
+- Age, income and renting on suburb pages sit next to the Victorian average.
+- Suburb pages have a risk checklist (bushfire, flood, landslip, erosion, aircraft noise, heritage) you can print or save as PDF.
+- Planned works: "Add to calendar" downloads an .ics file; nightly works repeat each night until the last one. The page says when its data may be out of date.
+- Fixed: the "Who lives here" card was hidden on suburb pages.
+- Updates run only the jobs whose files are published, so each run is shorter.
 
 ## 1.0.1 (2026-12-15)
 
