@@ -1,0 +1,13 @@
+name = "settlemap-feedback"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Created with: npx wrangler d1 create settlemap-feedback  (then paste its id here)
+[[d1_databases]]
+binding = "DB"
+database_name = "settlemap-feedback"
+database_id = "REPLACE_WITH_D1_ID"
+
+[observability]
+enabled = true

@@ -17,6 +17,9 @@ import { plain } from '../lib/transit-plain.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
+import { lifeItems, noiseLine } from '../lib/res-summary.js';
+// The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
+const FEEDBACK = '';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
@@ -113,7 +116,55 @@ function questions() {
     + `<div class="rq-acts"><button type="button" class="btn" data-rq>${esc(T('rqBtn'))}</button><details><summary>${esc(T('rqHow'))}</summary><p>${esc(T('rqHowText'))}</p></details></div>`
     + `<p class="rq-soon" hidden role="status">${esc(T('rqSoon'))}</p></div>`;
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-rq]'); if (!b) return; const s = b.closest('.rq').querySelector('.rq-soon'); s.hidden = false; });
+// The six questions plus aircraft noise, as one form of fixed choices. Nothing typed, nothing about the person
+// beyond how long they have lived here; one set of answers per person per suburb (the Worker keeps the latest).
+function rqForm() {
+  const R = T('rqF'), yn = (name) => ['yes', 'no', 'unsure'].map((v) => `<label><input type="radio" name="${name}" value="${v}">${esc(R.yn[v])}</label>`).join('');
+  const pick = (name, opts) => opts.map((v) => `<label><input type="radio" name="${name}" value="${v}">${esc(R[name][v])}</label>`).join('');
+  return `<form class="rq-form" novalidate><fieldset><legend>${esc(R.yearsQ)}</legend>${pick('years', ['lt1', '1to5', 'gt5'])}</fieldset>`
+    + RQ_KEYS.map((k, i) => `<fieldset><legend>${esc(T('rqQs')[i])}</legend>${yn(k)}</fieldset>`).join('')
+    + `<fieldset class="rq-noise"><legend>${esc(R.noiseQ)}</legend><p class="src">${esc(R.noiseHint)}</p>${pick('level', ['more', 'same', 'less'])}</fieldset>`
+    + `<div class="rq-noise-more" hidden><fieldset><legend>${esc(R.oftenQ)}</legend>${pick('often', ['daily', 'weekly', 'rarely'])}</fieldset><fieldset><legend>${esc(R.nightQ)}</legend>${pick('night', ['yes', 'no'])}</fieldset></div>`
+    + `<input type="text" name="hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">`
+    + `<p class="rq-err" role="alert" hidden></p><button type="submit" class="btn">${esc(R.send)}</button></form>`;
+}
+const rqOpened = Date.now();
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rq]'); if (!b) return;
+  const card = b.closest('.rq');
+  if (!FEEDBACK) { card.querySelector('.rq-soon').hidden = false; return; }
+  if (localStorage.getItem(`rq:${rec.id}`)) { const s = card.querySelector('.rq-soon'); s.textContent = T('rqF').done; s.hidden = false; return; }
+  if (!card.querySelector('.rq-form')) { b.closest('.rq-acts').outerHTML = rqForm(); card.querySelector('.rq-form input')?.focus(); }
+});
+document.addEventListener('change', (e) => { const f = e.target.closest('.rq-form'); if (f) f.querySelector('.rq-err').hidden = true; if (e.target.name === 'level') e.target.closest('form').querySelector('.rq-noise-more').hidden = false; });
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('.rq-form'); if (!f) return; e.preventDefault();
+  const R = T('rqF'), v = (n) => f.querySelector(`[name="${n}"]:checked`)?.value, err = f.querySelector('.rq-err');
+  const life = Object.fromEntries(RQ_KEYS.map((k) => [k, v(k)]));
+  if (!v('years') || RQ_KEYS.some((k) => !life[k])) { err.textContent = R.missing; err.hidden = false; return; }
+  if (v('level') && (!v('often') || !v('night'))) { err.textContent = R.missingNoise; err.hidden = false; return; }
+  const send = (topic, answers) => fetch(`${FEEDBACK}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ suburb: rec.id, topic, answers, years: v('years'), hp: f.hp.value, ms: Date.now() - rqOpened }) }).then((r) => r.ok);
+  f.querySelector('button').disabled = true;
+  const ok = (await send('life', life).catch(() => false)) && (!v('level') || await send('noise', { level: v('level'), often: v('often'), night: v('night') }).catch(() => false));
+  if (!ok) { err.textContent = R.fail; err.hidden = false; f.querySelector('button').disabled = false; return; }
+  localStorage.setItem(`rq:${rec.id}`, '1');
+  f.outerHTML = `<p class="rq-thanks" role="status">${esc(R.thanks)}</p>`;
+  resFill(true);
+});
+// Answers so far, from the Worker: redraws the six questions and adds the aircraft noise line once there are enough.
+async function resFill(fresh = false) {
+  if (!FEEDBACK) return;
+  const d = await fetch(`${FEEDBACK}/summary?suburb=${encodeURIComponent(rec.id)}`, fresh ? { cache: 'reload' } : {}).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!d) return;
+  rec.residents = lifeItems(d.topics?.life);
+  const card = $('.rq'); if (!card) return;
+  const open = card.querySelector('.rq-form, .rq-thanks');
+  const html = questions();
+  // Keep an open form or the thank-you in place of the button row.
+  card.outerHTML = open ? html.replace(/<div class="rq-acts">[\s\S]*?<\/details><\/div>/, open.outerHTML) : html;
+  const nz = noiseLine(d.topics?.noise);
+  if (nz) $('.rq h3')?.insertAdjacentHTML('afterend', `<p class="rq-nz">${esc(T('rqF').noiseSum.replace('{m}', nz.more).replace('{n}', nz.n).replace('{k}', nz.night))}</p>`);
+}
 // Cold start: what public discussions often say about the suburb, summarised by hand in our own words. Never quotes.
 function said() {
   const d = rec.said; if (!d || !(d.good?.length || d.bad?.length)) return '';
@@ -939,7 +990,12 @@ async function main() {
     const srcName = (k) => sources?.[k]?.name || (k === 'vic-bpa' ? 'Bushfire Prone Areas (Vicmap)' : 'Vicmap Planning');
     bento.insertAdjacentHTML('afterend', `<div class="card rk"><div class="rk-h"><h3>${esc(R.title)}</h3><button type="button" class="rk-print" data-rk-print>${esc(R.print)}</button></div>`
       + `<ul>${riskRows(rec.answers).map((r) => `<li class="rk-${r.status}"><b>${esc(R.k[r.key])}</b><span class="rk-s">${esc(R[r.status])}</span><small>${esc(srcName(r.source))}</small></li>`).join('')}</ul>`
-      + `<p class="src">${esc(fill2(R.note, { d: when }))}</p></div>`);
+      + `<p class="src">${esc(fill2(R.note, { d: when }))}</p>`
+      // Who can act when the official map and life on the ground disagree. We show the map as published; we don't edit it.
+      + `<details class="rk-w"><summary>${esc(T('rkW').h)}</summary><ul>`
+      + `<li><a href="https://www.airservicesaustralia.com/community/environment/aircraft-noise/about-making-a-complaint/" target="_blank" rel="noopener">${esc(T('rkW').noise)} ↗</a></li>`
+      + `<li><a href="https://www.vic.gov.au/know-your-council" target="_blank" rel="noopener">${esc(T('rkW').plan)} ↗</a></li>`
+      + `<li><a href="${base}/corrections/">${esc(T('rkW').us)} →</a></li></ul></details></div>`);
   }
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
@@ -956,7 +1012,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); await spotsNear(); toc();
+  pplTags(); resFill(); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

@@ -1026,3 +1026,17 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .rk li small{grid-column:1/-1;font-size:12px;color:var(--muted)}
 .rk-s{font-weight:700;font-size:14px;padding:2px 10px;border-radius:999px;align-self:start}
 .rk-in .rk-s{background:#fbe6e3;color:#8f1b12}.rk-out .rk-s{background:#e8f5ee;color:#1d5e3d}.rk-nodata .rk-s{background:rgba(0,0,0,.06);color:var(--muted)}
+.rq-form { display: grid; gap: 14px; margin-top: 12px; }
+.rq-form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.rq-form legend { font-weight: 600; margin-bottom: 6px; width: 100%; }
+.rq-form fieldset .src { width: 100%; margin: -2px 0 4px; }
+.rq-form label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); cursor: pointer; min-height: 40px; }
+.rq-form label:has(input:checked) { background: var(--accent, #195c56); border-color: transparent; color: #fff; }
+.rq-form input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rq-form label:has(input:focus-visible) { outline: 2px solid var(--accent, #195c56); outline-offset: 2px; }
+.rq-form .hp { position: absolute; left: -9999px; }
+.rq-err { color: #a3180f; margin: 0; }
+.rq-thanks, .rq-nz { margin: 10px 0 0; font-weight: 600; }
+.rk-w { margin-top: 10px; }
+.rk-w summary { cursor: pointer; font-weight: 600; }
+.rk-w ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
