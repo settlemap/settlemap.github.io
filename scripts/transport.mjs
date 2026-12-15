@@ -59,6 +59,8 @@ try {
     const route = new Map(rows(await txt('routes.txt')).filter((r) => !/replacement/i.test(r.route_short_name)).map((r) => [r.route_id, r.route_short_name || r.route_long_name]));
     const trips = rows(await txt('trips.txt')), tripRoute = new Map();
     const longName = new Map(rows(await txt('routes.txt')).map((r) => [r.route_id, r.route_long_name]));
+    // PTV's own line colours (route_color / route_text_color), so a line looks the same here as on the network map.
+    const colour = new Map(rows(await txt('routes.txt')).filter((r) => /^[0-9A-F]{6}$/i.test(r.route_color || '')).map((r) => [r.route_id, [`#${r.route_color}`, /^[0-9A-F]{6}$/i.test(r.route_text_color || '') ? `#${r.route_text_color}` : '#FFFFFF']]));
     // Tram and bus routes are keyed number|name: PTV splits one route over several route_ids, and the same number
     // can be another town's route (903 in Melbourne and in Albury). Train lines stay by name.
     // GTFS Realtime names train lines by route id only; punctuality.mjs reads this to put a name on them.
@@ -96,7 +98,7 @@ try {
     const wkEnd = (l) => { const v = routeService(l); return v && { first: v.first, last: v.last, every: v.every }; };
     for (const [k, { rid, tue, sat, sun }] of perRoute) {
       const svc = routeService(tue);
-      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun) }];
+      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
     }
     await rm(d, { recursive: true, force: true });
   }

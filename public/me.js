@@ -6,6 +6,7 @@ import { liveNear, ago } from './lib/live-near.js';
 import { zhKind, zhStatus } from './lib/labels.js';
 import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
+import { chipStyle } from './lib/line-colour.js';
 import { busyAhead, busyDate, schoolNow, longWeekend } from './lib/busy.js';
 import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
 import { t as vt } from './suburb/i18n.js';
@@ -153,20 +154,31 @@ async function transit(sub) {
   if (!tp) { body('me-pt', `<p class="mut">${esc(W.fail)}</p>`); wkLines = []; weekendBox(); return; }
   const S = L.wk, rows = [], lines = [], pq = (await getJ('/punctuality-vic.json'))?.lines;
   let timed = false;
-  // How often the line ran on time lately, once a week of samples is in; until then, how far along it is.
+  // How often the line ran on time lately, as a coloured tag, once a week of samples is in.
   const onTime = (k) => {
     const q = k && pq?.[k];
     if (!q) return '';
     timed = true;
-    if (q.days < 7 || q.n < 100) return fill(W.onWait, { d: q.days });
-    return fill(q.pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: q.pk, d: q.days });
+    if (q.days < 7 || q.n < 100) return `<em class="me-on wait" title="${esc(fill(W.onWait, { d: q.days }))}">${esc(W.onWaitShort)}</em>`;
+    const full = fill(q.pk == null ? W.onTimeNoPk : W.onTime, { p: q.on, k: q.pk, d: q.days });
+    return `<em class="me-on ${q.on >= 90 ? 'good' : q.on >= 80 ? 'ok' : 'bad'}" title="${esc(full)}">${esc(fill(W.onBadge, { p: q.on }))}</em>`;
   };
-  const add = (label, x, pk) => { if (x && 'pk' in x) lines.push([label, x]); if (x && 'pk' in x) rows.push(`<li><b>${esc(label)}</b><span>${esc([x.pk && fill(S.pk, { n: x.pk }), x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · '))}</span>${(pk = onTime(pk)) ? `<small class="me-on">${esc(pk)}</small>` : ''}</li>`); };
+  // One line per row, as transit apps do: the line's own colour and number, where it goes, and one big number
+  // (how often at the morning peak); evenings, Sunday and the last service sit underneath in small type.
+  const add = (kind, chip, where, x, pk) => {
+    if (!x || !('pk' in x)) return;
+    lines.push([kind === 'train' ? fill(S.line, { l: chip, s: where }) : fill(kind === 'tram' ? S.tram : S.bus, { r: chip }), x]);
+    const more = [x.ev && fill(S.ev, { n: x.ev }), fill(S.sun, { v: x.sun?.every ? fill(S.every, { n: x.sun.every }) : S.none }), fill(S.last, { t: x.last })].filter(Boolean).join(' · ');
+    rows.push(`<li class="me-ln"><span class="me-chip me-chip-${kind}"${chipStyle(x.c)}>${esc(chip)}</span>`
+      + `<span class="me-ln-w"><b>${esc(where)}</b><small>${esc(more)}</small></span>`
+      + `<span class="me-ln-f">${x.pk ? `<b>${esc(fill(W.everyBig, { n: x.pk }))}</b><small>${esc(W.atPeak)}</small>` : `<b>${esc(W.few)}</b>`}${onTime(pk)}</span></li>`);
+  };
+  const to = (x) => (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
   const st = tp.train?.[0];
-  for (const ln of (st?.lines || []).slice(0, 2)) add(fill(S.line, { l: ln, s: st.name }), tp.routes?.[`train:${ln}`]?.[0], `train:${ln}`);
+  for (const ln of (st?.lines || []).slice(0, 2)) add('train', ln, st.name, tp.routes?.[`train:${ln}`]?.[0], `train:${ln}`);
   for (const kind of ['tram', 'bus']) {
     const r = tp[kind]?.nearest?.routes?.[0], key = r && Object.keys(tp.routes || {}).find((k) => k.startsWith(`${kind}:${r}|`));
-    if (key) add(fill(kind === 'tram' ? S.tram : S.bus, { r }), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
+    if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
   }
   wkLines = lines; weekendBox();
   body('me-pt', rows.length ? `<ul class="me-pt">${rows.join('')}</ul>${timed ? `<p class="src">${esc(W.onSrc)}</p>` : ''}` : `<p class="mut">${esc(W.fail)}</p>`);

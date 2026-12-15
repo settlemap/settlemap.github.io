@@ -2,6 +2,7 @@
 
 ## 0.12.0-beta (2026-12-15)
 
+- Trains, trams and buses now wear PTV's own line colours (Upfield yellow, each tram route its colour, buses orange), with black or white text, whichever reads better. My place shows each nearby line on one row, the way transit apps do: the coloured line tag, where it goes, one big number for how often it runs at the weekday morning peak, an on-time tag, and evenings, Sunday and the last service in small type underneath.
 - My place: "Holidays coming up" lists Victorian public holidays in the next 60 days, with long weekends marked, and says when school holidays start or when school goes back. The weather box now also calls out strong gusts (70 km/h or more) and heavy rain (25 mm or more), and says these come from the forecast, not the Bureau's warnings. Trains and trams near home show how often they ran on time over the last 28 days, worked out from Transport Victoria's live data every 15 minutes, once a week of it has been collected.
 - Victoria's live road closures, crashes and hazards (VicTraffic) and train and tram disruptions (Transport Victoria) now feed the road map, the suburb pages' "Happening nearby" and My place, with road events and statuses in Chinese too.
 - Commute page: choose train, tram and bus, car, or bike. Driving and cycling times come from the OpenStreetMap road network routed with OSRM on our side (no outside service); car times assume clear roads and say so, since there is no free traffic data for Victoria's arterial roads. My place shows your trip all three ways.

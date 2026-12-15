@@ -1,5 +1,6 @@
 // Suburb page runtime: upgrades the static hero and checks, renders the rest of the page,
 // and drives the living background map. All strings come from i18n.js, all numbers from the record.
+import { chipStyle } from '../lib/line-colour.js';
 import { cover } from './cover.js';
 import { spotUrl, spotAnswers, nearest, walkMin } from '../lib/spot.js';
 import { liveNear, ago } from '../lib/live-near.js';
@@ -552,7 +553,7 @@ function routeRows(kind, list) {
   const info = rec.transport?.routes || {}, uniq = [...new Set(list || [])].sort(byNum);
   if (!uniq.length) return '';
   return `<span class="rt-prows">${uniq.map((r) => { const x = info[`${kind}:${r}`]?.[0], to = (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
-    return `<button type="button" class="rt-prow" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}">${esc(rNum(r))}</span><span>${esc(to)}${x ? `<small>${esc(x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort'))}</small>` : ''}</span></button>`; }).join('')}</span>`;
+    return `<button type="button" class="rt-prow" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span>${esc(to)}${x ? `<small>${esc(x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort'))}</small>` : ''}</span></button>`; }).join('')}</span>`;
 }
 function routesOf(tp) {
   const set = (kind) => [...new Set((tp[kind]?.all || []).flatMap((x) => x[4] || []))].sort(byNum);
@@ -569,7 +570,7 @@ function routeRowHtml({ kind, r, x }) {
   const where = x?.name ? x.name.replace(/ - /g, ' → ') : T(kind === 'train' ? 'rtLineN' : kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) });
   const freq = x ? (x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort')) : '';
   const cls = !x?.every ? 'rare' : x.every <= 15 ? 'often' : x.every <= 30 ? 'mid' : 'rare';
-  return `<li><button type="button" class="rt-li" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}">${esc(rNum(r))}</span><span class="rt-w">${esc(where)}${x ? `<small>${esc(T('rtSpan', { a: x.first, b: x.last }))}</small>` : ''}</span>${freq ? `<b class="rt-f ${cls}">${esc(freq)}</b>` : ''}</button></li>`;
+  return `<li><button type="button" class="rt-li" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span class="rt-w">${esc(where)}${x ? `<small>${esc(T('rtSpan', { a: x.first, b: x.last }))}</small>` : ''}</span>${freq ? `<b class="rt-f ${cls}">${esc(freq)}</b>` : ''}</button></li>`;
 }
 // The transport card in a few plain lines, before any numbers or lists.
 function plainTransit(tp) {
@@ -631,7 +632,7 @@ function routeDialog(key) {
     + `<div><dt>${esc(T('rtFirst'))}</dt><dd>${esc(x.first)}</dd></div><div><dt>${esc(T('rtLast'))}</dt><dd>${esc(x.last)}</dd></div></dl>${weekTable(x)}</div>`
     : `<p class="mut">${esc(T('rtNoInfo'))}</p>`)).join('');
   const d = dlg();
-  d.innerHTML = `<div class="rt-in"><header><span class="rt-chip rt-${kind} big">${esc(rNum(r))}</span><h3 id="rt-h">${esc(lab)}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>${body}`
+  d.innerHTML = `<div class="rt-in"><header><span class="rt-chip rt-${kind} big"${chipStyle(info[0]?.c)}>${esc(rNum(r))}</span><h3 id="rt-h">${esc(lab)}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>${body}`
     + (stops.length ? `<h4>${esc(T('rtStops', { n: stops.length }))}</h4><ul class="rt-stops">${stops.slice(0, 12).map(([n, k]) => `<li>${esc(n)}<em>${num(k, 1)} km</em></li>`).join('')}</ul>` : '')
     + `<div class="rt-acts">${kind !== 'train' && stops.length ? `<button type="button" class="rt-btn" data-rt-map="${esc(key)}">${esc(T('rtOnMap'))}</button>` : ''}<a class="rt-btn ghost" href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a></div>`
     + `<p class="src">${esc(srcLine())}</p></div>`;
@@ -653,7 +654,7 @@ function showRouteBar() {
   if (!bar) { host.querySelector('.ly-head')?.insertAdjacentHTML('afterend', '<div class="rt-bar" role="status"></div>'); bar = host.querySelector('.rt-bar'); }
   if (!bar) return;
   const [kind, r] = routeFilter;
-  bar.innerHTML = `<span class="rt-chip rt-${kind}">${esc(rNum(r))}</span> ${esc(T('rtShowing', { r: T(kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) }) }))} <button type="button" class="link-btn" data-rt-all>${esc(T('rtShowAll'))}</button>`;
+  bar.innerHTML = `<span class="rt-chip rt-${kind}"${chipStyle(rec.transport?.routes?.[`${kind}:${r}`]?.[0]?.c)}>${esc(rNum(r))}</span> ${esc(T('rtShowing', { r: T(kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) }) }))} <button type="button" class="link-btn" data-rt-all>${esc(T('rtShowAll'))}</button>`;
 }
 
 // Big suburbs: distances, counts within 1 km and the point checks are measured from the suburb's centre,
