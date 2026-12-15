@@ -3589,8 +3589,8 @@ if (tab === 'safety') loadStats();
 if (tab === 'roads' && lay.crash) loadCrashes();
 getData('/incidents.json', ['items']).then((d) => { if (d) { inc = d; renderSoon(); } });
 getData('/air.json', ['points']).then((d) => { if (d) { air = d; renderSoon(); } });
-// beaches.json (NSW only) is not shipped while the site is Victoria only.
-getData('/cameras.json', ['points']).then((d) => { if (d) { cams = d; renderSoon(); } });
+// beaches.json and cameras.json (NSW only) are not shipped while the site is Victoria only.
+if (ONLY === 'NSW') getData('/cameras.json', ['points']).then((d) => { if (d) { cams = d; renderSoon(); } });
 getData('/hotspots.json', ['points']).then((d) => { if (d) { const s = d.updated ? Math.max(0, (Date.now() - Date.parse(d.updated)) / 36e5) : 0; d.points.forEach((p) => { p[3] = Math.round((p[3] + s) * 10) / 10; }); hot = d; renderSoon(); } }); // hotspot ages were counted when the file was built: re-count from now
 getData('/roads.json', ['items']).then((d) => { if (d) { roads = d; renderSoon(); } });
 const onUrl = () => {
