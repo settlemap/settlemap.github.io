@@ -18,7 +18,7 @@ describe('parseCfa', () => {
 describe('epaSites', () => {
   const rec = (coords, name = 'PM2.5') => ({ siteID: 'a', siteName: ' Alphington ', geometry: { type: 'Point', coordinates: coords },
     siteHealthAdvices: [{ healthParameter: name, averageValue: 9, healthAdvice: 'Good', healthAdviceColor: '#42A93C', until: '2026-12-15T03:00:00Z' }],
-    parameters: [{ name, timeSeriesReadings: [{ timeSeriesName: '1HR_AV', readings: [{ averageValue: 7, until: '2026-12-15T02:00:00Z' }, { averageValue: 9, until: '2026-12-15T03:00:00Z' }] }, { timeSeriesName: '24HR_AV', readings: [{ averageValue: 6, until: '2026-12-15T03:00:00Z' }] }] }] });
+    parameters: [{ name, timeSeriesReadings: [{ timeSeriesName: '1HR_AV', readings: [{ averageValue: 7.04, until: '2026-12-15T02:00:00Z' }, { averageValue: 9, until: '2026-12-15T03:00:00Z' }] }, { timeSeriesName: '24HR_AV', readings: [{ averageValue: 6, until: '2026-12-15T03:00:00Z' }] }] }] });
   it('keeps the latest PM2.5 and the advice, with lat-lng either way round', () => {
     const want = { id: 'a', name: 'Alphington', at: [-37.78, 145.023], pm1h: 9, pm24h: 6, advice: 'Good', color: '#42A93C', until: '2026-12-15T03:00:00Z' };
     expect(epaSites({ records: [rec([-37.78, 145.023])] })).toEqual([want]);

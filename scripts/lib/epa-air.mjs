@@ -12,7 +12,7 @@ const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const latest = (p, series) => {
   const rs = p?.timeSeriesReadings?.find((t) => t.timeSeriesName === series)?.readings || [];
   const x = [...rs].filter((r) => Number.isFinite(r.averageValue)).sort((m, n) => String(n.until).localeCompare(String(m.until)))[0];
-  return x ? { v: x.averageValue, advice: x.healthAdvice || null, until: x.until || null } : null;
+  return x ? { v: Math.round(x.averageValue * 10) / 10, advice: x.healthAdvice || null, until: x.until || null } : null;
 };
 const isPm25 = (n) => /^PM2\.?5$/i.test(String(n || '').replace(/\s/g, ''));
 
