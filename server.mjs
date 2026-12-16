@@ -31,6 +31,12 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/xml' });
     return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about'].map((k) => `  <url><loc>${base}/${k}${k ? "/" : ""}</loc></url>`).join('\n')}\n</urlset>\n`);
   }
+  const rcm = url.match(/^(\/zh)?\/vic\/records\/$/);
+  if (rcm) try {
+    const { recordsPage, loadRecords } = await import(`./scripts/records-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' });
+    return res.end(recordsPage(rcm[1] ? 'zh' : 'en', { data: loadRecords(new URL('.', import.meta.url)) }));
+  } catch (e) { console.error(e); res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end(String(e.stack || e)); }
   // Council pages, drawn on each request from the suburb records and the council files.
   const com = url.match(/^(\/zh)?\/vic\/council\/(?:([\w-]+)\/)?$/);
   if (com) try {

@@ -17,6 +17,7 @@ export function loadCouncils(root, kit) {
   for (const c of list) {
     const k = councilKey(c.name);
     if (rents?.councils?.[k]) c.rent = { ...rents.councils[k], period: rents.period, state: rents.state };
+    if (rents?.affordable?.councils?.[k]) c.aff = { v: rents.affordable.councils[k], all: rents.affordable };
     if (waste?.councils?.[k]) c.waste = { ...waste.councils[k], fy: waste.fy, back: waste.back, state: waste.state };
     if (places?.[c.slug]) c.places = places[c.slug];
     if (news?.councils?.[c.slug]?.items?.length) c.news = news.councils[c.slug];

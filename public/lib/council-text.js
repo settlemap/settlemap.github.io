@@ -22,3 +22,9 @@ export function binDays(zones) {
   const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   return order.filter((d) => (zones || []).some((z) => z.day === d));
 }
+
+/** The affordable-lettings line and its note, or null. a: { pct, n, ago }; all: rents-lga-vic.json's `affordable`. */
+export function affLines(a, all, W) {
+  if (a?.pct == null) return null;
+  return [fill(W.aff, { p: a.pct, n: a.n ?? '—', s: all?.state?.pct ?? '—', a: a.ago ?? '—' }), fill(W.affNote, { q: all?.period || '' })];
+}

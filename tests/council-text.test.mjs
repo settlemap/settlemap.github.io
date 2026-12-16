@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { wasteView, fyShort, binDays } from '../public/lib/council-text.js';
+import { wasteView, fyShort, binDays, affLines } from '../public/lib/council-text.js';
 import { T } from '../public/i18n.js';
 
 describe('council text', () => {
@@ -14,4 +14,9 @@ describe('council text', () => {
   it('says FOGO when food goes in the green bin', () => expect(wasteView({ ...w, fogo: true }, T.en.co).rows[2][0]).toContain('FOGO'));
   it('drops what is missing', () => expect(wasteView({ ...w, divertedAgo: null, kg: null, freq: {} }, T.en.co)).toEqual({ rows: [], lines: [expect.stringContaining('52.3%')] }));
   it('lists bin days once each, in week order', () => expect(binDays([{ day: 'Friday' }, { day: 'Monday' }, { day: 'Friday' }])).toEqual(['Monday', 'Friday']));
+  it('words affordable lettings', () => {
+    const l = affLines({ pct: 2.1, n: 25, ago: 3.5 }, { period: 'Jun 2026', state: { pct: 30.8 } }, T.en.co);
+    expect(l[0]).toBe('New leases a lower-income household could afford: 2.1% (25 homes). Victoria 30.8%; a year earlier 3.5%.');
+    expect(affLines(null, null, T.en.co)).toBeNull();
+  });
 });

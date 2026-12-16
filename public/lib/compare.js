@@ -1,6 +1,8 @@
 // Compare page (/compare/): which figures to line up for up to five suburbs, how to read each from a suburb
 // record (/suburbs/vic/<id>.json), and which value is best. Pure; public/compare.js draws the table.
 
+import { councilKey } from './council-key.js';
+
 export const MAX = 5;
 /** Above this many km², figures measured from the suburb's centre say little about a given street. */
 export const BIG_KM2 = 10;
@@ -21,6 +23,8 @@ export function areaKm2(outline) {
 
 const pct = (x) => (x == null ? null : Math.round(x * 1000) / 10);
 const typeRate = (r, k) => r.answers?.crime?.byType?.find((x) => x.key === k)?.rate ?? null;
+// Council-wide figures, from the council files passed in o.cx ({ rents, waste, pokies }); the same for every suburb of a council.
+const cx = (r, o, f) => { const k = councilKey(r.civic?.council); return k && o?.cx ? f(o.cx, k) ?? null : null; };
 const change = (c) => (c?.total != null && c?.prev ? Math.round((c.total / c.prev - 1) * 1000) / 10 : null);
 
 /** Rows by group. get: record -> number or null (or a string for yes/no facts); better: 'low' | 'high' | null
@@ -78,6 +82,13 @@ export const GROUPS = [
     { k: 'open', get: (r) => pct(r.green?.openSpaceShare), better: 'high', unit: 'pct' },
     { k: 'pm25', get: (r) => r.air?.pm25?.mean ?? null, better: 'low', unit: 'pm', centre: true },
     { k: 'council', get: (r) => r.civic?.council ?? null, better: null, unit: 'text' },
+  ]],
+  ['council', [
+    { k: 'coRent', get: (r, o) => cx(r, o, (d, k) => d.rents?.councils?.[k]?.all?.now), better: 'low', unit: 'weekly', hl: false },
+    { k: 'coAff', get: (r, o) => cx(r, o, (d, k) => d.rents?.affordable?.councils?.[k]?.pct), better: 'high', unit: 'pct', hl: false },
+    { k: 'coPokies', get: (r, o) => cx(r, o, (d, k) => { const c = d.pokies?.councils?.[k]; return c ? (c.exp ? c.perAdult : 0) : null; }), better: 'low', unit: 'dollars', hl: false },
+    { k: 'coKg', get: (r, o) => cx(r, o, (d, k) => d.waste?.councils?.[k]?.kg), better: 'low', unit: 'kg', hl: false },
+    { k: 'coDiv', get: (r, o) => cx(r, o, (d, k) => d.waste?.councils?.[k]?.diverted), better: 'high', unit: 'pct', hl: false },
   ]],
 ];
 

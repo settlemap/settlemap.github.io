@@ -20,7 +20,7 @@ import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 import { beachRating, daysAgo } from '../lib/beach-rating.js';
 import { councilKey } from '../lib/council-key.js';
-import { wasteView, binDays } from '../lib/council-text.js';
+import { wasteView, binDays, affLines } from '../lib/council-text.js';
 import { mountBinLookup } from '../lib/bin-lookup.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
 const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
@@ -147,10 +147,12 @@ document.addEventListener('submit', async (e) => {
   const life = Object.fromEntries(RQ_KEYS.map((k) => [k, v(k)]));
   if (!v('years') || RQ_KEYS.some((k) => !life[k])) { err.textContent = R.missing; err.hidden = false; return; }
   if (v('level') && (!v('often') || !v('night'))) { err.textContent = R.missingNoise; err.hidden = false; return; }
-  const send = (topic, answers) => fetch(`${FEEDBACK}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ suburb: rec.id, topic, answers, years: v('years'), hp: f.hp.value, ms: Date.now() - rqOpened }) }).then((r) => r.ok);
+  // The Worker answers 429 when this person has reached the day's limit; that is not a network fault.
+  let limited = false;
+  const send = (topic, answers) => fetch(`${FEEDBACK}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ suburb: rec.id, topic, answers, years: v('years'), hp: f.hp.value, ms: Date.now() - rqOpened }) }).then((r) => { if (r.status === 429) limited = true; return r.ok; });
   f.querySelector('button').disabled = true;
   const ok = (await send('life', life).catch(() => false)) && (!v('level') || await send('noise', { level: v('level'), often: v('often'), night: v('night') }).catch(() => false));
-  if (!ok) { err.textContent = R.fail; err.hidden = false; f.querySelector('button').disabled = false; return; }
+  if (!ok) { err.textContent = limited ? R.limit : R.fail; err.hidden = false; f.querySelector('button').disabled = limited; return; }
   localStorage.setItem(`rq:${rec.id}`, '1');
   f.outerHTML = `<p class="rq-thanks" role="status">${esc(R.thanks)}</p>`;
   resFill(true);
@@ -591,7 +593,8 @@ async function councilFill() {
     if (slug === 'ballarat') src.push('City of Ballarat');
   }
   const r = rl?.councils?.[key];
-  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span><small>${esc(fill(W.rentSrc, { p: rl.period || '' }))}</small></li>`); src.push('Homes Victoria'); }
+  const af = affLines(rl?.affordable?.councils?.[key], rl?.affordable, W);
+  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span>${af ? `<span>${esc(af[0])}</span><small>${esc(af[1])}</small>` : ''}<small>${esc(fill(W.rentSrc, { p: rl.period || '' }))}</small></li>`); src.push('Homes Victoria'); }
   const p = pl?.[slug];
   if (p && rec.centre) {
     const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
@@ -1050,13 +1053,15 @@ function mapSection() {
   // A toggle per layer with what it holds here: a count for places, the centre-point answer for the area layers.
   // Layers with nothing nearby stay listed but disabled, so a click never seems to do nothing.
   const box = (layer, color, label, on, note, off = false) => `<button type="button" class="ly-c" data-layer="${layer}" aria-pressed="${on && !off}"${off ? ' disabled' : ''}><i style="background:${color}"></i><span>${esc(label)}</span><em>${esc(note)}</em></button>`;
+  // Stop layers hold every stop within 1 km; the other layers hold the nearest few places the record keeps, so
+  // their number is labelled as such rather than read as a count of all of them.
   const PS = pointSets(), inOut = (x) => (x?.status === 'in' ? T('lyIn') : x?.status === 'out' ? T('lyOut') : T('lyNoData'));
   return `<section id="map-sec" data-scene="map" aria-labelledby="map-h"><div class="wrap">`
     + `<div class="sec-head"><div><p class="eyebrow">${esc(T('mapEyebrow'))}</p><h2 id="map-h">${esc(T('mapTitle'))}</h2></div></div><br>`
     + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><div class="ly-head"><b>${esc(T('layers'))}</b><button type="button" class="ly-fit" data-fit>${esc(T('lyFit'))}</button></div><div class="ly-row">`
     + box('crash', BAND[5], T('layerCrash'), true, a.crashes?.points?.length ? num(a.crashes.points.length) : T('lyNone'), !a.crashes?.points?.length)
     + box('bpa', BAND[4], T('layerFire'), true, inOut(a.bushfire)) + box('flood', FLOOD_COLOR, T('layerFlood'), true, inOut(a.flood))
-    + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? num(v.length) : T('lyNone'), !v.length)).join('')
+    + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? T(k === 'trams' || k === 'buses' ? 'lyStops' : 'lyNear', { n: num(v.length) }) : T('lyNone'), !v.length)).join('')
     + '</div><p class="spot-hint">' + esc(T('spHint')) + '</p><ol class="ly-list" aria-label="' + esc(T('lyListLabel')) + '"></ol></div>'
     + '</div></section>';
 }

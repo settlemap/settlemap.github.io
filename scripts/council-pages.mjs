@@ -3,7 +3,7 @@
 // so every figure here is one the suburb pages already show, summed or set side by side.
 import { shell } from './travel.mjs';
 import { T } from '../public/i18n.js';
-import { wasteView, fyShort } from '../public/lib/council-text.js';
+import { wasteView, fyShort, affLines } from '../public/lib/council-text.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
@@ -48,9 +48,11 @@ function bins(c, zh, W) {
 
 function rents(c, zh, W) {
   const r = c.rent; if (!r?.all) return '';
+  const af = c.aff && affLines(c.aff.v, c.aff.all, W);
   const rows = ['f1', 'f2', 'f3', 'h2', 'h3', 'h4'].filter((t) => r[t]).map((t) => `<tr><th scope="row">${esc(W.rentT[t])}</th><td>${money(r[t].now, zh)}</td><td>${r[t].ago ? money(r[t].ago, zh) : '<span class="mut">—</span>'}</td><td>${num(r[t].count, zh)}</td></tr>`).join('');
   return `<section class="tv-box" id="rent"><h2>${esc(W.rentH)}</h2><p>${esc(fill(W.rent, { a: money(r.all.now, zh), s: r.state?.all ? money(r.state.all.now, zh) : '—', g: r.all.ago ? money(r.all.ago, zh) : '—' }))}</p>`
     + (rows ? `<div class="co-tw"><table class="co-t"><thead><tr><th scope="col">${esc(W.cType)}</th><th scope="col">${esc(W.cMedian)}</th><th scope="col">${esc(W.cYear)}</th><th scope="col">${esc(W.cLeases)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : '')
+    + (af ? `<p><b>${esc(af[0])}</b></p><p class="mut">${esc(af[1])}</p>` : '')
     + `<p class="src">${esc(fill(W.rentSrc, { p: r.period || '' }))}</p></section>`;
 }
 
@@ -103,7 +105,7 @@ export function councilPage(c, lang, { site = '', pokies = null } = {}) {
       ${rents(c, zh, W)}
       ${table(c, zh, W)}
       ${placesBox(c, zh, W)}
-      <section class="tv-box"><h2>${esc(W.moreH)}</h2><ul class="dr-common"><li><a href="https://www.vic.gov.au/know-your-council" target="_blank" rel="noopener">${esc(W.kyc)} ↗</a></li><li><a href="${b}/corrections/">${esc(W.wrong)} →</a></li></ul></section>
+      <section class="tv-box"><h2>${esc(W.moreH)}</h2><ul class="dr-common"><li><a href="https://www.vic.gov.au/know-your-council" target="_blank" rel="noopener">${esc(W.kyc)} ↗</a></li><li><a href="${b}/vic/council/${c.slug}/feed.xml" type="application/rss+xml">${esc(W.feed)}</a></li><li><a href="${b}/corrections/">${esc(W.wrong)} →</a></li></ul></section>
     </div>`;
   const title = fill(W.title, { c: c.name });
   return shell({ lang, title: `${title} · ${L.title}`, desc: intro, path: `/vic/council/${c.slug}/`, site, nav: 'safety', script: '/council.js', body,
@@ -116,6 +118,7 @@ export function councilIndex(list, lang, { site = '' } = {}) {
   const body = `
     <div class="tv-wrap dr cpg co">
       <header class="dr-head"><h1>${esc(W.idxH)}</h1><p>${esc(intro)}</p></header>
+      <p><a href="${b}/vic/records/">${esc(L.rc.title)} →</a></p>
       <section class="tv-box"><ul class="co-idx">${list.map((c) => `<li><a href="${b}/vic/council/${c.slug}/">${esc(c.name)}</a><small>${esc(fill(W.idxN, { n: c.suburbs.length }))}</small></li>`).join('')}</ul></section>
     </div>`;
   return shell({ lang, title: `${W.idxH} · ${L.title}`, desc: intro, path: '/vic/council/', site, nav: 'safety', script: '/travel.js', body,

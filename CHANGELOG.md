@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Our own records (/vic/records/): what we save because no one else keeps it, since when, and where to download every day's copy; daily charts appear once a record holds a week.
+- Each council has an RSS feed: PTV notices on the lines that serve it, and its own news where it publishes a feed.
+- Compare: a council group (council rents, affordable leases, poker machine losses, rubbish per person, waste kept out of landfill).
+- Council and suburb pages: the share of new leases a lower-income household could afford; kindergartens in Casey and early learning centres in Ballarat.
+- Suburb map: layer counts now say what they are ("nearest 12", "34 within 1 km") instead of a bare number that read like a total.
+- Residents' questions: a clear message when someone has reached the day's limit, instead of a network error.
 - Council pages and suburb pages: council rents by home type (Homes Victoria), bin services, rubbish per person and the share recycled (EPA), dog areas, libraries and playgrounds for Casey and Ballarat, and City of Greater Bendigo's latest headlines. Suburb pages have a "Council services" card with the same figures.
 - Council pages (/vic/council/): each council's suburbs side by side (people, crime, rent, house price, licences), pokies losses, EPA priority sites and bin days where the council publishes them (Casey by suburb, Ballarat by address). Suburb pages link to their council. The health card has a small map showing the suburb (where licences are counted), the 2 km circle and the numbered EPA sites.
 - Trains and trams: tap any notice to see it on the map, including notices for a whole line (such as delays across the Hurstbridge line). The status board now has three groups, as TfL does: disrupted now, planned for later (with the start time and the stretch), and good service. Whole-line notices show PTV's reason up front; "until 11:59 pm" placeholders read "until further notice"; one-night works say "tonight only".

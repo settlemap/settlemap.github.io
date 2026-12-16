@@ -35,6 +35,27 @@ export function lgaRents(sheets) {
   return { period, councils, state };
 }
 
+/**
+ * rows: the "All properties" sheet of Homes Victoria's "Affordable rental dwellings by LGA" workbook: quarter
+ * in row 1, Affordable/Percent pairs in row 2, council names in column 0, Victoria as the first "Table Total".
+ * Returns the newest quarter's share of new lettings affordable to lower-income households, and a year before.
+ */
+export function lgaAffordable(rows) {
+  const head = rows.findIndex((r) => r?.includes('Percent'));
+  if (head < 1) return null;
+  const last = rows[head].lastIndexOf('Percent'), period = String(rows[head - 1][last] || '').trim() || null;
+  const pc = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1000) / 10 : null);
+  const councils = {}; let state = null;
+  for (const r of rows.slice(head + 1)) {
+    const name = String(r?.[0] ?? '').trim(); if (!name || /^(metro|non-metro)$/i.test(name)) continue;
+    const v = { pct: pc(r[last]), n: n(r[last - 1]), ago: pc(r[last - 8]) };
+    if (v.pct == null) continue;
+    if (/table total/i.test(name)) { state ||= v; continue; }
+    councils[lgaKey(name)] = v;
+  }
+  return { period, councils, state };
+}
+
 const div = (r) => {
   const g = n(r.garbage_collected_total_tonnes), rc = n(r.kerbside_recycling_total_collected_tonnes) || 0,
     o = n(r.kerbside_organics_collected_tonnes) || 0, gl = n(r.kerbside_glass_total_collected_tonnes) || 0;
@@ -100,6 +121,9 @@ export const places = {
   caseyDogs: (rs) => rs.filter((r) => /existing/i.test(r.status || '')).map((r) => ({ name: String(r.reserve || '').trim(), addr: String(r.address || '').trim(), suburb: title(r.suburb), at: pt(r) })).filter((x) => x.name && x.at),
   caseyLibraries: (rs) => rs.map((r) => ({ name: String(r.name || '').trim(), addr: [r.streetno, r.postcode].filter(Boolean).join(' '), suburb: '', at: pt(r), hours: /^https:\/\//.test(r.openinghrs || '') ? r.openinghrs : null })).filter((x) => x.name && x.at),
   ballaratDogs: (rs) => rs.map((r) => ({ name: String(r.site || '').trim(), addr: String(r.location || '').trim(), suburb: title(String(r.location || '').match(/,\s*([A-Za-z ]+?),?\s+VIC/i)?.[1]), at: pt(r) })).filter((x) => x.name && x.at),
+  caseyKinders: (rs) => rs.map((r) => ({ name: String(r.name || '').trim(), addr: String(r.streetno || '').trim(), suburb: title(r.suburb), at: pt(r) })).filter((x) => x.name && x.at),
+  // Ballarat's list also carries closed centres (active "False").
+  ballaratEarly: (rs) => rs.filter((r) => String(r.active) === 'True').map((r) => ({ name: String(r.name || '').trim(), addr: String(r.address || '').trim(), suburb: title(r.suburb), at: pt(r) || (Number.isFinite(r.latitude) && Number.isFinite(r.longitude) ? [Math.round(r.latitude * 1e5) / 1e5, Math.round(r.longitude * 1e5) / 1e5] : null) })).filter((x) => x.name && x.at),
   // Public playgrounds only: the register also lists child-care and pre-school play equipment behind fences.
   ballaratPlay: (rs) => rs.filter((r) => r.type === 'PG-Playground' && r.maintain === 'City of Ballarat').map((r) => ({ name: String(r.name || '').trim(), addr: '', suburb: title(r.area), at: pt(r) })).filter((x) => x.name && x.at),
 };

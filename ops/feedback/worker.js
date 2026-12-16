@@ -8,7 +8,8 @@ import { clean, summarise, TOPICS } from '../../scripts/lib/feedback.mjs';
 
 const SITE = 'https://safemapaustralia.github.io';
 const ORIGINS = [/^https:\/\/safemapaustralia\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
-const PER_DAY = 5, WINDOW_DAYS = 365;
+// Per person per day, counted in suburbs answered (the aircraft-noise answer rides along with its suburb's).
+const PER_DAY = 10, WINDOW_DAYS = 365;
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...h } });
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -26,7 +27,7 @@ async function report(req, env) {
   if (r.error) return json({ error: r.error }, 400);
   const who = await sha(`${env.SALT}|${req.headers.get('cf-connecting-ip') || ''}`), now = new Date().toISOString();
   const day = new Date(Date.now() - 864e5).toISOString(), year = new Date(Date.now() - WINDOW_DAYS * 864e5).toISOString();
-  const { n } = await env.DB.prepare('SELECT COUNT(*) n FROM reports WHERE who = ? AND at > ?').bind(who, day).first();
+  const { n } = await env.DB.prepare('SELECT COUNT(DISTINCT suburb) n FROM reports WHERE who = ? AND at > ? AND suburb <> ?').bind(who, day, r.suburb).first();
   if (n >= PER_DAY) return json({ error: 'limit' }, 429);
   // One voice per person per suburb and topic: a second report replaces the first.
   await env.DB.prepare('DELETE FROM reports WHERE who = ? AND suburb = ? AND topic = ? AND at > ?').bind(who, r.suburb, r.topic, year).run();

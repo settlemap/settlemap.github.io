@@ -30,7 +30,8 @@ async function loadSpot() {
   const c = grid && nearestCell(grid.cells, spot.at, 0.9);
   custom = c ? decode(await fetch(`/commute-at/${c.i}.json`).then((r) => r.json()), grid) : new Map();
 }
-const opt = () => (dest === 'at' ? { dest, custom: custom || new Map() } : { dest });
+let cxData = null;
+const opt = () => (dest === 'at' ? { dest, custom: custom || new Map(), cx: cxData } : { dest, cx: cxData });
 // One colour per suburb, the same on its chip, card, column and bars.
 const HUE = ['#0f766e', '#c2410c', '#6d28d9', '#1d4ed8', '#a16207'];
 const recs = new Map();
@@ -50,6 +51,8 @@ function fmt(v, unit) {
     case 'decile': return U.decile.replace('{n}', v);
     case 'text': return esc(v);
     case 'km2': return `${num(v, 1)} km²`;
+    case 'dollars': return `$${num(v)}`;
+    case 'kg': return `${num(v)}<small> kg</small>`;
     case 'pm': return `${num(v, 1)}<small> µg/m³</small>`;
     case 'hm': return U.hm.replace('{h}', Math.floor(v / 60)).replace('{m}', Math.round(v % 60));
     default: return num(v, 1);
@@ -230,4 +233,5 @@ fetch('/suburbs/vic/index.json').then((r) => r.json()).then((d) => { index = d.s
 refresh();
 const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (dest === 'at' && spot?.at) loadSpot().then(table); else if (dest === 'at') dest = 'cbd';
+Promise.all([getJ('/rents-lga-vic.json'), getJ('/waste-vic.json'), getJ('/pokies-vic.json')]).then(([rents, waste, pokies]) => { cxData = { rents, waste, pokies }; table(); });
 Promise.all([getJ('/news.json'), getJ('/roads.json'), getJ('/incidents.json')]).then(([news, roads, incidents]) => { feeds = { news, roads, incidents }; table(); });

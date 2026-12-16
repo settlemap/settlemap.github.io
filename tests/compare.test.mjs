@@ -85,3 +85,17 @@ describe('shareRows', () => {
     expect(r[0].best).toEqual([0]); expect(r[1].best).toEqual([1]);
   });
 });
+
+describe('council rows', () => {
+  const rows = Object.fromEntries(GROUPS.find(([g]) => g === 'council')[1].map((r) => [r.k, r]));
+  const cx = { rents: { councils: { darebin: { all: { now: 590 } } }, affordable: { councils: { darebin: { pct: 2.1 } } } }, waste: { councils: { darebin: { kg: 151, diverted: 52.3 } } }, pokies: { councils: { darebin: { exp: true, perAdult: 634 }, nillumbik: { exp: false } } } };
+  const dar = { civic: { council: 'Darebin City' } };
+  it('reads the suburb\'s council figures', () => {
+    expect([rows.coRent, rows.coAff, rows.coPokies, rows.coKg, rows.coDiv].map((r) => r.get(dar, { cx }))).toEqual([590, 2.1, 634, 151, 52.3]);
+  });
+  it('counts a council without machines as no loss, and unknown as blank', () => {
+    expect(rows.coPokies.get({ civic: { council: 'Nillumbik Shire' } }, { cx })).toBe(0);
+    expect(rows.coRent.get({ civic: { council: 'Nowhere' } }, { cx })).toBeNull();
+    expect(rows.coRent.get(dar, {})).toBeNull();
+  });
+});

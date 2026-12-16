@@ -23,4 +23,4 @@ for (const [slug, f] of Object.entries(FEEDS)) {
   } catch (e) { console.error(`news-council ${slug}: ${e.message}`); }
 }
 if (!ok && !Object.keys(councils).length) process.exit(1);
-await writeFile(file, JSON.stringify({ updated: new Date().toISOString(), councils }));
+await writeFile(file, JSON.stringify({ since: prev.since || new Date().toISOString(), updated: new Date().toISOString(), councils }));

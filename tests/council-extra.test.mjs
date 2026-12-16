@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lgaRents, lgaKey, wasteByCouncil, rssHeadlines, places } from '../scripts/lib/council-extra.mjs';
+import { lgaRents, lgaAffordable, lgaKey, wasteByCouncil, rssHeadlines, places } from '../scripts/lib/council-extra.mjs';
 
 describe('lgaRents', () => {
   const q = ['Jun 2025', 'Jun 2025', 'Sep 2025', 'Sep 2025', 'Dec 2025', 'Dec 2025', 'Mar 2026', 'Mar 2026', 'Jun 2026', 'Jun 2026'];
@@ -58,5 +58,21 @@ describe('places', () => {
   });
   it('reads the suburb from a Ballarat address', () => {
     expect(places.ballaratDogs([{ site: 'Cuthberts Road Reserve', location: '164a Cuthberts Road, Alfredton, VIC  3350', geo_point_2d: { lat: -37.5, lon: 143.8 } }])[0].suburb).toBe('Alfredton');
+  });
+});
+
+describe('lgaAffordable', () => {
+  const q = ['Jun 2025', 'Jun 2025', 'Sep 2025', 'Sep 2025', 'Dec 2025', 'Dec 2025', 'Mar 2026', 'Mar 2026', 'Jun 2026', 'Jun 2026'];
+  const rows = [['Affordable rental dwellings by Local Government Area'], ['All properties', ...q], [null, ...Array(5).fill(['Affordable', 'Percent']).flat()],
+    ['Darebin', 50, 0.035, 1, 1, 1, 1, 1, 1, 25, 0.021], ['Table Total', 9, 0.3, 1, 1, 1, 1, 1, 1, 12, 0.308], [], ['Metro', 1, 0.1, 1, 1, 1, 1, 1, 1, 1, 0.164], ['Table Total', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9]];
+  it('reads the share now and a year before, with Victoria from the first total', () => {
+    const a = lgaAffordable(rows);
+    expect(a.period).toBe('Jun 2026');
+    expect(a.councils).toEqual({ darebin: { pct: 2.1, n: 25, ago: 3.5 } });
+    expect(a.state.pct).toBe(30.8);
+  });
+  it('drops closed Ballarat early learning centres', () => {
+    const p = places.ballaratEarly([{ name: 'Open ELC', address: '1 Main St', suburb: 'Ballarat Central', active: 'True', latitude: -37.55, longitude: 143.85 }, { name: 'Shut', active: 'False', latitude: -37.5, longitude: 143.8 }]);
+    expect(p).toEqual([{ name: 'Open ELC', addr: '1 Main St', suburb: 'Ballarat Central', at: [-37.55, 143.85] }]);
   });
 });
