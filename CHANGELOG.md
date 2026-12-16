@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Road notices record: each run keeps VicTraffic's flooded roads, hazards such as fallen trees, landslips and fires near roads (`road-history-vic.json`, 400 days, archived with the other records). Suburb pages now say how many were posted within 5 km since the record began, so after a storm you can see which places had roads cut. Storm warnings themselves are still not shown: no Victorian warnings feed allows republishing.
 - Small places without a suburb outline: the map's stop layers and the route list say "within 1 km" instead of "in or near the suburb". The neighbours table skips the year-on-year crime change for places too small to rank.
 - Route names no longer carry PTV's dated notes such as "(until 14 November 2026)", which go stale once the date passes.
 - Compare: no year-on-year crime change for places too small to rank (5 offences to 6 is not a 20% rise worth flagging). Chinese council heading no longer reads "所属 COUNCIL".

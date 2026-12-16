@@ -923,6 +923,7 @@ body{--muted:#56614f}
 .lvn b { font-weight: 600; font-size: 15px; } .lvn b a { color: var(--ink); }
 .lvn small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .lvn-none { font-size: 16px; margin: 4px 0 8px; }
+.lvn-hist { font-size: 15px; margin: 8px 0 4px; color: var(--muted); }
 :root[data-theme=dark] .lvn-warn .lvn-tag { background: #5a2a10; color: #ffcfae; } :root[data-theme=dark] .lvn-road .lvn-tag { background: #4a3d0a; color: #ffe59a; } :root[data-theme=dark] .lvn-police .lvn-tag { background: #1f3354; color: #c7dbff; }
 
 /* Place picker dialog (lib/place-pick.js), the same as on the commute and compare pages. */

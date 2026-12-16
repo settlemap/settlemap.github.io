@@ -4,6 +4,7 @@ import { chipStyle } from '../lib/line-colour.js';
 import { cover } from './cover.js';
 import { spotUrl, spotAnswers, nearest, walkMin } from '../lib/spot.js';
 import { liveNear, ago } from '../lib/live-near.js';
+import { nearCounts } from '../lib/road-history.js';
 import { startMosaic, redrawMosaic } from '../lib/mosaic.js';
 import { startPreview } from '../lib/preview.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
@@ -704,16 +705,24 @@ async function onTimeFill() {
     b.querySelector('.rt-w')?.insertAdjacentHTML('beforeend', `<span class="rt-on${q.on < 80 ? ' low' : ''}">${esc(T('rtOnTime', { p: q.on }))}</span>`);
   }
 }
+// What VicTraffic has posted near here since our record began: flooded roads, fallen trees, landslips.
+function rhLine(c) {
+  if (!c) return '';
+  const d = new Date(`${c.since}T12:00:00`).toLocaleDateString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const parts = ['flood', 'hazard', 'slip', 'fire', 'emerg'].filter((k) => c[k]).map((k) => T(`rhK_${k}`, { n: c[k] }));
+  return `<p class="lvn-hist">${esc(parts.length ? T('rhSome', { d, list: parts.join(T('rhJoin')) }) : T('rhNone', { d }))}</p>`;
+}
 async function liveFill() {
   const box = document.getElementById('lv-list'); if (!box || !rec.centre) return;
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [news, roads, incidents] = await Promise.all([get('/news.json'), get('/roads.json'), get('/incidents.json')]);
+  const [news, roads, incidents, rh] = await Promise.all([get('/news.json'), get('/roads.json'), get('/incidents.json'), get('/road-history-vic.json')]);
   const items = liveNear({ news, roads, incidents }, rec.centre, { r: 5, n: 8 }), now = Date.now();
   const words = { min: T('lvMin'), h: T('lvH'), d: T('lvD') };
   const upd = [news?.updated, roads?.updated].filter(Boolean).sort().pop();
   box.innerHTML = (items.length ? `<ul class="lvn">${items.map((x) => `<li class="lvn-${x.kind}"><span class="lvn-tag">${esc(T(`lvK_${x.kind}`))}</span><div><b>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>` : esc(x.title)}</b>`
     + `<small>${esc([zhSub(x.sub), T('spKm', { km: num(x.km, 1) }), x.date ? ago(x.date, now, words) : ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>`
     : `<p class="lvn-none">${esc(T('lvNone'))}</p>`)
+    + rhLine(nearCounts(rh, rec.centre))
     + `<p class="src">${esc(T('lvSrc', { t: upd ? new Date(upd).toLocaleString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Australia/Melbourne' }) : '–' }))}</p>`;
 }
 

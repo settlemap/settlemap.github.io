@@ -9,6 +9,7 @@
 // Writes data/roads.json { updated, status, items: [{ type, kind, title, status, place, state, at, date, until, source, link }] }.
 // `until` is when the alert's active window (or a road event's planned duration) ends, when the feed gives one.
 // Alerts that are over (lib/stale.mjs) are left out: ended windows, and cancelled trips an hour after departure.
+import { record as recordRoads } from '../public/lib/road-history.js';
 import { writeFile } from 'node:fs/promises';
 import GtfsRt from 'gtfs-realtime-bindings';
 import { suburbCentres, suburbIn } from './lib/suburb-at.mjs';
@@ -197,4 +198,8 @@ for (const x of items) {
 const same = (a, b) => a.type === b.type && a.kind === b.kind && (a.dir || '') === (b.dir || '') && (a.status || '') === (b.status || '');
 // Every source failing writes nothing: keep the last good list.
 if (!status.some((s) => s.ok)) throw new Error('roads: every source failed; previous file kept');
-await writeFile(new URL('../data/roads.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), status, items: dropRepeats(items, 0.05, same) }));
+const kept = dropRepeats(items, 0.05, same);
+await writeFile(new URL('../data/roads.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), status, items: kept }));
+// The live site's record is downloaded first (update.mjs), so flooded roads and fallen trees add up run to run.
+const roadHist = await readFile(new URL('../data/road-history-vic.json', import.meta.url), 'utf8').then(JSON.parse, () => ({}));
+await writeFile(new URL('../data/road-history-vic.json', import.meta.url), JSON.stringify(recordRoads(roadHist, kept)));

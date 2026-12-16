@@ -1,6 +1,6 @@
 // What goes into the data-archive branch each run. Our own records (no one else keeps them) get one dated copy
 // a day (the first run after midnight, so at most a day is ever lost); government files we read get one copy a month, so their history builds up too.
-export const RECORDS = ['dz-history-vic.json', 'air-history-vic.json', 'punctuality-vic.json', 'punctuality-lines-vic.json', 'news-council.json'];
+export const RECORDS = ['dz-history-vic.json', 'road-history-vic.json', 'air-history-vic.json', 'punctuality-vic.json', 'punctuality-lines-vic.json', 'news-council.json'];
 export const MONTHLY = ['liquor-vic.json', 'pokies-vic.json', 'psr-vic.json', 'beaches-vic.json', 'disruptions-vic.json', 'firedanger-vic.json', 'air-epa-vic.json', 'rents-lga-vic.json', 'waste-vic.json', 'places-council.json', 'bins-casey.json'];
 
 /**
