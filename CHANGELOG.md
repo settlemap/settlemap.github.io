@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- English suburb pages say "1 line", "1 school", "1 answer" where there is only one, and small places' crime counts read correctly at 1.
 - Fixed: Census figures were missing for places that share a name with another Victorian place (Bellfield in Banyule, the Ascots near Ballarat and Bendigo, about 130 places across Australia), because both copies were filed under one name and one was lost. They are now kept apart, as the suburb pages name them. The same fix gives these places their 2016 Census comparison, and Newtown near Geelong its rents.
 
 - Fixed: about 1,500 small places said "Victoria publishes no crime rate" although the Crime Statistics Agency does publish their counts. They now show the offences recorded in the year, the year before and the ten-year bars; they are still not ranked, because a rate from a few hundred residents swings too much.
