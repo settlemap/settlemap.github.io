@@ -36,7 +36,7 @@ describe('transport lines and commute', () => {
   });
 });
 
-import { routeService } from '../scripts/lib/transport.mjs';
+import { routeService, busiest } from '../scripts/lib/transport.mjs';
 describe('level tram stops', () => {
   it('marks a tram stop with a level platform and counts them', () => {
     const r = transportAnswer([-37.7425, 145.0041], { train: [], bus: [], tram: [['A', -37.7425, 145.005, ['86']], ['B', -37.743, 145.006, ['86']]], level: ['-37.7425|145.0050'] });
@@ -66,6 +66,14 @@ describe('routeService', () => {
   });
 });
 
+describe('busiest day', () => {
+  it('keeps the day of a kind with the most trips, so a night of works does not stand for the line', () => {
+    const a = [1, 2], b = [1, 2, 3];
+    expect(busiest({ tue0: a, tue1: b, sat0: [1, 2, 3, 4], rid: 'x' }, 'tue')).toBe(b);
+    expect(busiest({ tue0: a }, 'sun')).toEqual([]);
+  });
+});
+
 describe('train frequency at the nearest station', () => {
   it('uses the station timetable over the whole-line figure', () => {
     const stops = {
@@ -75,6 +83,34 @@ describe('train frequency at the nearest station', () => {
     };
     const r = transportAnswer([-37.7137, 145.1478], stops);
     expect(r.routes['train:Hurstbridge'][0]).toMatchObject({ name: 'Hurstbridge Line', c: '#bf2e29', pk: 10, at: 'Eltham Station' });
+  });
+  it('picks the station where the line runs most often, not one it barely stops at', () => {
+    const stops = {
+      train: [['East Richmond Station', -37.8265, 144.997, ['Belgrave']], ['Richmond Station', -37.824, 144.990, ['Belgrave']]], tram: [], bus: [],
+      routes: { 'train:Belgrave': [{ name: 'Belgrave Line', every: 15 }] },
+      stationSvc: { 'East Richmond Station': { Belgrave: { every: null, pk: null, first: '06:11', last: '06:11' } }, 'Richmond Station': { Belgrave: { every: 15, pk: 8, first: '05:00', last: '00:20' } } },
+    };
+    expect(transportAnswer([-37.8265, 144.997], stops).routes['train:Belgrave'][0]).toMatchObject({ at: 'Richmond Station', last: '00:20' });
+  });
+  it('leaves out a line no weekday train of which stops here', () => {
+    const stops = {
+      train: [['Richmond Station', -37.824, 144.990, ['Pakenham']]], tram: [], bus: [],
+      routes: { 'train:Pakenham': [{ name: 'Pakenham Line', every: 10 }] }, stationSvc: { 'Richmond Station': {} },
+    };
+    expect(transportAnswer([-37.824, 144.990], stops).routes['train:Pakenham']).toBeUndefined();
+  });
+});
+
+describe('ride to the city', () => {
+  const sq = { type: 'Polygon', coordinates: [[[144.977, -37.718], [145.023, -37.718], [145.023, -37.682], [144.977, -37.682], [144.977, -37.718]]] };
+  const commute = { to: 'Flinders Street Station', day: '20261215', stations: { 'Near Station': [20, 28800, 0], 'In Slow Station': [30, 28800, 1], 'In Fast Station': [22, 28800, 0] } };
+  const train = [['Near Station', -37.7, 145.03, []], ['In Slow Station', -37.7, 145.001, []], ['In Fast Station', -37.71, 145.01, []]];
+  it('starts at the quickest station inside the suburb, not the nearest one outside it', () => {
+    expect(transportAnswer([-37.7, 145.025], { train, tram: [], bus: [], commute }, sq).commute.from).toBe('In Fast Station');
+  });
+  it('has none when Flinders Street is in the suburb', () => {
+    const t = [...train, ['Flinders Street Station', -37.70, 145.0, []]];
+    expect(transportAnswer([-37.7, 145.0], { train: t, tram: [], bus: [], commute }, sq).commute).toBe(null);
   });
 });
 

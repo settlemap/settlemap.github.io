@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed: train times on suburb pages could come from a night of planned works (the Frankston line read "last train 20:20"). Each route and station now uses its busiest weekday, Saturday and Sunday out of four weeks of timetable.
+- Fixed: a line's times were sometimes taken at a station it barely stops at (Richmond showed the Belgrave line from East Richmond, one train a day). They now come from a station inside the suburb, else where the line runs most often. Lines that no longer stop nearby on weekdays (Pakenham at Richmond, now through the Metro Tunnel) are left out.
+- The ride to the city starts at the quickest station inside the suburb; suburbs that contain Flinders Street no longer show one.
+- Rare routes say "only 2 trips 10 am–3 pm" instead of "every 150 min", and "at most 1 trip" instead of "under 2 an hour".
+- City suburbs show their four most frequent train lines in the summary, with the rest in the route list.
+- Route window: the stop list no longer quotes distances from the suburb centre. Route badges for unnumbered country routes no longer push the page sideways on a phone.
+
 - robots.txt now turns away crawlers that collect pages for AI training (GPTBot, ClaudeBot, Google-Extended, CCBot and others). Search engines, and AI search that links back, can still read the site.
 - Suburb transport card: names the train stations inside the suburb (or the nearest one), each line's peak, last train and Sunday service, and the busiest bus or tram with its Sunday service. It no longer quotes a walk "from the suburb centre"; instead you can type your address to see the walk to the nearest station and stop. The address goes from your browser to OpenStreetMap only.
 - Suburb map: shows every tram and bus stop inside the suburb, not just those within 1 km of the centre.

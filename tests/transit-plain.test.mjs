@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { plain, ease, walkMins } from '../public/lib/transit-plain.js';
+import { plain, ease, walkMins, sparse } from '../public/lib/transit-plain.js';
 
 describe('transit-plain', () => {
   it('rates how easy getting around is', () => {
@@ -31,4 +31,13 @@ describe('transit-plain', () => {
   });
   it('leaves out a far station', () => expect(plain({ train: [{ name: 'X', km: 5 }] }, []).stations).toEqual({ inside: [], nearest: null }));
   it('marks a route with no Sunday service', () => expect(plain({}, [routes[2]]).ride.sun).toBe(0));
+});
+
+describe('sparse', () => {
+  it('counts trips when they are an hour or more apart, else leaves "every N min"', () => {
+    expect(sparse(150)).toBe(2);
+    expect(sparse(90, 3)).toBe(2);
+    expect(sparse(45)).toBe(null);
+    expect(sparse(null)).toBe(null);
+  });
 });

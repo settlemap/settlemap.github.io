@@ -13,7 +13,7 @@ import { HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL, isHub } from '../lib/hubs.js';
 import { areaKm2, BIG_KM2 } from '../lib/compare.js';
 import { pickPlace } from '../lib/place-pick.js';
 import { nearestCell, decode, geocode } from '../lib/commute-at.js';
-import { plain } from '../lib/transit-plain.js';
+import { plain, sparse } from '../lib/transit-plain.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
@@ -801,7 +801,7 @@ function routeRows(kind, list) {
   const info = rec.transport?.routes || {}, uniq = [...new Set(list || [])].sort(byNum);
   if (!uniq.length) return '';
   return `<span class="rt-prows">${uniq.map((r) => { const x = info[`${kind}:${r}`]?.[0], to = (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
-    return `<button type="button" class="rt-prow" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span>${esc(to)}${x ? `<small>${esc(x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort'))}</small>` : ''}</span></button>`; }).join('')}</span>`;
+    return `<button type="button" class="rt-prow" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span>${esc(to)}${x ? `<small>${esc(x.every ? everyShort(x.every) : T('rtFewShort'))}</small>` : ''}</span></button>`; }).join('')}</span>`;
 }
 function routesOf(tp) {
   const set = (kind) => [...new Set((tp[kind]?.all || []).flatMap((x) => x[4] || []))].sort(byNum);
@@ -817,18 +817,24 @@ function routeList(tp) {
 function routeRowHtml({ kind, r, x }) {
   const where = x?.name ? x.name.replace(/ - /g, ' → ') : T(kind === 'train' ? 'rtLineN' : kind === 'tram' ? 'rtTramN' : 'rtBusN', { r: rNum(r) });
   // Daytime frequency, and the weekday morning peak when it runs more often then (most train lines do).
-  const freq = x ? (x.every ? T('rtEveryShort', { n: x.every }) : T('rtFewShort')) + (x.pk && (!x.every || x.pk < x.every) ? ` · ${T('rtPeakShort', { n: x.pk })}` : '') : '';
+  const freq = x ? (x.every ? everyShort(x.every) : T('rtFewShort')) + (x.pk && (!x.every || x.pk < x.every) ? ` · ${T('rtPeakShort', { n: x.pk })}` : '') : '';
   const cls = !x?.every ? 'rare' : x.every <= 15 ? 'often' : x.every <= 30 ? 'mid' : 'rare';
   return `<li><button type="button" class="rt-li" data-route="${kind}:${esc(r)}"><span class="rt-chip rt-${kind}"${chipStyle(x?.c)}>${esc(rNum(r))}</span><span class="rt-w">${esc(where)}${x ? `<small>${esc(T('rtSpan', { a: x.first, b: x.last }))}</small>` : ''}</span>${freq ? `<b class="rt-f ${cls}">${esc(freq)}</b>` : ''}</button></li>`;
 }
 // The transport card in a few plain lines, before any numbers or lists.
+// "Every 16 min", or "only 2 trips 10 am–3 pm" when trips are an hour or more apart.
+function everyShort(n) { return sparse(n) ? T('rtTripsDay', { n: sparse(n) }) : T('rtEveryShort', { n }); }
+function everyLong(n) { return sparse(n) ? T('rtTripsDay', { n: sparse(n) }) : T('tpEvery', { n }); }
 function plainTransit(tp) {
   const p = plain(tp, routeList(tp)), li = [], sep = lang === 'zh-Hans' ? '、' : ', ';
   const pk = (x) => (x.peak && x.peak < x.every ? T('tpPeak', { n: x.peak }) : '');
   if (p.stations.inside.length) li.push(T(p.stations.inside.length > 1 ? 'tpStInN' : 'tpStIn1', { s: p.stations.inside.join(sep) }));
   else if (p.stations.nearest) li.push(T('tpStNear', { s: p.stations.nearest.name, km: num(p.stations.nearest.km, 1) }));
-  for (const l of p.lines.filter((x) => x.every)) li.push(T('tpLineSvc', { line: l.line, n: l.every, pk: pk(l), last: l.last || '—', sun: l.sun === 0 ? T('tpSunNo') : l.sun ? T('tpSunN', { n: l.sun }) : '—' }));
-  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + pk(p.ride) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : '') + (p.ride.sun === 0 ? T('tpRideSun') : ''));
+  // More than five lines (the city): the four most frequent here, the rest in the route list below.
+  const lines = p.lines.filter((x) => x.every), shown = lines.length > 5 ? lines.slice(0, 4) : lines;
+  for (const l of shown) li.push(T('tpLineSvc', { line: l.line, freq: everyLong(l.every), pk: pk(l), last: l.last || '—', sun: l.sun === 0 ? T('tpSunNo') : l.sun ? (sparse(l.sun) ? T('rtTripsN', { n: sparse(l.sun) }) : T('tpSunN', { n: l.sun })) : '—' }));
+  if (shown.length < lines.length) li.push(T('tpMoreLines', { n: lines.length - shown.length }));
+  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), freq: everyLong(p.ride.every) }) + pk(p.ride) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : '') + (p.ride.sun === 0 ? T('tpRideSun') : ''));
   if (p.city) li.push(p.city.from ? T('tpCityFrom', { n: p.city.minutes, st: p.city.from }) : T('tpPlainCity', { n: p.city.minutes }));
   if (tp.tram?.stops && tp.tram.level != null) li.push(T(tp.tram.level ? 'tpLevel' : 'tpLevel0', { n: tp.tram.level, t: tp.tram.stops }));
   const home = (tp.train?.length || tp.tram?.all?.length || tp.bus?.all?.length)
@@ -887,9 +893,10 @@ function srcLine() { const dd = rec.transport?.routesDay; return T('rtSrc', { d:
 // Older data files have none of this; then the table is left out.
 function weekTable(x) {
   if (!('pk' in x)) return '';
-  const gap = (n) => esc(n ? T('rtGapN', { n }) : T('rtGapFew'));
+  // Each row's window in hours (peak 7–9, day 10–3, evening 7–10), for routes that run only a few times.
+  const gap = (n, h = 5) => esc(!n ? T('rtGapFew') : sparse(n, h) ? T('rtTripsN', { n: sparse(n, h) }) : T('rtGapN', { n }));
   const wk = (v) => (v ? `${gap(v.every)}<small>${esc(T('rtHours', { a: v.first, b: v.last }))}</small>` : esc(T('rtNoRun')));
-  const rows = [[T('rtPk'), gap(x.pk)], [T('rtDay'), gap(x.every)], [T('rtEv'), gap(x.ev)], [T('rtSat'), wk(x.sat)], [T('rtSun'), wk(x.sun)]];
+  const rows = [[T('rtPk'), gap(x.pk, 2)], [T('rtDay'), gap(x.every)], [T('rtEv'), gap(x.ev, 3)], [T('rtSat'), wk(x.sat)], [T('rtSun'), wk(x.sun)]];
   return `<table class="rt-week"><caption>${esc(T('rtWeekH'))}</caption>${rows.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join('')}</table>`;
 }
 function routeDialog(key) {
@@ -906,7 +913,7 @@ function routeDialog(key) {
     : `<p class="mut">${esc(T('rtNoInfo'))}</p>`)).join('');
   const d = dlg();
   d.innerHTML = `<div class="rt-in"><header><span class="rt-chip rt-${kind} big"${chipStyle(info[0]?.c)}>${esc(rNum(r))}</span><h3 id="rt-h">${esc(lab)}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>${body}`
-    + (stops.length ? `<h4>${esc(T('rtStops', { n: stops.length }))}</h4><ul class="rt-stops">${stops.slice(0, 12).map(([n, k]) => `<li>${esc(n)}<em>${num(k, 1)} km</em></li>`).join('')}</ul>` : '')
+    + (stops.length ? `<h4>${esc(T('rtStops', { n: stops.length }))}</h4><ul class="rt-stops">${stops.slice(0, 12).map(([n]) => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + `<div class="rt-acts">${kind !== 'train' && stops.length ? `<button type="button" class="rt-btn" data-rt-map="${esc(key)}">${esc(T('rtOnMap'))}</button>` : ''}<a class="rt-btn ghost" href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a></div>`
     + `<p class="src">${esc(srcLine())}</p></div>`;
   if (!d.open) d.showModal();

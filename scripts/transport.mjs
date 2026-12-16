@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { readFile } from 'node:fs/promises';
-import { parseStops, MODE, routeService } from './lib/transport.mjs';
+import { parseStops, MODE, routeService, busiest } from './lib/transport.mjs';
 import { rows, secs, stationName, plainTuesday, servicesOn, earliest } from './lib/commute.mjs';
 import { csvLine } from './lib/schools-near.mjs';
 import { buildLines } from './lib/lines.mjs';
@@ -74,8 +74,12 @@ try {
     const on = servicesOn(cal, dates, day);
     // The weekend in the same week, for each route's Saturday and Sunday service.
     const wk = (n) => { const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) + n)); return d.toISOString().slice(0, 10).replaceAll('-', ''); };
-    const onSat = servicesOn(cal, dates, wk(4)), onSun = servicesOn(cal, dates, wk(5));
-    const dayOf = (t) => [on.has(t.service_id) && 'tue', onSat.has(t.service_id) && 'sat', onSun.has(t.service_id) && 'sun'].filter(Boolean);
+    // Four weeks of Tuesdays, Saturdays and Sundays. Planned works come as their own short-lived services, not as
+    // calendar exceptions, so one "plain" Tuesday can still be a night with buses replacing trains. Each route and
+    // station later keeps the day of each kind with the most trips: its normal timetable.
+    const tags = [];
+    for (let w = 0; w < 4; w++) for (const [p, n] of [['tue', 0], ['sat', 4], ['sun', 5]]) tags.push([`${p}${w}`, servicesOn(cal, dates, wk(n + 7 * w))]);
+    const dayOf = (t) => tags.filter(([, set]) => set.has(t.service_id)).map(([g]) => g);
     const runTrips = new Map(trips.filter((t) => dayOf(t).length && tripRoute.has(t.trip_id)).map((t) => [t.trip_id, t]));
     const running = kind === 'train' ? new Set([...runTrips.values()].filter((t) => on.has(t.service_id)).map((t) => t.trip_id)) : null;
     const firstDep = new Map(); // trip -> [seq, dep secs] of its first stop
@@ -88,8 +92,9 @@ try {
       const r = tripRoute.get(trip), k = stopKey.get(stop);
       if (kind === 'train' && r && k && dep && runTrips.has(trip)) {
         const t = runTrips.get(trip), key = `${k}\u0000${r}`;
-        if (!atStation.has(key)) atStation.set(key, { tue: [], sat: [], sun: [] });
-        for (const dd of dayOf(t)) atStation.get(key)[dd].push({ dir: t.direction_id, dep: secs(dep) });
+        if (!atStation.has(key)) atStation.set(key, {});
+        const a = atStation.get(key);
+        for (const dd of dayOf(t)) (a[dd] ??= []).push({ dir: t.direction_id, dep: secs(dep) });
       }
       if (r && k) { if (!lines.has(k)) lines.set(k, new Set()); lines.get(k).add(r); }
       if (running?.has(trip) && k) {
@@ -101,15 +106,18 @@ try {
     const perRoute = new Map();
     for (const [trip, [, dep]] of firstDep) {
       const t = runTrips.get(trip), k = tripRoute.get(trip);
-      if (!perRoute.has(k)) perRoute.set(k, { rid: t.route_id, tue: [], sat: [], sun: [] });
-      for (const d of dayOf(t)) perRoute.get(k)[d].push({ dir: t.direction_id, dep });
+      if (!perRoute.has(k)) perRoute.set(k, { rid: t.route_id });
+      const a = perRoute.get(k);
+      for (const d of dayOf(t)) (a[d] ??= []).push({ dir: t.direction_id, dep });
     }
     const wkEnd = (l) => { const v = routeService(l); return v && { first: v.first, last: v.last, every: v.every }; };
-    for (const [k, { rid, tue, sat, sun }] of perRoute) {
+    for (const [k, v] of perRoute) {
+      const { rid } = v, [tue, sat, sun] = ['tue', 'sat', 'sun'].map((p) => busiest(v, p));
       const svc = routeService(tue);
       if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
     }
-    for (const [key, { tue, sat, sun }] of atStation) {
+    for (const [key, v] of atStation) {
+      const [tue, sat, sun] = ['tue', 'sat', 'sun'].map((p) => busiest(v, p));
       const svc = routeService(tue); if (!svc) continue;
       const [st, line] = key.split('\u0000');
       ((out.stationSvc ??= {})[st] ??= {})[line] = { ...svc, sat: wkEnd(sat), sun: wkEnd(sun) };

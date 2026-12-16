@@ -24,7 +24,9 @@ export function plain(tp, routes) {
   const used = inside.length ? inside : nearest ? [st[0]] : [];
   const lineNames = [...new Set(used.flatMap((x) => x.lines || []))];
   const svc = (x) => ({ every: x?.every ?? null, peak: x?.pk ?? null, last: x?.last ?? null, sun: x?.sun === null ? 0 : x?.sun?.every ?? null });
-  const lines = lineNames.map((l) => ({ line: l, ...svc(routes.find((y) => y.kind === 'train' && y.r === l)?.x) }));
+  // Most frequent first, so a city suburb with a dozen lines can show the top few.
+  const lines = lineNames.map((l) => ({ line: l, ...svc(routes.find((y) => y.kind === 'train' && y.r === l)?.x) }))
+    .sort((a, b) => (a.every || 999) - (b.every || 999));
   const ride = routes.find((x) => x.kind !== 'train' && x.x?.every);
   return {
     ease: ease(routes),
@@ -35,3 +37,12 @@ export function plain(tp, routes) {
   };
 }
 const short = (n) => String(n || '').replace(/ (Railway )?Station$/, '');
+
+/**
+ * Trips in a window when a route runs too rarely for "every N min" to mean much: every (minutes between trips)
+ * over `hours` -> the trip count when trips are an hour or more apart, else null. "Every 150 min" reads oddly;
+ * "only 2 trips" does not.
+ */
+export function sparse(every, hours = 5) {
+  return every && every >= 60 ? Math.max(1, Math.round((hours * 60) / every)) : null;
+}

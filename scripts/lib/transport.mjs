@@ -50,16 +50,25 @@ export function transportAnswer(at, stops, outline = null) {
   // Tram stops add a 1 when the platform is level (step-free).
   const level = new Set(stops.level || []), flat = (s) => level.has(`${s[1].toFixed(4)}|${s[2].toFixed(4)}`);
   const all = (list, kind) => list.slice(0, 400).map(({ s, d }) => [s[0], s[1], s[2], Math.round(d * 10) / 10, s[3] || [], ...(kind === 'tram' && flat(s) ? [1] : [])]);
-  const trains = train.slice(0, 6);
+  // Every station inside the suburb (the CBD has a dozen), then the nearest outside it, up to 12 in all.
+  const trains = [...train.filter((x) => x.in), ...train.filter((x) => !x.in).slice(0, 3)].sort((a, b) => a.d - b.d).slice(0, 12);
   // Details of every route at those stops (where it runs, how often, first and last), for the popups.
   const routes = {};
   if (stops.routes) {
     const add = (kind, names) => { for (const n of names || []) { const k = `${kind}:${n}`; if (stops.routes[k]) routes[k] = stops.routes[k]; } };
     trains.forEach(({ s }) => add('train', s[3])); tramMap.slice(0, 400).forEach(({ s }) => add('tram', s[3])); busMap.slice(0, 400).forEach(({ s }) => add('bus', s[3]));
-    // A train line's times at the nearest station it stops at, not across the whole line.
+    // A train line's times at one station, not across the whole line: a station inside the suburb first, then the
+    // one where the line runs most often (East Richmond sees one Belgrave train a day, Richmond all of them), then
+    // the nearest.
+    const gap = (v) => v?.every || v?.pk || 999;
     for (const k of Object.keys(routes).filter((x) => x.startsWith('train:'))) {
-      const line = k.slice(6), st = trains.find(({ s }) => stops.stationSvc?.[s[0]]?.[line]);
+      const line = k.slice(6);
+      const st = trains.filter(({ s }) => stops.stationSvc?.[s[0]]?.[line])
+        .sort((a, b) => (b.in ? 1 : 0) - (a.in ? 1 : 0) || gap(stops.stationSvc[a.s[0]][line]) - gap(stops.stationSvc[b.s[0]][line]) || a.d - b.d)[0];
       if (st) routes[k] = [{ ...routes[k][0], ...stops.stationSvc[st.s[0]][line], at: st.s[0] }];
+      // No weekday train of this line stops at any station here (Pakenham trains now run through the Metro Tunnel,
+      // not Richmond): its whole-line times would mislead, so it is left out.
+      else if (stops.stationSvc) delete routes[k];
     }
   }
   return {
@@ -67,15 +76,20 @@ export function transportAnswer(at, stops, outline = null) {
     tram: { stops: tram.length, level: tram.filter(({ s }) => flat(s)).length, nearest: served(tram), all: all(tramMap, 'tram') },
     bus: { stops: bus.length, nearest: served(bus), all: all(busMap) },
     routes, routesDay: stops.routesDay || null,
-    radiusKm: { train: 1.5, tram: 1, bus: 1 }, commute: commuteFrom(at, stops), source: 'ptv-gtfs',
+    radiusKm: { train: 1.5, tram: 1, bus: 1 }, commute: commuteFrom(at, stops, outline), source: 'ptv-gtfs',
   };
 }
 
-/** Morning train to the city from the nearest station (within 15 km) that has one. */
-function commuteFrom(at, stops) {
+/** Morning train to the city from a station inside the suburb, else the nearest one within 15 km. */
+// A station inside the suburb comes first: Richmond's ride starts at Richmond, not at East Richmond next door.
+function commuteFrom(at, stops, outline = null) {
   const c = stops.commute;
   if (!c) return null;
-  const x = (stops.train || []).filter((s) => c.stations[s[0]]).map((s) => ({ s, d: km(at, [s[1], s[2]]) })).filter((x) => x.d <= 15).sort((a, b) => a.d - b.d)[0];
+  // Flinders Street itself is in the suburb: there is no ride to the city to speak of.
+  if (outline && (stops.train || []).some((s) => s[0] === c.to && inOutline(outline, [s[1], s[2]]))) return null;
+  // Of several stations inside the suburb, the quickest ride.
+  const x = (stops.train || []).filter((s) => c.stations[s[0]]).map((s) => ({ s, d: km(at, [s[1], s[2]]), in: inOutline(outline, [s[1], s[2]]) }))
+    .filter((x) => x.d <= 15 || x.in).sort((a, b) => (b.in ? 1 : 0) - (a.in ? 1 : 0) || (a.in ? c.stations[a.s[0]][0] - c.stations[b.s[0]][0] : 0) || a.d - b.d)[0];
   if (!x) return null;
   const [minutes, departs, changes] = c.stations[x.s[0]];
   return { from: x.s[0], km: Math.round(x.d * 10) / 10, minutes, departs: hhmm(departs), changes, to: c.to, day: c.day };
@@ -87,6 +101,16 @@ function commuteFrom(at, stops) {
  * in the busier direction (null when fewer than two run then), first and last as HH:MM; pk and ev the same for
  * 7–9 am and 7–10 pm.
  */
+/**
+ * The busiest of several days of one kind: lists { tue0: [...], tue1: [...], ... } and prefix 'tue' -> the
+ * longest list (its normal timetable, not a night of works), or [] when none ran.
+ */
+export function busiest(lists, prefix) {
+  let best = [];
+  for (const [k, v] of Object.entries(lists)) if (k.startsWith(prefix) && /\d$/.test(k) && v.length > best.length) best = v;
+  return best;
+}
+
 export function routeService(trips) {
   if (!trips.length) return null;
   // PTV files some trips twice, under two services that both run that day: count each departure once.

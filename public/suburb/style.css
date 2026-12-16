@@ -1089,3 +1089,7 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
   .rt-li { grid-template-columns: auto 1fr; row-gap: 4px; }
   .rt-li .rt-f { grid-column: 2; justify-self: start; }
 }
+/* Some country routes have no number, only a name: keep their badge short. */
+.rt-chip { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-li { grid-template-columns: auto minmax(0, 1fr) auto; }
+@media (max-width: 560px) { .rt-li { grid-template-columns: auto minmax(0, 1fr); } }
