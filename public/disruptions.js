@@ -47,7 +47,10 @@ function card(x) {
   const s = x.st;
   // Works on some hours each night: say the hours and the last night, and whether it is on right now.
   const tag = s.state === 'now' ? `<b class="dz-now">${esc(W.nowTag)}</b>` : x.hours && s.tonight ? `<b class="dz-later">${esc(fill(W.tonight, { t: hm(x.hours.from) }))}</b>` : x.hours ? `<b class="dz-later">${esc(fill(W.nextNight, { t: hm(x.hours.from) }))}</b>` : esc(fill(W.soon, { t: when(x.start) }));
-  const tm = x.hours ? `${tag} · ${esc(fill(W.nightly, { f: hm(x.hours.from), t: x.hours.to == null ? W.lastSvc : hm(x.hours.to) }))}${s.lastNight ? ` · ${esc(s.tonight && s.lastNight === melbDay(new Date()) ? W.onlyTonight : fill(W.lastNight, { d: day(s.lastNight) }))}` : ''}`
+  // One night only: "Tonight from 19:45 · until last service · tonight only", not "each night … · tonight only".
+  const toT = x.hours && (x.hours.to == null ? W.lastSvc : hm(x.hours.to)), once = s.lastNight && s.tonight && s.lastNight === melbDay(new Date());
+  const tm = x.hours ? (once ? `${tag} · ${esc(x.hours.to == null ? W.untilLast : fill(W.until, { t: toT }))} · ${esc(W.onlyTonight)}`
+    : `${tag} · ${esc(fill(W.nightly, { f: hm(x.hours.from), t: toT }))}${s.lastNight ? ` · ${esc(fill(W.lastNight, { d: day(s.lastNight) }))}` : ''}`)
     : s.state === 'now' ? `${tag}${x.end ? ` · ${esc(openEnded(x) ? W.tfn : fill(W.until, { t: when(x.end) }))}` : ''}` : tag;
   const spans = Object.entries(x.spans);
   const desc = x.desc && x.desc !== x.title ? `<details class="dz-ptv"><summary>${esc(W.ptv)}</summary><p lang="en">${esc(x.title)}</p><p lang="en">${esc(x.desc)}</p></details>` : `<p class="dz-ptv1" lang="en">${esc(x.title)}</p>`;

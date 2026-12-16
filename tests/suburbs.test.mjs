@@ -74,3 +74,11 @@ it('specialist EDs are skipped and children\'s hospitals flagged', () => {
   expect(nearestEd([-37.8, 145], H).name).toBe('B');
   expect(childrensEd([-37.8, 145], H).name).toBe('Royal Children\'s Hospital');
 });
+
+describe('crime where too few people live to rank', () => {
+  it('keeps the recorded counts instead of saying there is no data', () => {
+    const r = crimeA2({ total: 6, prev: 5, trend: [2, 6], rate: null }, [], { periodEnd: '2026-06', labels: ['2025', '2026'] });
+    expect(r).toMatchObject({ status: 'nodata', small: true, total: 6, prev: 5, trendYears: ['2025', '2026'] });
+    expect(crimeA2({ rate: null }, [], {})).toEqual({ status: 'nodata', source: 'csa-vic' });
+  });
+});

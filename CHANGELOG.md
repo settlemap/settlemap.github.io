@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: about 1,500 small places said "Victoria publishes no crime rate" although the Crime Statistics Agency does publish their counts. They now show the offences recorded in the year, the year before and the ten-year bars; they are still not ranked, because a rate from a few hundred residents swings too much.
+- Trains and trams: a one-night works notice reads "Tonight from 19:45 · until the last service · tonight only" instead of "each night … · tonight only".
+
 - Chinese pages read more naturally: no stray spaces between sentences or before 的, data months in Chinese ("2026 年 6 月" not "Jun 2026", also on council and sources pages), "比一年前涨了 2%" in the right order, and road notices in Chinese ("道路危险 · 不影响通行").
 - Neighbours table: the hazard column says what applies ("Bushfire prone", "Flood controls", "Neither") instead of "No · flood".
 - School names filed as "operator | school" show the school's own name. Fire names filed in capitals are shown in title case.

@@ -24,6 +24,8 @@ export function crimeAnswer(s, rates, meta) {
   // No recorded incidents in the last two years: unranked (a 0 rate would read as the safest suburb), with the
   // last year CSA had any and the yearly history, so the page can say so plainly.
   if (s.noIncidents) return { status: 'nodata', noIncidents: true, lastSeen: s.lastSeen ?? null, periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [], source: 'csa-vic' };
+  // Too few residents for a fair rate (under 300, see areas.mjs): unranked, but CSA's counts are real and shown.
+  if (s.rate == null && s.total != null) return { status: 'nodata', small: true, total: s.total, prev: s.prev ?? null, periodEnd: meta.periodEnd, trend: s.trend || [], trendYears: meta.labels || [], source: 'csa-vic' };
   if (s.rate == null) return { status: 'nodata', source: 'csa-vic' };
   const band = s.band;
   const types = ['theft', 'breakin', 'assault', 'damage', 'robbery', 'fraud'];

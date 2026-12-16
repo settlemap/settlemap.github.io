@@ -1172,8 +1172,8 @@ async function main() {
 
   if (c && rates?.length) { const s = $('[data-slot="strip"]'); if (s) s.innerHTML = strip(rates, c); }
   if (c && isHub(rec.id)) hubNote(c);
-  // Places with no recent incidents still show their yearly counts (that is where "last recorded in 2023" comes from).
-  const ct = c || (rec.answers?.crime?.noIncidents && rec.answers.crime.trend?.some((x) => x > 0) ? rec.answers.crime : null);
+  // Places with no recent incidents, or too few people to rank, still show their yearly counts (that is where "last recorded in 2023" comes from).
+  const ct = c || ((rec.answers?.crime?.noIncidents || rec.answers?.crime?.small) && rec.answers.crime.trend?.some((x) => x > 0) ? rec.answers.crime : null);
   if (ct?.trend?.length) { const m = $('[data-slot="minibars"]'); if (m) m.outerHTML = `<div class="minibars" aria-hidden="true">${minibars(ct)}</div>`; }
 
   const L = living(), K = know();
