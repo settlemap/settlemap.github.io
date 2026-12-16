@@ -452,7 +452,7 @@ function nbTable() {
   const recOf = (i) => nbRecs[i] || (nbAll[i].me ? rec : null);
   const name = (n) => `<span class="nb-n"><b>${esc(n.name)}</b><small>${n.me ? esc(T('nbHere')) : esc(T('nbKm', { n: num(n.km, 1) }))}</small></span>`;
   const cells = {
-    safe: (n, x) => { const c = x?.answers?.crime, ch = c?.prev ? Math.round(((c.total - c.prev) / c.prev) * 100) : null;
+    safe: (n, x) => { const c = x?.answers?.crime, ch = c?.prev && !c.small ? Math.round(((c.total - c.prev) / c.prev) * 100) : null; // small places: too few to compare year on year
       const top = c?.byType?.length ? [...c.byType].sort((a, b) => b.count - a.count)[0].key : null, cr = x?.answers?.crashes;
       const fire = x?.answers?.bushfire?.status === 'in', flood = x?.answers?.flood?.status === 'in';
       return [`<span class="nb-c"><span class="bar"><i style="width:${(n.rate / max) * 100}%;background:${BAND[n.crimeBand] || NEUTRAL}"></i></span><b>${num(n.rate, 1)}</b></span>`,
