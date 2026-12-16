@@ -20,6 +20,7 @@
 - Suburb pages near the bay: the nearest EPA beach's latest water samples against the swimming standard, with a link to today's forecast.
 - Suburb pages: PM2.5 now at the nearest EPA air site against Victoria's 1-day standard, and a daily record of days over it.
 - Suburb pages: "Health and the neighbourhood": liquor licences in the suburb, poker machine losses per adult in its council next to the state figure, and EPA priority sites (polluted land under notice) within 2 km.
+- Our own records (hours without trains, PM2.5 days, punctuality) and monthly copies of the government data we read are kept in a data-archive branch, and restored from it if the live copy is ever lost.
 - New page /corrections/: each time something on the site was wrong, what it said and what it says now.
 - Suburb pages: the six residents' questions and an aircraft noise question (compared with the planning map) are open, with results shown once 10 residents have answered. The hazard checklist says who to tell when the official map doesn't match what you see: Airservices Australia for aircraft noise, the council for planning limits.
 

@@ -161,3 +161,11 @@ Hand-checked content, not a scheduled job. `scripts/travel.mjs` renders `/travel
 - `comments.json`: visitors' notes, added by hand after they arrive through the contact form.
 - Photos: Wikimedia Commons, CC BY / BY-SA / CC0 / public domain only, credited on the page; files in `public/travel/img/` (1600 px and 800 px).
 
+
+## The data archive
+
+Each update run copies our own records (`dz-history-vic`, `air-history-vic`, `punctuality-vic`,
+`punctuality-lines-vic`) into the `data-archive` branch once a day, and the government files we read once a month
+(`scripts/lib/archive-plan.mjs` lists them). Those records exist nowhere else. If the live site ever loses one,
+`update.mjs` carries on from the newest archived copy. The step never blocks publishing. What is in the branch:
+`ops/archive-README.md`.

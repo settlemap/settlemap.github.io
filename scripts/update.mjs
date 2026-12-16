@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync, readdirSync, readFileSync, copyFileSync, cpSync } from 'node:fs';
 import { nightFactor, codeDue } from './lib/schedule.mjs';
+import { RECORDS } from './lib/archive-plan.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const data = new URL('../data/', import.meta.url);
@@ -35,6 +36,18 @@ if (SITE) await Promise.all(FILES.map(async (f) => {
   unreachable.push(f);
 }));
 if (unreachable.length) { console.error(`live site files unreachable: ${unreachable.join(', ')}; nothing published`); process.exit(1); }
+// Our own records exist nowhere else: if the live site lost one, carry on from its newest copy in the
+// data-archive branch instead of starting the record again from nothing.
+const REPO = process.env.GITHUB_REPOSITORY;
+if (REPO) await Promise.all(RECORDS.filter((f) => !existsSync(new URL(f, data))).map(async (f) => {
+  try {
+    const list = await fetch(`https://api.github.com/repos/${REPO}/contents/records/${f.replace(/\.json$/, '')}?ref=data-archive`, { signal: AbortSignal.timeout(30e3) }).then((r) => (r.ok ? r.json() : []));
+    const last = list.map((x) => x.name).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().at(-1);
+    if (!last) return;
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/data-archive/records/${f.replace(/\.json$/, '')}/${last}`, { signal: AbortSignal.timeout(60e3) });
+    if (r.ok) { writeFileSync(new URL(f, data), Buffer.from(await r.arrayBuffer())); console.log(`restored ${f} from archive ${last}`); }
+  } catch (e) { console.error(`archive restore ${f}: ${e.message}`); }
+}));
 const have = (f) => existsSync(new URL(f, data));
 // Files built only on a laptop (huge downloads, or tools CI lacks) are committed in content/derived:
 // a newer committed copy replaces the live one, so CI never rebuilds them or publishes an older shape.
