@@ -589,7 +589,7 @@ async function councilFill() {
   if (w || zones || slug === 'ballarat') {
     const v = w ? wasteView({ ...w, fy: ws.fy, back: ws.back, state: ws.state }, W) : { rows: [], lines: [] };
     const days = binDays(zones).map((d) => W.days[d]);
-    const day = days.length ? `<p class="cs-day">${esc(fill(W.daysCasey, { d: days.join(lang === 'zh-Hans' ? '、' : ', ') }))} <a href="${base}/vic/council/${slug}/#bins">${esc(W.cycle)} →</a></p>`
+    const day = days.length ? `<p class="cs-day">${esc(fill(W.daysCasey, { d: days.join(lang === 'zh-Hans' ? '、' : ', ') }))}${SP}<a href="${base}/vic/council/${slug}/#bins">${esc(W.cycle)} →</a></p>`
       : slug === 'ballarat' ? `<p>${esc(W.dayAsk)}</p><form class="co-bin" data-bin-here><label class="sr" for="bin-here">${esc(W.binAsk)}</label><div><input id="bin-here" type="search" autocomplete="street-address" placeholder="${esc(W.binPh)}" required minlength="4"><button type="submit">${esc(W.binGo)}</button></div></form><div class="co-bin-out" aria-live="polite"></div>`
       : `<p class="mut">${esc(fill(W.dayNone, { c: name }))}</p>`;
     rows.push(`<li><b>${esc(S.bins)}</b>`

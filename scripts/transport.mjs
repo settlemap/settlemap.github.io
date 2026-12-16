@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { readFile } from 'node:fs/promises';
-import { parseStops, MODE, routeService, busiest } from './lib/transport.mjs';
+import { parseStops, MODE, routeService, busiest, routeName } from './lib/transport.mjs';
 import { rows, secs, stationName, plainTuesday, servicesOn, earliest } from './lib/commute.mjs';
 import { csvLine } from './lib/schools-near.mjs';
 import { buildLines } from './lib/lines.mjs';
@@ -114,7 +114,7 @@ try {
     for (const [k, v] of perRoute) {
       const { rid } = v, [tue, sat, sun] = ['tue', 'sat', 'sun'].map((p) => busiest(v, p));
       const svc = routeService(tue);
-      if (svc) routeInfo[`${kind}:${k}`] = [{ name: longName.get(rid) || '', ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
+      if (svc) routeInfo[`${kind}:${k}`] = [{ name: routeName(longName.get(rid)), ...svc, sat: wkEnd(sat), sun: wkEnd(sun), ...(colour.has(rid) ? { c: colour.get(rid)[0], tc: colour.get(rid)[1] } : {}) }];
     }
     for (const [key, v] of atStation) {
       const [tue, sat, sun] = ['tue', 'sat', 'sun'].map((p) => busiest(v, p));

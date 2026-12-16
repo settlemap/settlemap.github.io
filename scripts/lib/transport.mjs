@@ -105,6 +105,14 @@ function commuteFrom(at, stops, outline = null) {
  * The busiest of several days of one kind: lists { tue0: [...], tue1: [...], ... } and prefix 'tue' -> the
  * longest list (its normal timetable, not a night of works), or [] when none ran.
  */
+/**
+ * A route's long name without PTV's dated notes ("… via Narre Warren (until 14 Novmeber 2026)", "(From 25 October
+ * 2026)"): they go stale as soon as the date passes, and the timetable itself says whether the route runs.
+ */
+export function routeName(n) {
+  return String(n || '').replace(/\s*\([^)]*\b(?:until|from)\b[^)]*\d{4}\)/gi, '').trim();
+}
+
 export function busiest(lists, prefix) {
   let best = [];
   for (const [k, v] of Object.entries(lists)) if (k.startsWith(prefix) && /\d$/.test(k) && v.length > best.length) best = v;

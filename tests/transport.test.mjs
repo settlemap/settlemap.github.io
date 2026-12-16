@@ -36,7 +36,7 @@ describe('transport lines and commute', () => {
   });
 });
 
-import { routeService, busiest } from '../scripts/lib/transport.mjs';
+import { routeService, busiest, routeName } from '../scripts/lib/transport.mjs';
 describe('level tram stops', () => {
   it('marks a tram stop with a level platform and counts them', () => {
     const r = transportAnswer([-37.7425, 145.0041], { train: [], bus: [], tram: [['A', -37.7425, 145.005, ['86']], ['B', -37.743, 145.006, ['86']]], level: ['-37.7425|145.0050'] });
@@ -125,4 +125,12 @@ describe('stops for the map', () => {
     expect(r.bus.all.map((x) => x[0])).toEqual(['Centre', 'Edge']);
   });
   it('keeps the 1 km list without an outline', () => expect(transportAnswer(at, { train: [], tram: [], bus }).bus.all.map((x) => x[0])).toEqual(['Centre']));
+});
+
+describe('routeName', () => {
+  it('drops PTV\'s dated notes', () => {
+    expect(routeName('Fountain Gate Shopping Centre - Berwick Station via Narre Warren (until 14 Novmeber 2026)')).toBe('Fountain Gate Shopping Centre - Berwick Station via Narre Warren');
+    expect(routeName('Pakenham Station - Berwick Station via Cardinia Road Station (From 25 October 2026)')).toBe('Pakenham Station - Berwick Station via Cardinia Road Station');
+    expect(routeName('Box Hill - Mitcham (Route 3)')).toBe('Box Hill - Mitcham (Route 3)');
+  });
 });

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Route names no longer carry PTV's dated notes such as "(until 14 November 2026)", which go stale once the date passes.
 - Compare: no year-on-year crime change for places too small to rank (5 offences to 6 is not a 20% rise worth flagging). Chinese council heading no longer reads "所属 COUNCIL".
 - Bin collection: councils' own wording is read into plain terms (Hepburn's "weekly until 08/04/2024 changed to fortnightly" now reads "fortnightly"; "4 weekly, 13 times per year" reads "every 4 weeks"), in Chinese too. The bin table no longer pushes three council pages sideways on a phone.
 - English suburb pages say "1 line", "1 school", "1 answer" where there is only one, and small places' crime counts read correctly at 1.
