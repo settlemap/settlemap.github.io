@@ -876,7 +876,7 @@ function routesRow(tp) {
   const all = routeList(tp);
   if (!all.length) return '';
   const SHOW = 6;
-  return `<div class="rt-row"><h4>${esc(T('rtTitle', { n: all.length }))}</h4><p class="rt-hint">${esc(T('rtHint'))}</p><ul class="rt-list">${all.slice(0, SHOW).map(routeRowHtml).join('')}</ul>`
+  return `<div class="rt-row"><h4>${esc(T(rec.outline ? 'rtTitle' : 'rtTitle1k', { n: all.length }))}</h4><p class="rt-hint">${esc(T('rtHint'))}</p><ul class="rt-list">${all.slice(0, SHOW).map(routeRowHtml).join('')}</ul>`
     + (all.length > SHOW ? `<button type="button" class="rt-btn ghost rt-more" data-rt-list>${esc(T('rtAll', { n: all.length }))}</button>` : '') + '</div>';
 }
 // Every route in one window, filterable by mode.
@@ -884,7 +884,7 @@ function allRoutesDialog() {
   const all = routeList(rec.transport || {});
   const d = dlg();
   const tabs = ['all', 'train', 'tram', 'bus'].filter((k) => k === 'all' || all.some((x) => x.kind === k));
-  d.innerHTML = `<div class="rt-in"><header><h3 id="rt-h">${esc(T('rtTitle', { n: all.length }))}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>`
+  d.innerHTML = `<div class="rt-in"><header><h3 id="rt-h">${esc(T(rec.outline ? 'rtTitle' : 'rtTitle1k', { n: all.length }))}</h3><button type="button" class="rt-x" data-rt-close aria-label="${esc(T('rtClose'))}">✕</button></header>`
     + `<div class="rt-tabs" role="group">${tabs.map((k, i) => `<button type="button" data-rt-tab="${k}" aria-pressed="${i === 0}">${esc(T(k === 'all' ? 'rtAllTab' : k === 'train' ? 'rtTrain' : k === 'tram' ? 'rtTram' : 'rtBus'))}</button>`).join('')}</div>`
     + `<ul class="rt-list full">${all.map((x) => routeRowHtml(x).replace('<li>', `<li data-k="${x.kind}">`)).join('')}</ul><p class="src">${esc(srcLine())}</p></div>`;
   if (!d.open) d.showModal();
