@@ -98,7 +98,7 @@ if (process.argv.includes('--png')) {
   const og = join(dir, 'og.html');
   writeFileSync(og, `<style>html,body{margin:0}body{width:1200px;height:630px;background:#16302c;display:flex;align-items:center;gap:56px;padding:0 96px;box-sizing:border-box;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;color:#fff}
 svg{width:300px;height:300px;flex:none}h1{margin:0;font-size:76px;letter-spacing:-.02em;line-height:1.05}p{margin:22px 0 0;font-size:32px;line-height:1.35;color:rgba(255,255,255,.72)}</style>
-${logo}<div><h1>SettleMap Victoria</h1><p>How safe is your suburb? Look it up.</p></div>`);
+${logo}<div><h1>SettleMap Victoria</h1><p>Every Victorian suburb: safety, rent, transport and schools</p></div>`);
   execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
     '--window-size=1200,630', `--screenshot=${join(process.cwd(), 'public', 'og.png')}`, `file://${og}`], { stdio: 'ignore' });
   console.log('og.png 1200x630');

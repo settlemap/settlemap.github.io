@@ -1,6 +1,6 @@
 # SettleMap Victoria (维州安居地图)
 
-Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, live train and tram notices, police news and emergency warnings. Every item names and links its original source.
+Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, train, tram and bus timetables with on-time records, live train and tram notices, road incidents and police news. Every item names and links its original source.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ The scripts in `scripts/` each write one file to `data/`:
 | `fetch.mjs` | `news.json` | Police news feeds, NSW RFS and Queensland Fire Department |
 | `media.mjs` | `media.json` | Advisory RSS feeds whose licence allows it (news outlets' terms don't; see `scripts/media-feeds.mjs`) |
 | `incidents.mjs` | `incidents.json` | 90-day archive of crime reports from the two files above |
-| `roads.mjs` | `roads.json` | TransLink, Adelaide Metro, Main Roads WA, SA outback roads |
+| `roads.mjs` | `roads.json`, `road-history-vic.json` | VicTraffic, TransLink, Adelaide Metro, Main Roads WA, SA outback roads; Victorian flooding, hazards and landslips are also kept for 400 days |
 | `translate.mjs` | `translations.json` | Headline translations (Azure, DeepL, Google or MyMemory) |
 | `hotspots.mjs` | `hotspots.json` | Digital Earth Australia hotspots |
 | `air.mjs` | `air.json` | State air quality monitoring |

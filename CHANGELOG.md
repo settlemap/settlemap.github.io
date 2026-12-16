@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Search and share text brought up to date: the tagline, suburb page titles, the A–Z page and the share image now say safety, rent, transport and schools, not only safety. The A–Z page lists its Chinese and English versions for search engines. llms.txt now names the real agencies, the transport and Census sections and the road notices record.
+- Corrected: the suburb pages' "Right now" list, the My place page and the About page said they include Victorian emergency warnings. They don't (no warnings feed allows republishing); the text now says what is there: VicTraffic road incidents and police news.
 - Road notices record: each run keeps VicTraffic's flooded roads, hazards such as fallen trees, landslips and fires near roads (`road-history-vic.json`, 400 days, archived with the other records). Suburb pages now say how many were posted within 5 km since the record began, so after a storm you can see which places had roads cut. Storm warnings themselves are still not shown: no Victorian warnings feed allows republishing.
 - Small places without a suburb outline: the map's stop layers and the route list say "within 1 km" instead of "in or near the suburb". The neighbours table skips the year-on-year crime change for places too small to rank.
 - Route names no longer carry PTV's dated notes such as "(until 14 November 2026)", which go stale once the date passes.
