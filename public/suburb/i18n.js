@@ -152,7 +152,7 @@ export const S = {
 
     mapEyebrow: 'On the map',
     mapTitle: 'Crashes, hazards and places nearby',
-    layers: 'Layers', lyFit: 'Whole suburb', lyIn: 'centre inside', lyOut: 'centre outside', lyNear: 'nearest {n}', lyStops: '{n} in or near the suburb', lyNoData: 'no data', lyNone: 'none here', lyListLabel: 'Nearest places on the map', layerCrash: 'Serious crashes', layerFire: 'Bushfire prone area', layerFlood: 'Flood overlays',
+    layers: 'Layers', lyFit: 'Whole suburb', lyIn: 'centre inside', lyOut: 'centre outside', lyNear: 'nearest {n}', lyStops: '{n} in or near the suburb', lyStops1k: '{n} within 1 km', lyNoData: 'no data', lyNone: 'none here', lyListLabel: 'Nearest places on the map', layerCrash: 'Serious crashes', layerFire: 'Bushfire prone area', layerFlood: 'Flood overlays',
     sceneChecks: '500 m around the centre', sceneMap: 'Drag and zoom the map', sceneSuburb: '{name}',
     sceneStreets: 'Streets residents will rate', sceneEd: 'Nearest emergency department', sceneAround: 'Neighbouring suburbs',
     crashPop: '<b>{kind}</b> crash, {year}', fatal: 'Fatal', serious: 'Serious injury',
@@ -374,7 +374,7 @@ export const S = {
 
     mapEyebrow: '地图',
     mapTitle: '车祸、灾害和身边的地方',
-    layers: '图层', lyFit: '看整个区', lyIn: '区中心在范围内', lyOut: '区中心不在范围内', lyNear: '最近 {n} 个', lyStops: '区内及附近 {n} 个', lyNoData: '无数据', lyNone: '附近没有', lyListLabel: '地图上最近的地方', layerCrash: '严重车祸', layerFire: '山火易发区', layerFlood: '洪水管控',
+    layers: '图层', lyFit: '看整个区', lyIn: '区中心在范围内', lyOut: '区中心不在范围内', lyNear: '最近 {n} 个', lyStops: '区内及附近 {n} 个', lyStops1k: '1 公里内 {n} 个', lyNoData: '无数据', lyNone: '附近没有', lyListLabel: '地图上最近的地方', layerCrash: '严重车祸', layerFire: '山火易发区', layerFlood: '洪水管控',
     sceneChecks: '区中心 500 米范围', sceneMap: '可以拖动和缩放地图', sceneSuburb: '{name}',
     sceneStreets: '居民将来会打分的街道', sceneEd: '最近的急诊', sceneAround: '周边的区',
     crashPop: '{year} 年<b>{kind}</b>车祸', fatal: '致命', serious: '重伤',

@@ -1091,7 +1091,7 @@ function mapSection() {
     + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><div class="ly-head"><b>${esc(T('layers'))}</b><button type="button" class="ly-fit" data-fit>${esc(T('lyFit'))}</button></div><div class="ly-row">`
     + box('crash', BAND[5], T('layerCrash'), true, a.crashes?.points?.length ? num(a.crashes.points.length) : T('lyNone'), !a.crashes?.points?.length)
     + box('bpa', BAND[4], T('layerFire'), true, inOut(a.bushfire)) + box('flood', FLOOD_COLOR, T('layerFlood'), true, inOut(a.flood))
-    + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? T(k === 'trams' || k === 'buses' ? 'lyStops' : 'lyNear', { n: num(v.length) }) : T('lyNone'), !v.length)).join('')
+    + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? T(k === 'trams' || k === 'buses' ? (rec.outline ? 'lyStops' : 'lyStops1k') : 'lyNear', { n: num(v.length) }) : T('lyNone'), !v.length)).join('')
     + '</div><p class="spot-hint">' + esc(T('spHint')) + '</p><ol class="ly-list" aria-label="' + esc(T('lyListLabel')) + '"></ol></div>'
     + '</div></section>';
 }
