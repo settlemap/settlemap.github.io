@@ -72,6 +72,19 @@ export function planningAnswers(p) {
   };
 }
 
+/**
+ * The rental report's row for a suburb key. Same-named places carry their council in brackets ("newtown (greater
+ * geelong)") while the report has the plain name and its area ("newtown", Geelong): use it only when the area is
+ * named in the bracket, so Newtown near Geelong gets Geelong's figures and Newtown in Golden Plains gets none.
+ */
+export function rentRow(rows, key) {
+  if (!rows) return null;
+  if (rows[key]) return rows[key];
+  const m = /^(.+?) \((.+)\)$/.exec(key);
+  const r = m && rows[m[1]];
+  return r?.area && m[2].includes(r.area.toLowerCase()) ? r : null;
+}
+
 export function rentAnswer(r, period) {
   if (!r?.all?.[0]) return null;
   const v = (x) => x?.[0] ?? null;

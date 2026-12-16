@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import XLSX from 'xlsx';
 import { csv, build2016 } from './lib/census-history.mjs';
+import { salName } from './lib/census.mjs';
 
 const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
 const ZIP = 'https://www.abs.gov.au/census/find-census-data/datapacks/download/2016_GCP_SSC_for_VIC_short-header.zip';
@@ -34,7 +35,7 @@ try {
     const q = new URLSearchParams({ where: "state_code_2021='2'", outFields: 'sal_name_2021,area_albers_sqkm', returnGeometry: 'false', resultOffset: off, resultRecordCount: 1000, f: 'json' });
     const j = await (await fetch(`${SAL}?${q}`, { headers: UA, signal: AbortSignal.timeout(120e3) })).json();
     if (j.error) throw new Error(`SAL: ${j.error.message}`);
-    for (const f of j.features) sal.set(f.attributes.sal_name_2021.replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase(), f.attributes.area_albers_sqkm);
+    for (const f of j.features) sal.set(salName(f.attributes.sal_name_2021).toLowerCase(), f.attributes.area_albers_sqkm);
     if (!j.exceededTransferLimit && j.features.length < 1000) break;
   }
   const suburbs = build2016({ g02: table('G02'), g13: [...g13.values()], g33: table('G33') }, ssc, sal);

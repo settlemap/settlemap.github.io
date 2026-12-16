@@ -31,7 +31,7 @@ describe('suburb records', () => {
 });
 
 import { quarterOf, vicRents } from '../scripts/lib/rents.mjs';
-import { rentAnswer as rentA2, crimeAnswer as crimeA2 } from '../scripts/lib/suburbs.mjs';
+import { rentAnswer as rentA2, crimeAnswer as crimeA2, rentRow } from '../scripts/lib/suburbs.mjs';
 it('quarterOf maps sheet headers to quarters', () => {
   expect(quarterOf('Jun 2026')).toBe('2026-Q2');
   expect(quarterOf('Mar 2000')).toBe('2000-Q1');
@@ -80,5 +80,15 @@ describe('crime where too few people live to rank', () => {
     const r = crimeA2({ total: 6, prev: 5, trend: [2, 6], rate: null }, [], { periodEnd: '2026-06', labels: ['2025', '2026'] });
     expect(r).toMatchObject({ status: 'nodata', small: true, total: 6, prev: 5, trendYears: ['2025', '2026'] });
     expect(crimeA2({ rate: null }, [], {})).toEqual({ status: 'nodata', source: 'csa-vic' });
+  });
+});
+
+describe('rentRow', () => {
+  const rows = { newtown: { area: 'Geelong', all: [400] }, carlton: { all: [500] } };
+  it('matches a bracketed name only when the bracket names the report area', () => {
+    expect(rentRow(rows, 'carlton')).toBe(rows.carlton);
+    expect(rentRow(rows, 'newtown (greater geelong)')).toBe(rows.newtown);
+    expect(rentRow(rows, 'newtown (golden plains)')).toBe(null);
+    expect(rentRow(null, 'x')).toBe(null);
   });
 });

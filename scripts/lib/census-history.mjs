@@ -2,6 +2,7 @@
 // "then and now" history on suburb pages. Same definitions as the 2021 profile in lib/census.mjs.
 // A 2016 suburb only counts as the same place as its 2021 suburb when the name matches and the area is within
 // AREA_TOL; anything else (split, merged, redrawn) gets no history rather than a misleading comparison.
+import { salName } from './census.mjs';
 
 export const AREA_TOL = 0.02;
 
@@ -44,7 +45,8 @@ export function build2016({ g02, g13, g33 }, ssc, sal) {
   for (const [code, p] of by) {
     const s = ssc.get(String(code));
     if (!s || !(p.people > 0)) continue;
-    const key = s.name.replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+    // Same naming as the 2021 profiles: a bracket that only names the state goes, one naming the area stays.
+    const key = salName(s.name).toLowerCase();
     const a21 = sal.get(key);
     if (!a21 || !s.area || Math.abs(s.area / a21 - 1) > AREA_TOL) continue;
     out[key] = {

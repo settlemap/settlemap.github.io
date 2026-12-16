@@ -5,7 +5,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { LANG_NAMES, km } from '../public/lib/labels.js';
 import { slugs, crimeAnswer, crashAnswer, planningAnswers, rentAnswer, peopleAnswer, nearestEd, otherEds, childrensEd, neighbours } from './lib/suburbs.mjs';
-import { peopleBaseline } from './lib/suburbs.mjs';
+import { peopleBaseline, rentRow } from './lib/suburbs.mjs';
 import XLSX from 'xlsx';
 import { parseSales, salesAnswer } from './lib/sales.mjs';
 import { foodAnswer } from './lib/food.mjs';
@@ -113,7 +113,7 @@ for (const s of todo) {
     pop: { value: s.pop ?? null, source: 'csa-vic' },
     flags: { commercialCentre: null, smallPop: s.pop != null && s.pop < 1000 },
     answers: { crime: crimeAnswer(s, rates, { median: meta.median, periodEnd: '2026-06', labels: meta.labels }), crashes: crashAnswer(s.c, vicCrash, crashes.sources?.VIC || ''), ...planningAnswers(cache[id]) },
-    renting: rentAnswer(rents?.rents?.VIC?.[key], rents?.period?.VIC || rents?.sources?.VIC || null),
+    renting: rentAnswer(rentRow(rents?.rents?.VIC, key), rents?.period?.VIC || rents?.sources?.VIC || null),
     schools: zoneHits.length || near.length ? { primary: zoneHits.length ? zone('p') : null, secondary: zoneHits.length ? zone('s') : null, near, source: 'vic-school-zones', nearSource: 'vic-school-locations', ...(schoolEnrolYear ? { enrolYear: schoolEnrolYear, enrolSource: 'vic-school-enrolments' } : {}) } : null,
     health: hosp ? { nearestEd: nearestEd(s.c, hosp.hospitals), otherEds: otherEds(s.c, hosp.hospitals), childrensEd: childrensEd(s.c, hosp.hospitals) } : null,
     people: withHistory(peopleAnswer(census?.suburbs?.[`${key}|VIC`], LANG_NAMES), census16?.suburbs?.[key]),

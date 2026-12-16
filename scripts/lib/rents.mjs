@@ -32,7 +32,10 @@ export function vicRents(sheets) {
     const head = rows[1] || [];
     const last = head.length - 1; // the last Median column
     period ??= head[last] || null;
+    // Column A names the area (a council, or a region outside Melbourne) once, on the first row of its block.
+    let area = null;
     for (const r of rows.slice(3)) {
+      if (r?.[0]) area = String(r[0]).trim();
       if (!r?.[1]) continue;
       const m = num(r[last]), m0 = num(r[last - 8]), n = num(r[last - 1]);
       const ch = m != null && m0 ? Math.round((m / m0 - 1) * 1000) / 10 : null;
@@ -41,6 +44,7 @@ export function vicRents(sheets) {
       for (let i = 3; i <= last; i += 2) { const q = quarterOf(head[i]), v = num(r[i]); if (q && v != null) hist.push([q, v]); }
       for (const sub of String(r[1]).split('-').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
         put(out, sub, f, f === 'all' ? [m, ch, n] : [m]);
+        if (area && out[sub]) out[sub].area ??= area;
         if (out[sub]?.[f] && hist.length) (out[sub].hist ??= {})[f] = hist;
       }
     }
