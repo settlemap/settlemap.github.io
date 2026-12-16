@@ -653,7 +653,7 @@ async function beachFill() {
     + `<p class="bch-v"><b>${esc(B.r[r])}</b> · ${esc(fill2(B.last, { d: when(last.at), v: val(last) }))}</p>`
     + (age > 14 ? `<p class="lv-sub">${esc(fill2(B.old, { n: age }))}</p>` : '')
     + `<ol class="bch-s">${b.s.slice(0, 6).reverse().map((x) => `<li title="${esc(`${when(x.at)} · ${val(x)}`)}"><i style="height:${Math.min(100, Math.round((x.v / 500) * 100))}%" class="${x.v > 500 ? 'over' : x.v > 200 ? 'high' : ''}"></i><span>${esc(new Date(`${x.at}:00`).toLocaleDateString(loc, { day: 'numeric', month: 'short' }))}</span></li>`).join('')}</ol>`
-    + `<p class="src">${esc(B.how)} <a href="https://www.epa.vic.gov.au/check-air-and-water-quality" target="_blank" rel="noopener">${esc(B.today)} ↗</a></p>`
+    + `<p class="src">${esc(B.how)}${SP}<a href="https://www.epa.vic.gov.au/check-air-and-water-quality" target="_blank" rel="noopener">${esc(B.today)} ↗</a></p>`
     + `<p class="src">${esc(fill2(B.src, { km: num(b.km, 1) }))}</p></div></div>`);
 }
 // Right now nearby: the site's live feeds within 5 km of the centre (updated every 15 minutes on the server).
