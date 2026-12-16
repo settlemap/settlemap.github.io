@@ -20,6 +20,8 @@ import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 import { beachRating, daysAgo } from '../lib/beach-rating.js';
 import { councilKey } from '../lib/council-key.js';
+import { wasteView, binDays } from '../lib/council-text.js';
+import { mountBinLookup } from '../lib/bin-lookup.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
 const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
@@ -562,6 +564,53 @@ function healthMap(ml, sites) {
     m.fitBounds(b, { padding: 16, duration: 0 });
   });
 }
+// Council-level services for the suburb's council: bin frequencies (and Casey's bin day for this suburb),
+// council rents, council places within 2 km and the council's latest headlines, each from the council file
+// that the council page also uses.
+async function councilFill() {
+  const host = $('#know .wrap'), name = rec.civic?.council; if (!host || !name) return;
+  const key = councilKey(name), slug = key.replace(/\s+/g, '-');
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [ws, rl, pl, nw, cb] = await Promise.all(['/waste-vic.json', '/rents-lga-vic.json', '/places-council.json', '/news-council.json', slug === 'casey' ? '/bins-casey.json' : null].map((u) => u && get(u)));
+  const S = T('cs'), W = MAIN[lang]?.co || MAIN.en.co, loc = lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', rows = [], src = [];
+  const money = (v) => `$${num(v)}`, fill = (t, o) => String(t).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+  const w = ws?.councils?.[key];
+  const zones = cb?.suburbs?.[Object.keys(cb.suburbs).find((k) => k.toLowerCase() === rec.name.toLowerCase())];
+  if (w || zones || slug === 'ballarat') {
+    const v = w ? wasteView({ ...w, fy: ws.fy, back: ws.back, state: ws.state }, W) : { rows: [], lines: [] };
+    const days = binDays(zones).map((d) => W.days[d]);
+    const day = days.length ? `<p class="cs-day">${esc(fill(W.daysCasey, { d: days.join(lang === 'zh-Hans' ? '、' : ', ') }))} <a href="${base}/vic/council/${slug}/#bins">${esc(W.cycle)} →</a></p>`
+      : slug === 'ballarat' ? `<p>${esc(W.dayAsk)}</p><form class="co-bin" data-bin-here><label class="sr" for="bin-here">${esc(W.binAsk)}</label><div><input id="bin-here" type="search" autocomplete="street-address" placeholder="${esc(W.binPh)}" required minlength="4"><button type="submit">${esc(W.binGo)}</button></div></form><div class="co-bin-out" aria-live="polite"></div>`
+      : `<p class="mut">${esc(fill(W.dayNone, { c: name }))}</p>`;
+    rows.push(`<li><b>${esc(S.bins)}</b>`
+      + (v.rows.length ? `<table class="cs-often"><tbody>${v.rows.map(([k, o]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(o)}</td></tr>`).join('')}</tbody></table>` : '')
+      + `<div class="cs-dayh"><b>${esc(W.dayH)}</b>${day}</div>`
+      + v.lines.map((l) => `<small>${esc(l)}</small>`).join('') + '</li>');
+    if (w) src.push('EPA Victoria');
+    if (zones) src.push('City of Casey');
+    if (slug === 'ballarat') src.push('City of Ballarat');
+  }
+  const r = rl?.councils?.[key];
+  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span><small>${esc(fill(W.rentSrc, { p: rl.period || '' }))}</small></li>`); src.push('Homes Victoria'); }
+  const p = pl?.[slug];
+  if (p && rec.centre) {
+    const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
+    const near = Object.entries(p).map(([k, v]) => [k, v.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km)]).filter(([, v]) => v.length);
+    if (near.length) {
+      rows.push(`<li><b>${esc(S.placesH)}</b>${near.map(([k, v]) => `<span>${esc(W.pl[k] || k)}${esc(W.sep || ': ')}${v.slice(0, 4).map((x) => `<span lang="en">${esc(x.name)}</span> (${esc(num(x.km, 1))} km)`).join(', ')}${v.length > 4 ? ` +${v.length - 4}` : ''}</span>`).join('')}<small>${esc(W.plSrc[slug] || '')}</small></li>`);
+      src.push(slug === 'casey' ? 'City of Casey' : 'City of Ballarat');
+    }
+  }
+  const n = nw?.councils?.[slug];
+  if (n?.items?.length) {
+    rows.push(`<li><b>${esc(S.newsH)}</b><ul class="hl-ps">${n.items.slice(0, 3).map((x) => `<li><a href="${esc(x.link)}" target="_blank" rel="noopener" lang="en">${esc(x.title)}</a>${x.date ? ` · ${esc(new Date(x.date).toLocaleDateString(loc, { day: 'numeric', month: 'short', timeZone: 'Australia/Melbourne' }))}` : ''}</li>`).join('')}</ul></li>`);
+    src.push(name);
+  }
+  if (!rows.length) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card hl cs"><h3>${esc(fill(S.title, { c: name }))}</h3><ul class="hl-l">${rows.join('')}</ul>`
+    + `<p><a href="${base}/vic/council/${slug}/">${esc(S.more)} →</a></p><p class="src">${esc(fill(S.src, { s: [...new Set(src)].join(', ') }))}</p></div>`);
+  mountBinLookup(host.querySelector('[data-bin-here]'), W, loc);
+}
 // PM2.5 at the nearest EPA air site within 15 km, against the 1-day standard, and how many days were over it
 // in our own daily record (EPA's API keeps no past).
 async function airFill() {
@@ -1100,7 +1149,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); airFill(); beachFill(); healthFill(); await spotsNear(); toc();
+  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

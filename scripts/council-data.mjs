@@ -2,6 +2,7 @@
 // Shared by build.mjs and the local server so both draw the same pages.
 import { readFileSync } from 'node:fs';
 import { councils } from './lib/council.mjs';
+import { councilKey } from '../public/lib/council-key.js';
 
 export function loadCouncils(root, kit) {
   const json = (f) => { try { return JSON.parse(readFileSync(new URL(`data/${f}`, root), 'utf8')); } catch { return null; } };
@@ -11,6 +12,14 @@ export function loadCouncils(root, kit) {
   for (const c of list) {
     if (c.slug === 'casey' && casey?.suburbs) c.bins = { kind: 'zones', suburbs: casey.suburbs };
     if (c.slug === 'ballarat') c.bins = { kind: 'lookup' };
+  }
+  const rents = json('rents-lga-vic.json'), waste = json('waste-vic.json'), places = json('places-council.json'), news = json('news-council.json');
+  for (const c of list) {
+    const k = councilKey(c.name);
+    if (rents?.councils?.[k]) c.rent = { ...rents.councils[k], period: rents.period, state: rents.state };
+    if (waste?.councils?.[k]) c.waste = { ...waste.councils[k], fy: waste.fy, back: waste.back, state: waste.state };
+    if (places?.[c.slug]) c.places = places[c.slug];
+    if (news?.councils?.[c.slug]?.items?.length) c.news = news.councils[c.slug];
   }
   return { pokies, list };
 }

@@ -1059,3 +1059,18 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .hl-map { height: 240px; border-radius: 10px; overflow: hidden; margin: 6px 0 4px; }
 .hl-n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #b5452b; color: #fff; font: 600 12px/1 system-ui, sans-serif; font-style: normal; border: 2px solid #fff; box-sizing: content-box; }
 .hl-ps { list-style: none; padding-left: 0; }
+
+.cs-often { border-collapse: collapse; margin: 4px 0 6px; font-size: 15px; }
+.cs-often th { text-align: left; font-weight: 500; padding: 3px 18px 3px 0; color: var(--ink, inherit); }
+.cs-often td { padding: 3px 0; }
+.cs-often tr + tr > * { border-top: 1px solid var(--line, #e5e8ef); }
+.cs-dayh { margin: 4px 0; }
+.cs-dayh > b { display: block; font-size: 14px; }
+.cs-dayh p { margin: 2px 0; }
+.cs .co-bin div { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.cs .co-bin input { flex: 1 1 180px; padding: 8px 12px; border: 1px solid var(--line, #e5e8ef); border-radius: 10px; font: inherit; }
+.cs .co-bin button { padding: 8px 14px; border-radius: 10px; border: 0; background: var(--brand, #195c56); color: #fff; font: inherit; cursor: pointer; }
+.cs .co-bin-l { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.cs .co-bin-l dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 0; }
+.cs .co-bin-l dd { margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

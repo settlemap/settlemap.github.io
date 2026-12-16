@@ -867,3 +867,26 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .co-bin-l dd { margin: 0; }
 .co-bins td { text-align: left; white-space: normal; }
 .co-bins ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+
+.co-news { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.co-news li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.co-news small { color: var(--muted); white-space: nowrap; }
+.co-pl { margin: 6px 0; }
+.co-pl summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.co-pl ul { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+
+.co-jump { position: sticky; top: 72px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; margin: 0 0 12px; scrollbar-width: none; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(8px); border-radius: 999px; }
+@media (max-width: 700px) { .co-jump { top: 60px; } }
+.co-jump a { flex: none; padding: 6px 14px; border-radius: 999px; background: var(--page); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; }
+.co-jump a:hover, .co-jump a:focus-visible { border-color: var(--brand); color: var(--brand); }
+.co .tv-box[id] { scroll-margin-top: 130px; }
+.co-find { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.co-find label { font-weight: 600; font-size: 14px; }
+.co-find input { flex: 1 1 200px; max-width: 320px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--page); color: var(--ink); }
+.co-sub thead button { all: unset; cursor: pointer; }
+.co-sub thead button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.co-sub th[aria-sort="ascending"] button::after { content: ' ↑'; }
+.co-sub th[aria-sort="descending"] button::after { content: ' ↓'; }
+.co-more { margin: 10px 0 0; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--page); color: var(--brand); font: inherit; cursor: pointer; }
+
+.co-often { max-width: 420px; margin: 4px 0 10px; }

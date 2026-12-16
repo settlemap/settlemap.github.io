@@ -33,7 +33,7 @@ createServer(async (req, res) => {
   }
   // Council pages, drawn on each request from the suburb records and the council files.
   const com = url.match(/^(\/zh)?\/vic\/council\/(?:([\w-]+)\/)?$/);
-  if (com) {
+  if (com) try {
     const { loadSuburbKit } = await import(`./scripts/suburb-pages.mjs?t=${Date.now()}`);
     const { loadCouncils } = await import(`./scripts/council-data.mjs?t=${Date.now()}`);
     const { councilPage, councilIndex } = await import(`./scripts/council-pages.mjs?t=${Date.now()}`);
@@ -41,6 +41,9 @@ createServer(async (req, res) => {
     const co = kit && loadCouncils(new URL('.', import.meta.url), kit), lang = com[1] ? 'zh' : 'en';
     const c = co && com[2] && co.list.find((x) => x.slug === com[2]);
     if (co && (!com[2] || c)) { res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(c ? councilPage(c, lang, { pokies: co.pokies }) : councilIndex(co.list, lang)); }
+  } catch (e) {
+    // A module that fails to load (shared files are cached between requests) must not take the dev server down.
+    console.error(e); res.writeHead(500, { 'Content-Type': 'text/plain' }); return res.end(String(e.stack || e));
   }
   // Suburb pages, rendered on each request the same way build.mjs writes them (template + render.js reloaded each time).
   const sm = url.match(/^(\/zh)?\/vic\/(?:([\w-]+)\/)?$/);
