@@ -1055,3 +1055,7 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .hl-l > li { display: grid; gap: 3px; }
 .hl-l > li > small { color: var(--mut, #64748b); font-size: 12px; }
 .hl-ps { margin: 4px 0 2px; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+
+.hl-map { height: 240px; border-radius: 10px; overflow: hidden; margin: 6px 0 4px; }
+.hl-n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: #b5452b; color: #fff; font: 600 12px/1 system-ui, sans-serif; font-style: normal; border: 2px solid #fff; box-sizing: content-box; }
+.hl-ps { list-style: none; padding-left: 0; }

@@ -531,16 +531,36 @@ async function healthFill() {
     rows.push(`<li><b>${esc(fill2(H.pkH, { c: rec.civic.council }))}</b><span>${esc(c.exp ? fill2(H.pk, { a: money(c.perAdult), s: money(pk.state.perAdult), m: c.per1000, r: c.rank, n: pk.ranked }) : H.pkNone)}</span><small>${esc(fill2(H.pkSrc, { y: pk.fy }))}</small></li>`);
     src.push('VGCCC');
   }
+  let near = null;
   if (ps?.sites && rec.centre) {
     const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
-    const near = ps.sites.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km);
+    near = ps.sites.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km);
     rows.push(`<li><b>${esc(H.psH)}</b><span>${esc(near.length ? fill2(near.length === 1 ? H.ps1 : H.psN, { n: near.length }) : H.ps0)}</span>`
-      + (near.length ? `<ul class="hl-ps">${near.slice(0, 5).map((x) => `<li>${esc(x.what)} · ${esc(H.need[x.need])} · <span lang="en">${esc(x.addr)}</span> · ${esc(fill2(H.km, { km: num(x.km, 1) }))}</li>`).join('')}</ul>` : '')
+      + (near.length ? `<ul class="hl-ps">${near.slice(0, 5).map((x, i) => `<li><i class="hl-n">${i + 1}</i>${esc(x.what)} · ${esc(H.need[x.need])} · <span lang="en">${esc(x.addr)}</span> · ${esc(fill2(H.km, { km: num(x.km, 1) }))}</li>`).join('')}</ul>` : '')
       + `<small>${esc(H.psSrc)}</small></li>`);
     src.push('EPA Victoria');
   }
   if (!rows.length) return;
-  host.insertAdjacentHTML('beforeend', `<div class="card hl"><h3>${esc(H.title)}</h3><ul class="hl-l">${rows.join('')}</ul><p class="src">${esc(fill2(H.src, { s: src.join(', ') }))}</p></div>`);
+  const ml = window.maplibregl, showMap = ml && rec.centre && (rec.outline || near?.length);
+  host.insertAdjacentHTML('beforeend', `<div class="card hl"><h3>${esc(H.title)}</h3>${showMap ? `<div class="hl-map" id="hl-map" role="img" aria-label="${esc(H.mapNote)}"></div><p class="src">${esc(H.mapNote)}</p>` : ''}<ul class="hl-l">${rows.join('')}</ul><p class="src">${esc(fill2(H.src, { s: src.join(', ') }))}</p></div>`);
+  if (showMap) healthMap(ml, near || []);
+}
+// A still map for the health card: the suburb outline (licences are counted inside it), the 2 km circle and
+// the numbered EPA sites, so the reader sees what each count covers.
+function healthMap(ml, sites) {
+  const [la, ln] = rec.centre, ring = [];
+  for (let i = 0; i <= 64; i++) { const a = (i / 64) * 2 * Math.PI; ring.push([ln + (2 / (111.32 * Math.cos((la * Math.PI) / 180))) * Math.cos(a), la + (2 / 110.57) * Math.sin(a)]); }
+  const m = new ml.Map({ container: 'hl-map', style: 'https://tiles.openfreemap.org/styles/positron', center: [ln, la], zoom: 12, interactive: false, attributionControl: { compact: true } });
+  m.on('load', () => {
+    document.querySelector('#hl-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    if (rec.outline) { m.addSource('o', { type: 'geojson', data: { type: 'Feature', geometry: rec.outline } }); m.addLayer({ id: 'o', type: 'line', source: 'o', paint: { 'line-color': '#0f1720', 'line-width': 2 } }); }
+    m.addSource('r', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } } });
+    m.addLayer({ id: 'r', type: 'line', source: 'r', paint: { 'line-color': '#1f6f68', 'line-width': 1.5, 'line-dasharray': [2, 2] } });
+    sites.slice(0, 5).forEach((x, i) => { const el = document.createElement('i'); el.className = 'hl-n'; el.textContent = i + 1; new ml.Marker({ element: el }).setLngLat([x.at[1], x.at[0]]).addTo(m); });
+    const b = new ml.LngLatBounds(); ring.forEach((p) => b.extend(p));
+    if (rec.outline) (rec.outline.type === 'MultiPolygon' ? rec.outline.coordinates.flat(2) : rec.outline.coordinates.flat(1)).forEach((p) => b.extend(p));
+    m.fitBounds(b, { padding: 16, duration: 0 });
+  });
 }
 // PM2.5 at the nearest EPA air site within 15 km, against the 1-day standard, and how many days were over it
 // in our own daily record (EPA's API keeps no past).
@@ -877,7 +897,8 @@ function know() {
   const facts = [
     km != null ? fact(T('whereCbd'), `${num(km, km < 10 ? 1 : 0)} km`, T('whereLine')) : '',
     rec.postcode ? fact(T('wherePost'), String(rec.postcode)) : '',
-    fact(T('civCouncil'), cv?.council || rec.council || ''),
+    // The council links to its own page, where its suburbs sit side by side.
+    cv?.council ? `<div class="kn-f"><span>${esc(T('civCouncil'))}</span><b><a href="${base}/vic/council/${councilKey(cv.council).replace(/\s+/g, '-')}/">${esc(cv.council)}</a></b></div>` : fact(T('civCouncil'), rec.council || ''),
     fact(T('civWard'), cv?.ward || '', cv?.boundaries?.ward ? T('civBound', { y: cv.boundaries.ward }) : ''),
     fact(T('civDistrict'), cv?.stateDistrict || '', cv?.boundaries?.state ? T('civBound', { y: cv.boundaries.state }) : ''),
     fact(T('civRegion'), cv?.stateRegion || ''),

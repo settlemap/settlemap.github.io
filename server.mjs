@@ -31,6 +31,17 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/xml' });
     return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about'].map((k) => `  <url><loc>${base}/${k}${k ? "/" : ""}</loc></url>`).join('\n')}\n</urlset>\n`);
   }
+  // Council pages, drawn on each request from the suburb records and the council files.
+  const com = url.match(/^(\/zh)?\/vic\/council\/(?:([\w-]+)\/)?$/);
+  if (com) {
+    const { loadSuburbKit } = await import(`./scripts/suburb-pages.mjs?t=${Date.now()}`);
+    const { loadCouncils } = await import(`./scripts/council-data.mjs?t=${Date.now()}`);
+    const { councilPage, councilIndex } = await import(`./scripts/council-pages.mjs?t=${Date.now()}`);
+    const kit = await loadSuburbKit(new URL('.', import.meta.url));
+    const co = kit && loadCouncils(new URL('.', import.meta.url), kit), lang = com[1] ? 'zh' : 'en';
+    const c = co && com[2] && co.list.find((x) => x.slug === com[2]);
+    if (co && (!com[2] || c)) { res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(c ? councilPage(c, lang, { pokies: co.pokies }) : councilIndex(co.list, lang)); }
+  }
   // Suburb pages, rendered on each request the same way build.mjs writes them (template + render.js reloaded each time).
   const sm = url.match(/^(\/zh)?\/vic\/(?:([\w-]+)\/)?$/);
   if (sm) {

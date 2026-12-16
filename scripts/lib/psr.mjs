@@ -5,6 +5,6 @@ export function psrSites(geojson) {
     const p = f.properties || {}, [lng, lat] = f.geometry?.coordinates || [];
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
     return { at: [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5], what: String(p.psr_description || '').trim(),
-      need: /clean|assess/i.test(p.psr_management || '') ? 'clean' : 'manage', addr: String(p.address || '').replace(/,?\s*Australia$/i, '').replace(/,?\s*(Victoria|VIC)?,?\s*\d{4}$/i, '').trim(), notice: String(p.notice_number || '').trim() };
+      need: /clean|assess/i.test(p.psr_management || '') ? 'clean' : 'manage', council: String(p.municipality || '').trim(), addr: String(p.address || '').replace(/,?\s*Australia$/i, '').replace(/,?\s*(Victoria|VIC)?,?\s*\d{4}$/i, '').trim(), notice: String(p.notice_number || '').trim() };
   }).filter(Boolean);
 }

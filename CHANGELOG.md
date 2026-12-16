@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Council pages (/vic/council/): each council's suburbs side by side (people, crime, rent, house price, licences), pokies losses, EPA priority sites and bin days where the council publishes them (Casey by suburb, Ballarat by address). Suburb pages link to their council. The health card has a small map showing the suburb (where licences are counted), the 2 km circle and the numbered EPA sites.
 - Trains and trams: tap any notice to see it on the map, including notices for a whole line (such as delays across the Hurstbridge line). The status board now has three groups, as TfL does: disrupted now, planned for later (with the start time and the stretch), and good service. Whole-line notices show PTV's reason up front; "until 11:59 pm" placeholders read "until further notice"; one-night works say "tonight only".
 - Suburb pages: a row of short verdicts under the title (crime, rent, crashes, bushfire, flood, planning, getting around), and any PTV notice on the suburb's train lines in the transport card.
 - My place opens with "Today at home": warnings within 5 km, the nearest line's notice, today's weather and fire danger.

@@ -19,6 +19,8 @@ import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
 import { correctionsPage } from './corrections.mjs';
 import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
+import { loadCouncils } from './council-data.mjs';
+import { councilPage, councilIndex } from './council-pages.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -212,6 +214,7 @@ for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}disruptio
   writeFileSync(new URL('disruptions.xml', dist), dzFeed(dz, { site: SITE })); writeFileSync(new URL('zh/disruptions.xml', dist), dzFeed(dz, { lang: 'zh', site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}compare/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), comparePage(zh ? 'zh' : 'en', { site: SITE })); }
 // Suburb pages (scripts/suburb-pages.mjs): skipped until the template and the records both exist.
+let COUNCILS = [];
 const kit = await loadSuburbKit(new URL('../', import.meta.url));
 if (kit) {
   for (const [id] of kit.index) {
@@ -220,6 +223,15 @@ if (kit) {
   }
   for (const [lang, z] of [['en', ''], ['zh-Hans', 'zh/']]) { const d = new URL(`${z}vic/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), suburbIndex(kit, lang, SITE)); }
   console.log(`suburb pages: ${kit.index.length * 2}`);
+  // Council pages: one per council, built from the same records.
+  const co = loadCouncils(new URL('../', import.meta.url), kit);
+  for (const zh of [false, true]) {
+    const z = zh ? 'zh/' : '', lang = zh ? 'zh' : 'en';
+    for (const c of co.list) { const d = new URL(`${z}vic/council/${c.slug}/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), councilPage(c, lang, { site: SITE, pokies: co.pokies })); }
+    writeFileSync(new URL(`${z}vic/council/index.html`, dist), councilIndex(co.list, lang, { site: SITE }));
+  }
+  COUNCILS = co.list.map((c) => c.slug);
+  console.log(`council pages: ${co.list.length * 2}`);
 }
 cpSync(new URL('index.html', pub), new URL('404.html', dist));
 writeFileSync(new URL('.nojekyll', dist), '');
@@ -234,6 +246,7 @@ if (SITE) {
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
     .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(['', '/zh'].flatMap((z) => ['', ...COUNCILS.map((c) => `${c}/`)].map((c) => `  <url><loc>${SITE}${z}/vic/council/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`)))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
   // llms.txt: a plain summary for AI assistants and answer engines (llmstxt.org), from the same text as the pages.
   writeFileSync(new URL('llms.txt', dist), [`# ${E.title}`, '', `> ${E.ab.lead}`, '',
