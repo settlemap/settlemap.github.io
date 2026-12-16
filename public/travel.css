@@ -370,7 +370,12 @@ body.has-mosaic .tv-hero.sp-nophoto::after { background: linear-gradient(180deg,
 .cpg-t thead th { border-bottom: 3px solid var(--c, transparent); }
 .cpg-t thead th a { color: var(--c, var(--ink)); }
 .cpg-copy { border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
-.cpg-src { margin: 0 4px; }
+.cpg-src { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgb(var(--wash) / .88); color: var(--text, var(--muted)); }
+.cpg-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.cpg-try span { color: var(--muted); }
+.cpg-try button { font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid rgb(var(--tint) / .16); background: rgb(var(--wash) / .9); color: var(--ink); cursor: pointer; }
+.cpg-try button:hover { border-color: var(--brand); }
+.cpg-try button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 :root[data-theme=dark] .cpg-chip { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .12); }
 :root[data-theme=dark] .cpg-tick { color: #4cc38a; }
 /* Its heading sits on a glass panel too: the page background is the full-strength mosaic. */

@@ -194,6 +194,7 @@ button { cursor: pointer; }
   .panel-body { overflow: visible; }
   .legend { bottom: 26px; max-width: 200px; padding: 8px 10px; }
   .legend h5 { font-size: 11px; }
+  .legend .lab { gap: 6px; font-size: 10.5px; } .legend .lab > * { white-space: nowrap; }
   .mapnote { display: none; }
 }
 

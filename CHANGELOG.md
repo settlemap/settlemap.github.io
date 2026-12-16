@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare: an empty page now offers a few common pairs to start from (Box Hill and Glen Waverley, Footscray and Brunswick, and so on), and the source line is readable on the background.
+- Fixed: the map legend's labels ran together on phones; a suburb with one serious crash read "1 serious crashes"; the My place card promised warnings nearby, which Victoria has no feed for (it now says road incidents).
 - Search and share text brought up to date: the tagline, suburb page titles, the A–Z page and the share image now say safety, rent, transport and schools, not only safety. The A–Z page lists its Chinese and English versions for search engines. llms.txt now names the real agencies and lists every part of the site: suburb and council pages, compare, the commute map, on-time counts, disruptions, school, hospital and places pages, driving rules, help for newcomers, corrections and our own records.
 - Corrected: the suburb pages' "Right now" list, the My place page and the About page said they include Victorian emergency warnings. They don't (no warnings feed allows republishing); the text now says what is there: VicTraffic road incidents and police news.
 - Road notices record: each run keeps VicTraffic's flooded roads, hazards such as fallen trees, landslips and fires near roads (`road-history-vic.json`, 400 days, archived with the other records). Suburb pages now say how many were posted within 5 km since the record began, so after a storm you can see which places had roads cut. Storm warnings themselves are still not shown: no Victorian warnings feed allows republishing.

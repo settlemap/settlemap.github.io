@@ -114,7 +114,11 @@ function cards(list) {
 
 function table() {
   const list = ids.map((id) => recs.get(id)).filter(Boolean);
-  if (list.length < 2) { $('#cpg-out').innerHTML = `<p class="mut">${esc(list.length < ids.length ? W.loading : W.empty)}</p>`; return; }
+  if (list.length < 2) {
+    // An empty page gives no idea what a comparison looks like: offer a few common pairs to start from.
+    const tries = list.length < ids.length ? '' : `<p class="cpg-try"><span>${esc(W.tryH)}</span>${TRY.map((p) => `<button type="button" data-pair="${p.join(',')}">${esc(p.map((x) => index.find((r) => r[0] === `vic/${x}`)?.[1] || x).join(' · '))}</button>`).join('')}</p>`;
+    $('#cpg-out').innerHTML = `<p class="mut">${esc(list.length < ids.length ? W.loading : W.empty)}</p>${tries}`; return;
+  }
   const head = `<tr><th scope="col"></th>${list.map((r, i) => `<th scope="col" style="--c:${HUE[i]}"><a href="${base}/vic/${r.id.split('/')[1]}/">${esc(r.name)}</a><small>${esc(r.postcode || '')}</small></th>`).join('')}</tr>`;
   const body = GROUPS.map(([g, rows]) => {
     const lines = rows.map((row) => {
@@ -193,6 +197,8 @@ function wrap(g, text, x, y, w, lh) {
   g.fillText(line.trim(), x, yy);
 }
 
+// Common choices people weigh against each other: inner city, the east, the west, regional.
+const TRY = [['box-hill', 'glen-waverley'], ['footscray', 'brunswick'], ['point-cook', 'werribee'], ['geelong', 'ballarat-central']];
 async function load(id) {
   if (recs.has(id)) return;
   try { const r = await fetch(`/suburbs/vic/${id}.json`); if (r.ok) recs.set(id, await r.json()); else ids = ids.filter((x) => x !== id); } catch { /* offline */ }
@@ -215,6 +221,8 @@ function suggest() {
 }
 
 document.addEventListener('click', (e) => {
+  const pair = e.target.closest('[data-pair]');
+  if (pair) { ids = pair.dataset.pair.split(','); refresh(); return; }
   const add = e.target.closest('[data-add]');
   if (add && ids.length < MAX && !ids.includes(add.dataset.add)) { ids = [...ids, add.dataset.add]; $('#cpg-q').value = ''; refresh(); $('#cpg-q').focus(); return; }
   const del = e.target.closest('[data-del]');
@@ -229,7 +237,7 @@ $('#cpg-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.prev
 
 startPreview(redrawMosaic);
 startMosaic();
-fetch('/suburbs/vic/index.json').then((r) => r.json()).then((d) => { index = d.suburbs || []; chips(); suggest(); }).catch(() => {});
+fetch('/suburbs/vic/index.json').then((r) => r.json()).then((d) => { index = d.suburbs || []; chips(); suggest(); if (ids.length < 2) table(); }).catch(() => {});
 refresh();
 const getJ = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (dest === 'at' && spot?.at) loadSpot().then(table); else if (dest === 'at') dest = 'cbd';
