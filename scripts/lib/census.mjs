@@ -3,9 +3,11 @@
 
 export const STATE_OF = { 1: 'NSW', 2: 'VIC', 3: 'QLD', 4: 'SA', 5: 'WA', 6: 'TAS', 7: 'NT', 8: 'ACT' };
 
-// "Abbotsford (NSW)", "Kew (Vic.)", "Mount Pleasant (Mackay - Qld)" -> "abbotsford", "kew", "mount pleasant":
-// the bracket only tells same-named places apart, and the state is kept separately.
-export const salName = (s) => String(s).replace(/\s*\([^)]*\)\s*$/, '').trim();
+// "Abbotsford (NSW)", "Kew (Vic.)" -> "Abbotsford", "Kew": a bracket naming only the state goes, the state is kept
+// separately. "Ascot (Ballarat - Vic.)" -> "Ascot (Ballarat)": that bracket tells two Victorian Ascots apart, and
+// is how the suburb pages name them, so it stays (dropping it put both Ascots under one key, one lost).
+const ST = String.raw`(?:NSW|Vic\.?|Qld|SA|WA|Tas\.?|NT|ACT|OT)`;
+export const salName = (s) => String(s).replace(new RegExp(String.raw`\s*\(${ST}\)\s*$`), '').replace(new RegExp(String.raw`\s+-\s+${ST}\)\s*$`), ')').trim();
 export const keyOf = (name, state) => `${salName(name).toLowerCase()}|${state}`;
 
 // SDMX-CSV text into rows of objects (no quoted commas in these files).

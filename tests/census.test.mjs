@@ -4,7 +4,9 @@ import { salName, keyOf, csvRows, buildProfiles } from '../scripts/lib/census.mj
 describe('census profiles', () => {
   it('drops the bracket that tells same-named suburbs apart', () => {
     expect(salName('Abbotsford (NSW)')).toBe('Abbotsford');
-    expect(salName('Mount Pleasant (Mackay - Qld)')).toBe('Mount Pleasant');
+    expect(salName('Mount Pleasant (Mackay - Qld)')).toBe('Mount Pleasant (Mackay)');
+    expect(salName('Ascot (Ballarat - Vic.)')).toBe('Ascot (Ballarat)');
+    expect(salName('Kew (Vic.)')).toBe('Kew');
     expect(keyOf('Kew (Vic.)', 'VIC')).toBe('kew|VIC');
   });
   it('builds a profile with shares, top languages and the state decile', () => {
