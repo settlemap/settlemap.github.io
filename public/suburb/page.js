@@ -12,7 +12,7 @@ import { T as MAIN } from '../i18n.js';
 import { HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL, isHub } from '../lib/hubs.js';
 import { areaKm2, BIG_KM2 } from '../lib/compare.js';
 import { pickPlace } from '../lib/place-pick.js';
-import { nearestCell, decode } from '../lib/commute-at.js';
+import { nearestCell, decode, geocode } from '../lib/commute-at.js';
 import { plain } from '../lib/transit-plain.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
@@ -20,6 +20,7 @@ import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 import { beachRating, daysAgo } from '../lib/beach-rating.js';
 import { councilKey } from '../lib/council-key.js';
+import { inOutline } from '../lib/in-outline.js';
 import { wasteView, binDays, affLines } from '../lib/council-text.js';
 import { mountBinLookup } from '../lib/bin-lookup.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
@@ -822,17 +823,41 @@ function routeRowHtml({ kind, r, x }) {
 }
 // The transport card in a few plain lines, before any numbers or lists.
 function plainTransit(tp) {
-  const p = plain(tp, routeList(tp));
-  const li = [];
-  if (p.station) li.push(T('tpPlainSt', { w: p.station.walk, name: p.station.name }) + p.station.lines.filter((l) => l.every).map((l) => T('tpPlainLine', { line: l.line, n: l.every }) + (l.peak && l.peak < l.every ? T('tpPeak', { n: l.peak }) : '')).join(''));
-  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + (p.ride.peak && p.ride.peak < p.ride.every ? T('tpPeak', { n: p.ride.peak }) : '') + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : ''));
-  if (p.city) li.push(T('tpPlainCity', { n: p.city }));
-  // Evenings and weekends for the nearest train line: when the last one leaves, and how often on a Sunday.
-  const ln = p.station?.lines[0]?.line, lx = ln && tp.routes?.[`train:${ln}`]?.[0];
-  if (lx && 'pk' in lx) li.push(T('tpPlainLate', { line: ln, last: lx.last, sun: lx.sun?.every ? T('rtGapN', { n: lx.sun.every }) : T('rtNoRun') }));
+  const p = plain(tp, routeList(tp)), li = [], sep = lang === 'zh-Hans' ? '、' : ', ';
+  const pk = (x) => (x.peak && x.peak < x.every ? T('tpPeak', { n: x.peak }) : '');
+  if (p.stations.inside.length) li.push(T(p.stations.inside.length > 1 ? 'tpStInN' : 'tpStIn1', { s: p.stations.inside.join(sep) }));
+  else if (p.stations.nearest) li.push(T('tpStNear', { s: p.stations.nearest.name, km: num(p.stations.nearest.km, 1) }));
+  for (const l of p.lines.filter((x) => x.every)) li.push(T('tpLineSvc', { line: l.line, n: l.every, pk: pk(l), last: l.last || '—', sun: l.sun === 0 ? T('tpSunNo') : l.sun ? T('tpSunN', { n: l.sun }) : '—' }));
+  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + pk(p.ride) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : '') + (p.ride.sun === 0 ? T('tpRideSun') : ''));
+  if (p.city) li.push(p.city.from ? T('tpCityFrom', { n: p.city.minutes, st: p.city.from }) : T('tpPlainCity', { n: p.city.minutes }));
   if (tp.tram?.stops && tp.tram.level != null) li.push(T(tp.tram.level ? 'tpLevel' : 'tpLevel0', { n: tp.tram.level, t: tp.tram.stops }));
-  return `<div class="tp-plain ease-${p.ease}"><b>${esc(T(`tpEase_${p.ease}`))}</b>${li.length ? `<ul>${li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<small>${esc(T('tpPlainWhen'))}</small></div>`;
+  const home = (tp.train?.length || tp.tram?.all?.length || tp.bus?.all?.length)
+    ? `<form class="tp-home" data-tp-home><label for="tp-home-q">${esc(T('tpHomeH'))}</label><div><input id="tp-home-q" type="search" autocomplete="street-address" placeholder="${esc(T('tpHomePh'))}" required minlength="4"><button type="submit">${esc(T('tpHomeGo'))}</button></div><div class="tp-home-out" aria-live="polite"></div><small>${esc(T('tpHomeNote'))}</small></form>` : '';
+  return `<div class="tp-plain ease-${p.ease}"><b>${esc(T(`tpEase_${p.ease}`))}</b>${li.length ? `<ul>${li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<small>${esc(T('tpPlainWhen'))}</small></div>${home}`;
 }
+// "How far is it from your place?": the address goes from the browser to Nominatim; walking times to the nearest
+// station and stops are worked out here from the stops the page already has.
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-tp-home]'); if (!f) return; e.preventDefault();
+  const out = f.querySelector('.tp-home-out'), q = f.querySelector('input').value.trim(), tp = rec.transport || {};
+  if (q.length < 4) return;
+  out.textContent = '…';
+  let hit;
+  try { hit = (await geocode(/vic|victoria|\d{4}/i.test(q) ? q : `${q}, ${rec.name}`))[0]; } catch { out.innerHTML = `<p>${esc(T('tpHomeFail'))}</p>`; return; }
+  if (!hit) { out.innerHTML = `<p>${esc(T('tpHomeNone'))}</p>`; return; }
+  const at = hit.at, R = 6371, rad = (x) => (x * Math.PI) / 180;
+  const km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - at[0]) / 2) ** 2 + Math.cos(rad(at[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - at[1]) / 2) ** 2));
+  const lines = [];
+  const st = (tp.train || []).map((x) => ({ ...x, d: km(x.at) })).sort((a, b) => a.d - b.d)[0];
+  if (st) lines.push(T('tpHomeSt', { w: walkMin(st.d), s: st.name.replace(/ (Railway )?Station$/, ''), l: (st.lines || []).join(', ') }));
+  for (const k of ['tram', 'bus']) {
+    const s0 = (tp[k]?.all || []).map((x) => ({ name: x[0], routes: [...new Set((x[4] || []).map((r) => rNum(String(r).split('|')[0])))], d: km([x[1], x[2]]) })).sort((a, b) => a.d - b.d)[0];
+    if (s0 && s0.d <= 1.5) lines.push(T('tpHomeStop', { w: walkMin(s0.d), m: T(k === 'tram' ? 'tpModeTram' : 'tpModeBus'), s: s0.name, r: s0.routes.join(', ') || '—' }));
+  }
+  out.innerHTML = `<p class="tp-home-at" lang="en">${esc(hit.name)}</p>`
+    + (rec.outline && !inOutline(rec.outline, at) ? `<p class="mut">${esc(T('tpHomeOut', { sub: rec.name }))}</p>` : '')
+    + (lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '');
+});
 function routesRow(tp) {
   const all = routeList(tp);
   if (!all.length) return '';
@@ -924,16 +949,7 @@ function know() {
   const tp = rec.transport;
   const big = bigNote();
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  // Nearest stops as plain rows: what it is, its name, which lines, and the walk from the centre.
-  const stopRow = (kind, name, lines, km) => `<li class="tp-s tp-${kind}"><i></i><span><b>${esc(name)}</b>${lines ? `<small>${esc(lines)}</small>` : ''}</span><em>${esc(T('spWalk', { n: walkMin(km) }))}</em></li>`;
-  const stopRows = tp ? [
-    ...(tp.train || []).filter((x, i) => !i || walkMin(x.km) <= 15).slice(0, 2).map((x) => stopRow('train', T('tpStation', { name: x.name.replace(/ Station$/, '') }), (x.lines || []).map((l) => T('tpLine', { l })).join(' · '), x.km)),
-    tp.tram?.nearest ? stopRow('tram', tp.tram.nearest.name, T('tpTramStop') + (tp.tram.nearest.routes?.length ? ` · ${[...new Set(tp.tram.nearest.routes.map(rNum))].join(', ')}` : ''), tp.tram.nearest.km) : '',
-    tp.bus?.nearest ? stopRow('bus', tp.bus.nearest.name, T('tpBusStop') + (tp.bus.nearest.routes?.length ? ` · ${[...new Set(tp.bus.nearest.routes.map(rNum))].join(', ')}` : ''), tp.bus.nearest.km) : '',
-  ].join('') : '';
-  const counts = tp ? T('tpCounts', { t: tp.tram?.stops || 0, b: tp.bus?.stops || 0 }) : '';
-  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}<div id="kn-dz"></div>${big}`
-    + `<h4 class="tp-h">${esc(T('tpNearH'))}</h4><ul class="tp-stops">${stopRows}</ul><p class="tp-count">${esc(counts)}</p>`
+  const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}<div id="kn-dz"></div>`
     + `${routesRow(tp)}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;

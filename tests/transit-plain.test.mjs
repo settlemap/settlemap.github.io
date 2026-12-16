@@ -9,15 +9,26 @@ describe('transit-plain', () => {
     expect(ease([{ x: { every: 40 } }])).toBe('poor');
   });
   it('walk minutes', () => { expect(walkMins(0.4)).toBe(7); expect(walkMins(0)).toBe(1); });
-  it('picks the station line and the most frequent tram or bus', () => {
-    const tp = { train: [{ name: 'Thomastown Station', km: 0.4, lines: ['Mernda'] }], commute: { minutes: 37 } };
-    const routes = [{ kind: 'train', r: 'Mernda', x: { every: 18, pk: 7 } }, { kind: 'bus', r: '570', x: { every: 19, name: 'Thomastown - RMIT Bundoora' } }];
-    expect(plain(tp, routes)).toEqual({ ease: 'ok', station: { name: 'Thomastown', walk: 7, lines: [{ line: 'Mernda', every: 18, peak: 7 }] }, ride: { kind: 'bus', r: '570', every: 19, peak: null, name: 'Thomastown → RMIT Bundoora' }, city: 37 });
+
+  const routes = [{ kind: 'train', r: 'Mernda', x: { every: 16, pk: 7, last: '00:42', sun: { every: 20 } } },
+    { kind: 'bus', r: '902', x: { every: 14, pk: 15, last: '23:55', sun: { every: 20 }, name: 'Chelsea - Airport West' } },
+    { kind: 'bus', r: '559', x: { every: 23, sun: null } }];
+
+  it('names the stations inside the suburb and the service on their lines', () => {
+    const tp = { train: [{ name: 'Thomastown Station', km: 0.4, lines: ['Mernda'], in: true }, { name: 'Keon Park Station', km: 1.4, lines: ['Mernda'] }, { name: 'Lalor Station', km: 1.9, lines: ['Mernda'], in: true }], commute: { minutes: 37, from: 'Thomastown Station' } };
+    expect(plain(tp, routes)).toEqual({
+      ease: 'ok',
+      stations: { inside: ['Thomastown', 'Lalor'], nearest: null },
+      lines: [{ line: 'Mernda', every: 16, peak: 7, last: '00:42', sun: 20 }],
+      ride: { kind: 'bus', r: '902', every: 14, peak: 15, last: '23:55', sun: 20, name: 'Chelsea → Airport West' },
+      city: { minutes: 37, from: 'Thomastown' },
+    });
   });
-  it('leaves out a far station', () => { expect(plain({ train: [{ name: 'X', km: 5 }] }, []).station).toBeNull(); });
-  it('picks the most frequent route near the centre, not one at the suburb\'s edge', () => {
-    const tp = { bus: { all: [['Centre', 0, 0, 0.2, ['570|A']], ['Edge', 0, 0, 2.4, ['902|B']]] } };
-    const routes = [{ kind: 'bus', r: '902', x: { every: 14 } }, { kind: 'bus', r: '570', x: { every: 19 } }];
-    expect(plain(tp, routes).ride.r).toBe('570');
+  it('falls back to the nearest station within 2 km when none is inside', () => {
+    const p = plain({ train: [{ name: 'Keon Park Station', km: 1.4, lines: ['Mernda'] }] }, routes);
+    expect(p.stations).toEqual({ inside: [], nearest: { name: 'Keon Park', km: 1.4 } });
+    expect(p.lines.map((x) => x.line)).toEqual(['Mernda']);
   });
+  it('leaves out a far station', () => expect(plain({ train: [{ name: 'X', km: 5 }] }, []).stations).toEqual({ inside: [], nearest: null }));
+  it('marks a route with no Sunday service', () => expect(plain({}, [routes[2]]).ride.sun).toBe(0));
 });

@@ -1074,3 +1074,18 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .cs .co-bin-l dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 4px 0 0; }
 .cs .co-bin-l dd { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.tp-home { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--brand, #195c56) 6%, transparent); display: grid; gap: 6px; }
+.tp-home > label { font-weight: 600; font-size: 15px; }
+.tp-home > div:first-of-type { display: flex; gap: 8px; flex-wrap: wrap; }
+.tp-home input { flex: 1 1 180px; padding: 8px 12px; border: 1px solid var(--line, #e5e8ef); border-radius: 10px; font: inherit; background: var(--page, #fff); color: inherit; }
+.tp-home button { padding: 8px 14px; border-radius: 10px; border: 0; background: var(--brand, #195c56); color: #fff; font: inherit; cursor: pointer; }
+.tp-home-out ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 3px; }
+.tp-home-out p { margin: 2px 0; }
+.tp-home-at { font-weight: 600; }
+.tp-home > small { color: var(--mut, #64748b); font-size: 12px; }
+/* Narrow screens: the frequency pill drops under the route name so the name keeps its width. */
+@media (max-width: 560px) {
+  .rt-li { grid-template-columns: auto 1fr; row-gap: 4px; }
+  .rt-li .rt-f { grid-column: 2; justify-self: start; }
+}

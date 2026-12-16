@@ -1,4 +1,5 @@
 // Public transport near a suburb's centre, from PTV's GTFS Schedule (Department of Transport and Planning, CC BY 4.0).
+import { inOutline } from '../../public/lib/in-outline.js';
 import { km } from '../../public/lib/labels.js';
 import { csvLine } from './schools-near.mjs';
 import { hhmm } from './commute.mjs';
@@ -26,22 +27,18 @@ export function parseStops(text, kind) {
   return [...seen.values()];
 }
 
-// Ray casting on a GeoJSON Polygon or MultiPolygon ([lng, lat] rings; holes count as outside).
-export function inOutline(outline, [lat, lng]) {
-  if (!outline?.coordinates) return false;
-  const polys = outline.type === 'Polygon' ? [outline.coordinates] : outline.type === 'MultiPolygon' ? outline.coordinates : [];
-  const inRing = (ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > lat) !== (yj > lat) && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) c = !c; } return c; };
-  return polys.some((rings) => inRing(rings[0]) && !rings.slice(1).some(inRing));
-}
-
 /**
  * stops: { train, tram, bus } lists of [name, lat, lng, lines?], and optionally
  * commute: { day, to, stations: { name: [minutes, departsSecs, changes] } } from the timetable.
  */
+export { inOutline };
+
 export function transportAnswer(at, stops, outline = null) {
   const near = (list, r) => (list || []).map((s) => ({ s, d: km(at, [s[1], s[2]]) })).filter((x) => x.d <= r).sort((a, b) => a.d - b.d);
   const one = ({ s, d }) => ({ name: s[0], km: Math.round(d * 10) / 10, at: [s[1], s[2]] });
-  const train = near(stops.train, 1.5), tram = near(stops.tram, 1), bus = near(stops.bus, 1);
+  const tram = near(stops.tram, 1), bus = near(stops.bus, 1);
+  // Stations: every one inside the suburb, and those within 1.5 km of its centre, nearest first.
+  const train = (stops.train || []).map((s) => ({ s, d: km(at, [s[1], s[2]]), in: inOutline(outline, [s[1], s[2]]) })).filter((x) => x.d <= 1.5 || x.in).sort((a, b) => a.d - b.d);
   // For the map: every stop inside the suburb as well as those within 1 km of its centre, so a large suburb
   // shows the stops at its edges too. The counts above stay "within 1 km" for the transport card.
   const wide = (list) => (list || []).map((s) => ({ s, d: km(at, [s[1], s[2]]) })).filter((x) => x.d <= 1 || inOutline(outline, [x.s[1], x.s[2]])).sort((a, b) => a.d - b.d);
@@ -53,7 +50,7 @@ export function transportAnswer(at, stops, outline = null) {
   // Tram stops add a 1 when the platform is level (step-free).
   const level = new Set(stops.level || []), flat = (s) => level.has(`${s[1].toFixed(4)}|${s[2].toFixed(4)}`);
   const all = (list, kind) => list.slice(0, 400).map(({ s, d }) => [s[0], s[1], s[2], Math.round(d * 10) / 10, s[3] || [], ...(kind === 'tram' && flat(s) ? [1] : [])]);
-  const trains = train.slice(0, 3);
+  const trains = train.slice(0, 6);
   // Details of every route at those stops (where it runs, how often, first and last), for the popups.
   const routes = {};
   if (stops.routes) {
@@ -66,7 +63,7 @@ export function transportAnswer(at, stops, outline = null) {
     }
   }
   return {
-    train: trains.map((x) => ({ ...one(x), lines: x.s[3] || [] })),
+    train: trains.map((x) => ({ ...one(x), lines: x.s[3] || [], ...(x.in ? { in: true } : {}) })),
     tram: { stops: tram.length, level: tram.filter(({ s }) => flat(s)).length, nearest: served(tram), all: all(tramMap, 'tram') },
     bus: { stops: bus.length, nearest: served(bus), all: all(busMap) },
     routes, routesDay: stops.routesDay || null,

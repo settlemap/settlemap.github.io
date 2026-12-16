@@ -243,7 +243,10 @@ writeFileSync(new URL('.nojekyll', dist), '');
 // Sections in the sitemap and llms.txt: VIC 1.0 lists only what has VIC content; the rest stay reachable, unlisted.
 const LISTED = new Set(['safety', 'sources', 'about']);
 if (SITE) {
-  writeFileSync(new URL('robots.txt', dist), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+  // Search engines and AI answer engines that link back may crawl; crawlers that collect pages to train AI
+  // models are asked not to. Each name is the crawler's own published user agent.
+  const TRAINING = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider', 'meta-externalagent', 'FacebookBot', 'cohere-training-data-crawler', 'Diffbot', 'omgili', 'Timpibot', 'ImagesiftBot'];
+  writeFileSync(new URL('robots.txt', dist), `${TRAINING.map((b) => `User-agent: ${b}`).join('\n')}\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS.filter((k) => LISTED.has(k))].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
     .concat(['', '/zh'].flatMap((z) => ['disruptions', 'ontime'].map((p) => [z, p])).map(([z, p]) => `  <url><loc>${SITE}${z}/${p}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`))

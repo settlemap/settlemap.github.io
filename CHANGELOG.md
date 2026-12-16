@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- robots.txt now turns away crawlers that collect pages for AI training (GPTBot, ClaudeBot, Google-Extended, CCBot and others). Search engines, and AI search that links back, can still read the site.
+- Suburb transport card: names the train stations inside the suburb (or the nearest one), each line's peak, last train and Sunday service, and the busiest bus or tram with its Sunday service. It no longer quotes a walk "from the suburb centre"; instead you can type your address to see the walk to the nearest station and stop. The address goes from your browser to OpenStreetMap only.
+- Suburb map: shows every tram and bus stop inside the suburb, not just those within 1 km of the centre.
+- Suburb route list fits on a phone: the frequency sits under the route name.
+- The map library is checked with a subresource integrity hash.
+
 - Our own records (/vic/records/): what we save because no one else keeps it, since when, and where to download every day's copy; daily charts appear once a record holds a week.
 - Each council has an RSS feed: PTV notices on the lines that serve it, and its own news where it publishes a feed.
 - Compare: a council group (council rents, affordable leases, poker machine losses, rubbish per person, waste kept out of landfill).

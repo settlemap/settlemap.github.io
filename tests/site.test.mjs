@@ -64,6 +64,14 @@ describe('build', () => {
     for (const s of LISTED) expect(page('sitemap.xml')).toContain(`https://example.test/${s}/<`);
     expect(page('sitemap.xml')).not.toContain('https://example.test/news/<');
   });
+  it('robots.txt blocks AI training crawlers and lets search crawlers in', () => {
+    const r = page('robots.txt');
+    const block = r.split('\n\n')[0];
+    for (const b of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot']) expect(block).toContain(`User-agent: ${b}`);
+    expect(block).toContain('Disallow: /');
+    expect(block).not.toMatch(/Googlebot|Bingbot|OAI-SearchBot|PerplexityBot/);
+    expect(r).toMatch(/User-agent: \*\nAllow: \//);
+  });
   it.each(['', ...SECTIONS])('/zh/%s is the Chinese page with hreflang twins', (s) => {
     const html = page(`zh/${s ? s + '/' : ''}index.html`);
     expect(html).toContain('<html lang="zh-Hans"');
