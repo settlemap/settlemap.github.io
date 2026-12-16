@@ -19,6 +19,7 @@ import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 import { beachRating, daysAgo } from '../lib/beach-rating.js';
+import { councilKey } from '../lib/council-key.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
 const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
 import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
@@ -510,6 +511,37 @@ function weather() {
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
   // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
   c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
+// Three things about health that the state publishes by place: liquor licences in the suburb, poker machine
+// losses in its council, and EPA priority sites (polluted land under notice) within 2 km.
+async function healthFill() {
+  const host = $('#know .wrap'); if (!host) return;
+  const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [lq, pk, ps] = await Promise.all([get('/liquor-vic.json'), get('/pokies-vic.json'), get('/psr-vic.json')]);
+  const H = T('hl'), loc = lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', rows = [], src = [];
+  // The postcode only tells apart suburbs that share a name (their page address ends in it); elsewhere a suburb
+  // can span postcodes, so the name alone counts every licence in it.
+  const nm = rec.name.toUpperCase(), twin = rec.postcode && rec.id.endsWith(`-${rec.postcode}`), q = lq?.suburbs?.[twin ? `${nm}|${rec.postcode}` : nm];
+  if (lq) {
+    rows.push(`<li><b>${esc(H.lqH)}</b><span>${esc(q ? fill2(H.lq, { b: q.bottle, v: q.venue, l: q.late, f: q.food }) : H.lqNone)}</span><small>${esc(fill2(H.lqSrc, { d: lq.asOf ? new Date(`${lq.asOf}T12:00:00`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) : '' }))}</small></li>`);
+    src.push('Liquor Control Victoria');
+  }
+  const c = pk?.councils?.[councilKey(rec.civic?.council)];
+  if (c) {
+    const money = (v) => `$${num(v)}`;
+    rows.push(`<li><b>${esc(fill2(H.pkH, { c: rec.civic.council }))}</b><span>${esc(c.exp ? fill2(H.pk, { a: money(c.perAdult), s: money(pk.state.perAdult), m: c.per1000, r: c.rank, n: pk.ranked }) : H.pkNone)}</span><small>${esc(fill2(H.pkSrc, { y: pk.fy }))}</small></li>`);
+    src.push('VGCCC');
+  }
+  if (ps?.sites && rec.centre) {
+    const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
+    const near = ps.sites.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km);
+    rows.push(`<li><b>${esc(H.psH)}</b><span>${esc(near.length ? fill2(near.length === 1 ? H.ps1 : H.psN, { n: near.length }) : H.ps0)}</span>`
+      + (near.length ? `<ul class="hl-ps">${near.slice(0, 5).map((x) => `<li>${esc(x.what)} · ${esc(H.need[x.need])} · <span lang="en">${esc(x.addr)}</span> · ${esc(fill2(H.km, { km: num(x.km, 1) }))}</li>`).join('')}</ul>` : '')
+      + `<small>${esc(H.psSrc)}</small></li>`);
+    src.push('EPA Victoria');
+  }
+  if (!rows.length) return;
+  host.insertAdjacentHTML('beforeend', `<div class="card hl"><h3>${esc(H.title)}</h3><ul class="hl-l">${rows.join('')}</ul><p class="src">${esc(fill2(H.src, { s: src.join(', ') }))}</p></div>`);
+}
 // PM2.5 at the nearest EPA air site within 15 km, against the 1-day standard, and how many days were over it
 // in our own daily record (EPA's API keeps no past).
 async function airFill() {
@@ -1047,7 +1079,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); airFill(); beachFill(); await spotsNear(); toc();
+  pplTags(); resFill(); airFill(); beachFill(); healthFill(); await spotsNear(); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

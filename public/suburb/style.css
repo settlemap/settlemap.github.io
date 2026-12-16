@@ -1051,3 +1051,7 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .bch-s i.high { background: #d4a017; }
 .bch-s i.over { background: #c0392b; }
 .lv-one .card.lv.bch>h3 { display: block; }
+.hl-l { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+.hl-l > li { display: grid; gap: 3px; }
+.hl-l > li > small { color: var(--mut, #64748b); font-size: 12px; }
+.hl-ps { margin: 4px 0 2px; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
