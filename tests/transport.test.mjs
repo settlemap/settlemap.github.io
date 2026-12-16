@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseStops, transportAnswer } from '../scripts/lib/transport.mjs';
+import { parseStops, transportAnswer, inOutline } from '../scripts/lib/transport.mjs';
 
 describe('transport', () => {
   it('keeps stations only, one per name', () => {
@@ -76,4 +76,17 @@ describe('train frequency at the nearest station', () => {
     const r = transportAnswer([-37.7137, 145.1478], stops);
     expect(r.routes['train:Hurstbridge'][0]).toMatchObject({ name: 'Hurstbridge Line', c: '#bf2e29', pk: 10, at: 'Eltham Station' });
   });
+});
+
+describe('stops for the map', () => {
+  // A 4 km-wide square suburb around the centre; one stop 1.5 km east is inside it, one 3 km east is not.
+  const at = [-37.7, 145], sq = { type: 'Polygon', coordinates: [[[144.977, -37.718], [145.023, -37.718], [145.023, -37.682], [144.977, -37.682], [144.977, -37.718]]] };
+  const bus = [['Centre', -37.7, 145.001, ['1|A']], ['Edge', -37.7, 145.017, ['2|B']], ['Outside', -37.7, 145.034, ['3|C']]];
+  it('tests a point against the outline', () => { expect(inOutline(sq, [-37.7, 145.017])).toBe(true); expect(inOutline(sq, [-37.7, 145.034])).toBe(false); expect(inOutline(null, at)).toBe(false); });
+  it('maps every stop inside the suburb, but counts only those within 1 km', () => {
+    const r = transportAnswer(at, { train: [], tram: [], bus }, sq);
+    expect(r.bus.stops).toBe(1);
+    expect(r.bus.all.map((x) => x[0])).toEqual(['Centre', 'Edge']);
+  });
+  it('keeps the 1 km list without an outline', () => expect(transportAnswer(at, { train: [], tram: [], bus }).bus.all.map((x) => x[0])).toEqual(['Centre']));
 });

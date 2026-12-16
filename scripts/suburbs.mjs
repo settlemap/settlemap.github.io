@@ -122,7 +122,7 @@ for (const s of todo) {
     fires: fireCache[id]?.fires || null,
     nearby: nearbyCache[id]?.nearby || null,
     civic: civicCache[id]?.civic || null,
-    transport: stops && s.c ? transportAnswer(s.c, stops) : null,
+    transport: stops && s.c ? transportAnswer(s.c, stops, outline.get(key) || null) : null,
     commute: reachOf(String(id).split('/').pop()),
     noise: areaVic?.[key] ? { ...areaVic[key].noise, metres: 200, source: 'vicmap-transport' } : null,
     green: areaVic?.[key] && areaVic[key].openSpace != null ? { openSpaceShare: areaVic[key].openSpace, canopy: null, source: 'veac-open-space' } : null,

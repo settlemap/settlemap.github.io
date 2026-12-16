@@ -1188,6 +1188,10 @@ function maps() {
   // MapLibre opens the compact attribution once on load; keep it folded to its (i) button so it never covers the page.
   big.on('load', () => document.querySelector('#bg .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   big.addControl(new ml.NavigationControl({ showCompass: false }), 'bottom-right');
+  // The background map is hidden from assistive tech (aria-hidden on #bg), so nothing in it may take keyboard
+  // focus: the same places are reachable through the page's own lists and buttons.
+  big.getCanvas().tabIndex = -1;
+  for (const b of document.querySelectorAll('#bg button')) b.tabIndex = -1;
   const ed = rec.health?.nearestEd?.at;
   const SCENES = {
     checks: { c: [ln, la], z: 15.2, layers: ['crash'], label: T('sceneChecks') },
