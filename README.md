@@ -1,6 +1,6 @@
 # SettleMap Victoria (维州安居地图)
 
-A map of safety news and information across Australia, in English and Chinese: police news, live emergencies, roads and transport, suburb crime rates and schools. Every item links back to its original source.
+Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, live train and tram notices, police news and emergency warnings. Every item names and links its original source.
 
 ## Run locally
 
@@ -33,8 +33,22 @@ The scripts in `scripts/` each write one file to `data/`:
 | `disruptions-vic.mjs` | `disruptions-vic.json` | Transport Victoria service alerts, with the stretch of line each covers (Trains and trams page) |
 | `punctuality.mjs` | `punctuality-vic.json`, `punctuality-lines-vic.json` | Our own on-time count from Transport Victoria trip updates (How on time page) |
 | `transport.mjs` | `transport-vic.json`, `lines-vic.json` | PTV GTFS timetable: stops, routes, lines in station order |
+| `beaches-vic.mjs` | `beaches-vic.json` | EPA Victoria beach water samples against the swimming standard |
+| `air-epa.mjs` | `air-epa-vic.json`, `air-history-vic.json` | EPA Victoria live PM2.5, and our own daily record of it |
+| `liquor-vic.mjs`, `pokies-vic.mjs`, `psr-vic.mjs` | `liquor-vic.json`, `pokies-vic.json`, `psr-vic.json` | Liquor Control Victoria licences, VGCCC poker machine losses, EPA Priority Sites Register |
+| `bins-casey.mjs` | `bins-casey.json` | City of Casey bin collection areas |
+| `council-open.mjs` | `rents-lga-vic.json`, `waste-vic.json`, `places-council.json` | Homes Victoria rents and affordable leases by council, EPA local government waste data, Casey and Ballarat places |
+| `news-council.mjs` | `news-council.json` | Council news headlines (title, date and link only), kept as our own record |
 
 How often each source is read, its limits and the API keys: [docs/data-sources.md](docs/data-sources.md). The full list of sources, their terms and update status is on the site's `/sources` page.
+
+## Councils, records and feeds
+
+- Council pages (`/vic/council/<council>/`, `scripts/council-pages.mjs`) are built from the suburb records grouped by each suburb's centre council, plus the council files above. Ballarat's bin day lookup runs in the reader's browser against the council's own open data (`public/lib/bin-lookup.js`).
+- Each council has an RSS feed (`/vic/council/<council>/feed.xml`, `scripts/lib/council-feed.mjs`): PTV notices on the lines that serve it and its own news headlines.
+- `/vic/records/` (`scripts/records-page.mjs`) lists what we record ourselves because the official feeds keep no past, and charts it once a record holds a week.
+- Every run, `scripts/archive.mjs` copies our own records to the `data-archive` branch once a day and the government files we read once a month (`ops/archive-README.md`).
+- Residents' answers on suburb pages go to a Cloudflare Worker with a D1 database (`ops/feedback/`). It stores no names, contact details or network addresses, only a one-way code to count each person once.
 
 ## Logo and artwork
 
@@ -57,3 +71,9 @@ The logo is a simple low-poly Australia built from `public/states.geojson`. `nod
 On a push the workflow also runs `npm run check` first. API keys go in repository secrets, never in the code.
 
 Set the repository variable `SITE_URL` to the site's address. The site must be served from the root of a domain (an organisation or user Pages site, or a custom domain), because it loads its files from `/`.
+
+## Reusing the data and copyright
+
+Each figure keeps its source's licence; the `/sources` page lists every source with its licence and terms, and `docs/data-sources.md` has the technical details. Most are CC BY 4.0: credit the original source when you reuse them. Map tiles and places are © OpenStreetMap contributors; photos come from Wikimedia Commons under their own open licences, credited on each page. Sources whose terms do not allow reuse (most news outlets and council websites) are linked, not copied: council news shows the headline and a link only.
+
+The site's own text, design and code are © SettleMap Victoria. `robots.txt` allows search engines and `llms.txt` gives AI assistants a plain summary of the site with links to its sources.

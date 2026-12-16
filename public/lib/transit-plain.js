@@ -17,12 +17,15 @@ export function ease(routes) {
  */
 export function plain(tp, routes) {
   const st = tp?.train?.[0];
-  const lines = (st?.lines || []).map((l) => ({ line: l, every: routes.find((x) => x.kind === 'train' && x.r === l)?.x?.every ?? null }));
-  const ride = routes.find((x) => x.kind !== 'train' && x.x?.every);
+  const lines = (st?.lines || []).map((l) => { const x = routes.find((y) => y.kind === 'train' && y.r === l)?.x; return { line: l, every: x?.every ?? null, peak: x?.pk ?? null }; });
+  // Only routes at stops within 1 km of the centre: the map lists every stop in the suburb, but this line is
+  // read as "near the centre", like the station above.
+  const near = new Set(['tram', 'bus'].flatMap((k) => (tp?.[k]?.all || []).filter((x) => x[3] <= 1).flatMap((x) => (x[4] || []).map((r) => `${k}:${String(r).split('|')[0]}`))));
+  const ride = routes.find((x) => x.kind !== 'train' && x.x?.every && (!tp?.[x.kind]?.all || near.has(`${x.kind}:${x.r}`)));
   return {
     ease: ease(routes),
     station: st && st.km <= 2 ? { name: st.name.replace(/ Station$/, ''), walk: walkMins(st.km), lines } : null,
-    ride: ride ? { kind: ride.kind, r: ride.r, every: ride.x.every, name: (ride.x.name || '').replace(/ - /g, ' → ') } : null,
+    ride: ride ? { kind: ride.kind, r: ride.r, every: ride.x.every, peak: ride.x.pk ?? null, name: (ride.x.name || '').replace(/ - /g, ' → ') } : null,
     city: tp?.commute?.minutes ?? null,
   };
 }

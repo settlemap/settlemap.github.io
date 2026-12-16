@@ -824,8 +824,8 @@ function routeRowHtml({ kind, r, x }) {
 function plainTransit(tp) {
   const p = plain(tp, routeList(tp));
   const li = [];
-  if (p.station) li.push(T('tpPlainSt', { w: p.station.walk, name: p.station.name }) + p.station.lines.filter((l) => l.every).map((l) => T('tpPlainLine', { line: l.line, n: l.every })).join(''));
-  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : ''));
+  if (p.station) li.push(T('tpPlainSt', { w: p.station.walk, name: p.station.name }) + p.station.lines.filter((l) => l.every).map((l) => T('tpPlainLine', { line: l.line, n: l.every }) + (l.peak && l.peak < l.every ? T('tpPeak', { n: l.peak }) : '')).join(''));
+  if (p.ride) li.push(T('tpPlainRide', { mode: T(p.ride.kind === 'tram' ? 'tpModeTram' : 'tpModeBus'), r: rNum(p.ride.r), n: p.ride.every }) + (p.ride.peak && p.ride.peak < p.ride.every ? T('tpPeak', { n: p.ride.peak }) : '') + (p.ride.name ? T('tpPlainTo', { to: p.ride.name }) : ''));
   if (p.city) li.push(T('tpPlainCity', { n: p.city }));
   // Evenings and weekends for the nearest train line: when the last one leaves, and how often on a Sunday.
   const ln = p.station?.lines[0]?.line, lx = ln && tp.routes?.[`train:${ln}`]?.[0];

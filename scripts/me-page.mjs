@@ -9,8 +9,8 @@ export function mePage(lang, { site = '' } = {}) {
   const zh = lang === 'zh', L = T[zh ? 'zh-Hans' : 'en'], W = L.me;
   const box = (id, h) => `<section class="tv-box me-box" id="${id}"><h2>${esc(h)}</h2><div class="me-body"><p class="mut">…</p></div></section>`;
   const body = `
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous" defer></script>
     <div class="me">
       <header class="tv-box me-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p>
         <div class="me-home" id="me-home"><p class="mut">…</p></div></header>

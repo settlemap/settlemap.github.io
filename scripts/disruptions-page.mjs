@@ -12,8 +12,8 @@ export const ptTabs = (zh, on) => { const L = T[zh ? 'zh-Hans' : 'en'].dz, b = z
 export function disruptionsPage(lang, { site = '' } = {}) {
   const zh = lang === 'zh', L = T[zh ? 'zh-Hans' : 'en'], W = L.dz;
   const body = `
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous" defer></script>
     <div class="ot dz">
       ${ptTabs(zh, 'dz')}
       <header class="tv-box ot-head"><h1>${esc(W.h1)}</h1><p class="me-intro">${esc(W.intro)}</p><p class="ot-stamp" id="dz-stamp"></p><p class="dz-sub"><a href="${zh ? '/zh' : ''}/disruptions.xml" type="application/rss+xml">${esc(W.rss)}</a></p></header>

@@ -14,8 +14,8 @@ export function commutePage(lang, { site = '' } = {}) {
       <button type="button" class="cmx-pick" data-pick="${k}" aria-pressed="false">${esc(W.pickHere)}</button>
       <ul class="cmx-hits" data-hits="${k}" hidden></ul></div>`;
   const body = `
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous" defer></script>
     <div class="cmx">
       <section class="cmx-ask tv-box">
         <h1>${esc(W.h1)}</h1>
