@@ -1,6 +1,6 @@
 # SettleMap Victoria (维州安居地图)
 
-Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, train, tram and bus timetables with on-time records, live train and tram notices, road incidents and police news. Every item names and links its original source.
+Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, train, tram and bus timetables with on-time records, live train and tram notices, road incidents and police news. Also: suburb comparison, a commute map, our own on-time counts for Melbourne trains, trams and buses, one page per school and per emergency department (with waiting times), places to visit, driving rules and first steps for newcomers. Every item names and links its original source.
 
 ## Run locally
 
