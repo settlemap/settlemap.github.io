@@ -270,7 +270,7 @@ export const S = {
     pillOtherOut: '无噪音、滑坡、文物<b>限制</b>',
     cs: { title: 'Council 服务：{c}', bins: '垃圾桶', binDay: '收垃圾日', binLookup: '查你家街道的收垃圾日', rentH: 'Council 房租', placesH: '2 公里内 council 的公共场所', newsH: 'Council 新闻', more: '在 council 页面看更多', src: '来源：{s}。' },
     hl: { title: '和健康有关的几件事', lqH: '酒类', lq: '酒铺 {b} 家 · 酒吧、酒馆和俱乐部 {v} 家（{l} 家深夜营业）· 有酒牌的餐厅咖啡馆 {f} 家', lqNone: '名单里没有这个区的酒牌。', lqSrc: '截至 {d}有效的酒牌。',
-      pkH: '{c} 的老虎机', pk: '上个财年，成年人平均每人在老虎机上输掉 {a}（全州 {s}）。每千名成年人有 {m} 台。在有老虎机的 {n} 个 council 里，人均亏损排第 {r}（从高到低）。', pkNone: '这个 council 没有老虎机场所。', pkSrc: '{y} 财年，整个 council 范围。',
+      pkH: '{c} 的老虎机', pk: '上个财年，成年人平均每人在老虎机上输掉 {a}（全州 {s}）。每千名成年人有 {m} 台。在有老虎机的 {n} 个 council 里，人均亏损排第 {r}（从高到低）。', pkNone: '这个 council 没有老虎机场所。', pkSrc: '{y} 财年，按整个市政府范围统计。',
       psH: 'EPA 发了通知的污染地块', ps0: '2 公里内没有 EPA 优先场地名单上的地块。', ps1: '2 公里内有 1 处 EPA 优先场地：', psN: '2 公里内有 {n} 处 EPA 优先场地：',
       need: { clean: '需要评估或清理', manage: '需要长期管理' }, km: '{km} 公里', mapNote: '实线是本区范围，酒牌按这个范围统计；虚线圆是 2 公里，EPA 地块按这个范围统计。数字对应下面的列表。', psSrc: 'EPA 因为污染需要管理或清理而发出通知的地块。不是所有曾经的污染用途都在名单上。',
       src: '来源：{s}（CC BY 4.0，© State Government of Victoria）。' },

@@ -25,7 +25,8 @@ const pct = (x) => (x == null ? null : Math.round(x * 1000) / 10);
 const typeRate = (r, k) => r.answers?.crime?.byType?.find((x) => x.key === k)?.rate ?? null;
 // Council-wide figures, from the council files passed in o.cx ({ rents, waste, pokies }); the same for every suburb of a council.
 const cx = (r, o, f) => { const k = councilKey(r.civic?.council); return k && o?.cx ? f(o.cx, k) ?? null : null; };
-const change = (c) => (c?.total != null && c?.prev ? Math.round((c.total / c.prev - 1) * 1000) / 10 : null);
+// Not for places too small to rank: 5 offences to 6 is not a 20% rise worth flagging.
+const change = (c) => (c?.total != null && c?.prev && !c.small ? Math.round((c.total / c.prev - 1) * 1000) / 10 : null);
 
 /** Rows by group. get: record -> number or null (or a string for yes/no facts); better: 'low' | 'high' | null
  *  (null: shown, never marked, where neither direction is better for everyone, such as age or price). */
