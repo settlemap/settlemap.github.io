@@ -1093,3 +1093,4 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .rt-chip { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rt-li { grid-template-columns: auto minmax(0, 1fr) auto; }
 @media (max-width: 560px) { .rt-li { grid-template-columns: auto minmax(0, 1fr); } }
+@media (max-width: 560px) { .rt-li .rt-f { white-space: normal; } }

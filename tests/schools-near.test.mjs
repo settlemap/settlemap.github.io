@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { csvLine, parseSchools, schoolsNear } from '../scripts/lib/schools-near.mjs';
+import { csvLine, parseSchools, schoolsNear, schoolName } from '../scripts/lib/schools-near.mjs';
 
 describe('schools near', () => {
   it('reads quoted commas', () => expect(csvLine('a,"b, c",d')).toEqual(['a', 'b, c', 'd']));
@@ -19,5 +19,13 @@ describe('parseEnrolments', () => {
   });
   it('fails loudly when the columns change', () => {
     expect(() => parseEnrolments('A,B\n1,2')).toThrow(/missing/);
+  });
+});
+
+describe('schoolName', () => {
+  it('keeps the school, not its operator', () => {
+    expect(schoolName('Narre Community Learning Centre | Foundation College')).toBe('Foundation College');
+    expect(schoolName('Prace | Prace College | Preston Reservoir Adult Community Education')).toBe('Prace College');
+    expect(schoolName(' Parade College ')).toBe('Parade College');
   });
 });

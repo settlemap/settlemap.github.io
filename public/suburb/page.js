@@ -14,6 +14,7 @@ import { areaKm2, BIG_KM2 } from '../lib/compare.js';
 import { pickPlace } from '../lib/place-pick.js';
 import { nearestCell, decode, geocode } from '../lib/commute-at.js';
 import { plain, sparse } from '../lib/transit-plain.js';
+import { zhKind, zhStatus, zhPeriod } from '../lib/labels.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
@@ -25,7 +26,7 @@ import { wasteView, binDays, affLines } from '../lib/council-text.js';
 import { mountBinLookup } from '../lib/bin-lookup.js';
 // The residents' answers Worker (ops/feedback). Empty until it is set up: the questions then say "coming soon".
 const FEEDBACK = 'https://settlemap-feedback.settlemap.workers.dev';
-import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm } from './render.js';
+import { BAND, NEUTRAL, esc, num, period, crimeView, checksHtml, summary, pills, photoCredit, rankIndex, hm, unshout } from './render.js';
 
 const lang = document.documentElement.dataset.lang === 'zh-Hans' ? 'zh-Hans' : 'en';
 const rec = JSON.parse(document.getElementById('rec').textContent);
@@ -33,6 +34,12 @@ const T = (k, v) => t(lang, k, v);
 // ABS language names, shown in Chinese on zh pages (names not listed stay as published).
 const LANG_ZH = { Italian: '意大利语', Mandarin: '普通话', Greek: '希腊语', Punjabi: '旁遮普语', German: '德语', Cantonese: '粤语', Vietnamese: '越南语', Arabic: '阿拉伯语', Spanish: '西班牙语', Hindi: '印地语', French: '法语', Tagalog: '他加禄语', Filipino: '菲律宾语', Russian: '俄语', Sinhalese: '僧伽罗语', Macedonian: '马其顿语', Croatian: '克罗地亚语', Thai: '泰语', Turkish: '土耳其语', Afrikaans: '南非荷兰语', Japanese: '日语', Malayalam: '马拉雅拉姆语', Serbian: '塞尔维亚语', Polish: '波兰语', Khmer: '高棉语', Urdu: '乌尔都语', Nepali: '尼泊尔语', Indonesian: '印尼语', Tamil: '泰米尔语', Samoan: '萨摩亚语', Korean: '韩语', Portuguese: '葡萄牙语', 'Australian Indigenous languages': '澳洲原住民语言', Bengali: '孟加拉语', Persian: '波斯语', Gujarati: '古吉拉特语' };
 const langName = (n) => (lang === 'zh-Hans' && LANG_ZH[n]) || n;
+// Chinese sentences run on without a space between them.
+const SP = lang === 'zh-Hans' ? '' : ' ';
+// Data periods arrive in English ("Jun 2026").
+const zhP = (p) => (lang === 'zh-Hans' ? zhPeriod(p) : p);
+// Agency status words ("Hazard · No Blockage") in Chinese where the shared translations know them; else as sent.
+const zhSub = (t) => (lang === 'zh-Hans' && t ? t.split(/\s+·\s+/).map((p) => zhKind(p) || zhStatus(p) || p).join(' · ') : t);
 const $ = (s) => document.querySelector(s);
 const base = lang === 'zh-Hans' ? '/zh' : '';
 // A name that links to its own school or hospital page when the record carries one.
@@ -279,7 +286,7 @@ function salesCard() {
   const sv = rec.sales; if (!sv || !(sv.house?.median || sv.unit?.median)) return '';
   const one = (k, l) => (sv[k]?.median ? `<div><p class="lv-h">${esc(l)}</p>${trend(`sale-tr-${k}`, yearly(sv[k].history), (v) => `$${num(v)}`, '')}</div>` : '');
   return `<div class="card lv sales"><h3>${esc(T('salesTitle'))}</h3><div class="sales-two">${one('house', T('salesHouse'))}${one('unit', T('salesUnit'))}</div>`
-    + `<p class="src">${esc(T('salesNote', { date: sv.asOf || '' }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
+    + `<p class="src">${esc(T('salesNote', { date: lang === 'zh-Hans' && /^\d{4}$/.test(sv.asOf || '') ? `${sv.asOf} 年` : zhP(sv.asOf || '') }))}${sv.source?.url ? ` <a href="${esc(sv.source.url)}" target="_blank" rel="noopener">${esc(sv.source.name || '')}</a>` : ''}</p></div>`;
 }
 // What a Victorian rental provider must tell you before you sign: the same summary the map shows, from the main strings.
 function vicRenterRules() {
@@ -346,11 +353,11 @@ function living() {
     const ch = Math.round((r.change || 0) * 100), types = [['r1', '1br'], ['r2', '2br'], ['r3', '3house']].filter(([, k]) => r.byType?.[k]);
     const mx = Math.max(...types.map(([, k]) => r.byType[k]), r.median);
     rent += `<div class="stat">$${num(r.median)}<small> ${esc(T('aWeek'))}</small></div>`
-      + `<p class="lv-sub">${esc(T('lvMonth', { n: num(Math.round((r.median * 52) / 12 / 10) * 10) }))} · <span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${esc(ch ? T(ch > 0 ? 'rentUp' : 'rentDown', { p: Math.abs(ch) }) : T('rentFlat'))}</span> ${esc(T('onYear'))}</p>`
+      + `<p class="lv-sub">${esc(T('lvMonth', { n: num(Math.round((r.median * 52) / 12 / 10) * 10) }))} · <span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '▲' : ch < 0 ? '▼' : ''} ${esc(ch ? T(ch > 0 ? 'rentUp' : 'rentDown', { p: Math.abs(ch) }) : T('rentFlat'))}</span>${T('onYear') ? ` ${esc(T('onYear'))}` : ''}</p>`
       + rentHistory(r)
       + `<p class="lv-h">${esc(T('lvByType'))}</p>` + types.map(([l, k]) => meter(T(l), `$${num(r.byType[k])}`, r.byType[k] / mx)).join('')
       + meter(T('lvLeases'), num(r.n), null)
-      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: r.period || '' }))}</p>`
+      + `<p class="src">${esc(T('rentNote', { n: num(r.n), period: zhP(r.period || '') }))}</p>`
       + vicRenterRules();
   } else rent += `<p>${esc(T('rentNone'))}</p>`;
   rent += '</div>';
@@ -400,7 +407,7 @@ function living() {
         if (prev.rentedShare != null && q.rentedShare != null) { const d = Math.round((q.rentedShare - prev.rentedShare) * 100); if (d) chg.push(T('ppChRent', { d: (d > 0 ? '+' : '') + d })); }
         if (prev.weeklyIncome && q.weeklyIncome) { const d = Math.round((q.weeklyIncome / prev.weeklyIncome - 1) * 100); chg.push(T('ppChInc', { d: (d > 0 ? '+' : '') + d })); }
       }
-      return (chg.length ? `<p class="pp-ch"><b>${esc(T('ppChTitle', { y: prev.year }))}</b> ${esc(chg.join(T('ppChSep')))}</p>` : '') + `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
+      return (chg.length ? `<p class="pp-ch"><b>${esc(T('ppChTitle', { y: prev.year }))}</b>${SP}${esc(chg.join(T('ppChSep')))}</p>` : '') + `<div class="pp-stats">${stat(q.people ? num(q.people) : null, T('pplCount'), 'people', num)}${stat(q.medianAge, T('medianAge'), 'medianAge')}${stat(q.weeklyIncome ? `$${num(q.weeklyIncome)}` : null, T('ppWeekInc'), 'weeklyIncome', (v) => `$${num(v)}`)}${stat(q.rentedShare != null ? pct(q.rentedShare) : null, T('renting'), 'rentedShare', pct)}</div>`
         + (latest ? '<div class="ppl-tags" data-ppl-tags></div>' : '')
         + '<div class="pp-cols"><div>'
         + `<p class="lv-h">${esc(T('ppHome'))}</p>`
@@ -452,7 +459,7 @@ function nbTable() {
         ch == null ? dash : `<span class="${ch > 0 ? 'up' : ch < 0 ? 'down' : ''}">${ch > 0 ? '+' : ch < 0 ? '−' : ''}${Math.abs(ch)}%</span>`,
         top ? esc(T('types')[top] || top) : dash,
         cr && cr.status !== 'nodata' ? String((cr.fatal || 0) + (cr.serious || 0)) : dash,
-        x ? `<span class="${fire || flood ? 'warn' : ''}">${fire ? esc(T('nbFireIn')) : esc(T('nbFireOut'))}${flood ? ' · ' + esc(T('nbFlood')) : ''}</span>` : dash]; },
+        x ? `<span class="${fire || flood ? 'warn' : ''}">${esc([fire && T('nbFireIn'), flood && T('nbFlood')].filter(Boolean).join(' · ') || T('nbFireOut'))}</span>` : dash]; },
     live: (n, x) => [x?.renting?.median ? `<b>$${num(x.renting.median)}</b>` : dash, pct(x?.people?.rentedShare), pct(x?.people?.apartments), x?.people?.weeklyIncome ? `$${num(x.people.weeklyIncome)}` : dash],
     people: (n, x) => [x?.people?.people ? num(x.people.people) : dash, x?.people?.medianAge ?? dash, pct(x?.people?.englishOnly), x?.people?.languages?.[0]?.name ? `${esc(langName(x.people.languages[0].name))} <small>${pct(x.people.languages[0].share)}</small>` : dash],
   };
@@ -465,7 +472,7 @@ function nbSummary() {
   const k = nbAll.findIndex((n) => n.me) + 1, others = nbRecs.filter((x) => x && x !== rec);
   if (nbView === 'safe') { const mine = rec.renting?.median, rs = others.map((x) => x.renting?.median).filter(Boolean).sort((a, b) => a - b);
     let t = T('nbSumRank', { name: rec.name, k, n: nbAll.length });
-    if (mine && rs.length) { const d = Math.round(mine - rs[Math.floor(rs.length / 2)]); t += ' ' + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
+    if (mine && rs.length) { const d = Math.round(mine - rs[Math.floor(rs.length / 2)]); t += SP + (Math.abs(d) < 10 ? T('nbSumRentEq') : T(d < 0 ? 'nbSumRentLo' : 'nbSumRentHi', { d: num(Math.abs(d)) })); }
     el.textContent = t; return; }
   const get = nbView === 'live' ? (x) => x.renting?.median : (x) => x.people?.medianAge;
   const vs = others.map(get).filter((v) => v != null).sort((a, b) => a - b), mine = get(rec);
@@ -499,7 +506,7 @@ function weather() {
     const by = (y) => fires.filter((f) => String(f.year) === y);
     fireCard = `<div class="card lv wx-fire"><h3>${esc(T('fireTitle'))}</h3><div class="lv-pair"><div><b>${num(F.bigCount || 0)}</b><small>${esc(T('fireBig', { ha: F.bigHa || 100 }))}</small></div><div><b>${num(F.count || fires.length)}</b><small>${esc(T('fireAll', { km: (F.radiusM || 5000) / 1000 }))}</small></div></div><p class="lv-sub">${esc(T('fireDrag'))}</p>`
       + timeline('fire-tl', ys, { counts: ys.map((y) => by(y).length), countLabel: (n) => T(n === 1 ? 'fireCount1' : 'fireCount', { n }), at: ys[ys.length - 1] })
-      + '<div class="fy-stack">' + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' aria-hidden="true" inert' : ''}>${by(y).map((f) => `<li${f.ha >= (F.bigHa || 100) ? ' class="big"' : ''}><b>${esc(f.name || T('fireUnnamed'))}</b><small>${esc([f.ha >= 1 ? T('fireHaN', { ha: num(Math.round(f.ha)) }) : T('fireHaS'), f.date ? f.date : '', f.km != null ? T('fireKm', { km: num(f.km, 1) }) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`).join('') + '</div>'
+      + '<div class="fy-stack">' + ys.map((y, i) => `<ul class="wx-list" data-fy="${y}"${i < ys.length - 1 ? ' aria-hidden="true" inert' : ''}>${by(y).map((f) => `<li${f.ha >= (F.bigHa || 100) ? ' class="big"' : ''}><b>${esc(unshout(f.name) || T('fireUnnamed'))}</b><small>${esc([f.ha >= 1 ? T('fireHaN', { ha: num(Math.round(f.ha)) }) : T('fireHaS'), f.date ? f.date : '', f.km != null ? T('fireKm', { km: num(f.km, 1) }) : ''].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`).join('') + '</div>'
       + `<p class="src">${esc(T('fireNote'))}</p></div>`;
   }
   let clCard = '';
@@ -594,8 +601,8 @@ async function councilFill() {
     if (slug === 'ballarat') src.push('City of Ballarat');
   }
   const r = rl?.councils?.[key];
-  const af = affLines(rl?.affordable?.councils?.[key], rl?.affordable, W);
-  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span>${af ? `<span>${esc(af[0])}</span><small>${esc(af[1])}</small>` : ''}<small>${esc(fill(W.rentSrc, { p: rl.period || '' }))}</small></li>`); src.push('Homes Victoria'); }
+  const af = affLines(rl?.affordable?.councils?.[key], rl?.affordable, W, zhP);
+  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span>${af ? `<span>${esc(af[0])}</span><small>${esc(af[1])}</small>` : ''}<small>${esc(fill(W.rentSrc, { p: zhP(rl.period || '') }))}</small></li>`); src.push('Homes Victoria'); }
   const p = pl?.[slug];
   if (p && rec.centre) {
     const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
@@ -705,7 +712,7 @@ async function liveFill() {
   const words = { min: T('lvMin'), h: T('lvH'), d: T('lvD') };
   const upd = [news?.updated, roads?.updated].filter(Boolean).sort().pop();
   box.innerHTML = (items.length ? `<ul class="lvn">${items.map((x) => `<li class="lvn-${x.kind}"><span class="lvn-tag">${esc(T(`lvK_${x.kind}`))}</span><div><b>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)} ↗</a>` : esc(x.title)}</b>`
-    + `<small>${esc([x.sub, T('spKm', { km: num(x.km, 1) }), x.date ? ago(x.date, now, words) : ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>`
+    + `<small>${esc([zhSub(x.sub), T('spKm', { km: num(x.km, 1) }), x.date ? ago(x.date, now, words) : ''].filter(Boolean).join(' · '))}</small></div></li>`).join('')}</ul>`
     : `<p class="lvn-none">${esc(T('lvNone'))}</p>`)
     + `<p class="src">${esc(T('lvSrc', { t: upd ? new Date(upd).toLocaleString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Australia/Melbourne' }) : '–' }))}</p>`;
 }
@@ -773,8 +780,9 @@ function spotHtml(at, a, done) {
     if (!x || x.km > 1.5) return '';
     const best = x.rs.map((r) => tp.routes?.[`${kind}:${r}`]?.[0]).filter((v) => v?.every).sort((p, q) => p.every - q.every)[0];
     return row(lab, `${esc(x.name)}<small>${esc(T('spWalk', { n: walkMin(x.km) }))}${best ? ` · ${esc(T('spEvery', { n: best.every }))}` : ''}</small>`); };
-  // Stops and stations are only stored near the suburb centre: far from it, a nearer stop may exist, so say so instead.
-  const far = rec.centre && nearest([{ at: rec.centre }], at)[0].km > 0.8;
+  // Stops and stations are stored for the whole suburb and 1 km round its centre: outside both, a nearer stop may
+  // exist that the page does not have, so say so instead.
+  const far = rec.centre && nearest([{ at: rec.centre }], at)[0].km > 0.8 && !inOutline(rec.outline, at);
   const st = far ? null : nearest((tp.train || []).map((x) => ({ name: x.name, at: x.at })), at)[0];
   const sc = nearest(rec.schools?.near || [], at)[0];
   const ed = nearest([h.nearestEd, ...(h.otherEds || [])].filter(Boolean), at)[0];
@@ -954,13 +962,12 @@ function know() {
     + `<div class="know-links"><a href="https://www.parliament.vic.gov.au/members/find-your-mp" target="_blank" rel="noopener">${esc(T('civFindMp'))} ↗</a></div>`
     + `<p class="src">Vicmap Admin (CC BY 4.0)</p></div>` : '';
   const tp = rec.transport;
-  const big = bigNote();
   const tcol = (lab, big, sub) => `<div class="tp-c"><span>${esc(lab)}</span>${big}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
   const trn = tp && (tp.train?.length || tp.tram?.stops || tp.bus?.stops) ? `<div class="card kn-tp"><h3 class="has-act">${esc(T('tpTitle'))}${onMap('trains', 'pt-trains,pt-trams,pt-buses')}</h3>${plainTransit(tp)}<div id="kn-dz"></div>`
     + `${routesRow(tp)}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
-  const near = nb ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3>${big}<div class="nr-rows">`
+  const near = nb ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3><div class="nr-rows">`
     + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="nr-r"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 3).map((x) => `<li>${esc(x.name)}${x.km != null ? `<em>${num(x.km, 1)} km</em>` : ''}</li>`).join('')}</ul></div>`).join('')
     + `</div><p class="src">${esc(T('nearNote'))} ${esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
@@ -983,9 +990,9 @@ function know() {
   const env = air || gr?.openSpaceShare != null || nz ? `<div class="card kn-env"><h3>${esc(T('envTitle'))}</h3><div class="tp-cols">`
     + (gr?.openSpaceShare != null ? tcol(T('envOpenT'), `<b class="tp-n">${pct(gr.openSpaceShare)}</b>`, T('envOpenSub')) : '')
     + (nz ? tcol(T('envNoise', { m: nz.metres || 200 }), `<b class="tp-n">${pct(Math.max(nz.freewayShare || 0, nz.mainRoadShare || 0))}</b>`,
-      [T('envNoiseRoad'), nz.railShare ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearestFreeway?.name ? T('envFwy', { name: nz.nearestFreeway.name, km: num(nz.nearestFreeway.km, 1) }) : ''].filter(Boolean).join(' ')) : '')
+      [T('envNoiseRoad'), nz.railShare ? T('envNoiseRail', { p: pct(nz.railShare) }) : '', nz.nearestFreeway?.name ? T('envFwy', { name: nz.nearestFreeway.name, km: num(nz.nearestFreeway.km, 1) }) : ''].filter(Boolean).join(SP)) : '')
     + (air ? tcol(T('envAir'), air.pm25 ? `<b class="tp-n">${num(air.pm25.mean, 1)}<small class="tp-u"> µg/m³</small></b>` : `<b class="tp-air">${esc(air.name)}</b>`,
-      [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(' ')).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
+      [air.pm25 ? T('envPm', { y: air.year, n: air.pm25.daysOver, lim: air.limit || 25 }) : '', T('envAirSite', { name: air.name, km: num(air.km, 1) })].filter(Boolean).join(SP)).replace(/<\/div>$/, air.url ? `<a class="tp-al" href="${esc(air.url)}" target="_blank" rel="noopener">${esc(T('envAirLive'))} ↗</a></div>` : '</div>') : '')
     + `</div><p class="src">${esc([gr?.openSpaceShare != null ? T('envSrcGreen') : '', nz ? 'Vicmap Transport (CC BY 4.0)' : '', air ? T('envSrcAir') : ''].filter(Boolean).join(' · '))}</p></div>` : '';
   const rest = [tip].filter(Boolean).join('');
   return {

@@ -10,6 +10,12 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 export const num = (n, d = 0) => (n == null || Number.isNaN(+n) ? '' : (+n).toLocaleString('en-AU', { maximumFractionDigits: d, minimumFractionDigits: 0 }));
 
+/** Names filed in capitals ("METROPOLITAN 50 - CAMPBELLFIELD - BARRY RD") in title case; others as they are. */
+export function unshout(n) {
+  if (!n || /[a-z]/.test(n) || !/[A-Z]{3}/.test(n)) return n;
+  return n.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/ - /g, ' – ');
+}
+
 // "2026-06" → "June 2026" / "2026 年 6 月".
 export function period(ym, lang) {
   const m = /^(\d{4})-(\d{2})/.exec(ym || '');
@@ -40,7 +46,9 @@ export function summary(rec, lang, sources = {}) {
   const fire = rec.answers?.bushfire?.status === 'in', flood = rec.answers?.flood?.status === 'in';
   const second = t(lang, fire && flood ? 'sumBoth' : fire ? 'sumBushfire' : flood ? 'sumFlood' : 'sumClear');
   const src = sources[v.c?.source || 'csa-vic']?.name;
-  return `${first} ${second}${src && v.kind !== 'none' ? ' ' + t(lang, 'sumSource', { src }) : ''}`;
+  // Chinese sentences run on without a space between them.
+  const sp = lang === 'zh-Hans' ? '' : ' ';
+  return `${first}${sp}${second}${src && v.kind !== 'none' ? sp + t(lang, 'sumSource', { src }) : ''}`;
 }
 
 // The five verdicts as short pills for the hero.

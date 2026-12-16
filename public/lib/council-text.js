@@ -23,8 +23,9 @@ export function binDays(zones) {
   return order.filter((d) => (zones || []).some((z) => z.day === d));
 }
 
-/** The affordable-lettings line and its note, or null. a: { pct, n, ago }; all: rents-lga-vic.json's `affordable`. */
-export function affLines(a, all, W) {
+/** The affordable-lettings line and its note, or null. a: { pct, n, ago }; all: rents-lga-vic.json's `affordable`;
+ * period formats "Jun 2026" for the page's language. */
+export function affLines(a, all, W, period = (p) => p) {
   if (a?.pct == null) return null;
-  return [fill(W.aff, { p: a.pct, n: a.n ?? '—', s: all?.state?.pct ?? '—', a: a.ago ?? '—' }), fill(W.affNote, { q: all?.period || '' })];
+  return [fill(W.aff, { p: a.pct, n: a.n ?? '—', s: all?.state?.pct ?? '—', a: a.ago ?? '—' }), fill(W.affNote, { q: period(all?.period || '') })];
 }

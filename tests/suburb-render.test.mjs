@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { S, t } from '../public/suburb/i18n.js';
-import { summary, pills, facts, ssr, crimeView, rankIndex, hm, photoCredit, period } from '../public/suburb/render.js';
+import { summary, pills, facts, ssr, crimeView, rankIndex, hm, photoCredit, period, unshout } from '../public/suburb/render.js';
 
 const sources = { 'csa-vic': { name: 'Crime Statistics Agency Victoria' } };
 const rec = (crime, extra = {}) => ({
@@ -126,5 +126,13 @@ describe('facts', () => {
     expect(en[0]).toMatchObject({ label: 'Crime', value: 'Lower than 84% of suburbs', sub: '21.3 per 1,000 residents a year' });
     expect(zh[0].value).toBe('低于 84% 的区');
     expect(en.every((f) => !/[{}]|undefined/.test(f.value + f.sub))).toBe(true);
+  });
+});
+
+describe('unshout', () => {
+  it('puts names filed in capitals in title case and leaves others alone', () => {
+    expect(unshout('METROPOLITAN 50 - CAMPBELLFIELD - BARRY RD')).toBe('Metropolitan 50 – Campbellfield – Barry Rd');
+    expect(unshout('Black Saturday')).toBe('Black Saturday');
+    expect(unshout('')).toBe('');
   });
 });

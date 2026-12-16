@@ -18,13 +18,22 @@ export function csvLine(line) {
   return out;
 }
 
+/**
+ * Some community schools are filed as "operator | school" ("Narre Community Learning Centre | Foundation College",
+ * "Prace | Prace College | Preston Reservoir Adult Community Education"): keep the school's own name, the second part.
+ */
+export function schoolName(n) {
+  const parts = String(n).split('|').map((x) => x.trim()).filter(Boolean);
+  return parts.length > 1 ? parts[1] : parts[0] || '';
+}
+
 /** CSV text -> [[no, name, sector, type, lat, lng]] for open schools with a position. */
 export function parseSchools(text) {
   const [head, ...lines] = text.replace(/^﻿/, '').trim().split(/\r?\n/);
   const cols = csvLine(head), at = (k) => cols.indexOf(k);
   const [iNo, iName, iSec, iType, iStat, iX, iY] = ['School_No', 'School_Name', 'Education_Sector', 'School_Type', 'School_Status', 'X', 'Y'].map(at);
   return lines.map(csvLine).filter((r) => r[iStat] === 'O' && +r[iX] && +r[iY])
-    .map((r) => [r[iNo], r[iName].trim(), SECTOR[r[iSec]] || 'other', TYPE[r[iType]] || 'other', +(+r[iY]).toFixed(5), +(+r[iX]).toFixed(5)]);
+    .map((r) => [r[iNo], schoolName(r[iName]), SECTOR[r[iSec]] || 'other', TYPE[r[iType]] || 'other', +(+r[iY]).toFixed(5), +(+r[iX]).toFixed(5)]);
 }
 
 /** School Locations CSV text -> { [School_No]: [address, town, postcode, phone, lga] } for open schools. */

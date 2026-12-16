@@ -4,6 +4,7 @@
 import { shell } from './travel.mjs';
 import { T } from '../public/i18n.js';
 import { wasteView, fyShort, affLines } from '../public/lib/council-text.js';
+import { zhPeriod } from '../public/lib/labels.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
@@ -48,12 +49,12 @@ function bins(c, zh, W) {
 
 function rents(c, zh, W) {
   const r = c.rent; if (!r?.all) return '';
-  const af = c.aff && affLines(c.aff.v, c.aff.all, W);
+  const af = c.aff && affLines(c.aff.v, c.aff.all, W, zh ? zhPeriod : undefined);
   const rows = ['f1', 'f2', 'f3', 'h2', 'h3', 'h4'].filter((t) => r[t]).map((t) => `<tr><th scope="row">${esc(W.rentT[t])}</th><td>${money(r[t].now, zh)}</td><td>${r[t].ago ? money(r[t].ago, zh) : '<span class="mut">—</span>'}</td><td>${num(r[t].count, zh)}</td></tr>`).join('');
   return `<section class="tv-box" id="rent"><h2>${esc(W.rentH)}</h2><p>${esc(fill(W.rent, { a: money(r.all.now, zh), s: r.state?.all ? money(r.state.all.now, zh) : '—', g: r.all.ago ? money(r.all.ago, zh) : '—' }))}</p>`
     + (rows ? `<div class="co-tw"><table class="co-t"><thead><tr><th scope="col">${esc(W.cType)}</th><th scope="col">${esc(W.cMedian)}</th><th scope="col">${esc(W.cYear)}</th><th scope="col">${esc(W.cLeases)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : '')
     + (af ? `<p><b>${esc(af[0])}</b></p><p class="mut">${esc(af[1])}</p>` : '')
-    + `<p class="src">${esc(fill(W.rentSrc, { p: r.period || '' }))}</p></section>`;
+    + `<p class="src">${esc(fill(W.rentSrc, { p: zh ? zhPeriod(r.period || '') : r.period || '' }))}</p></section>`;
 }
 
 function binTable(v, W) {

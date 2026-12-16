@@ -3097,7 +3097,7 @@ function renderSourcesPage() {
     <div class="vp-filter" role="search"><div class="vp-chips" role="group" aria-label="${esc(V.filterLab)}"><button type="button" data-vp-g="" aria-pressed="true">${esc(V.all)} <small>${VSRC.length}</small></button>${groups.map(([k, list]) => `<button type="button" data-vp-g="${k}" aria-pressed="false">${esc(V.groups[k])} <small>${list.length}</small></button>`).join('')}</div><input type="search" id="vp-q" placeholder="${esc(V.searchPh)}" aria-label="${esc(V.searchPh)}"></div><p class="vp-none mut" hidden>${esc(V.none)}</p>
     ${groups.map(([k, list]) => `<section class="vp-group" id="sp-${k}" data-g="${k}"><h3>${V.groups[k]}</h3><div class="vp-cards">${list.map(([, id, name, use, lic, url]) => `<a class="vp-card" href="${esc(url)}" target="_blank" rel="noopener">
       <b>${esc(name)}</b><p>${esc(zh ? use.zh : use.en)}</p>
-      <div class="vp-meta"><span>${esc(typeof lic === 'object' ? (zh ? lic.zh : lic.en) : lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
+      <div class="vp-meta"><span>${esc(typeof lic === 'object' ? (zh ? lic.zh : lic.en) : lic)}</span>${id && vSources?.[id]?.updated ? `<span>${V.upd} ${esc(zh ? zhPeriod(vSources[id].updated) : vSources[id].updated)}</span>` : ''}<em>${V.open} ↗</em></div></a>`).join('')}</div></section>`).join('')}
     <p class="sp-foot">${V.foot}</p>
   </div>`;
 }

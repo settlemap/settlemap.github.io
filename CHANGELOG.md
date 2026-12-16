@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Chinese pages read more naturally: no stray spaces between sentences or before 的, data months in Chinese ("2026 年 6 月" not "Jun 2026", also on council and sources pages), "比一年前涨了 2%" in the right order, and road notices in Chinese ("道路危险 · 不影响通行").
+- Neighbours table: the hazard column says what applies ("Bushfire prone", "Flood controls", "Neither") instead of "No · flood".
+- School names filed as "operator | school" show the school's own name. Fire names filed in capitals are shown in title case.
+- The map's spot check lists stops anywhere inside the suburb, not only near its centre.
+- The note about the suburb's size appears once, not twice.
+
 - Fixed: train times on suburb pages could come from a night of planned works (the Frankston line read "last train 20:20"). Each route and station now uses its busiest weekday, Saturday and Sunday out of four weeks of timetable.
 - Fixed: a line's times were sometimes taken at a station it barely stops at (Richmond showed the Belgrave line from East Richmond, one train a day). They now come from a station inside the suburb, else where the line runs most often. Lines that no longer stop nearby on weekdays (Pakenham at Richmond, now through the Metro Tunnel) are left out.
 - The ride to the city starts at the quickest station inside the suburb; suburbs that contain Flinders Street no longer show one.
