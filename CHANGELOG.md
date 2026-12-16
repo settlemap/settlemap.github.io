@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bin collection: councils' own wording is read into plain terms (Hepburn's "weekly until 08/04/2024 changed to fortnightly" now reads "fortnightly"; "4 weekly, 13 times per year" reads "every 4 weeks"), in Chinese too. The bin table no longer pushes three council pages sideways on a phone.
 - English suburb pages say "1 line", "1 school", "1 answer" where there is only one, and small places' crime counts read correctly at 1.
 - Fixed: Census figures were missing for places that share a name with another Victorian place (Bellfield in Banyule, the Ascots near Ballarat and Bendigo, about 130 places across Australia), because both copies were filed under one name and one was lost. They are now kept apart, as the suburb pages name them. The same fix gives these places their 2016 Census comparison, and Newtown near Geelong its rents.
 

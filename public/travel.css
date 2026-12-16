@@ -890,6 +890,7 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .co-more { margin: 10px 0 0; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--page); color: var(--brand); font: inherit; cursor: pointer; }
 
 .co-often { max-width: 420px; margin: 4px 0 10px; }
+.co-often th, .co-often td { white-space: normal; } /* two short columns: wrap rather than push the page sideways */
 
 .rc-since { font-size: 15px; }
 .rc-chart { margin: 10px 0 4px; }
