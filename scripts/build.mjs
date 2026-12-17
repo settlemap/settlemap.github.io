@@ -14,7 +14,7 @@ import { dzFeed } from './lib/dz-feed.mjs';
 import { commutePage } from './commute-page.mjs';
 import { FEEDS } from './media-feeds.mjs';
 import { keepOutlets } from './lib/outlets.mjs';
-import { holidaysIcs, STATE_EN } from './lib/ics.mjs';
+import { holidaysIcs, STATE_EN, binNightIcs, BIN_DAYS } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
 import { correctionsPage } from './corrections.mjs';
@@ -170,6 +170,7 @@ writeFileSync(new URL('index.html', dist), withMeta(''));
 for (const s of SECTIONS) { mkdirSync(new URL(`${s}/`, dist), { recursive: true }); writeFileSync(new URL(`${s}/index.html`, dist), withMeta(s)); }
 mkdirSync(new URL('zh/', dist), { recursive: true }); writeFileSync(new URL('zh/index.html', dist), withMeta('', true));
 for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: true }); writeFileSync(new URL(`zh/${s}/index.html`, dist), withMeta(s, true)); }
+const CASEY_BINS = 'https://www.casey.vic.gov.au/find-your-bin-collection-day';
 // Holiday calendars to subscribe to: public and school holidays per state, English and Chinese (calendar/NSW.ics, calendar/zh-NSW.ics).
 {
   const hol = JSON.parse(readFileSync(new URL('../content/travel/holidays.json', import.meta.url), 'utf8'));
@@ -179,6 +180,8 @@ for (const s of SECTIONS) { mkdirSync(new URL(`zh/${s}/`, dist), { recursive: tr
     writeFileSync(new URL(`calendar/${st}.ics`, dist), holidaysIcs(st, h, { stateName: STATE_EN[st] || st }));
     writeFileSync(new URL(`calendar/zh-${st}.ics`, dist), holidaysIcs(st, h, { zh: true, stateName: Z.states[st] || st }));
   }
+  // Weekly bin-night reminders, one per collection day (the council pages link the days their council uses).
+  for (const d of BIN_DAYS) for (const zh of [false, true]) writeFileSync(new URL(`calendar/${zh ? 'zh-' : ''}bins-${d.toLowerCase()}.ics`, dist), binNightIcs(d, { zh, link: CASEY_BINS }));
 }
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }

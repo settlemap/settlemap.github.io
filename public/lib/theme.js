@@ -175,3 +175,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton, { once: true });
   else addButton();
 })();
+
+// Installable as an app from any page, not only the home page: every page loads this script, so it adds the
+// manifest and the iPhone icon where a page's own <head> leaves them out, and registers the offline worker.
+(() => {
+  const add = (rel, href, extra = {}) => {
+    if (document.querySelector(`link[rel="${rel}"]`) || !document.head) return;
+    document.head.append(Object.assign(document.createElement('link'), { rel, href }, extra));
+  };
+  // After the parse: this script runs early in <head>, before a page's own links.
+  document.addEventListener('DOMContentLoaded', () => {
+    add('manifest', '/manifest.webmanifest');
+    add('apple-touch-icon', '/apple-touch-icon.png');
+    if (!document.querySelector('meta[name="apple-mobile-web-app-title"]')) document.head.append(Object.assign(document.createElement('meta'), { name: 'apple-mobile-web-app-title', content: 'SettleMap' }));
+  });
+  if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || localStorage.getItem('sw'))) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+})();

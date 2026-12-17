@@ -1,13 +1,25 @@
 {
+  "id": "/",
   "name": "SettleMap Victoria",
   "short_name": "SettleMap",
+  "description": "Every Victorian suburb: safety, rent, transport and schools, and what is happening near your home.",
+  "lang": "en-AU",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#161c2d",
+  "categories": ["navigation", "lifestyle", "travel"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "My place this week", "short_name": "My place", "url": "/me/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Train and tram disruptions", "short_name": "Disruptions", "url": "/disruptions/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Compare suburbs", "short_name": "Compare", "url": "/compare/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Every Victorian suburb, A–Z", "short_name": "Suburbs", "url": "/vic/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

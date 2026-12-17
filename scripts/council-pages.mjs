@@ -44,7 +44,15 @@ function bins(c, zh, W) {
   const rows = Object.entries(c.bins.suburbs).sort((a, b) => a[0].localeCompare(b[0])).map(([s, list]) => `<tr><th scope="row">${esc(s)}</th><td><ul>${list.map((x) => `<li>${esc(z(x))}</li>`).join('')}</ul></td></tr>`).join('');
   return `<section class="tv-box" id="bins"><h2>${esc(W.binH)}</h2><p class="mut">${esc(W.binNote)} ${esc(W.binWeekNote)}</p>`
     + `<p><a href="https://www.casey.vic.gov.au/find-your-bin-collection-day" target="_blank" rel="noopener">${esc(W.binCasey)} ↗</a></p>`
+    + binCal([...new Set(Object.values(c.bins.suburbs).flat().map((x) => x.day))], zh, W)
     + `<div class="co-tw"><table class="co-t co-bins"><thead><tr><th scope="col">${esc(W.cSubB)}</th><th scope="col">${esc(W.cAreas)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="src">${esc(W.binSrcCasey)}</p></section>`;
+}
+
+// Links to the weekly bin-night calendars (calendar/bins-<day>.ics), one per collection day in the council.
+export function binCal(days, zh, W) {
+  const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], list = order.filter((d) => days.includes(d));
+  if (!list.length) return '';
+  return `<p class="co-cal">${esc(W.binCal)} ${list.map((d) => `<a href="/calendar/${zh ? 'zh-' : ''}bins-${d.toLowerCase()}.ics" download>${esc(W.binCalDay.replace('{d}', W.days[d]))}</a>`).join(' · ')}</p>`;
 }
 
 function rents(c, zh, W) {

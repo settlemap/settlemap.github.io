@@ -38,3 +38,26 @@ export function holidaysIcs(st, hol, { zh = false, stamp = '20260101T000000Z', s
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
 }
+
+export const BIN_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const ZH_DAYS = { Monday: '周一', Tuesday: '周二', Wednesday: '周三', Thursday: '周四', Friday: '周五', Saturday: '周六', Sunday: '周日' };
+const RR = { Monday: 'SU', Tuesday: 'MO', Wednesday: 'TU', Thursday: 'WE', Friday: 'TH', Saturday: 'FR', Sunday: 'SA' };
+
+// A weekly "bin night" reminder at 7 pm the evening before a collection day. Which bins go out each week is not
+// in it: Casey publishes no start date for its week 1/2/3 cycle, so the event links to the council's own lookup.
+// Times are floating (local), which is what a Victorian's phone wants.
+export function binNightIcs(day, { zh = false, link = '', council = 'City of Casey', stamp = '20260101T000000Z' } = {}) {
+  if (!RR[day]) throw new Error(`bin day ${day}`);
+  // The first evening before `day` on or after 1 Dec 2026 (a Tuesday): RRULE carries it on from there.
+  const d = new Date(Date.UTC(2026, 11, 1));
+  while (BIN_DAYS[(d.getUTCDay() + 6) % 7] !== BIN_DAYS[(BIN_DAYS.indexOf(day) + 6) % 7]) d.setUTCDate(d.getUTCDate() + 1);
+  const date = d.toISOString().slice(0, 10).replace(/-/g, '');
+  const sum = zh ? `今晚把垃圾桶放出去（明天${ZH_DAYS[day]}收）` : `Bin night: put the bins out (collection ${day})`;
+  const desc = zh ? `${council}每周${ZH_DAYS[day]}收垃圾。这周收哪几种桶，请看市政府的查询页：${link}` : `${council} collects on ${day}s. Which bins this week: check the council's lookup: ${link}`;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SettleMap Victoria//Bin night//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escText(zh ? `倒垃圾提醒（${ZH_DAYS[day]}收）` : `Bin night (${day} collection)`)}`,
+    'BEGIN:VEVENT', `UID:bin-night-${day.toLowerCase()}@settlemap`, `DTSTAMP:${stamp}`, `DTSTART:${date}T190000`, `DTEND:${date}T191500`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${RR[day]}`, `SUMMARY:${escText(sum)}`, `DESCRIPTION:${escText(desc)}`, ...(link ? [`URL:${link}`] : []), 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escText(sum)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}

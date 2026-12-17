@@ -42,7 +42,7 @@ const KEY = [['warn', '#d1453b', 'keyWarn'], ['news', '#e2a72f', 'keyNews'], ['s
 async function askHome() {
   const got = await pickPlace({ ...L.pp, title: W.set }, { start: home?.at });
   if (!got) return;
-  home = { at: got.at, name: got.name }; save('cm-home', home); render();
+  home = { at: got.at, name: got.name }; save('cm-home', home); render(); appOffer();
 }
 $('#me-home').addEventListener('click', (e) => { if (e.target.closest('[data-me-set]')) askHome(); });
 
@@ -80,8 +80,9 @@ async function near() {
   if (!news && !roads && !incidents) { body('me-near', `<p class="mut">${esc(W.fail)}</p>`); return; }
   const seen = +localStorage.getItem('me-seen') || 0, now = Date.now();
   const list = markNew(liveNear({ news, roads, incidents }, home.at, { r: 5, n: 20, now }), seen);
-  const n = list.filter((x) => x.isNew).length, warns = list.filter((x) => x.kind === 'warn').length;
-  setToday('warn', warns ? fill(W.tdWarnN, { n: warns }) : W.tdWarn0, warns ? 'bad' : 'good');
+  const n = list.filter((x) => x.isNew).length, warns = list.filter((x) => x.kind === 'road').length;
+  // Victoria has no warnings feed we may show, so the verdict counts road incidents, which are real data.
+  setToday('warn', warns ? fill(W.tdWarnN, { n: warns }) : W.tdWarn0, warns ? 'warn' : 'good');
   $('#me-near').classList.toggle('long', list.length > 4);
   body('me-near', (seen ? `<p class="me-new">${esc(n ? fill(W.newN, { n }) : W.noNew)}</p>` : '')
     + (list.length ? `<ul class="me-list">${list.map((x) => `<li class="me-${x.kind}${x.level ? ` me-lv-${x.level}` : ''}">${x.level && W.lv[x.level] ? `<em class="me-lv">${esc(W.lv[x.level])}</em>` : ''}${x.isNew ? `<em class="me-tag">${esc(W.newTag)}</em>` : ''}`
@@ -168,6 +169,7 @@ async function calendar() {
   const pub = busyAhead(h, now, 60).filter((x) => !x.school);
   body('me-cal', (sc ? `<p class="me-big">${esc(sc.now === 'break' ? fill(W.schBreak, { d: d(next(sc.to)) }) : fill(W.schTerm, { n: sc.days, d: d(sc.from) }))}</p>` : '')
     + (pub.length ? `<ul class="me-wkd">${pub.map((x) => `<li><b>${esc(d(x.from))}</b> ${esc(zh ? x.zh : x.en)}${longWeekend(x.from) && !pub.some((y) => y.from < x.from && Date.parse(x.from) - Date.parse(y.from) <= 3 * 864e5) ? ` <em class="me-tag">${esc(W.longWkd)}</em>` : ''}</li>`).join('')}</ul>` : `<p class="mut">${esc(W.calNone)}</p>`)
+    + `<p class="me-more"><a href="webcal://${location.host}/calendar/${zh ? 'zh-' : ''}VIC.ics">${esc(L.hd.subscribe)}</a> · <a href="/calendar/${zh ? 'zh-' : ''}VIC.ics" download>${esc(L.hd.download)}</a></p>`
     + `<p class="src">${esc(W.calSrc)}</p>`);
 }
 
@@ -343,3 +345,24 @@ addEventListener('load', drawMap, { once: true });
 startPreview(redrawMosaic);
 startMosaic();
 render();
+
+// "Add to home screen", once someone has saved a home (the page is worth keeping then). Chrome and Edge give an
+// install prompt; iPhone Safari has none, so it gets the two taps in words. Hidden in the installed app and
+// after "No thanks".
+let installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; appOffer(); });
+function appOffer() {
+  const el = $('#me-app');
+  if (!el || !home?.at || matchMedia('(display-mode: standalone)').matches || navigator.standalone || read('me-app-no')) { if (el) el.hidden = true; return; }
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !installEvt;
+  if (!installEvt && !ios) { el.hidden = true; return; }
+  el.innerHTML = `<span>${esc(W.appAsk)}${ios ? ` ${esc(W.appIos)}` : ''}</span>`
+    + (installEvt ? `<button type="button" class="me-btn" data-app-go>${esc(W.appBtn)}</button>` : '')
+    + `<button type="button" class="me-btn ghost" data-app-no>${esc(W.appNo)}</button>`;
+  el.hidden = false;
+}
+$('#me-app')?.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-app-no]')) { save('me-app-no', '1'); appOffer(); }
+  if (e.target.closest('[data-app-go]') && installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => null); installEvt = null; appOffer(); }
+});
+appOffer();

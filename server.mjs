@@ -66,6 +66,12 @@ createServer(async (req, res) => {
   // /travel/ itself is a section of the map (index.html); travel.json is its list, made the same way as in build.mjs.
   // Holiday calendars, made the same way as in build.mjs, and the holiday list behind them.
   if (url === '/holidays.json') { res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-cache' }); return res.end(await readFile(join(process.cwd(), 'content/travel/holidays.json'))); }
+  const bm = url.match(/^\/calendar\/(zh-)?bins-(\w+)\.ics$/);
+  if (bm) {
+    const { binNightIcs, BIN_DAYS } = await import(`./scripts/lib/ics.mjs?t=${Date.now()}`);
+    const d = BIN_DAYS.find((x) => x.toLowerCase() === bm[2]);
+    if (d) { res.writeHead(200, { 'Content-Type': TYPES['.ics'] }); return res.end(binNightIcs(d, { zh: !!bm[1], link: 'https://www.casey.vic.gov.au/find-your-bin-collection-day' })); }
+  }
   const cm = url.match(/^\/calendar\/(zh-)?([A-Z]+)\.ics$/);
   if (cm) {
     const { holidaysIcs, STATE_EN } = await import(`./scripts/lib/ics.mjs?t=${Date.now()}`);
