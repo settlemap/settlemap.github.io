@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { firesAnswer, FIRE_RADIUS_M } from './lib/fires.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const KEEP = 90 * 864e5; // the layer is updated after each fire season
 const WFS = 'https://opendata.maps.vic.gov.au/geoserver/wfs';
 

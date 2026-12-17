@@ -19,7 +19,7 @@ import { waItem, outbackItem, vicRoadItem } from './lib/road-feeds.mjs';
 import { readFile } from 'node:fs/promises';
 import { atLeast } from './lib/guard.mjs';
 
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 // TFNSW_KEY and TRANSPORT_VIC_KEY hold one key or several, comma-separated (GitHub secrets, never in the repo).
 const keys = (v) => (v || '').split(',').map((k) => k.trim()).filter(Boolean);
 const TFNSW_KEYS = keys(process.env.TFNSW_KEY), VIC_KEYS = keys(process.env.TRANSPORT_VIC_KEY);

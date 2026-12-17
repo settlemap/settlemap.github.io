@@ -6,7 +6,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { atLeast } from './lib/guard.mjs';
 
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 const get = (url, init = {}) => fetch(url, { headers: UA, signal: AbortSignal.timeout(30000), ...init }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; });
 // Instruments sometimes report small negative values around zero; those readings are dropped.
 const CAT = (v) => (v == null || v < 0 ? null : v < 25 ? 1 : v < 50 ? 2 : v < 100 ? 3 : v < 300 ? 4 : 5); // good, fair, poor, very poor, extremely poor

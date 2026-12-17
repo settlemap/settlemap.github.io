@@ -8,7 +8,7 @@ import { writeFile } from 'node:fs/promises';
 import { beachItem } from './lib/hazards.mjs';
 
 const res = await fetch('https://api.beachwatch.nsw.gov.au/public/sites/geojson', {
-  headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)', Accept: 'application/json' },
+  headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)', Accept: 'application/json' },
   signal: AbortSignal.timeout(30000),
 });
 if (!res.ok) { console.error(`beaches HTTP ${res.status}`); process.exit(1); }

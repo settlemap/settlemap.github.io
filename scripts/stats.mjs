@@ -17,7 +17,7 @@ import { yearTo } from '../public/lib/labels.js';
 import { atLeast } from './lib/guard.mjs';
 
 const XLSX = createRequire(import.meta.url)('xlsx');
-const UA = 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io; reads government open data)';
+const UA = 'SafeMapAustralia/1.0 (+https://settlemap.github.io; reads government open data)';
 const get = async (url) => {
   const res = await fetch(url, { headers: { 'User-Agent': UA } });
   if (!res.ok) throw new Error(`${res.status} ${url}`);

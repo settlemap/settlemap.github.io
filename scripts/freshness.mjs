@@ -3,7 +3,7 @@
 // fresh again. Without GITHUB_TOKEN it only prints the result.
 import { problems, LIMITS } from './lib/freshness.mjs';
 
-const SITE = (process.env.SITE_URL || 'https://safemapaustralia.github.io').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://settlemap.github.io').replace(/\/$/, '');
 const results = {};
 for (const f of Object.keys(LIMITS)) {
   try {

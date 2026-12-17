@@ -5,7 +5,7 @@ import { writeFile, readFile } from 'node:fs/promises';
 import { latestAll, hospitalList } from './lib/hospitals.mjs';
 
 const API = 'https://myhospitalsapi.aihw.gov.au/api/v1';
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 const get = async (p) => {
   const res = await fetch(`${API}/${p}`, { headers: UA, signal: AbortSignal.timeout(180e3) });
   if (!res.ok) throw new Error(`${p} ${res.status}`);

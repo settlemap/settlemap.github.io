@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { quakeItem } from './lib/hazards.mjs';
 
 const URL_WFS = 'https://earthquakes.ga.gov.au/geoserver/earthquakes/wfs?service=WFS&request=GetFeature&typeName=earthquakes:earthquakes_seven_days&outputFormat=application/json';
-const res = await fetch(URL_WFS, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(30000) });
+const res = await fetch(URL_WFS, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(30000) });
 if (!res.ok) { console.error(`quakes HTTP ${res.status}`); process.exit(1); }
 const { features } = await res.json();
 if (!Array.isArray(features)) { console.error('quakes: no features'); process.exit(1); }

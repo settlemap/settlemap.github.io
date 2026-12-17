@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import XLSX from 'xlsx';
 import { parseSites, pm25Year } from './lib/air-vic.mjs';
 
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const dir = await mkdtemp(join(tmpdir(), 'air-'));
 try {
   let file = process.env.AIR_XLSX, year = +(process.env.AIR_YEAR || 0);

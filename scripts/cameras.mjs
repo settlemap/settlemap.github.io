@@ -9,7 +9,7 @@ const row = (line) => { const out = []; let cur = '', q = false; for (const ch o
 
 const points = [];
 for (const [type, path] of FILES) {
-  const res = await fetch(BASE + path, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(60e3) });
+  const res = await fetch(BASE + path, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(60e3) });
   if (!res.ok) throw new Error(`cameras ${res.status}`); // an error page must not replace the list with nothing
   const text = await res.text();
   for (const line of text.split(/\r?\n/).slice(1)) {

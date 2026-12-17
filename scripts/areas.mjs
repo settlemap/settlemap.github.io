@@ -9,7 +9,7 @@ const Q = 'https://geo.abs.gov.au/arcgis/rest/services/Hosted/ABS_Socio_Economic
 const CODE = { NSW: '1', VIC: '2', QLD: '3', SA: '4', WA: '5', TAS: '6', NT: '7', ACT: '8' };
 const TYPE_BANDS = ['theft', 'breakin', 'assault', 'damage', 'robbery', 'fraud'];
 const MIN_POP = 300; // below this a rate swings wildly (CBD fringes, industrial areas)
-const UA = 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io; reads ABS open data)';
+const UA = 'SafeMapAustralia/1.0 (+https://settlemap.github.io; reads ABS open data)';
 const statsUrl = new URL('../data/stats.json', import.meta.url);
 const stats = JSON.parse(await readFile(statsUrl, 'utf8'));
 

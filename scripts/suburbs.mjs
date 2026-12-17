@@ -17,7 +17,7 @@ import { refilter } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
 const read = async (f) => JSON.parse(await readFile(D(f), 'utf8'));
-const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (+https://settlemap.github.io)' };
 const WMS = 'https://opendata.maps.vic.gov.au/geoserver/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&srs=EPSG:4326&width=11&height=11&x=5&y=5&info_format=application/json&feature_count=50';
 const MONTH = 30 * 864e5;
 

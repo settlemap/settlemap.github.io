@@ -135,7 +135,7 @@ const pathOf = (key, zh) => `${zh ? '/zh' : ''}/${key}${key ? '/' : ''}`;
 const attr = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function jsonLd(key, title, desc, url, zh) {
   const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: E.title, url: `${SITE}/`, logo: `${SITE}/icon-512.png`,
-    sameAs: ['https://github.com/safemapaustralia/safemapaustralia.github.io'] };
+    sameAs: ['https://github.com/settlemap/settlemap.github.io'] };
   const site = { '@type': 'WebSite', '@id': `${SITE}/#site`, name: E.title, alternateName: T['zh-Hans'].title, url: `${SITE}/`,
     description: `${E.tagline}.`, inLanguage: ['en', 'zh-Hans'], publisher: { '@id': `${SITE}/#org` } };
   const pageType = key === 'about' ? 'AboutPage' : key === '' ? 'WebPage' : 'CollectionPage';
@@ -284,7 +284,7 @@ if (SITE) {
     `- [Updates](${SITE}/updates/): what changed in each version, and notes from the person who makes the site.`,
     `- [Who to call, and first steps for newcomers](${SITE}/help/): emergency and help lines, and what to sort out when you arrive.`,
     `- [Corrections](${SITE}/corrections/): each time something on the site was wrong and when it was fixed.`, '',
-    '## Our own records', '', `- [Records we keep](${SITE}/vic/records/): PTV train notices (hours without trains), VicTraffic flooded roads, fallen trees and landslips, daily PM2.5 at EPA sites, on-time counts and council headlines, saved every 15 minutes because the official feeds keep no past. Daily copies: https://github.com/safemapaustralia/safemapaustralia.github.io/tree/data-archive`, '',
+    '## Our own records', '', `- [Records we keep](${SITE}/vic/records/): PTV train notices (hours without trains), VicTraffic flooded roads, fallen trees and landslips, daily PM2.5 at EPA sites, on-time counts and council headlines, saved every 15 minutes because the official feeds keep no past. Daily copies: https://github.com/settlemap/settlemap.github.io/tree/data-archive`, '',
     '## Reuse', '', 'Each figure keeps its source\'s licence (listed on the Sources page); most are CC BY 4.0, so credit the original source when you reuse them. The site\'s own text, design and code are © SettleMap Victoria.', '',
     '## About', '', `- [Where the data comes from](${SITE}/sources/): ${E.spLead}`, `- [About](${SITE}/about/): who made it and why, and how to get in touch.`, '',
     '## Data files', '', `Updated with each site update: ${SITE}/stats.json (crime by Victorian suburb), ${SITE}/suburbs/vic/index.json (every suburb page and its data file).`, ''].join('\n'));

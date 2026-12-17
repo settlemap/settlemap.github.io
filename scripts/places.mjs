@@ -10,7 +10,7 @@ out center tags;`;
 
 const res = await fetch('https://overpass-api.de/api/interpreter', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io; weekly police-station list)' },
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io; weekly police-station list)' },
   body: 'data=' + encodeURIComponent(query),
 });
 if (!res.ok) throw new Error(`Overpass ${res.status}`);

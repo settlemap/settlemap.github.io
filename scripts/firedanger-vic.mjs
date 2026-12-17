@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { parseCfa } from './lib/cfa.mjs';
 import { atLeast } from './lib/guard.mjs';
 
-const res = await fetch('https://www.cfa.vic.gov.au/cfa/rssfeed/tfbfdrforecast_rss.xml', { headers: { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(60e3) });
+const res = await fetch('https://www.cfa.vic.gov.au/cfa/rssfeed/tfbfdrforecast_rss.xml', { headers: { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(60e3) });
 if (!res.ok) throw new Error(`cfa ${res.status}`);
 const days = parseCfa(await res.text());
 atLeast('CFA forecast days', days.length, 3);

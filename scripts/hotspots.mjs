@@ -8,7 +8,7 @@ import { writeFile } from 'node:fs/promises';
 import { atLeast } from './lib/guard.mjs';
 
 const FEED = 'https://hotspots.dea.ga.gov.au/data/recent-hotspots.json';
-const res = await fetch(FEED, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(5 * 60e3) }); // ~150 MB
+const res = await fetch(FEED, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(5 * 60e3) }); // ~150 MB
 if (!res.ok) throw new Error(`hotspots HTTP ${res.status}`);
 const { features } = await res.json();
 

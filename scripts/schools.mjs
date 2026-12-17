@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { nswLevel } from '../public/lib/labels.js';
 const failed = [];
 
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 const csvLine = (l) => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
 async function csv(url) {
   const res = await fetch(url, { headers: UA });

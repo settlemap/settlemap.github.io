@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The site moves to https://settlemap.github.io, matching its name. The old address keeps working and sends every link to the same page here.
+
 ## 1.1.0 (2026-12-17)
 
 - Council pages: rent opens with the median and the affordable share as two figures; pokies, liquor and EPA as tiles with sources folded; the jump bar stays readable over the page; the crime share is a thin bar under its words.

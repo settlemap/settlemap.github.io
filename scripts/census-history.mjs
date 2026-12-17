@@ -9,7 +9,7 @@ import XLSX from 'xlsx';
 import { csv, build2016 } from './lib/census-history.mjs';
 import { salName } from './lib/census.mjs';
 
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const ZIP = 'https://www.abs.gov.au/census/find-census-data/datapacks/download/2016_GCP_SSC_for_VIC_short-header.zip';
 const SAL = 'https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/SAL/MapServer/0/query';
 

@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { samplePoints, gridIndex, shareNear, shareInside, nearestLine } from './lib/area.mjs';
 import { atLeast } from './lib/guard.mjs';
 
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const WFS = 'https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json';
 
 /** Every feature of a layer, 5000 a page. */

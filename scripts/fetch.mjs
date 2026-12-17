@@ -7,7 +7,7 @@ import { policeCategory, policePlace } from './lib/police.mjs';
 import { dropRepeats } from './lib/dedupe.mjs';
 import { zonedTime } from './lib/stale.mjs';
 
-const UA = 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)';
+const UA = 'SafeMapAustralia/1.0 (+https://settlemap.github.io)';
 
 const decode = (s) => s
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')

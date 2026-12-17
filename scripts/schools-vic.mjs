@@ -4,7 +4,7 @@
 import { writeBoth } from './lib/derived.mjs';
 import { parseSchools, parseEnrolments, schoolKey, parseSchoolDetails } from './lib/schools-near.mjs';
 
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const pkgs = (await (await fetch('https://discover.data.vic.gov.au/api/3/action/package_search?q=name:school-locations-*&rows=20', { headers: UA })).json()).result.results
   .filter((p) => /^school-locations-\d{4}$/.test(p.name)).sort((a, b) => (a.name < b.name ? 1 : -1));
 const pkg = pkgs[0];

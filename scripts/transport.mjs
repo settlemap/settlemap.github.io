@@ -31,7 +31,7 @@ async function eachStopTime(file, fn) {
   }
 }
 
-const UA = { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' };
 const dir = await mkdtemp(join(tmpdir(), 'gtfs-'));
 try {
   let zip = process.env.GTFS_ZIP;

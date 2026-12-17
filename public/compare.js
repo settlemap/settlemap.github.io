@@ -185,7 +185,7 @@ async function shareImage() {
     });
   });
   g.fillStyle = '#fff'; g.font = `700 30px ${F}`; g.fillText(T[lang].title, pad, H - 64);
-  g.font = `500 24px ${F}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(`safemapaustralia.github.io${base}/compare/?s=${ids.join(',')}`.slice(0, 80), pad, H - 28);
+  g.font = `500 24px ${F}`; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText(`settlemap.github.io${base}/compare/?s=${ids.join(',')}`.slice(0, 80), pad, H - 28);
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
   const file = new File([blob], `compare-${ids.join('-')}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: W.h1 }); return; } catch { /* cancelled */ } }

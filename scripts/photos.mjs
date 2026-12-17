@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { pickPhotos } from './lib/photos.mjs';
 
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
-const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (https://safemapaustralia.github.io; suburb photos with credit)' };
+const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (https://settlemap.github.io; suburb photos with credit)' };
 const MONTH = 30 * 864e5;
 const API = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=geosearch&ggslimit=100&ggsnamespace=6&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl';
 

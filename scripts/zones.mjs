@@ -10,7 +10,7 @@ import { readDbf, readShp, readKml, simplify, inRings, bbox } from './lib/shp.mj
 import { zoneName } from './lib/zones.mjs';
 import { atLeast } from './lib/guard.mjs';
 
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 const CKAN = {
   NSW: 'https://data.nsw.gov.au/data/api/3/action/package_show?id=nsw-education-school-intake-zones-catchment-areas-for-nsw-government-schools',
   VIC: 'https://discover.data.vic.gov.au/api/3/action/package_show?id=victorian-government-school-zones-2027',

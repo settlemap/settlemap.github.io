@@ -104,7 +104,7 @@ Running since 2026-12-15. The GitHub token (`safemap-trigger`, Actions read and 
 `pages.yml` has no `schedule:` (GitHub's own cron fired only once for this repository anyway), so a Cloudflare Worker starts the workflow instead: `ops/trigger/`. It runs at :07, :22, :37 and :52, skips if a run is already queued or running, and asks GitHub to run `pages.yml` (workflow_dispatch). It has no public URL.
 
 Set up once:
-1. GitHub → Settings → Developer settings → Fine-grained tokens → new token. Resource owner: safemapaustralia. Only this repository. Permission: Actions → Read and write. Nothing else.
+1. GitHub → Settings → Developer settings → Fine-grained tokens → new token. Resource owner: settlemap. Only this repository. Permission: Actions → Read and write. Nothing else.
 2. `cd ops/trigger && npx wrangler login && npx wrangler secret put GH_TOKEN` (paste the token), then `npx wrangler deploy`.
    A new Cloudflare account needs a workers.dev subdomain before cron triggers can be set (error 10063): open Workers & Pages in the dashboard once, then deploy again.
 3. Check: Cloudflare dashboard → Workers → safemap-trigger → Logs, and new `workflow_dispatch` runs in the Actions tab.

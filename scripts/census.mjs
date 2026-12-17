@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises';
 import { csvRows, buildProfiles } from './lib/census.mjs';
 import { atLeast } from './lib/guard.mjs';
 
-const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' };
+const UA = { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' };
 const API = 'https://data.api.abs.gov.au/rest';
 async function csv(flow, key) {
   const res = await fetch(`${API}/data/${flow}/${key}`, { headers: { ...UA, Accept: 'application/vnd.sdmx.data+csv' }, signal: AbortSignal.timeout(300e3) });

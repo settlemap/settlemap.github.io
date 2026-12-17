@@ -7,7 +7,7 @@ import { trainHoursByDay, airOverByDay, daysFrom } from './lib/records.mjs';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
-const ARCHIVE = 'https://github.com/safemapaustralia/safemapaustralia.github.io/tree/data-archive';
+const ARCHIVE = 'https://github.com/settlemap/settlemap.github.io/tree/data-archive';
 const MIN_DAYS = 7;
 
 export function loadRecords(root) {

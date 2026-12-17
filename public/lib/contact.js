@@ -5,8 +5,8 @@ export const CONTACT = {
   formId: '1FAIpQLSe3cV6if2IeZnvlli1Uhzl6OECVQVdKoR5TdqePOyuV6tNDlg',
   entry: { topic: 'entry.383287165', message: 'entry.60749707', email: 'entry.1787078175' },
   topics: ['Something is wrong / 报错', 'Suggest a data source / 推荐数据来源', 'Data partnership or logo permission / 数据合作或标志授权', 'Other / 其他'],
-  issues: 'safemapaustralia/safemapaustralia.github.io',
-  liveHost: 'safemapaustralia.github.io',
+  issues: 'settlemap/settlemap.github.io',
+  liveHost: 'settlemap.github.io',
 };
 export const contactUrl = () => `https://docs.google.com/forms/d/e/${CONTACT.formId}/viewform`;
 // prefix marks where a message came from ("[Travel · cairns] "); topic is used when the form has no topic choice.

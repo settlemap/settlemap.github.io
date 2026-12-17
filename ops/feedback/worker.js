@@ -6,8 +6,8 @@
 // Setup: see ops/feedback/README.md.
 import { clean, summarise, TOPICS } from '../../scripts/lib/feedback.mjs';
 
-const SITE = 'https://safemapaustralia.github.io';
-const ORIGINS = [/^https:\/\/safemapaustralia\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const SITE = 'https://settlemap.github.io';
+const ORIGINS = [/^https:\/\/settlemap\.github\.io$/, /^https:\/\/safemapaustralia\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 // Per person per day, counted in suburbs answered (the aircraft-noise answer rides along with its suburb's).
 const PER_DAY = 10, WINDOW_DAYS = 365;
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...h } });

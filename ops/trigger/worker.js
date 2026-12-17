@@ -3,7 +3,7 @@
 // (workflow_dispatch) every 15 minutes instead. Only the timer calls it; it has no public URL.
 // Secret GH_TOKEN: a fine-grained token for this one repository with "Actions: read and write".
 
-const REPO = 'safemapaustralia/safemapaustralia.github.io';
+const REPO = 'settlemap/settlemap.github.io';
 const WORKFLOW = 'pages.yml';
 
 export default {

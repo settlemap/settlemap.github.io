@@ -12,7 +12,7 @@ const URL_ = 'https://gateway.api.epa.vic.gov.au/environmentMonitoring/v1/sites/
 // The portal doesn't name the key header: EPA's gateway is Azure API Management, which takes either of these.
 let res;
 for (const h of ['X-API-Key', 'Ocp-Apim-Subscription-Key']) {
-  res = await fetch(URL_, { headers: { [h]: key, Accept: 'application/json', 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(60e3) });
+  res = await fetch(URL_, { headers: { [h]: key, Accept: 'application/json', 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(60e3) });
   if (res.status !== 401) break;
 }
 if (!res.ok) throw new Error(`epa ${res.status}`);

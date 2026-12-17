@@ -8,7 +8,7 @@ import names from './rid.json';
 import { lineDelays, liveAlerts } from '../../scripts/lib/live-transit.mjs';
 
 const FEED = 'https://api.opendata.transport.vic.gov.au/opendata/public-transport/gtfs/realtime/v1';
-const ORIGINS = [/^https:\/\/safemapaustralia\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const ORIGINS = [/^https:\/\/settlemap\.github\.io$/, /^https:\/\/safemapaustralia\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const TTL = 60;
 
 async function feed(path, key) {

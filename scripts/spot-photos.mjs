@@ -7,7 +7,7 @@ import { pickPhotos } from './lib/photos.mjs';
 import { km } from '../public/lib/labels.js';
 
 const C = (f) => new URL(`../content/travel/${f}`, import.meta.url);
-const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (https://safemapaustralia.github.io; travel photos with credit)' };
+const UA = { 'User-Agent': 'SettleMapAustralia/1.0 (https://settlemap.github.io; travel photos with credit)' };
 const API = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=geosearch&ggslimit=100&ggsnamespace=6&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1600&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl';
 const SEARCH = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrlimit=50&prop=imageinfo|coordinates&iiprop=url|size|extmetadata&iiurlwidth=1600&iiextmetadatafilter=LicenseShortName|Artist|LicenseUrl';
 const STOP = new Set(['the', 'and', 'of', 'at', 'hotel', 'estate', 'wines', 'bar', 'restaurant', 'melbourne', 'victoria', 'grill', 'factory', 'kitchen', 'island', 'house']);

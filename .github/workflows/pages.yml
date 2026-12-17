@@ -1,7 +1,7 @@
 # Updates the data and publishes the site to GitHub Pages on every push to main, or by hand (Run workflow).
 # A Cloudflare Worker (ops/trigger) runs it every 15 minutes; see docs/data-sources.md "The 15-minute timer".
 # Set the repository variable SITE_URL (Settings > Secrets and variables > Actions > Variables),
-# e.g. https://safemapaustralia.github.io or the custom domain once bought.
+# e.g. https://settlemap.github.io or the custom domain once bought.
 name: Update and deploy
 
 on:

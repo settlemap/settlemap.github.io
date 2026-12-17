@@ -7,7 +7,7 @@ import { parseFireDanger } from './lib/firedanger.mjs';
 const URL_FEED = 'https://www.rfs.nsw.gov.au/feeds/fdrToban.xml';
 const out = new URL('../data/firedanger.json', import.meta.url);
 try {
-  const res = await fetch(URL_FEED, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(60e3) });
+  const res = await fetch(URL_FEED, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(60e3) });
   if (!res.ok) throw new Error(`RFS ${res.status}`);
   const districts = parseFireDanger(await res.text());
   if (!districts.length) throw new Error('RFS feed had no districts');

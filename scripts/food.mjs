@@ -14,7 +14,7 @@ const dir = await mkdtemp(join(tmpdir(), 'osm-'));
 try {
   let pbf = process.env.OSM_PBF;
   if (!pbf) {
-    const res = await fetch('https://download.geofabrik.de/australia-oceania/australia/victoria-latest.osm.pbf', { headers: { 'User-Agent': 'SettleMap/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(900e3) });
+    const res = await fetch('https://download.geofabrik.de/australia-oceania/australia/victoria-latest.osm.pbf', { headers: { 'User-Agent': 'SettleMap/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(900e3) });
     if (!res.ok) throw new Error(`osm ${res.status}`);
     pbf = join(dir, 'vic.osm.pbf');
     await pipeline(Readable.fromWeb(res.body), createWriteStream(pbf));

@@ -17,7 +17,7 @@ for (let page = 0; page < MAX_PAGES; page++) {
     where: '1=1', outFields: 'sal_name_2021,state_code_2021', returnGeometry: 'true', outSR: '4326',
     maxAllowableOffset: '0.002', geometryPrecision: '4', orderByFields: 'objectid', resultOffset: String(page * PAGE), resultRecordCount: String(PAGE), f: 'json',
   });
-  const res = await fetch(`${BASE}?${q}`, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://safemapaustralia.github.io)' }, signal: AbortSignal.timeout(90000) });
+  const res = await fetch(`${BASE}?${q}`, { headers: { 'User-Agent': 'SafeMapAustralia/1.0 (+https://settlemap.github.io)' }, signal: AbortSignal.timeout(90000) });
   if (!res.ok) { console.error(`localities HTTP ${res.status}`); process.exit(1); }
   const d = await res.json();
   if (d.error || !Array.isArray(d.features)) { console.error(`localities: ${d.error?.message || 'no features'}`); process.exit(1); }
