@@ -16,7 +16,7 @@ function stats(c, zh, W, pk) {
   if (c.pokies && pk) out.push([W.pkH, c.pokies.exp ? fill(W.pk, { a: money(c.pokies.perAdult, zh), s: money(pk.state.perAdult, zh), r: c.pokies.rank, n: pk.ranked, m: c.pokies.per1000 }) : W.pkNone, fill(W.pkSrc, { y: pk.fy })]);
   out.push([W.lqH, fill(W.lq, { b: num(c.liquor.bottle, zh), v: num(c.liquor.venue, zh), l: num(c.liquor.late, zh), f: num(c.liquor.food, zh) }), W.lqSrc]);
   out.push([W.psH, c.psr.length ? fill(c.psr.length === 1 ? W.ps1 : W.psN, { n: c.psr.length }) : W.ps0, W.psSrc]);
-  return `<section class="tv-box" id="stats"><h2>${esc(W.statsH)}</h2><ul class="co-stats">${out.map(([h, p, s]) => `<li><b>${esc(h)}</b><span>${esc(p)}</span><small>${esc(s)}</small></li>`).join('')}</ul>`
+  return `<section class="tv-box" id="stats"><h2>${esc(W.statsH)}</h2><ul class="co-stats hl-l">${out.map(([h, p, s]) => `<li><b>${esc(h)}</b><span>${esc(p)}</span><p class="src">${esc(s)}</p></li>`).join('')}</ul>`
     + (c.psr.length ? `<details class="co-ps"><summary>${esc(W.psList)}</summary><ul>${c.psr.map((x) => `<li>${esc(x.what)} · ${esc(W.need[x.need])} · <span lang="en">${esc(x.addr)}</span></li>`).join('')}</ul></details>` : '')
     + '</section>';
 }
@@ -59,10 +59,9 @@ function rents(c, zh, W) {
   const r = c.rent; if (!r?.all) return '';
   const af = c.aff && affLines(c.aff.v, c.aff.all, W, zh ? zhPeriod : undefined);
   const rows = ['f1', 'f2', 'f3', 'h2', 'h3', 'h4'].filter((t) => r[t]).map((t) => `<tr><th scope="row">${esc(W.rentT[t])}</th><td>${money(r[t].now, zh)}</td><td>${r[t].ago ? money(r[t].ago, zh) : '<span class="mut">—</span>'}</td><td>${num(r[t].count, zh)}</td></tr>`).join('');
-  return `<section class="tv-box" id="rent"><h2>${esc(W.rentH)}</h2><p>${esc(fill(W.rent, { a: money(r.all.now, zh), s: r.state?.all ? money(r.state.all.now, zh) : '—', g: r.all.ago ? money(r.all.ago, zh) : '—' }))}</p>`
+  return `<section class="tv-box" id="rent"><h2>${esc(W.rentH)}</h2><div class="co-kpi"><div><b>${money(r.all.now, zh)}</b><small>${esc(fill(W.rent, { a: money(r.all.now, zh), s: r.state?.all ? money(r.state.all.now, zh) : '—', g: r.all.ago ? money(r.all.ago, zh) : '—' }))}</small></div>${af ? `<div><b>${esc((af[0].match(/[\d.]+%/) || [''])[0])}</b><small>${esc(af[0])}</small></div>` : ''}</div>`
     + (rows ? `<div class="co-tw"><table class="co-t"><thead><tr><th scope="col">${esc(W.cType)}</th><th scope="col">${esc(W.cMedian)}</th><th scope="col">${esc(W.cYear)}</th><th scope="col">${esc(W.cLeases)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : '')
-    + (af ? `<p><b>${esc(af[0])}</b></p><p class="mut">${esc(af[1])}</p>` : '')
-    + `<p class="src">${esc(fill(W.rentSrc, { p: zh ? zhPeriod(r.period || '') : r.period || '' }))}</p></section>`;
+    + `<p class="src">${af ? `${esc(af[1])} ` : ''}${esc(fill(W.rentSrc, { p: zh ? zhPeriod(r.period || '') : r.period || '' }))}</p></section>`;
 }
 
 function binTable(v, W) {

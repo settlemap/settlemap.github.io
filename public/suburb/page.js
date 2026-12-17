@@ -429,7 +429,7 @@ function living() {
   }
   // One section per topic, each with the room to say it properly.
   return {
-    rent: sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`),
+    rent: !rec.renting?.median && !salesCard() ? '' : sec('services', 'live', T('liveEyebrow'), T('rentTitle'), '', `<div class="lv-one">${rent}</div>${salesCard() ? `<div class="lv-one lv-gap">${salesCard()}</div>` : ''}`),
     svc: sec('services', 'svc', T('svcEyebrow'), T('svcTitle'), '', `<div class="lv-two lv-svc">${sch}${hlth}</div>`),
     ppl: ppl ? sec('services', 'ppl', T('pplEyebrow'), T('peopleTitle'), '', `<div class="lv-one">${ppl}</div>`) : '',
   };

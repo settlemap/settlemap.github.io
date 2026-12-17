@@ -856,8 +856,8 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .co-t th, .co-t td { padding: 8px 10px; text-align: right; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); white-space: nowrap; }
 .co-t th[scope="row"], .co-t thead th:first-child { text-align: left; }
 .co-t thead th { font-size: 13px; color: var(--mut, #64748b); font-weight: 600; }
-.co-t th[scope="row"] { position: sticky; left: 0; background: var(--card, #fff); font-weight: 600; }
-.co-pct { display: inline-block; padding-left: 8px; background: linear-gradient(90deg, color-mix(in srgb, #c2410c 22%, transparent) var(--p), transparent var(--p)); border-radius: 4px; min-width: 9em; text-align: left; }
+.co-t th[scope="row"] { position: sticky; left: 0; background: inherit; font-weight: 600; }
+.co-pct { display: inline-block; padding: 2px 8px; white-space: nowrap; background: linear-gradient(90deg, color-mix(in srgb, #c2410c 22%, transparent) var(--p), transparent var(--p)); border-radius: 4px; min-width: 9em; text-align: left; }
 .co-idx { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; }
 .co-idx li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent); }
 .co-idx small { color: var(--mut, #64748b); }
@@ -880,9 +880,9 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .co-pl summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .co-pl ul { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
 
-.co-jump { position: sticky; top: 72px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; margin: 0 0 12px; scrollbar-width: none; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(8px); border-radius: 999px; }
+.co-jump { position: sticky; top: 72px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; margin: 0 0 12px; scrollbar-width: none; background: rgba(255,251,246,.97); box-shadow: 0 6px 20px -10px rgba(15,23,32,.3); border-radius: 999px; }
 @media (max-width: 700px) { .co-jump { top: 60px; } }
-.co-jump a { flex: none; padding: 6px 14px; border-radius: 999px; background: var(--page); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; }
+.co-jump a { flex: none; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; }
 .co-jump a:hover, .co-jump a:focus-visible { border-color: var(--brand); color: var(--brand); }
 .co .tv-box[id] { scroll-margin-top: 130px; }
 .co-find { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
@@ -1015,3 +1015,43 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .up-rel h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .up-rel h3 small { font-size: 13px; font-weight: 500; color: var(--muted); }
 .up-rel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.6; }
+
+/* Council: fact tiles like the suburb page (the same .hl-l tile rules live in suburb/style.css). */
+.co-stats.hl-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+.co-stats.hl-l > li { gap: 6px; padding: 14px 16px; border-radius: 14px; background: rgba(22,48,44,.04); border: 1px solid rgba(22,48,44,.06); }
+.co-stats.hl-l > li > b { font-size: 13px; color: var(--muted); }
+.co-stats.hl-l > li > span { font-size: 15px; line-height: 1.55; color: var(--ink); }
+.co-often { max-width: none; width: 100%; }
+.co-t tr:nth-child(odd) th[scope="row"] { background: transparent; }
+:root[data-theme="dark"] .co-jump { background: rgba(23,29,43,.97); }
+:root[data-theme="dark"] .co-jump a { background: #1d2433; }
+/* Crime share as a thin bar under the words, so the fill never cuts through the text. */
+.co-pct { background: linear-gradient(90deg, #c2410c var(--p), rgba(22,48,44,.12) var(--p)) left bottom / 100% 3px no-repeat; border-radius: 0; padding: 2px 0 6px; min-width: 8em; }
+
+.co-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 6px 0 14px; }
+.co-kpi > div { padding: 14px 16px; border-radius: 14px; background: rgba(22,48,44,.04); display: grid; gap: 4px; }
+.co-kpi b { font-size: 28px; letter-spacing: -.02em; color: var(--ink); line-height: 1.1; }
+.co-kpi small { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* Station changes: each notice is a row of at most three line badges (+n for the rest), then what changed. */
+.dz-st ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.dz-st li { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid rgb(var(--tint) / .08); }
+.dz-st li:last-child { border-bottom: 0; }
+.dz-st-l { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dz-st-l em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: rgb(var(--tint) / .08); }
+.dz-st-t { line-height: 1.5; }
+.dz-more { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: rgb(var(--tint) / .08); margin-left: 4px; }
+
+.tv-spots a { align-content: start; }
+.tv-sp-txt a { padding-top: 12px; border-left: 3px solid rgb(var(--tint) / .18); }
+.tv-sp-t { max-height: calc(1.5em * 3); }
+
+.tv-wrap > .tv-spotlist, .tv-wrap > .tv-src { grid-column: 1 / -1; }
+details.tv-src > summary { cursor: pointer; list-style: none; display: inline-block; padding: 8px 14px; border-radius: 14px; background: rgb(var(--wash) / .9); font-size: 13px; color: var(--muted); }
+details.tv-src > summary::-webkit-details-marker { display: none; }
+details.tv-src > summary::after { content: " ›"; }
+details.tv-src[open] > summary { margin-bottom: 10px; }
+.sp-big b { word-break: keep-all; }
+/* Phones: the hero's "see the details" button stays clear of the bottom tab bar. */
+@media (max-width: 860px) { .tv-hero .tv-head { padding-bottom: calc(96px + env(safe-area-inset-bottom)); } }
+.cpg-act { margin: 16px 0 6px; }

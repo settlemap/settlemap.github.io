@@ -139,7 +139,7 @@ function table() {
   $('#cpg-out').innerHTML = cards(list)
     + `<label class="cpg-diff"><input type="checkbox" data-diff${diffOnly ? ' checked' : ''}> ${esc(W.diffOnly)}</label>`
     + `<div class="cpg-scroll"><table class="cpg-t" style="--n:${list.length}"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
-    + `<p class="mut fine">${esc(W.bestNote)} ${esc(W.bars)} ${esc(W.roughNote.replace('{n}', BIG_KM2))} <button type="button" class="cpg-copy" data-copy>${esc(W.share)}</button></p>`
+    + `<p class="cpg-act"><button type="button" class="cpg-copy" data-copy>${esc(W.share)}</button></p><p class="src">${esc(W.bestNote)} ${esc(W.bars)} ${esc(W.roughNote.replace('{n}', BIG_KM2))}</p>`
     + `<button type="button" class="cpg-img" data-img>${esc(W.img)}</button>`;
   backdrop(list);
 }

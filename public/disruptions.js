@@ -18,6 +18,8 @@ const chip = (k) => {
   const [mode, id] = k.split(':'), c = mode === 'train' ? lines[id]?.c : null;
   return `<span class="me-chip me-chip-${mode}"${chipStyle(c)}>${esc(mode === 'tram' ? fill(W.tram, { r: id }) : id)}</span>`;
 };
+// A notice can name two dozen tram routes: three badges, then "+n" (the rest in its tooltip).
+const chips = (ls) => ls.slice(0, 3).map(chip).join('') + (ls.length > 3 ? `<em class="dz-more" title="${esc(ls.slice(3).map((k) => k.split(':')[1]).join(', '))}">+${ls.length - 3}</em>` : '');
 // Where: "North Melbourne to Newport" on one train line; "At Glen Waverley" for one station; else the whole line.
 function where(x) {
   const [line, sp] = Object.entries(x.spans)[0] || [];
@@ -54,7 +56,7 @@ function card(x) {
     : s.state === 'now' ? `${tag}${x.end ? ` · ${esc(openEnded(x) ? W.tfn : fill(W.until, { t: when(x.end) }))}` : ''}` : tag;
   const spans = Object.entries(x.spans);
   const desc = x.desc && x.desc !== x.title ? `<details class="dz-ptv"><summary>${esc(W.ptv)}</summary><p lang="en">${esc(x.title)}</p><p lang="en">${esc(x.desc)}</p></details>` : `<p class="dz-ptv1" lang="en">${esc(x.title)}</p>`;
-  return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${x.lines.map(chip).join('')}</div>
+  return `<article class="dz-card k-${x.kind}${x.st?.state === 'now' ? '' : ' later'}" id="d-${esc(x.id)}"><div class="dz-chips">${chips(x.lines)}</div>
     <h3><span class="dz-kind">${esc(W.kinds[x.kind])}</span><span class="dz-where">${esc(where(x))}</span></h3>
     <p class="dz-when">${tm}</p>${spans.length && x.kind !== 'station' ? dia(...spans[0]) : x.desc ? `<p class="dz-why" lang="en">${esc(firstLine(x))}</p>` : ''}${desc}
     <p class="dz-act">${spans.length || x.lines.some((k) => lines[k.replace(/^train:/, '')]) ? `<button type="button" data-fly="${esc(x.id)}">${esc(W.show)}</button>` : ''}${s.state !== 'now' && (x.start || x.hours) ? `<button type="button" class="dz-cal" data-cal="${esc(x.id)}">${esc(W.addCal)}</button>` : ''}<a href="${esc(x.link)}" rel="noopener" target="_blank">${esc(W.open)} ↗</a></p></article>`;
@@ -101,7 +103,7 @@ function draw() {
   const group = (h, list) => (list.length ? `<h2 class="dz-h">${esc(h)}</h2><div class="dz-cards">${list.map(card).join('')}</div>` : '');
   $('#dz-list').innerHTML = !xs.length ? `<p class="tv-box mut">${esc($('#dz-line').value ? W.noneLine : W.none)}</p>`
     : group(W.nowH, main.filter((x) => x.st.state === 'now')) + group(W.soonH, main.filter((x) => x.st.state !== 'now'))
-      + (st.length ? `<details class="tv-box dz-st"><summary>${esc(fill(W.stH, { n: st.length }))}</summary><ul>${st.map((x) => `<li>${x.lines.map(chip).join('')} <b>${esc(where(x))}</b> <span lang="en">${esc(x.title.replace(/^Planned work:\s*/i, ''))}</span> · <a href="${esc(x.link)}" rel="noopener" target="_blank">PTV ↗</a></li>`).join('')}</ul></details>` : '');
+      + (st.length ? `<details class="tv-box dz-st"><summary>${esc(fill(W.stH, { n: st.length }))}</summary><ul>${st.map((x) => `<li><span class="dz-st-l">${chips(x.lines)}</span><span class="dz-st-t"><b>${esc(where(x))}</b> <span lang="en">${esc(x.title.replace(/^Planned work:\s*/i, ''))}</span> · <a href="${esc(x.link)}" rel="noopener" target="_blank">PTV ↗</a></span></li>`).join('')}</ul></details>` : '');
   paint(xs);
   if (sel) select(xs.some((x) => x.id === sel) ? sel : null);
 }
@@ -209,7 +211,7 @@ function amFill() {
   const day1 = melb(Date.now() + 864e5), from = melbAt(day1, AM[0]), to = melbAt(day1, AM[1]);
   const hit = inWindow(data.items.filter((x) => x.kind !== 'station'), from, to);
   $('#dz-am-h').textContent = fill(W.amH, { d: day(day1) });
-  $('#dz-am-list').innerHTML = hit.length ? hit.map((x) => `<li><button type="button" data-fly="${esc(x.id)}">${x.lines.map(chip).join('')}<span><b>${esc(W.kinds[x.kind])}</b> ${esc(where(x))}</span></button></li>`).join('')
+  $('#dz-am-list').innerHTML = hit.length ? hit.map((x) => `<li><button type="button" data-fly="${esc(x.id)}">${chips(x.lines)}<span><b>${esc(W.kinds[x.kind])}</b> ${esc(where(x))}</span></button></li>`).join('')
     : `<li class="dz-am-ok">${esc(W.amNone)}</li>`;
   $('#dz-am').hidden = false;
 }

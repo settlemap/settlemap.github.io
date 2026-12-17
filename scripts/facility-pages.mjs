@@ -74,10 +74,10 @@ export function schoolPage(slug, lang, { site = '' } = {}) {
       <p class="sp-cta"><a class="btn ghost" href="https://www.findmyschool.vic.gov.au/" target="_blank" rel="noopener">${t.findZone} ↗</a></p>
       ${near.length ? `<h2 class="sp-h">${t.near}</h2><ul class="sp-list">${near.map(({ o, d }) => `<li><a href="${base}/school/${schoolSlug(o[0], o[1])}/">${esc(o[1])}</a><span>${esc(TYPE[lang][o[3]] || '')} · ${esc(SECTOR[lang][o[2]] || '')} · ${t.km(Math.round(d * 10) / 10)}</span></li>`).join('')}</ul>` : ''}
     </section>
-    <section class="tv-src"><h2>${t.sources}</h2><ul>
+    <details class="tv-src"><summary>${t.sources}</summary><ul>
       <li><a href="https://discover.data.vic.gov.au/dataset/school-locations-${esc(sv.year)}" target="_blank" rel="noopener">Department of Education, School Locations ${esc(sv.year)} ↗</a> (CC BY 4.0)</li>
       ${enrolled ? '<li><a href="https://discover.data.vic.gov.au/dataset?q=all-schools-fte-enrolments" target="_blank" rel="noopener">Department of Education, All Schools FTE Enrolments ↗</a> (CC BY 4.0)</li>' : ''}
-      ${zoned.length ? '<li>Department of Education, school zones (CC BY 4.0)</li>' : ''}</ul></section></div>`;
+      ${zoned.length ? '<li>Department of Education, school zones (CC BY 4.0)</li>' : ''}</ul></details></div>`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'School', name, ...(addr ? { address: { '@type': 'PostalAddress', streetAddress: title(addr), addressLocality: sub, postalCode: pc, addressRegion: 'VIC', addressCountry: 'AU' } } : {}), ...(phone ? { telephone: phone } : {}), geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng } };
   return shell({ lang, title: t.sTitle(name, sub), desc: t.sDesc(name, ty, sub || 'Victoria'), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety',
     bg: { tone: SECTOR.en[sector] ? sector : null, density: enrolled ? Math.min(1, enrolled / 1500) : .3 } }); // bigger schools, busier lines
@@ -103,7 +103,7 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
         : `<h2 class="sp-h">${t.nearestFor} · ${nearestFor.length}</h2><p class="sp-links">${nearestFor.map((s) => link(base, s)).join(zh ? '、' : ', ')}</p>`) : ''}
       ${others.length ? `<h2 class="sp-h">${t.otherEds}</h2><ul class="sp-list">${others.map(({ o, d }) => `<li><a href="${base}/hospital/${hospitalSlug(o.n)}/">${esc(o.n.replace(/\s*\[.*\]$/, ''))}</a><span>${o.med != null ? `${esc(t.hm(o.med))} · ` : ''}${t.km(Math.round(d * 10) / 10)}</span></li>`).join('')}</ul>` : ''}
     </section>
-    <section class="tv-src"><h2>${t.sources}</h2><ul><li><a href="https://www.aihw.gov.au/reports-data/myhospitals" target="_blank" rel="noopener">AIHW MyHospitals ↗</a></li></ul></section></div>`;
+    <details class="tv-src"><summary>${t.sources}</summary><ul><li><a href="https://www.aihw.gov.au/reports-data/myhospitals" target="_blank" rel="noopener">AIHW MyHospitals ↗</a></li></ul></details></div>`;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'Hospital', name, geo: { '@type': 'GeoCoordinates', latitude: x.at[0], longitude: x.at[1] } };
   return shell({ lang, title: t.hTitle(name), desc: x.med != null ? t.hDesc(name, t.hm(x.med), x.in4 ?? '–') : t.hTitle(name), path, site, jsonLd, img: null, script: '/travel.js', body, nav: 'safety',
     // Median time in the ED: under 3 h green, to 4 h amber, longer orange; longer waits, denser lines.

@@ -30,7 +30,7 @@ const L = {
     spotsH: 'Places to see and eat nearby', spotAll: (n) => `Show all ${n}`, spotK: { landmark: 'Landmarks', attraction: 'Things to do', restaurant: 'Places to eat', cafe: 'Coffee' },
     liveOpen: 'See them on the map', loading: 'Loading…', liveNone: 'No warnings or road incidents within 60 km in the latest update.',
     verdict: { best: 'Best time', good: 'Good', wet: 'Wet season', hot: 'Hot', cool: 'Cool' },
-    why: 'Best time = highs of 20–32°, under 80 mm of rain, and no stinger or cyclone season. Wet season = over 200 mm of rain in the month. Hot = highs of 35° or more. Cool = highs under 16°.',
+    why: 'Best time = average highs of 20–32°, under 80 mm of rain, fewer than 3 days of 35° or more a year, and no stinger or cyclone season. Wet season = over 200 mm of rain in the month. Hot = highs of 35° or more. Cool = highs under 16°.',
     hi: 'Average high', lo: 'Average low', rain: 'Rain', wet: (n) => `${n} rain days`, sunL: 'Sunshine', perDay: 'a day',
     crowds: 'Holidays and crowds', school: (st, a, b) => `${st} school holidays ${a} – ${b}`, schoolNone: (st) => `No ${st} school holidays.`, busy: 'Busy',
     see: 'What’s on', risks: 'Seasonal risks', risksNone: 'No seasonal risk this month beyond the usual care.', allYear: 'all year',
@@ -50,7 +50,7 @@ const L = {
     spotsH: '附近玩什么、吃什么', spotAll: (n) => `显示全部 ${n} 个`, spotK: { landmark: '地标', attraction: '景点', restaurant: '餐厅', cafe: '咖啡' },
     liveOpen: '在地图上看', loading: '加载中…', liveNone: '最近一次更新时，方圆 60 公里内没有警告或道路事故。',
     verdict: { best: '最佳', good: '适合', wet: '雨季', hot: '炎热', cool: '偏冷' },
-    why: '最佳 = 最高气温 20–32°、降雨少于 80 毫米，而且不在水母季或旋风季。雨季 = 当月降雨超过 200 毫米。炎热 = 最高气温 35° 以上。偏冷 = 最高气温低于 16°。',
+    why: '最佳 = 平均最高气温 20–32°、降雨少于 80 毫米、每年 35° 以上的日子少于 3 天，而且不在水母季或旋风季。雨季 = 当月降雨超过 200 毫米。炎热 = 最高气温 35° 以上。偏冷 = 最高气温低于 16°。',
     hi: '平均最高', lo: '平均最低', rain: '降雨', wet: (n) => `${n} 天下雨`, sunL: '日照', perDay: '每天',
     crowds: '假期和人流', school: (st, a, b) => `${st}学校假期 ${a} 至 ${b}`, schoolNone: (st) => `没有${st}学校假期。`, busy: '人多',
     see: '当季看点', risks: '季节风险', risksNone: '这个月没有特别的季节风险，正常注意安全即可。', allYear: '全年',
@@ -68,7 +68,7 @@ const L = {
 const SEASONAL = new Set(['stinger', 'cyclone']); // risks that keep a month from being "best"
 const plain = (c, m) => (c.rain[m] > 200 ? 'wet' : c.hi[m] >= 35 ? 'hot' : c.hi[m] < 16 ? 'cool' : '');
 const verdict = (d, c, m) => (d.best?.includes(m + 1) ? 'best'
-  : plain(c, m) || (c.rain[m] < 80 && c.hi[m] >= 20 && c.hi[m] <= 32 && !hazardsIn(d, m).some((h) => SEASONAL.has(h.key)) ? 'best' : 'good'));
+  : plain(c, m) || (c.rain[m] < 80 && c.hi[m] >= 20 && c.hi[m] <= 32 && !(c.hot?.[m] >= 3) && !hazardsIn(d, m).some((h) => SEASONAL.has(h.key)) ? 'best' : 'good'));
 // Risks with a season (or a peak inside a year-round risk) get a dot on the month strip.
 const dotted = (d) => d.hazards.filter((x) => x.months.length < 12);
 const hazardsIn = (d, m) => d.hazards.filter((h) => h.months.includes(m + 1));
@@ -180,8 +180,6 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
       <section class="tv-box tv-year" id="year"><h2>${t.year}</h2><nav class="tv-ribbon" aria-label="${t.pick}">${ribbon}</nav>${legend}<p class="mut fine">${d.bestWhy ? `${esc(d.bestWhy[lang])} ` : ''}${t.why}</p>
         <div class="tv-months">${months}</div></section>
       ${rules}
-      ${d.spots.length ? `<section class="tv-box tv-spotlist"><h2>${t.spotsH}</h2>${['landmark', 'attraction', 'restaurant', 'cafe'].filter((k) => d.spots.some((x) => x.kind === k)).map((k) => ((all) => `<h3>${t.spotK[k]} · ${all.length}</h3><ul class="tv-spots">${all.slice(0, 8).map((x) => spotCard(x, lang, base)).join('')}</ul>`
-          + (all.length > 8 ? `<details class="tv-sp-more"><summary>${t.spotAll(all.length)}</summary><ul class="tv-spots">${all.slice(8).map((x) => spotCard(x, lang, base)).join('')}</ul></details>` : ''))(d.spots.filter((x) => x.kind === k))).join('')}</section>` : ''}
       </div>
       <div class="tv-side">
       ${nowCard}
@@ -189,10 +187,12 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
       ${live}
       ${comments}
       </div>
-      <section class="tv-src"><h2>${t.sources}</h2><ul>
+      ${d.spots.length ? `<section class="tv-box tv-spotlist"><h2>${t.spotsH}</h2>${['landmark', 'attraction', 'restaurant', 'cafe'].filter((k) => d.spots.some((x) => x.kind === k)).map((k) => ((all) => `<h3>${t.spotK[k]} · ${all.length}</h3><ul class="tv-spots">${all.slice(0, 8).map((x) => spotCard(x, lang, base)).join('')}</ul>`
+          + (all.length > 8 ? `<details class="tv-sp-more"><summary>${t.spotAll(all.length)}</summary><ul class="tv-spots">${all.slice(8).map((x) => spotCard(x, lang, base)).join('')}</ul></details>` : ''))(d.spots.filter((x) => x.kind === k))).join('')}</section>` : ''}
+      <details class="tv-src"><summary>${t.sources}</summary><ul>
         <li>${t.climate(c.years)} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></li>
         ${[...d.holidays.sources, ...[...new Map([...d.hazards, ...d.highlights, ...d.rules].map((x) => [x.source.url, x.source])).values()]].map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></li>`).join('')}
-        <li>${t.photo}: <a href="${esc(d.photo.source)}" target="_blank" rel="noopener">${esc(d.photo.author)}, Wikimedia Commons</a> (${esc(d.photo.licence)}, ${t.resized})</li></ul></section>
+        <li>${t.photo}: <a href="${esc(d.photo.source)}" target="_blank" rel="noopener">${esc(d.photo.author)}, Wikimedia Commons</a> (${esc(d.photo.licence)}, ${t.resized})</li></ul></details>
     </div>` });
 }
 
@@ -206,8 +206,8 @@ const spotPhoto = (id) => { const x = read('spot-photos.json')?.[id]; return x ?
 // short line, the whole card linking to the spot's own page.
 const spotCard = (x, lang, base) => {
   const ph = read('spot-photos.json')?.[x.page] || read('spot-photos.json')?.[x.id];
-  const img = ph ? `<span class="tv-sp-img"><img src="${esc(ph.thumb.replace(/\/\d+px-/, '/500px-'))}" alt="" loading="lazy" decoding="async" width="500" height="313"><small>${esc(ph.author || '')} · ${esc(ph.licence || '')}</small></span>` : `<span class="tv-sp-img tv-sp-none tv-sp-${x.kind}"></span>`;
-  return `<li><a href="${base}/see/${x.page}/">${img}<b>${esc(x.name[lang])}</b><span class="tv-sp-t">${esc(x.text[lang])}</span></a></li>`;
+  const img = ph ? `<span class="tv-sp-img"><img src="${esc(ph.thumb.replace(/\/\d+px-/, '/500px-'))}" alt="" loading="lazy" decoding="async" width="500" height="313"><small>${esc(ph.author || '')} · ${esc(ph.licence || '')}</small></span>` : '';
+  return `<li${ph ? '' : ' class="tv-sp-txt"'}><a href="${base}/see/${x.page}/">${img}<b>${esc(x.name[lang])}</b><span class="tv-sp-t">${esc(x.text[lang])}</span></a></li>`;
 };
 const spotPageOf = (id, h) => (['landmark', 'attraction', 'restaurant', 'cafe'].includes(h.kind) && h.text ? id.replace(/^(see|eat)-/, '') : null);
 const seeItem = (id, h) => ({ id, ...(spotPageOf(id, h) ? { page: spotPageOf(id, h) } : {}), ...spotPhoto(id), kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });

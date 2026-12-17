@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-17)
 
+- Council pages: rent opens with the median and the affordable share as two figures; pokies, liquor and EPA as tiles with sources folded; the jump bar stays readable over the page; the crime share is a thin bar under its words.
+- Trains and trams: a notice that names many tram routes shows three badges and "+n" instead of a run-on line of route names.
+- Travel: places to see and eat span the full width under both columns; places without a photo are plain text cards; sources fold. A month is no longer called best if it averages three or more days of 35° or more.
+- Hospital and school pages: sources fold. Suburb pages with no rent figures skip the empty rent section.
 - New page /updates/: what changed in each version and notes from the person who makes the site; the newest note shows once on the home page, in a small card you can close.
 - Suburb pages: health and council facts are separate tiles with their notes folded; the fire card no longer leaves a tall gap for quiet years; the map's layer card folds to one line on wide screens; on phones one finger scrolls past the map and two fingers move it; an empty "What's nearby" card is hidden.
 - Travel pages: places to see and eat as photo cards (Wikimedia Commons, credited on each), eight per kind with the rest one tap away; monthly weather says it is a typical day and, where fetched, the hottest day on record and days of 35° or more.
