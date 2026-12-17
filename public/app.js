@@ -33,6 +33,7 @@ const SECTIONS = {
   news: { accent: '#2f4bd6', soft: '#eef1ff' },
   schools: { accent: '#7048e8', soft: '#f1edff' },
   travel: { accent: '#0b7259', soft: '#e3f5ef' }, // where to go, month by month; each place also has its own page
+  wild: { accent: '#3f7a2e', soft: '#e8f3e2' }, // where animals are seen (GBIF), and the animals around each suburb
 };
 const PLAN_FROM = 'schools';
 const ONLY = 'VIC'; // the one state the site covers until 1.0.0 ships
@@ -110,13 +111,13 @@ const pathNoLang = () => location.pathname.replace(ZH_PATH, '/');
 const saved = localStorage.getItem('lang');
 let lang = ZH_PATH.test(location.pathname) ? 'zh-Hans' : LANGS[saved] ? saved : navigator.language.startsWith('zh') ? 'zh-Hans' : 'en';
 // The address of a section or page in the current language.
-const urlFor = (k) => `${lang === 'zh-Hans' ? '/zh' : ''}/${k}/`;
-const OLD_TABS = { area: 'safety', stats: 'safety', media: 'news' };
+const urlFor = (k) => `${lang === 'zh-Hans' ? '/zh' : ''}/${k === 'wild' ? 'wildlife' : k}/`;
+const OLD_TABS = { area: 'safety', stats: 'safety', media: 'news', wildlife: 'wild' };
 const roadTab = () => tab === 'roads' || tab === 'transit'; // the two tabs drawn from the road and transit feeds
 // Each section has its own address (/schools) so search engines can index it; old #hash links still work.
 const tabFromUrl = () => { const h = pathNoLang().slice(1).replace(/\/$/, '') || location.hash.slice(1); return OLD_TABS[h] || h; };
 const h0 = tabFromUrl();
-let tab = h0 === 'travel' ? 'travel' : 'safety'; // 1.0 has Area safety and Travel; the other sections have no Victorian data yet, so old links land on safety
+let tab = h0 === 'travel' || h0 === 'wild' ? h0 : 'safety'; // 1.0 has Area safety and Travel; the other sections have no Victorian data yet, so old links land on safety
 let src = '';
 let watch = JSON.parse(localStorage.getItem('watch') || '[]'); // [{ n, st, at? }] places the user follows
 // Earlier versions let "Near me" be saved as a place named "My location": a frozen GPS point. Drop those.
@@ -1197,6 +1198,85 @@ $('modeseg').addEventListener('click', (e) => { const b = e.target.closest('[dat
   if (areaName) closeArea?.(); const f = document.createElement('button'); f.dataset.tab = b.dataset.mode; $('tabs').onclick({ target: f }); });
 $('travel').addEventListener('mouseover', (e) => { const c = e.target.closest('.tvrow'); if (c && c.dataset.tv !== tvSel) tvPick(c.dataset.tv, false); });
 
+// ---------- wildlife ----------
+// GBIF's hexagon tiles on the main map: records since 2021 from the licence-checked datasets only (CC0 and
+// CC BY, no eBird), inside Victoria and its coastal waters. GBIF works each tile out on request and caches it.
+// Its tiles below zoom 7 snap records to a coarse grid and come out in stripes, so the map asks for zoom 7 and
+// up and shows each 512 px tile at 256 px (sharp, and accurate). Beside it, the suburbs in view with the most kinds
+// of animals, and a tap on the map for the suburb nearest that spot; rows open the suburb page.
+const WILD_TAXA = { all: [1], birds: [212], mammals: [359], reptiles: [11592253, 11418114], frogs: [131], fish: [204, 121, 120], sea: [52, 50, 43, 105, 229] };
+// Counter-clockwise, as GBIF wants.
+const WILD_AREA = 'POLYGON((140.96 -33.98,140.96 -39.0,144.0 -39.35,146.4 -39.6,150.3 -39.3,150.3 -37.6,149.98 -37.505,148.2 -36.8,147.8 -36.0,147.0 -36.1,146.4 -36.0,145.6 -35.95,144.8 -36.1,144.0 -35.8,143.3 -35.3,142.4 -34.7,141.6 -34.2,140.96 -33.98))';
+let wildIdx = null, wildLoading = null, wildGroup = 'all', wildPick = null, wildDs = null; // wildPick: { row, d }
+function loadWild() {
+  wildLoading ??= Promise.all([getData('/wildlife/index.json', ['suburbs']), getData('/wildlife/datasets.json', ['keys'])]).then(([d, k]) => {
+    if (!d || !k) { wildLoading = null; return; }
+    wildIdx = d.suburbs; wildDs = k.keys; applyWildLayer(); renderWild();
+  });
+}
+function wildTiles() {
+  const q = new URLSearchParams({ srs: 'EPSG:3857', year: '2021,2026', bin: 'hex', hexPerTile: '18', style: 'green2.poly', geometry: WILD_AREA });
+  for (const k of WILD_TAXA[wildGroup]) q.append('taxonKey', k);
+  for (const l of ['CC0_1_0', 'CC_BY_4_0']) q.append('license', l);
+  for (const d of wildDs) q.append('datasetKey', d);
+  return `https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}@1x.png?${q}`;
+}
+let wildTileKey = '';
+function applyWildLayer() {
+  if (!map?.getSource('wl-pick')) return; // the map's own layers are not set up yet
+  const on = tab === 'wild' && !!wildDs, key = on ? wildTiles() : '';
+  map.setLayoutProperty('wl-pick', 'visibility', on ? 'visible' : 'none');
+  if (key === wildTileKey) return;
+  wildTileKey = key;
+  if (map.getLayer('wl')) map.removeLayer('wl');
+  if (map.getSource('wl')) map.removeSource('wl');
+  if (!on) return;
+  map.addSource('wl', { type: 'raster', tiles: [key], tileSize: 256, minzoom: 7, maxzoom: 14, bounds: [140.9, -39.7, 150.4, -33.9], attribution: '<a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a>' });
+  map.addLayer({ id: 'wl', type: 'raster', source: 'wl', paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 120 } }, map.getLayer('state-veil') ? 'state-veil' : undefined);
+}
+const wildHref = (id) => `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/#wl`;
+const wildTop = (r) => r[6].map((n) => esc(lang === 'zh-Hans' ? n[1] : n[0])).join(' · ');
+function renderWild() {
+  if (tab !== 'wild' || !$('wild')) return;
+  const W = t().wlh, zh = lang === 'zh-Hans';
+  const chips = `<div class="wl-chips" role="group">${Object.entries(W.g).map(([k, v]) => `<button type="button" data-wlg="${k}" aria-pressed="${k === wildGroup}">${esc(v)}</button>`).join('')}</div>`;
+  if (!wildIdx) { $('wild').innerHTML = chips + skeleton(6); return; }
+  let pick = '';
+  if (wildPick) {
+    const { row, d } = wildPick, g = wildGroup === 'all' ? null : wildGroup;
+    const rows = d ? d.a.filter((a) => !g || a[3] === g).slice(0, 8) : [];
+    pick = `<div class="box wl-pick"><button type="button" class="wl-x" data-wlx aria-label="${esc(W.clear)}">×</button><h4>${esc(fill(W.near, { name: row[1] }))}</h4>`
+      + (d ? (rows.length ? `<ul class="wl-an">${rows.map((a) => `<li><b>${esc((zh && a[2]) || a[1] || a[0])}</b><span>${esc(W.g[a[3]] || '')}</span></li>`).join('')}</ul>` : `<p class="s2">${esc(W.none)}</p>`) : `<p class="s2">${esc(W.loading)}</p>`)
+      + `<a class="btn wl-go" href="${wildHref(row[0])}">${esc(fill(W.open, { name: row[1] }))} →</a></div>`;
+  }
+  const inView = (r) => !view || view.contains([r[3], r[2]]);
+  const list = wildIdx.filter(inView).slice(0, 40);
+  $('wild').innerHTML = chips + `<p class="note wl-tap">${esc(W.tap)}</p>` + pick
+    + `<h4 class="wl-h">${esc(W.list)}</h4>`
+    + (list.length ? `<ol class="wl-rows">${list.map((r) => `<li><a href="${wildHref(r[0])}" data-wlrow="${esc(r[0])}"><b>${esc(r[1])}</b><em>${esc(fill(W.kinds, { n: r[4] }))}</em><span>${wildTop(r)}</span></a></li>`).join('')}</ol>` : `<p class="s2">${esc(W.none)}</p>`)
+    + `<p class="note">${esc(W.note)}</p><p class="src">${esc(W.src)}</p>`;
+}
+const fill = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+async function wildAt(lat, lon) {
+  if (!wildIdx?.length) return;
+  const row = wildIdx.reduce((b, r) => { const d = km([lat, lon], [r[2], r[3]]); return d < b.d ? { d, r } : b; }, { d: Infinity, r: null }).r;
+  if (!row) return;
+  wildPick = { row, d: null }; renderWild(); $('body').scrollTop = 0;
+  map.getSource('wl-pick')?.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [row[3], row[2]] } }] });
+  const d = await getData(`/wildlife/${row[0]}.json`, ['a']);
+  if (wildPick?.row === row) { wildPick.d = d; renderWild(); }
+}
+$('wild').addEventListener('click', (e) => {
+  const g = e.target.closest('[data-wlg]');
+  if (g) { wildGroup = g.dataset.wlg; applyWildLayer(); renderWild(); return; }
+  if (e.target.closest('[data-wlx]')) { wildPick = null; map?.getSource('wl-pick')?.setData({ type: 'FeatureCollection', features: [] }); renderWild(); }
+});
+$('wild').addEventListener('mouseover', (e) => {
+  const a = e.target.closest('[data-wlrow]'); if (!a || !map) return;
+  const r = wildIdx?.find((x) => x[0] === a.dataset.wlrow);
+  if (r) map.getSource('wl-pick')?.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [r[3], r[2]] } }] });
+});
+
 // Load one of our data files. Any failure (offline, server error, half-written or wrong-shaped JSON)
 // gives null, so a single bad file leaves its section empty instead of breaking the page.
 // `need` lists the array fields the file must have to be used.
@@ -2272,6 +2352,10 @@ function initMap() {
     map.addLayer({ id: 'tv-lb', type: 'symbol', source: 'travel', minzoom: 5, layout: { visibility: 'none', 'text-font': ['Noto Sans Regular'], 'text-field': ['get', 'n'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
       'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': '#1f3b33', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
     map.on('click', 'tv-pt', (e) => { if (tab === 'travel') tvPick(e.features[0].properties.s, true); });
+    map.addSource('wl-pick', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'wl-pick', type: 'circle', source: 'wl-pick', layout: { visibility: 'none' }, paint: { 'circle-radius': 9, 'circle-color': '#3f7a2e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } });
+    map.on('click', (e) => { if (tab === 'wild') wildAt(e.lngLat.lat, e.lngLat.lng); });
+    if (tab === 'wild') { loadWild(); applyWildLayer(); }
     // A landmark, attraction or restaurant pin opens its own page.
     map.on('click', 'tvs-pt', (e) => { if (tab === 'travel') openSpot(e.features[0].properties.id); });
     map.on('mouseenter', 'tvs-pt', () => { map.getCanvas().style.cursor = 'pointer'; });
@@ -2337,8 +2421,10 @@ const showsAreas = () => tab === 'safety';
 let lastFit = '', lastFillKey = null;
 function applyStateOutline() {
   if (!map?.getLayer('state-line')) return;
-  const st = tab === 'safety' ? (areaName ? areaState : rankState) : $('state').value;
+  const st = tab === 'safety' ? (areaName ? areaState : rankState) : tab === 'wild' ? 'VIC' : $('state').value;
   const c = SECTIONS[tab].accent;
+  // Wildlife: GBIF's tiles cover the whole country, so the other states are covered almost fully.
+  map.setPaintProperty('state-veil', 'fill-opacity', tab === 'wild' ? 0.94 : 0.55);
   map.setFilter('state-line', ['==', ['get', 'st'], st || '']);
   map.setFilter('state-glow', ['==', ['get', 'st'], st || '']);
   // On the safety tab the choropleth already fades other states; a veil on top would double it.
@@ -2684,7 +2770,7 @@ const kwTab = () => tab !== 'safety';
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'q' || !kwTab()) return;
   kw = kws[tab] = e.target.value.trim().toLowerCase(); selected = null; renderDetail();
-  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers();
+  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); renderWild(); applyWildLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers();
 });
 // ---------- my places ----------
 // Suburbs the reader follows (localStorage 'watch': { n, st, at? }), shown on every list tab with what is
@@ -2831,10 +2917,11 @@ function onView() {
   const key = (b) => (b ? b.toArray().flat().map((v) => v.toFixed(3)).join() : '');
   if (key(next) === key(view)) return;
   view = next;
+  if (tab === 'wild') renderWild();
   stateFromView();
   if (!follow) return vbar();
   const f = focusKey(); // a redraw must not drop keyboard focus
-  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers(); vbar(); requestAnimationFrame(watchThumbs);
+  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); renderWild(); applyWildLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers(); vbar(); requestAnimationFrame(watchThumbs);
   restoreFocus(f);
 }
 // Small bar under the title while the list follows the map, with a way out.
@@ -2860,7 +2947,7 @@ if (localStorage.getItem('wide') && innerWidth > 900) document.body.classList.ad
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-vfollow]'); if (!b) return;
   follow = b.dataset.vfollow === '1';
-  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers(); vbar();
+  renderNews(); renderLive(); renderRoads(); renderSchools(); renderTravel(); applyTravelLayer(); renderWild(); applyWildLayer(); if (tab === 'safety' && !areaName) renderStats(); drawMarkers(); vbar();
 });
 // Data that arrives late re-renders the panel. Whatever had keyboard focus there (the list search, a chip,
 // a card) gets it back, with the caret where it was, so typing and tabbing carry on.
@@ -2888,7 +2975,7 @@ function render() {
 }
 function renderAll() {
   kw = kws[tab] || '';
-  document.body.dataset.mode = tab === 'travel' ? 'travel' : 'safety';
+  document.body.dataset.mode = tab === 'travel' || tab === 'wild' ? tab : 'safety';
   document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const root = document.documentElement;
   root.lang = lang;
@@ -2921,8 +3008,8 @@ function renderAll() {
   requestAnimationFrame(() => { const n = $('tabs'), on = n.querySelector('.on'); if (on && n.scrollWidth > n.clientWidth) n.scrollLeft = Math.max(0, on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2); tabsFade(); });
   const rated = stats ? stats.suburbs.filter((x) => x.band).length : '…';
   const [h1, h2] = tab === 'travel' && tvView === 'use' ? [t().useTitle, ''] : t().hero[tab];
-  const mapTab = tab === 'safety' || tab === 'travel';
-  $('hero').innerHTML = `${tab === 'safety' || tab === 'travel' ? '' : `<button class="share-btn" data-share>${t().share}</button>`}<button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${tab === 'safety' || tab === 'travel' ? '' : `<h2>${h1}</h2>`}${tab === 'safety' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${tab === 'safety' || tab === 'schools' || tab === 'travel' ? '' : placesStrip()}${mapTab ? '' : heroStrip()}`;
+  const mapTab = tab === 'safety' || tab === 'travel' || tab === 'wild';
+  $('hero').innerHTML = `${mapTab ? '' : `<button class="share-btn" data-share>${t().share}</button>`}<button class="wide-btn" data-wide aria-pressed="${document.body.classList.contains('wide')}">${document.body.classList.contains('wide') ? t().wideOff : t().wideOn}</button>${mapTab ? '' : `<h2>${h1}</h2>`}${tab === 'safety' || tab === 'wild' ? (scope ? scopeBar() : '') : `${kSearch()}${scope ? scopeBar() : ''}`}${mapTab || tab === 'schools' ? '' : placesStrip()}${mapTab ? '' : heroStrip()}`;
   // On the two map modes the "only what's on the map" line sits under the mode switch, next to the list it filters.
   $('vslot').innerHTML = mapTab ? '<p class="hs-dg mode-vbar"><span class="vbar" id="vbar" hidden></span></p>' : '';
   $('hero').hidden = mapTab && !scope;
@@ -3058,6 +3145,7 @@ const VSRC = [
   ['living', 'casey-bins', 'City of Casey: waste collection areas', { en: 'Bin collection day and fortnight for each Casey suburb', zh: 'Casey 各区的收垃圾日和隔周安排' }, 'CC BY 3.0 AU', 'https://data.casey.vic.gov.au/explore/dataset/waste-collection-area/'],
   ['living', 'ballarat-bins', 'City of Ballarat: waste collection days', { en: 'Next bin dates for a Ballarat address, looked up live', zh: '按 Ballarat 地址实时查询下一次收垃圾日期' }, 'CC BY 3.0', 'https://data.ballarat.vic.gov.au/explore/dataset/waste-collection-days/'],
   ['hazards', 'epa-psr', 'EPA Victoria Priority Sites Register', { en: 'Polluted land where EPA has issued a notice to manage or clean it up', zh: 'EPA 因污染发出管理或清理通知的地块' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/epa-victoria-priority-sites-register-psr-location-points'],
+  ['hazards', 'gbif-wildlife', 'GBIF occurrence records (incl. Victorian Biodiversity Atlas, DEECA)', { en: 'Animals recorded within 3 km of each suburb since 2021, and the wildlife map; CC0 and CC BY records only, no eBird, threatened species not listed', zh: '2021 年以来每个区 3 公里内记录到的动物，以及野生动物地图；只用 CC0 和 CC BY 记录，不含 eBird，不列受威胁物种' }, 'CC0 / CC BY 4.0', 'https://www.gbif.org/'],
   ['hazards', 'epa-beach', 'EPA Victoria Beach Report sample results', { en: 'Enterococci at 36 Port Phillip Bay beaches, sampled about weekly September to May, against the swimming standard', zh: '墨尔本湾 36 个海滩的肠球菌检测，每年 9 月到 5 月约每周一次，对照游泳标准' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/beach-report-enterococci-data'],
   ['hazards', 'vic-bpa', 'Designated Bushfire Prone Areas (Vicmap)', { en: 'Whether the suburb centre is in a bushfire prone area', zh: '区中心是否在山火易发区' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa'],
   ['hazards', 'vicmap-planning', 'Vicmap Planning: overlays and zones', { en: 'Flood, aircraft noise, landslip, heritage and bushfire management overlays', zh: '洪水、机场噪音、滑坡、遗产保护和山火管理管控' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/vicmap-planning-planning-scheme-overlay-polygon'],
@@ -3142,7 +3230,32 @@ document.addEventListener('submit', async (e) => {
   }
   out.hidden = false; btn.disabled = false;
 });
+// About has three pages: about (the map's own page), updates and notes from the maker (built pages).
+function aboutTabs(on) {
+  const z = lang === 'zh-Hans', b = z ? '/zh' : '';
+  const it = [['about', z ? '关于' : 'About', `${b}/about/`], ['updates', z ? '更新记录' : 'Updates', `${b}/updates/`], ['notes', z ? '作者的话' : 'From the maker', `${b}/notes/`]];
+  return `<nav class="ab-tabs" aria-label="${z ? '关于' : 'About'}">${it.map(([k, l, h]) => `<a href="${h}" data-ab-sub="${k}"${k === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+}
+let abSub = 'about', upd = null, updLoading = null;
+// Updates and From the maker: the about page's frame and cards, filled from /updates.json (content/updates.json).
+function renderAboutSub() {
+  const z = lang === 'zh-Hans', L = z ? 'zh' : 'en';
+  if (!upd) updLoading ??= fetch('/updates.json').then((r) => r.json()).then((d) => { upd = d; if (page === 'about') renderAbout(); }).catch(() => { updLoading = null; });
+  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(z ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const notes = abSub === 'notes';
+  const head = notes ? [z ? '作者的话' : 'From the maker', z ? '做这个网站的人写给大家的话。' : 'Notes from the person who makes the site.'] : [z ? '更新记录' : 'Updates', z ? '网站每个版本改了什么。' : 'What changed in each version of the site.'];
+  const body = !upd ? skeleton(4) : notes
+    ? (upd.notes || []).map((n) => `<aside class="ab-note"><p class="ab-date">${esc(day(n.date))}</p><h3>${esc(n.title[L])}</h3>${n.body[L].map((x) => `<p>${esc(x)}</p>`).join('')}</aside>`).join('')
+    : (upd.releases || []).map((r) => `<section class="ab-why"><h3>${esc(z ? `版本 ${r.version}` : `Version ${r.version}`)} <span class="beta">${esc(day(r.date))}</span></h3><ul class="ab-rel">${r.points.map((x) => `<li>${esc(x[L])}</li>`).join('')}</ul></section>`).join('');
+  $('aboutpage').innerHTML = `<div class="sp-in ab-in vp-page ab-sub">
+    <button class="sp-close icon-btn" data-ab-close aria-label="${t().close}">✕</button>
+    ${aboutTabs(abSub)}
+    <header class="ab-hero2 ab-hero-s"><div class="ab-mid"><p class="sp-eyebrow">${t().title}</p><h2 id="aboutpage-h">${esc(head[0])}</h2><p class="sp-lead">${esc(head[1])}</p></div></header>
+    ${body}
+  </div>`;
+}
 function renderAbout() {
+  if (abSub !== 'about') return renderAboutSub();
   const A = t().ab;
   const issue = CONTACT.issues && `<a class="ab-alt" href="https://github.com/${esc(CONTACT.issues)}/issues/new" target="_blank" rel="noopener">${A.issueBtn}</a>`;
   const cform = `<form class="ab-form" id="abForm">
@@ -3151,7 +3264,7 @@ function renderAbout() {
       <label>${A.fEmail}<input type="email" name="email" maxlength="200" autocomplete="email"></label>
       <p class="ab-fine">${A.fPrivacy}</p>
       <div class="ab-ways"><button class="btn" type="submit">${A.formBtn}</button>${issue || ''}<a class="ab-alt" href="${contactUrl()}" target="_blank" rel="noopener">${A.fOpen}</a></div>
-      <p class="ab-sent" role="status" hidden></p></form><p class="ab-fine ab-upd"><a href="${lang === 'zh-Hans' ? '/zh' : ''}/updates/">${A.updLink} →</a></p>`;
+      <p class="ab-sent" role="status" hidden></p></form>`;
   // Floating cards around the title: real items from the site right now (a story, a warning, an area, a road).
   const card = (dot, label, text, sub) => `<span class="abf-l"><i style="background:${dot}"></i>${label}</span><b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   const n0 = media.items.find((x) => x.place && x.lang === 'en' && !x.video);
@@ -3174,6 +3287,7 @@ function renderAbout() {
   void pick; const fl = [byBand(1), byBand(5), byBand(3), byBand(2)].filter(Boolean).map((s) => `<span class="abf-l"><i style="background:var(${BAND_VARS[(s.band || 3) - 1]})"></i>${t().band[s.band] || ''}</span><b>${esc(s.name)}</b><small>${t().residents.replace('{n}', num(s.pop))}</small>`);
   $('aboutpage').innerHTML = `<div class="sp-in ab-in vp-page">
     <button class="sp-close icon-btn" data-ab-close aria-label="${t().close}">✕</button>
+    ${aboutTabs('about')}
     <header class="ab-hero2">
       ${fl.slice(0, 2).map((f, i) => `<div class="ab-f l${i}" style="--d:${i * 120}ms">${f}</div>`).join('')}
       ${fl.slice(2).map((f, i) => `<div class="ab-f r${i}" style="--d:${(i + 2) * 120}ms">${f}</div>`).join('')}
@@ -3208,10 +3322,18 @@ function showPage(p) {
   if (box) { box.tabIndex = -1; box.focus({ preventScroll: true }); }
 }
 const showSources = (on) => showPage(on ? 'sources' : null);
-const pageFromUrl = () => ({ '/sources': 'sources', '/about': 'about' })[pathNoLang().replace(/\/$/, '')] || null;
+const pageFromUrl = () => {
+  const p = pathNoLang().replace(/\/$/, '');
+  if (p === '/about' || p === '/updates' || p === '/notes') abSub = p.slice(1);
+  return ({ '/sources': 'sources', '/about': 'about', '/updates': 'about', '/notes': 'about' })[p] || null;
+};
 document.addEventListener('click', (e) => {
+  const sub = e.target.closest('[data-ab-sub]');
+  if (sub && page === 'about' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); if (sub.dataset.abSub === abSub) return;
+    abSub = sub.dataset.abSub; history.replaceState({ page: 1 }, '', urlFor(abSub)); renderAbout(); $('aboutpage').scrollTop = 0;
+    document.title = `${sub.textContent} · ${t().title}`; return; }
   const o = e.target.closest('[data-sp-open], [data-ab-open]');
-  if (o) { e.preventDefault(); const p = o.matches('[data-ab-open]') ? 'about' : 'sources';
+  if (o) { e.preventDefault(); const p = o.matches('[data-ab-open]') ? 'about' : 'sources'; if (p === 'about' && page !== 'about') abSub = 'about';
     if (p === page) return; // already here
     // Sources <-> About swap in place: only one history step ever sits above the map, so X or Back always lands on the map.
     if (page) history.replaceState({ page: 1 }, '', urlFor(p)); else pushUrl(urlFor(p), { page: 1 });
@@ -3258,7 +3380,8 @@ $('tabs').onclick = (e) => {
   if (k === 'roads' && lay.crash) loadCrashes();
   if (k === 'schools') { loadSchools(); loadStats(); }
   if (k === 'travel') loadTravel();
-  render(); $('body').scrollTop = 0;
+  if (k === 'wild') loadWild();
+  render(); applyStateOutline(); $('body').scrollTop = 0;
 };
 $('body').addEventListener('click', (e) => {
   const b = e.target.closest('[data-hz]'); if (!b) return;

@@ -657,6 +657,29 @@ async function beachFill() {
     + `<p class="src">${esc(B.how)}${SP}<a href="https://www.epa.vic.gov.au/check-air-and-water-quality" target="_blank" rel="noopener">${esc(B.today)} ↗</a></p>`
     + `<p class="src">${esc(fill2(B.src, { km: num(b.km, 1) }))}</p></div></div>`);
 }
+// Animals people recorded within 3 km since 2021 (GBIF: Victorian Biodiversity Atlas, iNaturalist CC0/CC BY,
+// museums, Reef Life Survey). Threatened species are left out on purpose. One tab per group, busiest first.
+async function wildFill() {
+  const d = await fetch(`/wildlife/${rec.id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!d?.a?.length) return;
+  const W = T('wl'), zh = lang === 'zh-Hans';
+  const groups = [...new Set(d.a.map((r) => r[3]))];
+  const name = (r) => (zh && r[2]) || r[1] || r[0];
+  const sub = (r) => [zh && r[2] && r[1] ? r[1] : '', r[0]].filter(Boolean);
+  const top = Math.max(...d.m), mon = (i) => new Date(2026, i, 1).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { month: zh ? 'numeric' : 'narrow' }).replace('月', '');
+  const busy = d.m.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => new Date(2026, i, 1).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { month: 'long' }));
+  const list = (g) => d.a.filter((r) => r[3] === g).map((r) => `<li><a href="https://www.gbif.org/species/${r[5]}" target="_blank" rel="noopener"><b>${esc(name(r))}</b><span>${sub(r).map((x, i) => i === sub(r).length - 1 ? `<i>${esc(x)}</i>` : esc(x)).join(' · ')}</span></a><em>${esc(fill2(W.rec, { n: num(r[4]) }))}</em></li>`).join('');
+  const body = `<div class="card wl"><div class="wl-tabs" role="tablist">${groups.map((g, i) => `<button role="tab" aria-selected="${i === 0}" data-wl="${g}">${esc(W.g[g])} <small>${d.a.filter((r) => r[3] === g).length}</small></button>`).join('')}</div>`
+    + groups.map((g, i) => `<ul class="wl-list" data-wl-p="${g}"${i ? ' hidden' : ''}>${list(g)}</ul>`).join('')
+    + `<div class="wl-m"><p>${esc(fill2(W.busy, { m: busy.join(zh ? '、' : ', ') }))}</p><ol>${d.m.map((v, i) => `<li title="${esc(fill2(W.rec, { n: num(v) }))}"><i style="height:${top ? Math.max(4, Math.round((v / top) * 100)) : 0}%"></i><span>${esc(mon(i))}</span></li>`).join('')}</ol></div>`
+    + `<p class="src">${esc(fill2(W.how, { km: d.radiusKm, n: num(d.n) }))}${SP}<a href="${base}/wildlife/">${esc(W.map)} →</a> ${esc(W.src)}</p></div>`;
+  const html = sec('around', 'wl', W.eyebrow, fill2(W.title, { name: rec.name }), W.note, body);
+  const gal = $('#gal'); if (gal) gal.insertAdjacentHTML('beforebegin', html); else $('main').insertAdjacentHTML('beforeend', html);
+  const card = $('#wl .wl');
+  card.addEventListener('click', (e) => { const b = e.target.closest('[data-wl]'); if (!b) return;
+    card.querySelectorAll('[data-wl]').forEach((x) => x.setAttribute('aria-selected', x === b));
+    card.querySelectorAll('[data-wl-p]').forEach((u) => { u.hidden = u.dataset.wlP !== b.dataset.wl; }); });
+}
 // Right now nearby: the site's live feeds within 5 km of the centre (updated every 15 minutes on the server).
 function liveShell() {
   return sec('suburb', 'nearnow', T('lvEyebrow'), T('lvTitle', { name: rec.name }), T('lvNote'), '<div class="card lv-card" id="lv-list"><p class="mut">' + esc(T('lvLoading')) + '</p></div>');
@@ -1201,7 +1224,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await spotsNear(); toc();
+  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await Promise.all([spotsNear(), wildFill()]); toc();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));

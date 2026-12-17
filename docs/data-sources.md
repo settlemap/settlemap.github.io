@@ -155,6 +155,14 @@ Road and transit items in `roads.json` carry `until` (end of the active window, 
 
 ACSC alerts are ordinary `media.json` items with `national: true`, `category: "cyber"`, `advisory: true` and `outlet: "Australian Cyber Security Centre"`.
 
+## Wildlife (`scripts/wildlife.mjs`, by hand)
+
+- **Records:** GBIF occurrence API (https://api.gbif.org/v1/occurrence/search). For each suburb centre, records within 3 km from 2021 to 2026, with facets by species and by month. Licence filter: CC0 1.0 and CC BY 4.0 only. Datasets: only those in the `DATASETS` list in `scripts/lib/wildlife.mjs`. The main ones are the Victorian Biodiversity Atlas (© State of Victoria, DEECA, CC BY 4.0), iNaturalist (only records licensed CC0 or CC BY), Museums Victoria and Reef Life Survey.
+- **Left out:** eBird, whose own terms limit republishing; datasets licensed non-commercial only (Birda, Happywhale, eDNA); and species that IUCN lists as vulnerable, endangered or critically endangered, so no page points to where they live.
+- **Names:** English from GBIF vernacular names; Chinese from Wikidata labels (P846 = GBIF taxon id), turned into Simplified characters with opencc-js.
+- **Map:** the home map's Wildlife mode loads GBIF map API adhoc tiles (`/v2/map/occurrence/adhoc/`) in the reader's browser, with the same licence and dataset filters (`/wildlife/datasets.json`) and a polygon of Victoria and its coastal waters. GBIF computes each tile on request and caches it for 20 minutes; tiles start at zoom 7, because GBIF's coarser tiles come out in stripes. Credit: GBIF.org.
+- **Refresh:** a few times a year. Delete `data/wildlife-cache.json` (or run with `FRESH=1`) and run `node scripts/wildlife.mjs`. That makes about 5,800 occurrence queries plus 2 per new species, one at a time with a 250 ms pause.
+
 ## Travel pages (`content/travel/`)
 
 Hand-checked content, not a scheduled job. `scripts/travel.mjs` renders `/travel/` and `/travel/<place>/` (and `/zh/…`) at build time.

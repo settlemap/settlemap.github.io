@@ -1,6 +1,6 @@
 # SettleMap Victoria (维州安居地图)
 
-Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, train, tram and bus timetables with on-time records, live train and tram notices, road incidents and police news. Also: suburb comparison, a commute map, our own on-time counts for Melbourne trains, trams and buses, one page per school and per emergency department (with waiting times), places to visit, driving rules and first steps for newcomers. Every item names and links its original source.
+Every Victorian suburb and council on one map, in English and Chinese: crime, crashes, bushfire and flood controls, rent, schools, health, air and beaches, bins and council services, train, tram and bus timetables with on-time records, live train and tram notices, road incidents and police news. Also: suburb comparison, a commute map, a wildlife map with the animals seen around each suburb, our own on-time counts for Melbourne trains, trams and buses, one page per school and per emergency department (with waiting times), places to visit, driving rules and first steps for newcomers. Every item names and links its original source.
 
 ## Run locally
 
@@ -51,6 +51,8 @@ How often each source is read, its limits and the API keys: [docs/data-sources.m
 - Residents' answers on suburb pages go to a Cloudflare Worker with a D1 database (`ops/feedback/`). It stores no names, contact details or network addresses, only a one-way code to count each person once.
 
 ## Logo and artwork
+
+The wildlife map is a mode of the home map (`/wildlife/`): GBIF's hexagon tiles, filtered the same way, with the suburb list from `/wildlife/index.json`. The suburb Wildlife section reads `/wildlife/vic/<slug>.json`, which the build splits from `wildlife-vic.json`. That file comes from `scripts/wildlife.mjs`, run by hand on the laptop (about 1.5 hours the first time, cached in `data/wildlife-cache.json` after that).
 
 The commute map (`/commute/?to=monash&in=45`) reads `commute-vic.json`, built by `scripts/commute-to.mjs` from the PTV timetable with a reverse connection scan (`scripts/lib/reach.mjs`). For any address or map spot (`?at=lat,lng`), the same script writes `commute-at/`: a 1 km grid of destinations, and the page uses the nearest point (`public/lib/commute-at.js`). Home is `?from=lat,lng&fn=Name`. Other arrival times (`?when=7|8|10|sat`) read `commute-vic-<slot>.json` and `commute-at-<slot>/`, built with `SLOT=<slot>`. Car and bike (`?by=car|bike`) read `commute-vic-<mode>.json` and `commute-at-<mode>/`, built by `scripts/commute-road.mjs` against a local OSRM server (`scripts/osrm-build.sh`). /me/ (`scripts/me-page.mjs`, `public/me.js`) uses the home saved on the device. Its holidays come from `content/travel/holidays.json` (add each year's dates there, with the Grand Final Friday once announced), and its on-time figures from `punctuality-vic.json`, which `scripts/punctuality.mjs` adds a sample to every update run. Addresses are looked up with OpenStreetMap Nominatim only when the reader presses Search; the same goes for the suburb transport card's "How far is your place from the station?" box.
 

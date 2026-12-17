@@ -4,6 +4,7 @@ import { gzipSync, brotliCompressSync, constants as zc } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
+import { splitWildlife, wildlifeIndex, DATASET_KEYS } from './scripts/lib/wildlife.mjs';
 
 const PORT = Number(process.env.PORT) || 4400;
 const root = new URL('.', import.meta.url).pathname;
@@ -91,15 +92,10 @@ createServer(async (req, res) => {
     const { travelList } = await import(`./scripts/travel.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify(travelList()));
   }
-  const um = url.match(/^(\/zh)?\/updates\/?$/);
-  if (um) {
-    const { updatesPage } = await import(`./scripts/updates-page.mjs?t=${Date.now()}`);
-    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(updatesPage(um[1] ? 'zh' : 'en'));
-  }
   if (url === '/updates.json') {
     const { readUpdates } = await import(`./scripts/updates-page.mjs?t=${Date.now()}`);
     const u = readUpdates(); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
-    return res.end(JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '' }));
+    return res.end(JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '', releases: u.releases, notes: u.notes }));
   }
   const hm = url.match(/^(\/zh)?\/help\/?$/);
   if (hm) {
@@ -173,10 +169,22 @@ createServer(async (req, res) => {
     }
   }
   // Generated data lives in data/; a few fixed files (state outlines) ship in public/.
+  // Wildlife per suburb, split from data/wildlife-vic.json the way build.mjs does.
+  if (url === '/wildlife/datasets.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ keys: DATASET_KEYS })); }
+  if (url === '/wildlife/index.json') {
+    const all = await readFile(join(root, 'data', 'wildlife-vic.json'), 'utf8').then(JSON.parse, () => null);
+    res.writeHead(all ? 200 : 404, { 'content-type': 'application/json' }); return res.end(all ? JSON.stringify({ updated: all.updated, suburbs: wildlifeIndex(all) }) : '{}');
+  }
+  const wl = url.match(/^\/wildlife\/(vic\/[\w-]+)\.json$/);
+  if (wl) {
+    const all = await readFile(join(root, 'data', 'wildlife-vic.json'), 'utf8').then(JSON.parse, () => null);
+    const one = all && splitWildlife(all)[wl[1]];
+    res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(one || { a: [] })); // as build.mjs: an empty list, not a 404
+  }
   // Suburb page records (data/suburbs/**), served the way build.mjs copies them.
   const inData = /^\/(suburbs\/[\w/-]+|commute-at(?:-\w+)?\/(?:\d+|index)|[\w-]+)\.(geo)?json$/.test(url) && (await stat(join(root, 'data', url)).then(() => true, () => false));
   const file = inData ? join(root, 'data', url)
-    : join(root, 'public', normalize(url === '/' || /^(\/zh)?\/(news|live|roads|transit|safety|schools|travel|sources|about)?\/?$/.test(url) ? '/index.html' : url).replace(/^(\.\.[/\\])+/, ''));
+    : join(root, 'public', normalize(url === '/' || /^(\/zh)?\/(news|live|roads|transit|safety|schools|travel|wildlife|sources|about|updates|notes)?\/?$/.test(url) ? '/index.html' : url).replace(/^(\.\.[/\\])+/, ''));
   try {
     // ETag from size + mtime: unchanged files answer 304 with no body, so big map data downloads once.
     const st = await stat(file);

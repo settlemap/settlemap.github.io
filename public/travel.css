@@ -1004,17 +1004,6 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 /* .dr pages lay their blocks out as plain blocks (so CSS columns work inside), so the gap between blocks is a margin. */
 .dr > * + * { margin-top: 16px; }
 /* Updates page: the maker's notes as letters, versions as a timeline with the newest on top. */
-.up { max-width: 860px; }
-.up-note + .up-note { margin-top: 22px; padding-top: 22px; border-top: 1px solid rgb(var(--tint) / .1); }
-.up-note h3 { margin: 2px 0 8px; font-size: 19px; }
-.up-note p { margin: 0 0 10px; line-height: 1.7; }
-.up-date { font-size: 13px; color: var(--muted); }
-.up-rels { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.up-rel { position: relative; padding-left: 20px; border-left: 2px solid rgb(var(--tint) / .12); }
-.up-rel::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--brand, #1f6f68); }
-.up-rel h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.up-rel h3 small { font-size: 13px; font-weight: 500; color: var(--muted); }
-.up-rel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.6; }
 
 /* Council: fact tiles like the suburb page (the same .hl-l tile rules live in suburb/style.css). */
 .co-stats.hl-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }

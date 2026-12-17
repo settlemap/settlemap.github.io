@@ -17,13 +17,14 @@ import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN, binNightIcs, BIN_DAYS } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
-import { updatesPage, readUpdates } from './updates-page.mjs';
+import { readUpdates } from './updates-page.mjs';
 import { correctionsPage } from './corrections.mjs';
 import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
 import { loadCouncils } from './council-data.mjs';
 import { councilPage, councilIndex } from './council-pages.mjs';
 import { recordsPage, loadRecords } from './records-page.mjs';
 import { councilFeed } from './lib/council-feed.mjs';
+import { splitWildlife, wildlifeIndex, DATASET_KEYS } from './lib/wildlife.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -51,6 +52,22 @@ if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.tes
 // Without the suburb pages' data every suburb page would 404: stop here so the last good deploy stays live.
 if (process.env.REQUIRE_DATA && !existsSync(new URL('suburbs/vic/index.json', data))) throw new Error('build: data/suburbs/vic/index.json is missing; not deploying a site without suburb data');
 if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new URL('suburbs/', dist), { recursive: true });
+// Wildlife: one small file per suburb (/wildlife/vic/<slug>.json) instead of the whole state on every page.
+const subIdx2 = new URL('suburbs/vic/index.json', data);
+if (existsSync(new URL('wildlife-vic.json', dist))) {
+  const wAll = JSON.parse(readFileSync(new URL('wildlife-vic.json', dist), 'utf8'));
+  mkdirSync(new URL('wildlife/', dist), { recursive: true });
+  writeFileSync(new URL('wildlife/datasets.json', dist), JSON.stringify({ keys: DATASET_KEYS }));
+  writeFileSync(new URL('wildlife/index.json', dist), JSON.stringify({ updated: wAll.updated, suburbs: wildlifeIndex(wAll) }));
+  // Suburbs with no records get an empty list, so their page asks once and quietly shows nothing.
+  const allIds = existsSync(subIdx2) ? JSON.parse(readFileSync(subIdx2, 'utf8')).suburbs.map(([id]) => id) : [];
+  const split = splitWildlife(wAll);
+  for (const id of allIds) if (!split[id]) split[id] = { a: [] };
+  for (const [id, d] of Object.entries(split)) {
+    const u = new URL(`wildlife/${id}.json`, dist); mkdirSync(new URL('.', u), { recursive: true }); writeFileSync(u, JSON.stringify(d));
+  }
+  rmSync(new URL('wildlife-vic.json', dist));
+}
 for (const f of ['', '-7', '-8', '-10', '-sat', '-car', '-bike']) if (existsSync(new URL(`commute-at${f}/`, data))) cpSync(new URL(`commute-at${f}/`, data), new URL(`commute-at${f}/`, dist), { recursive: true });
 // VIC only for now (product decision, 2026-12-13): the data scripts still fetch every state, but only Victoria is
 // published. Each file keeps its shape; items outside VIC are dropped, and state-only files are not shipped.
@@ -99,7 +116,7 @@ if (existsSync(new URL('schools.json', dist))) {
   for (const x of s.schools || []) delete x.icsea;
   writeFileSync(new URL('schools.json', dist), JSON.stringify(s));
 }
-const SECTIONS = ['news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'sources', 'about'];
+const SECTIONS = ['news', 'live', 'roads', 'transit', 'safety', 'schools', 'travel', 'wildlife', 'sources', 'about', 'updates', 'notes'];
 // Link previews (WhatsApp, WeChat, Facebook, X) and search snippets don't run JavaScript, so each page
 // carries its own English title, description, canonical link and share image in the HTML itself.
 const E = T.en;
@@ -112,8 +129,11 @@ const META = {
   safety: [`${E.hero.safety[0]} · ${E.title}`, 'Recorded crime rates for every Victorian suburb from Crime Statistics Agency Victoria, compared with the rest of the state, with crashes, bushfire, flood and rent.'],
   schools: [`${E.hero.schools[0]} · ${E.title}`, 'Government, Catholic and independent schools in NSW, VIC and QLD from open data, with the crime rate and news around each one.'],
   travel: [`${E.hero.travel[0]} · ${E.title}`, 'Where to go in Australia, month by month: 50 places with their weather, wet and stinger seasons and the best time to visit, on a map.'],
+  wildlife: [`${E.hero.wild[0]} · ${E.title}`, 'Where birds, mammals, reptiles, frogs, fish and sea life have been recorded in Victoria since 2021, by group, and the animals seen around each suburb.'],
   sources: [`${E.spTitle} · ${E.title}`, E.spLead],
   about: [E.ab.title, E.ab.lead],
+  updates: [`Updates · ${E.title}`, 'What changed in each version of the site.'],
+  notes: [`From the maker · ${E.title}`, 'Notes from the person who makes the site.'],
 };
 // The Chinese pages (/zh/...) carry Chinese titles and descriptions, so Chinese searches can find them.
 const Z = T['zh-Hans'];
@@ -126,8 +146,11 @@ const META_ZH = {
   safety: [`${Z.hero.safety[0]} · ${Z.title}`, '维州每个区的官方犯罪率，和全州其他区比较，另有车祸、山火、洪水和租金。'],
   schools: [`${Z.hero.schools[0]} · ${Z.title}`, '新州、维州和昆州的公立、天主教和私立学校，以及学校附近的犯罪率和新闻。'],
   travel: [`${Z.hero.travel[0]} · ${Z.title}`, '澳洲旅游几月去哪里好：50 个地方每个月的天气、雨季、水母季和最佳出游时间，标在地图上。'],
+  wildlife: [`${Z.hero.wild[0]} · ${Z.title}`, '2021 年以来维州哪里记录到鸟、哺乳动物、爬行动物、蛙、鱼和海洋生物，按类别看，还有每个区附近看到过的动物。'],
   sources: [`${Z.spTitle} · ${Z.title}`, Z.spLead],
   about: [Z.ab.title, Z.ab.lead],
+  updates: [`更新记录 · ${Z.title}`, '网站每个版本改了什么。'],
+  notes: [`作者的话 · ${Z.title}`, '做这个网站的人写给大家的话。'],
 };
 // The Eat Safe box only works with eatsafe.json, which ships with QLD; without it the box would only show an error.
 const page = readFileSync(new URL('index.html', pub), 'utf8').replace(SHIP.has('QLD') ? /^$/ : /\s*<details class="es" id="eatsafe">[\s\S]*?<\/details>/, '');
@@ -186,9 +209,8 @@ const CASEY_BINS = 'https://www.casey.vic.gov.au/find-your-bin-collection-day';
 }
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
-for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}updates/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), updatesPage(zh ? 'zh' : 'en', { site: SITE })); }
 // The newest note and version for the one-time notice on the home page (public/lib/theme.js).
-{ const u = readUpdates(); writeFileSync(new URL('updates.json', dist), JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '' })); }
+{ const u = readUpdates(); writeFileSync(new URL('updates.json', dist), JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '', releases: u.releases, notes: u.notes })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}corrections/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), correctionsPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
@@ -260,7 +282,7 @@ if (SITE) {
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/updates/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/updates/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/notes/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/wildlife/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/vic/records/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`))
     .concat(['', '/zh'].flatMap((z) => ['', ...COUNCILS.map((c) => `${c}/`)].map((c) => `  <url><loc>${SITE}${z}/vic/council/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`)))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
@@ -274,6 +296,7 @@ if (SITE) {
     ...(kit ? ['## Victorian councils', '', `- [Every Victorian council](${SITE}/vic/council/): one page per council with its suburbs side by side, council rents and affordable leases (Homes Victoria), bin services and recycling (EPA Victoria), poker machine losses (VGCCC), liquor licences, EPA priority sites, and bin days or council places where the council publishes them.`, `- One RSS feed per council: ${SITE}/vic/council/<council>/feed.xml (PTV notices on its train and tram lines, and its own news where it has a feed).`, ''] : []),
     '## Other Victorian pages', '',
     `- [Compare suburbs](${SITE}/compare/): up to five Victorian suburbs side by side: crime, rent, prices, people, transport and services.`,
+    `- [Wildlife map](${SITE}/wildlife/): where birds, mammals, reptiles, frogs, fish and sea life were recorded in Victoria since 2021 (GBIF, CC0 and CC BY records); each suburb page lists the animals seen within 3 km.`,
     `- [Commute map](${SITE}/commute/): how long it takes from each suburb to work or school by train, tram and bus, by car or by bike.`,
     `- [How on time are trains, trams and buses](${SITE}/ontime/): our own count every 15 minutes of every Melbourne metro train, tram and bus, from Transport Victoria's live data, with downloadable numbers.`,
     `- [Train and tram disruptions](${SITE}/disruptions/): every PTV disruption on now or in the next 2 days, with the stations it covers.`,
@@ -281,7 +304,7 @@ if (SITE) {
     `- Schools: one page per Victorian school (${(() => { try { return readdirSync(new URL('school/', dist)).length.toLocaleString('en-AU'); } catch { return 'over 2,000'; } })()}) with students, address, zoned suburbs and nearby schools, e.g. ${SITE}/school/aberfeldie-primary-school-4220/`,
     `- Places to visit: ${SPOTS.length} Victorian places with what they are, where, and the official site, e.g. ${SITE}/see/mcg/`,
     `- [Driving in Australia](${SITE}/driving/): overseas licences, phones, speed and tolls, state by state, each rule linked to its official page.`,
-    `- [Updates](${SITE}/updates/): what changed in each version, and notes from the person who makes the site.`,
+    `- [Updates](${SITE}/updates/): what changed in each version. [From the maker](${SITE}/notes/): notes from the person who makes the site.`,
     `- [Who to call, and first steps for newcomers](${SITE}/help/): emergency and help lines, and what to sort out when you arrive.`,
     `- [Corrections](${SITE}/corrections/): each time something on the site was wrong and when it was fixed.`, '',
     '## Our own records', '', `- [Records we keep](${SITE}/vic/records/): PTV train notices (hours without trains), VicTraffic flooded roads, fallen trees and landslips, daily PM2.5 at EPA sites, on-time counts and council headlines, saved every 15 minutes because the official feeds keep no past. Daily copies: https://github.com/settlemap/settlemap.github.io/tree/data-archive`, '',

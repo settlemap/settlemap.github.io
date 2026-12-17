@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-17)
 
 - The site moves to https://settlemap.github.io, matching its name. The old address keeps working and sends every link to the same page here.
+- Wildlife: a third mode on the home map (/wildlife/), beside Suburbs and Where to go, shows where birds, mammals, reptiles, frogs, fish and sea life were recorded since 2021, by group. Each suburb page gets a Wildlife section: the animals seen within 3 km, in tabs by group, with the months that have the most records. Records come from GBIF (CC0 and CC BY only, no eBird); threatened species are not listed. Tap the map for the animals near that spot; the list beside it ranks the suburbs in view by kinds of animals.
+- About has three pages: About, Updates and From the maker, in the same design.
 
 ## 1.1.0 (2026-12-17)
 
@@ -146,7 +148,7 @@ First full release for Victoria; the Beta tag is gone.
 - Travel: "Good this weekend" ranks the month's destinations by the coming weekend's forecast (Open-Meteo).
 - Travel pages: weather facts in an even grid, seasonal risks as tinted cards.
 
-## Unreleased
+## 1.2.0 (2026-12-17)
 
 - NSW and VIC area pages flag landslip land (NSW Landslide Risk Land, VIC Erosion Management Overlay).
 

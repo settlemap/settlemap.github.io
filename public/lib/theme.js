@@ -248,7 +248,7 @@
     box.className = 'sm-note'; box.setAttribute('role', 'status');
     box.innerHTML = `<button type="button" class="sm-note-x" aria-label="${zh ? '关闭' : 'Close'}">✕</button>`
       + `<small>${zh ? '作者的话' : 'From the maker'}</small><b>${esc(n.title[L])}</b><p>${esc(n.body[L][0] || '')}</p>`
-      + `<a href="${zh ? '/zh' : ''}/updates/">${zh ? '看全部更新' : 'See what’s new'} →</a>`;
+      + `<a href="${zh ? '/zh' : ''}/notes/">${zh ? '看作者的话' : 'Read more from the maker'} →</a>`;
     const done = () => { try { localStorage.setItem(KEY, stamp); } catch {} box.classList.remove('on'); setTimeout(() => box.remove(), 300); };
     box.querySelector('.sm-note-x').onclick = done;
     box.querySelector('a').addEventListener('click', () => { try { localStorage.setItem(KEY, stamp); } catch {} });

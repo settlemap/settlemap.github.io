@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "1.2.0",
+      "date": "2026-12-17",
+      "points": [
+        {
+          "en": "New wildlife map of Victoria: where birds, mammals, reptiles, frogs, fish and sea life have been seen since 2021.",
+          "zh": "新增维州野生动物地图：2021 年以来哪里看到过鸟、哺乳动物、爬行动物、蛙、鱼和海洋生物。"
+        },
+        {
+          "en": "Each suburb page has a Wildlife section: the animals seen within 3 km, by group, and the months with the most records.",
+          "zh": "每个区的页面多了“野生动物”一节：3 公里内看到过的动物，按类别分开，还有记录最多的月份。"
+        },
+        {
+          "en": "The site has moved to settlemap.github.io. Old links still work and take you to the same page.",
+          "zh": "网站搬到了 settlemap.github.io。以前的链接还能用，会自动跳到同一个页面。"
+        }
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-17",
       "points": [
@@ -68,6 +86,25 @@
     }
   ],
   "notes": [
+    {
+      "date": "2026-12-17",
+      "title": {
+        "en": "Version 1.2.0: animals near you",
+        "zh": "1.2.0：看看身边的动物"
+      },
+      "body": {
+        "en": [
+          "Living somewhere is also about what lives around you. For anyone who likes watching birds and other animals, this version adds a wildlife map.",
+          "Open the map to see where animals have been recorded across Victoria, or open any suburb page for the animals seen nearby. Every record comes from wildlife surveys, museums and naturalists who shared it openly, and threatened species are kept off the pages to protect them.",
+          "The site also has a new address, settlemap.github.io. Your old links and bookmarks still work. As always, the About page says how to reach me."
+        ],
+        "zh": [
+          "住在一个地方，也包括身边有什么动物。给喜欢看鸟和其他动物的人，这个版本加了野生动物地图。",
+          "打开地图能看到全维州哪里有动物记录，打开任何一个区的页面能看到附近看到过哪些动物。所有记录都来自公开分享的野生动物调查、博物馆和自然爱好者；为了保护受威胁物种，页面上不列出它们。",
+          "网站也换了新地址 settlemap.github.io，以前的链接和书签都还能用。有什么想法，“关于”页面里有联系方式。"
+        ]
+      }
+    },
     {
       "date": "2026-12-17",
       "title": {
