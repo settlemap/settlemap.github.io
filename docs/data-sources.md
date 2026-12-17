@@ -101,7 +101,7 @@ Set in GitHub: Settings → Secrets and variables → Actions → Secrets. All o
 
 Running since 2026-12-15. The GitHub token (`safemap-trigger`, Actions read and write on this repository only) expires on 2027-12-16: make a new one before then and run `npx wrangler secret put GH_TOKEN` again in `ops/trigger`.
 
-`pages.yml` has no `schedule:` (GitHub's own cron fired only once for this repository anyway), so a Cloudflare Worker starts the workflow instead: `ops/trigger/`. It runs at :07, :22, :37 and :52, skips if a run is already queued or running, and asks GitHub to run `pages.yml` (workflow_dispatch). It has no public URL.
+`pages.yml` also has a `schedule:` every 15 minutes as a backup, but GitHub's own cron fired only once for the old repository and can run late or be skipped, so a Cloudflare Worker is the main timer: `ops/trigger/`. It runs at :07, :22, :37 and :52, skips if a run is already queued or running, and asks GitHub to run `pages.yml` (workflow_dispatch). It has no public URL.
 
 Set up once:
 1. GitHub → Settings → Developer settings → Fine-grained tokens → new token. Resource owner: settlemap. Only this repository. Permission: Actions → Read and write. Nothing else.
