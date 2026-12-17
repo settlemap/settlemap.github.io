@@ -15,7 +15,11 @@ import { parseEnrolments } from '../scripts/lib/schools-near.mjs';
 describe('parseEnrolments', () => {
   const csv = 'Education_Sector,School_No,School_Name,"""Primary Total""","""Grand Total""",Year\nCatholic,20,Parade College,0,1789.6,2026\nGovernment,8241,Preston High School,0,1350,2026\nGovernment,9999,Closed,0,0,2026\n';
   it('reads Grand Total by school number, rounded, skipping zero', () => {
-    expect(parseEnrolments(csv)).toEqual({ 20: 1790, 8241: 1350 });
+    expect(parseEnrolments(csv)).toEqual({ 'cath:20': 1790, 'gov:8241': 1350 });
+  });
+  it('keeps two schools that share a number apart by sector', () => {
+    const two = 'Education_Sector,School_No,Grand Total\nGovernment,1886,144\nIndependent,1886,410\n';
+    expect(parseEnrolments(two)).toEqual({ 'gov:1886': 144, 'ind:1886': 410 });
   });
   it('fails loudly when the columns change', () => {
     expect(() => parseEnrolments('A,B\n1,2')).toThrow(/missing/);

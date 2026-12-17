@@ -126,8 +126,7 @@ export function councilIndex(list, lang, { site = '' } = {}) {
   const intro = fill(W.idxIntro, { n: list.length });
   const body = `
     <div class="tv-wrap dr cpg co">
-      <header class="dr-head"><h1>${esc(W.idxH)}</h1><p>${esc(intro)}</p></header>
-      <p><a href="${b}/vic/records/">${esc(L.rc.title)} →</a></p>
+      <header class="dr-head"><h1>${esc(W.idxH)}</h1><p>${esc(intro)}</p><p><a href="${b}/vic/records/">${esc(L.rc.title)} →</a></p></header>
       <section class="tv-box"><ul class="co-idx">${list.map((c) => `<li><a href="${b}/vic/council/${c.slug}/">${esc(c.name)}</a><small>${esc(fill(W.idxN, { n: c.suburbs.length }))}</small></li>`).join('')}</ul></section>
     </div>`;
   return shell({ lang, title: `${W.idxH} · ${L.title}`, desc: intro, path: '/vic/council/', site, nav: 'safety', script: '/travel.js', body,

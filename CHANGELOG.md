@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed: school details mixed up schools that share a number across government, Catholic and independent sectors (wrong address or enrolment); names like St Mary’s now show the apostrophe properly.
+- Hospital and school pages: shorter banner; long “nearest hospital for” suburb lists fold.
+- Driving page: Victoria first, readable header, rules in balanced columns. Help page centred.
 - Simpler pages: sources and notes fold under a small “Sources and notes” toggle on every page; how-we-count sections on the on-time and disruptions pages fold too.
 - My place: today as a row of tiles (weather, roads, trains, fire, coming up), cards in topic order and balanced columns, wider page, the map below; the weekend box folded into weather and transport; cool places fold away.
 - Council pages: rents and bins first, the long collection-area table folds, poker machines and liquor move to the end.

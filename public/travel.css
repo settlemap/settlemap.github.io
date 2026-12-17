@@ -943,3 +943,22 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 .how-d > summary::after { content: "›"; font-size: 22px; color: var(--muted); transition: transform .15s; }
 .how-d[open] > summary::after { transform: rotate(90deg); } .how-d[open] > summary { margin-bottom: 10px; }
 @media (max-width: 520px) { .me-head .me-intro { display: none; } .me-home .me-btn.ghost { padding: 6px 14px; font-size: 14px; } .me-head h1 { font-size: 28px; } }
+/* School and hospital pages have no photo: a short banner, so the facts start on the first screen. */
+@media (min-width: 1000px) { .tv-hero.sp-nophoto { height: 52vh; min-height: 400px; } }
+@media (max-width: 999px) { .tv-hero.sp-nophoto { height: 42vh; min-height: 300px; } }
+.sp-more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+.sp-more > summary::-webkit-details-marker { display: none; }
+.sp-more > summary::after { content: "›"; font-size: 22px; color: var(--muted); transition: transform .15s; }
+.sp-more[open] > summary::after { transform: rotate(90deg); }
+.dr .dr-head { padding: 20px 22px; border-radius: var(--r-xl); border: 1px solid var(--glass-edge); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+/* Driving: wider, and the state cards flow in balanced columns with no gaps. */
+.dr { max-width: 1240px; display: block; }
+.dr .dr-head { margin-bottom: 16px; }
+.dr-cols { columns: 2; column-gap: 16px; }
+.dr-cols > .tv-box { break-inside: avoid; margin: 0 0 16px; display: block; }
+@media (min-width: 1280px) { .dr-cols { columns: 3; } }
+@media (max-width: 760px) { .dr-cols { columns: 1; } }
+:root:not([data-theme="dark"]) body.has-mosaic .dr .dr-head { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.8)); border-color: rgba(255,255,255,.95); }
+.co-idx small { white-space: nowrap; }
+/* Help: one centred column, not pushed to the left. */
+.hp > * { max-width: 920px; margin-left: auto; margin-right: auto; }

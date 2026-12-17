@@ -61,7 +61,7 @@ export function schoolPage(slug, lang, { site = '' } = {}) {
   const { sv, schools, subs } = load(), x = schools.get(slug);
   if (!x) throw new Error(`no school ${slug}`);
   const [no, name, sector, type, lat, lng, enrolled] = x, at = [lat, lng];
-  const [addr, town, pc, phone, lga] = sv.details?.[no] || [];
+  const [addr, town, pc, phone, lga] = sv.details?.[`${sector}:${no}`] || [];
   const zh = lang === 'zh', t = L[lang], base = zh ? '/zh' : '', path = `/school/${slug}/`, ty = TYPE[lang][type] || TYPE[lang].other;
   const sub = town ? title(town) : '';
   const zoned = subs.filter((s) => s.p === path || s.s === path);
@@ -97,7 +97,10 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
       <p class="sp-call">${t.call}</p>
       ${big}
       ${facts([[t.campus, esc(campus)], [t.where, osm(x.at, t)]])}
-      ${nearestFor.length ? `<h2 class="sp-h">${t.nearestFor} · ${nearestFor.length}</h2><p class="sp-links">${nearestFor.map((s) => link(base, s)).join(zh ? '、' : ', ')}</p>` : ''}
+      ${nearestFor.length ? (nearestFor.length > 24
+        // A long list (country hospitals serve dozens of localities) folds: the waits above are what people came for.
+        ? `<details class="sp-more"><summary><h2 class="sp-h">${t.nearestFor} · ${nearestFor.length}</h2></summary><p class="sp-links">${nearestFor.map((s) => link(base, s)).join(zh ? '、' : ', ')}</p></details>`
+        : `<h2 class="sp-h">${t.nearestFor} · ${nearestFor.length}</h2><p class="sp-links">${nearestFor.map((s) => link(base, s)).join(zh ? '、' : ', ')}</p>`) : ''}
       ${others.length ? `<h2 class="sp-h">${t.otherEds}</h2><ul class="sp-list">${others.map(({ o, d }) => `<li><a href="${base}/hospital/${hospitalSlug(o.n)}/">${esc(o.n.replace(/\s*\[.*\]$/, ''))}</a><span>${o.med != null ? `${esc(t.hm(o.med))} · ` : ''}${t.km(Math.round(d * 10) / 10)}</span></li>`).join('')}</ul>` : ''}
     </section>
     <section class="tv-src"><h2>${t.sources}</h2><ul><li><a href="https://www.aihw.gov.au/reports-data/myhospitals" target="_blank" rel="noopener">AIHW MyHospitals ↗</a></li></ul></section></div>`;

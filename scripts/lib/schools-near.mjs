@@ -36,13 +36,14 @@ export function parseSchools(text) {
     .map((r) => [r[iNo], schoolName(r[iName]), SECTOR[r[iSec]] || 'other', TYPE[r[iType]] || 'other', +(+r[iY]).toFixed(5), +(+r[iX]).toFixed(5)]);
 }
 
-/** School Locations CSV text -> { [School_No]: [address, town, postcode, phone, lga] } for open schools. */
+/** School Locations CSV text -> { ["sector:School_No"]: [address, town, postcode, phone, lga] } for open schools.
+ * Keyed with the sector: a government and a non-government school can share a number. */
 export function parseSchoolDetails(text) {
   const [head, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
   const cols = csvLine(head), at = (k) => cols.indexOf(k);
-  const [iNo, iStat, iA, iT, iP, iPh, iL] = ['School_No', 'School_Status', 'Address_Line_1', 'Address_Town', 'Address_Postcode', 'Full_Phone_No', 'LGA_Name'].map(at);
+  const [iNo, iStat, iA, iT, iP, iPh, iL, iSec] = ['School_No', 'School_Status', 'Address_Line_1', 'Address_Town', 'Address_Postcode', 'Full_Phone_No', 'LGA_Name', 'Education_Sector'].map(at);
   const out = {};
-  for (const r of lines.map(csvLine)) if (r[iStat] === 'O' && r[iNo]) out[r[iNo]] = [r[iA]?.trim() || '', r[iT]?.trim() || '', r[iP]?.trim() || '', r[iPh]?.trim() || '', (r[iL] || '').replace(/\s*\((C|S|RC|B)\)$/, '').trim()];
+  for (const r of lines.map(csvLine)) if (r[iStat] === 'O' && r[iNo]) out[schoolKey(SECTOR[r[iSec]] || 'other', r[iNo])] = [r[iA]?.trim() || '', r[iT]?.trim() || '', r[iP]?.trim() || '', r[iPh]?.trim() || '', (r[iL] || '').replace(/\s*\((C|S|RC|B)\)$/, '').trim()];
   return out;
 }
 
@@ -50,13 +51,20 @@ export function parseSchoolDetails(text) {
 export const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const schoolSlug = (no, name) => `${slugify(name)}-${no}`;
 
-/** Enrolments CSV text -> { [School_No]: Grand Total } (FTE, rounded). */
+/** The key a school is known by across files: its sector and number (numbers repeat across sectors). */
+export const schoolKey = (sector, no) => `${sector}:${no}`;
+
+/** Enrolments CSV text -> { ["sector:School_No"]: Grand Total } (FTE, rounded). A file without a sector column
+ * keys by number alone, and numbers two schools share are dropped rather than guessed. */
 export function parseEnrolments(text) {
   const [head, ...lines] = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
-  const cols = csvLine(head).map((c) => c.replace(/"/g, '').trim()), iNo = cols.indexOf('School_No'), iTot = cols.indexOf('Grand Total');
+  const cols = csvLine(head).map((c) => c.replace(/"/g, '').trim()), iNo = cols.indexOf('School_No'), iTot = cols.indexOf('Grand Total'), iSec = cols.indexOf('Education_Sector');
   if (iNo < 0 || iTot < 0) throw new Error('enrolments: School_No or Grand Total column missing');
   const out = {};
-  for (const r of lines.map(csvLine)) { const n = Math.round(+r[iTot]); if (r[iNo] && n > 0) out[r[iNo]] = n; }
+  for (const r of lines.map(csvLine)) {
+    const n = Math.round(+r[iTot]); if (!r[iNo] || !(n > 0)) continue;
+    out[iSec >= 0 ? schoolKey(SECTOR[r[iSec].replace(/"/g, '').trim()] || 'other', r[iNo]) : r[iNo]] = n;
+  }
   return out;
 }
 

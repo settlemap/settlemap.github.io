@@ -19,13 +19,15 @@ export function drivingPage(lang, { site = '' } = {}) {
   const w = W[lang], zh = lang === 'zh', names = T[zh ? 'zh-Hans' : 'en'].states;
   const stName = (st) => (zh ? names[st] : { NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', SA: 'South Australia', WA: 'Western Australia', TAS: 'Tasmania', ACT: 'Australian Capital Territory', NT: 'Northern Territory' }[st]) || st;
   const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: w.title, inLanguage: zh ? 'zh-Hans' : 'en', dateModified: d.checked };
+  // Victoria first: the site is for Victorians; the other states follow for trips.
+  const states = [...d.states].sort((a, b) => (b.st === 'VIC') - (a.st === 'VIC'));
   const body = `
     <div class="tv-wrap dr">
       <header class="dr-head"><h1>${esc(w.h1)}</h1><p>${esc(w.intro)}</p><p class="mut fine">${esc(w.checked(d.checked))}</p>
-        <nav class="dr-jump" aria-label="${esc(w.jump)}">${d.states.map((s) => `<a href="#${s.st}">${esc(zh ? names[s.st] : s.st)}</a>`).join('')}</nav></header>
-      <section class="tv-box"><h2>${esc(w.common)}</h2><ul class="dr-common">${d.common[lang].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
-      ${d.states.map((s) => `<section class="tv-box dr-st" id="${s.st}"><h2>${esc(stName(s.st))}</h2>
-        <dl>${s.items.map((x) => `<div><dt>${esc(w.k[x.k] || x.k)}</dt><dd>${esc(x[lang])} <a class="dr-src" href="${esc(x.src)}" target="_blank" rel="noopener">${esc(w.source)} ↗</a></dd></div>`).join('')}</dl></section>`).join('')}
+        <nav class="dr-jump" aria-label="${esc(w.jump)}">${states.map((s) => `<a href="#${s.st}">${esc(zh ? names[s.st] : s.st)}</a>`).join('')}</nav></header>
+      <div class="dr-cols"><section class="tv-box"><h2>${esc(w.common)}</h2><ul class="dr-common">${d.common[lang].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>
+      ${states.map((s) => `<section class="tv-box dr-st" id="${s.st}"><h2>${esc(stName(s.st))}</h2>
+        <dl>${s.items.map((x) => `<div><dt>${esc(w.k[x.k] || x.k)}</dt><dd>${esc(x[lang])} <a class="dr-src" href="${esc(x.src)}" target="_blank" rel="noopener">${esc(w.source)} ↗</a></dd></div>`).join('')}</dl></section>`).join('')}</div>
     </div>`;
   return shell({ lang, title: `${w.title} · ${T[zh ? 'zh-Hans' : 'en'].title}`, desc: w.intro, path: '/driving/', site, jsonLd, script: '/travel.js', body });
 }
