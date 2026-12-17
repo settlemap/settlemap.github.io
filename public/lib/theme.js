@@ -191,3 +191,24 @@
   });
   if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || localStorage.getItem('sw'))) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 })();
+
+// Sources and notes under each block stay folded behind a small "Sources and notes" toggle on every page, as
+// reference lines usually are: the page shows the answers, and the provenance is one tap away. Blocks drawn
+// later (most are) are caught as they appear.
+(() => {
+  const label = () => (document.documentElement.lang.startsWith('zh') ? '来源和说明' : 'Sources and notes');
+  const fold = (root) => {
+    for (const p of root.querySelectorAll?.('p.src') || []) {
+      if (p.closest('details.src-d') || !p.textContent.trim()) continue;
+      const d = document.createElement('details'); d.className = 'src-d';
+      const s = document.createElement('summary'); s.textContent = label();
+      p.replaceWith(d); d.append(s, p);
+    }
+  };
+  const start = () => {
+    fold(document.body);
+    new MutationObserver((list) => { for (const r of list) for (const n of r.addedNodes) if (n.nodeType === 1) fold(n.matches?.('p.src') ? n.parentNode : n); })
+      .observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

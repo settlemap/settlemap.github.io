@@ -1172,7 +1172,7 @@ async function main() {
     const srcName = (k) => sources?.[k]?.name || (k === 'vic-bpa' ? 'Bushfire Prone Areas (Vicmap)' : 'Vicmap Planning');
     bento.insertAdjacentHTML('afterend', `<div class="card rk"><div class="rk-h"><h3>${esc(R.title)}</h3><button type="button" class="rk-print" data-rk-print>${esc(R.print)}</button></div>`
       + `<ul>${riskRows(rec.answers).map((r) => `<li class="rk-${r.status}"><b>${esc(R.k[r.key])}</b><span class="rk-s">${esc(R[r.status])}</span><small>${esc(srcName(r.source))}</small></li>`).join('')}</ul>`
-      + `<p class="src">${esc(fill2(R.note, { d: when }))}</p>`
+      + `<p class="src">${esc(fill2(R.note, { d: when }))} ${esc([...new Set(riskRows(rec.answers).map((r) => srcName(r.source)))].join(' · '))}</p>`
       // Who can act when the official map and life on the ground disagree. We show the map as published; we don't edit it.
       + `<details class="rk-w"><summary>${esc(T('rkW').h)}</summary><ul>`
       + `<li><a href="https://www.airservicesaustralia.com/community/environment/aircraft-noise/about-making-a-complaint/" target="_blank" rel="noopener">${esc(T('rkW').noise)} ↗</a></li>`

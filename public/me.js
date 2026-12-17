@@ -49,9 +49,9 @@ $('#me-home').addEventListener('click', (e) => { if (e.target.closest('[data-me-
 async function render() {
   if (!home?.at) {
     $('#me-home').innerHTML = `<p>${esc(W.none)}</p><button type="button" class="me-btn" data-me-set>${esc(W.set)}</button>`;
-    $('#me-grid').hidden = true; return;
+    $('#me-grid').hidden = true; $('.me-mapbox').hidden = true; return;
   }
-  $('#me-grid').hidden = false;
+  $('#me-grid').hidden = false; $('.me-mapbox').hidden = false;
   const [geo, idx] = await Promise.all([getJ('/areas.geojson'), getJ('/suburbs/vic/index.json')]);
   const byName = new Map((idx?.suburbs || []).map((r) => [String(r[1]).toLowerCase(), [r[0].split('/')[1], r[1]]]));
   const f = geo && suburbAt(geo.features.filter((x) => x.properties.st === 'VIC'), home.at);
@@ -65,11 +65,13 @@ async function render() {
 }
 
 // "Today at home" in one line at the top: each box adds its own short verdict as it loads.
-const ORDER = ['warn', 'dz', 'wx', 'fire', 'week'];
+const ORDER = ['wx', 'warn', 'dz', 'week', 'fire', 'hol'];
 function setToday(k, text, tone = '') {
   const ul = $('#me-today'); if (!ul) return;
   ul.querySelector(`[data-k="${k}"]`)?.remove();
-  const li = document.createElement('li'); li.dataset.k = k; li.className = tone; li.textContent = text;
+  // A tile each, as a daily app's home: what it is in small type, the answer underneath.
+  const li = document.createElement('li'); li.dataset.k = k; li.className = tone;
+  li.innerHTML = `<small>${esc(W.tdL[k] || '')}</small><span>${esc(text)}</span>`;
   const after = [...ul.children].find((c) => ORDER.indexOf(c.dataset.k) > ORDER.indexOf(k));
   ul.insertBefore(li, after || null);
 }
@@ -126,11 +128,11 @@ async function cool() {
   const pick = (k) => nearest(d.places.filter((x) => x[0] === k).map((x) => ({ name: x[1], at: [x[2], x[3]] })), home.at, 2).filter((x) => x.km <= 8);
   const rows = [...pick('library'), ...pick('pool')];
   if (!rows.length) return;
-  el.innerHTML = `<p class="me-cool-h">${esc(W.coolH)}</p><ul class="me-cool">${rows.map((x) => `<li>${esc(x.name)}<small>${esc(fill(W.km, { km: Math.round(x.km * 10) / 10 }))}</small></li>`).join('')}</ul>`;
+  el.innerHTML = `<details class="me-cool-d"><summary>${esc(W.coolH)}</summary><ul class="me-cool">${rows.map((x) => `<li>${esc(x.name)}<small>${esc(fill(W.km, { km: Math.round(x.km * 10) / 10 }))}</small></li>`).join('')}</ul></details>`;
 }
 // This weekend: Saturday and Sunday's weather, and how the nearby lines run on those days.
 function weekendBox() {
-  if (!wkDays || !wkLines) return;
+  if (!wkDays || !wkLines || !$('#me-wkd')) return; // the weekend box was folded into weather and transport
   const [sa, su] = weekend(melbToday()), S = L.wk;
   const wx = [sa, su].map((dt) => wkDays.find((x) => x.date === dt)).filter(Boolean);
   const run = (v) => (v ? `${v.every ? fill(S.every, { n: v.every }) : W.few}${zh ? '，' : ', '}${v.first}–${v.last}` : S.none);
@@ -167,6 +169,8 @@ async function calendar() {
   const now = melbToday(), sc = schoolNow(h, now), d = (s) => `${day(s)} ${busyDate(s, zh)}`;
   const next = (s) => { const x = new Date(`${s}T12:00:00`); x.setDate(x.getDate() + 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const pub = busyAhead(h, now, 60).filter((x) => !x.school);
+  const soon = [sc && (sc.now === 'break' ? fill(W.tdSchOn, { d: d(next(sc.to)) }) : sc.days <= 21 && fill(W.tdSch, { d: d(sc.from) })), pub[0] && fill(W.tdHol, { n: zh ? pub[0].zh : pub[0].en, d: d(pub[0].from) })].filter(Boolean);
+  if (soon.length) setToday('hol', soon.join(zh ? '；' : '; '));
   body('me-cal', (sc ? `<p class="me-big">${esc(sc.now === 'break' ? fill(W.schBreak, { d: d(next(sc.to)) }) : fill(W.schTerm, { n: sc.days, d: d(sc.from) }))}</p>` : '')
     + (pub.length ? `<ul class="me-wkd">${pub.map((x) => `<li><b>${esc(d(x.from))}</b> ${esc(zh ? x.zh : x.en)}${longWeekend(x.from) && !pub.some((y) => y.from < x.from && Date.parse(x.from) - Date.parse(y.from) <= 3 * 864e5) ? ` <em class="me-tag">${esc(W.longWkd)}</em>` : ''}</li>`).join('')}</ul>` : `<p class="mut">${esc(W.calNone)}</p>`)
     + `<p class="me-more"><a href="webcal://${location.host}/calendar/${zh ? 'zh-' : ''}VIC.ics">${esc(L.hd.subscribe)}</a> · <a href="/calendar/${zh ? 'zh-' : ''}VIC.ics" download>${esc(L.hd.download)}</a></p>`

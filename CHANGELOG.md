@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Simpler pages: sources and notes fold under a small “Sources and notes” toggle on every page; how-we-count sections on the on-time and disruptions pages fold too.
+- My place: today as a row of tiles (weather, roads, trains, fire, coming up), cards in topic order and balanced columns, wider page, the map below; the weekend box folded into weather and transport; cool places fold away.
+- Council pages: rents and bins first, the long collection-area table folds, poker machines and liquor move to the end.
+- Suburb pages: each hazard check’s source moves into the folded note (still printed on the PDF).
 - Home: with a home saved, the My place card (today’s weather there) comes first, as a daily app opens on your own place.
 - Fixed: on phones the suburb name and postcode line sat under the top bar on suburb pages.
 - Calendars: “Add to my calendar” for Victorian public and school holidays on My place, and a weekly bin-night reminder (7 pm the evening before) on Casey suburb and council pages.

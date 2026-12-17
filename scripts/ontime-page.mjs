@@ -17,9 +17,9 @@ export function ontimePage(lang, { site = '' } = {}) {
         <input type="search" id="ot-q" placeholder="${esc(W.searchPh)}" aria-label="${esc(W.searchPh)}">
         <label class="ot-sort">${esc(W.sortLab)} <select id="ot-sort">${Object.entries(W.sorts).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
       </div><div id="ot-table"><p class="mut">…</p></div></section>
-      <section class="tv-box ot-how"><h2>${esc(W.howH)}</h2>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
+      <section class="tv-box ot-how"><details class="how-d"><summary><h2>${esc(W.howH)}</h2></summary>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
         <h3>${esc(W.dataH)}</h3><p>${esc(W.dataP)} <a href="/punctuality-lines-vic.json">punctuality-lines-vic.json</a> · <a href="/punctuality-vic.json">punctuality-vic.json</a></p>
-        <p class="src">${esc(W.src)}</p></section>
+        <p class="src">${esc(W.src)}</p></details></section>
     </div>`;
   return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/ontime/', site, nav: 'safety', script: '/ontime.js',
     jsonLd: { '@context': 'https://schema.org', '@type': 'Dataset', name: W.title, description: W.intro, inLanguage: zh ? 'zh-Hans' : 'en', license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'SettleMap Victoria' } }, body });

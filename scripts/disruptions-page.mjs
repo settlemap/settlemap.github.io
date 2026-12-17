@@ -25,7 +25,7 @@ export function disruptionsPage(lang, { site = '' } = {}) {
         <label class="ot-sort">${esc(W.lineLab)} <select id="dz-line"><option value="">${esc(W.allLines)}</option></select></label></div></section>
       <div id="dz-list" aria-live="polite"><p class="mut">…</p></div></div><section class="tv-box dz-mapbox"><div id="dz-map" class="dz-map" role="img" aria-label="${esc(W.mapLab)}"></div>
         <div class="me-key"><span><i class="dz-k-hit"></i>${esc(W.keyHit)}</span><span><i class="dz-k-later"></i>${esc(W.keyLater)}</span><span><i class="dz-k-line"></i>${esc(W.keyLine)}</span><span><i class="dz-k-st"></i>${esc(W.keySt)}</span></div></section></div>
-      <section class="tv-box ot-how"><h2>${esc(W.howH)}</h2>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}<p class="src">${esc(W.src)}</p></section>
+      <section class="tv-box ot-how"><details class="how-d"><summary><h2>${esc(W.howH)}</h2></summary>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}<p class="src">${esc(W.src)}</p></details></section>
     </div>`;
   return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/disruptions/', site, nav: 'safety', script: '/disruptions.js', body,
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: W.title, description: W.intro, inLanguage: zh ? 'zh-Hans' : 'en' } });

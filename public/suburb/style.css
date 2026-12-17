@@ -1095,3 +1095,10 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .rt-li { grid-template-columns: auto minmax(0, 1fr) auto; }
 @media (max-width: 560px) { .rt-li { grid-template-columns: auto minmax(0, 1fr); } }
 @media (max-width: 560px) { .rt-li .rt-f { white-space: normal; } }
+.src-d { margin-top: 12px; font-size: 12.5px; }
+.src-d summary { cursor: pointer; color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: 4px; }
+.src-d summary::-webkit-details-marker { display: none; }
+.src-d summary::after { content: "›"; transition: transform .15s; } .src-d[open] summary::after { transform: rotate(90deg); }
+.src-d .src { margin-top: 6px; }
+/* Each check names its source in the print copy; on screen the sources sit once in the folded note. */
+.rk li > small { display: none; }

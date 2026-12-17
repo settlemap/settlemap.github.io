@@ -31,7 +31,7 @@ function table(c, zh, W) {
     + `<div class="co-find"><label for="co-q">${esc(W.find)}</label><input id="co-q" type="search" placeholder="${esc(W.findPh)}" autocomplete="off"><span class="mut" aria-live="polite" data-count></span></div>`
     + `<div class="co-tw"><table class="co-t co-sub" data-more="${c.suburbs.length > 15 ? 15 : 0}">`
     + `<thead><tr>${['cSub', 'cPop', 'cCrime', 'cRent', 'cHouse'].map(th).join('')}</tr></thead>`
-    + `<tbody>${rows}</tbody></table></div>${c.suburbs.length > 15 ? `<button type="button" class="co-more" data-show-all>${esc(fill(W.showAll, { n: c.suburbs.length }))}</button>` : ''}<p class="src">${esc(W.subSrc)}</p></section>`;
+    + `<tbody>${rows}</tbody></table></div></details>${c.suburbs.length > 15 ? `<button type="button" class="co-more" data-show-all>${esc(fill(W.showAll, { n: c.suburbs.length }))}</button>` : ''}<p class="src">${esc(W.subSrc)}</p></section>`;
 }
 
 function bins(c, zh, W) {
@@ -45,7 +45,7 @@ function bins(c, zh, W) {
   return `<section class="tv-box" id="bins"><h2>${esc(W.binH)}</h2><p class="mut">${esc(W.binNote)} ${esc(W.binWeekNote)}</p>`
     + `<p><a href="https://www.casey.vic.gov.au/find-your-bin-collection-day" target="_blank" rel="noopener">${esc(W.binCasey)} ↗</a></p>`
     + binCal([...new Set(Object.values(c.bins.suburbs).flat().map((x) => x.day))], zh, W)
-    + `<div class="co-tw"><table class="co-t co-bins"><thead><tr><th scope="col">${esc(W.cSubB)}</th><th scope="col">${esc(W.cAreas)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="src">${esc(W.binSrcCasey)}</p></section>`;
+    + `<details class="co-pl"><summary>${esc(W.cAreas)} · ${Object.keys(c.bins.suburbs).length}</summary><div class="co-tw"><table class="co-t co-bins"><thead><tr><th scope="col">${esc(W.cSubB)}</th><th scope="col">${esc(W.cAreas)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="src">${esc(W.binSrcCasey)}</p></section>`;
 }
 
 // Links to the weekly bin-night calendars (calendar/bins-<day>.ics), one per collection day in the council.
@@ -95,7 +95,7 @@ function news(c, zh, W) {
 
 // One row of links to the page's sections, only those this council has.
 function jump(c, W) {
-  const have = [['stats', true], ['news', c.news?.items?.length], ['bins', c.bins], ['waste', c.waste], ['rent', c.rent?.all], ['suburbs', true], ['places', c.places]].filter(([, v]) => v);
+  const have = [['rent', c.rent?.all], ['bins', c.bins], ['waste', c.waste], ['suburbs', true], ['places', c.places], ['news', c.news?.items?.length], ['stats', true]].filter(([, v]) => v);
   return `<nav class="co-jump" aria-label="${esc(W.jumpL)}">${have.map(([k]) => `<a href="#${k}">${esc(W.jump[k])}</a>`).join('')}</nav>`;
 }
 
@@ -107,13 +107,13 @@ export function councilPage(c, lang, { site = '', pokies = null } = {}) {
       <p class="mut fine co-up"><a href="${b}/vic/council/">← ${esc(W.all)}</a></p>
       <header class="dr-head"><h1>${esc(c.name)}</h1><p>${esc(intro)}</p></header>
       ${jump(c, W)}
-      ${stats(c, zh, W, pokies)}
-      ${news(c, zh, W)}
+      ${rents(c, zh, W)}
       ${bins(c, zh, W)}
       ${waste(c, zh, W)}
-      ${rents(c, zh, W)}
       ${table(c, zh, W)}
       ${placesBox(c, zh, W)}
+      ${news(c, zh, W)}
+      ${stats(c, zh, W, pokies)}
       <section class="tv-box"><h2>${esc(W.moreH)}</h2><ul class="dr-common"><li><a href="https://www.vic.gov.au/know-your-council" target="_blank" rel="noopener">${esc(W.kyc)} ↗</a></li><li><a href="${b}/vic/council/${c.slug}/feed.xml" type="application/rss+xml">${esc(W.feed)}</a></li><li><a href="${b}/corrections/">${esc(W.wrong)} →</a></li></ul></section>
     </div>`;
   const title = fill(W.title, { c: c.name });
