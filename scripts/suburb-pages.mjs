@@ -4,6 +4,10 @@
 // summary sentence crawlers and AI assistants read is the same one people see.
 import { readFileSync, existsSync } from 'node:fs';
 
+// Schema.org wants a licence as a URL: the common open licences by name, anything else left out.
+const LICENCE_URLS = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0 AU': 'https://creativecommons.org/licenses/by/3.0/au/', 'CC BY 2.5 AU': 'https://creativecommons.org/licenses/by/2.5/au/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
+export const licenceUrl = (l) => (/^https?:/.test(l || '') ? l : LICENCE_URLS[(l || '').trim()]);
+
 const LANGS = [['en', ''], ['zh-Hans', '/zh']];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -41,7 +45,8 @@ function head(rec, lang, kit, site) {
       { '@type': 'Place', '@id': `${url}#place`, name: `${rec.name}, Victoria`, address: { '@type': 'PostalAddress', addressLocality: rec.name, addressRegion: 'VIC', postalCode: rec.postcode || undefined, addressCountry: 'AU' },
         geo: { '@type': 'GeoCoordinates', latitude: rec.centre[0], longitude: rec.centre[1] } },
       { '@type': 'Dataset', '@id': `${url}#data`, name: title, description: desc, url, inLanguage: lang, dateModified: rec.updated, spatialCoverage: { '@id': `${url}#place` },
-        isBasedOn: used.map((k) => kit.sources[k]).filter(Boolean).map((s) => ({ '@type': 'Dataset', name: s.name, url: s.url, license: s.licence })),
+        // Sources are CreativeWork, not Dataset: a nested Dataset would need its own description and creator.
+        isBasedOn: used.map((k) => kit.sources[k]).filter(Boolean).map((s) => ({ '@type': 'CreativeWork', name: s.name, url: s.url, license: licenceUrl(s.licence) })),
         license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'SettleMap Victoria', url: `${site}/` } },
     ] };
     tags.push(`<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);

@@ -3035,6 +3035,8 @@ function renderAll() {
   applySchoolLayer();
   if (on === 'travel') renderTravel();
   applyTravelLayer();
+  if (on === 'wild') renderWild();
+  applyWildLayer();
   if (on === 'safety') { renderArea(); renderStats(); }
   drawMarkers(); applyLayers(); applyHazards(); applyExtraLayers(); renderLayers(); drawLink();
 }

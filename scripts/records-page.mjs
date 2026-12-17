@@ -58,5 +58,5 @@ export function recordsPage(lang, { site = '', data = {}, now = Date.now() } = {
       <section class="tv-box"><h2>${esc(W.dlH)}</h2><p>${esc(W.dl)}</p><p><a href="${ARCHIVE}" target="_blank" rel="noopener">${esc(W.dlLink)} ↗</a></p><p class="src">${esc(W.licence)}</p></section>
     </div>`;
   return shell({ lang, title: `${W.title} · ${L.title}`, desc: intro, path: '/vic/records/', site, nav: 'safety', script: '/travel.js', body,
-    jsonLd: { '@context': 'https://schema.org', '@type': 'Dataset', name: W.title, description: intro, inLanguage: zh ? 'zh-Hans' : 'en', url: `${site}${b}/vic/records/`, isAccessibleForFree: true } });
+    jsonLd: { '@context': 'https://schema.org', '@type': 'Dataset', name: W.title, description: intro, inLanguage: zh ? 'zh-Hans' : 'en', url: `${site}${b}/vic/records/`, isAccessibleForFree: true, license: 'https://creativecommons.org/licenses/by/4.0/', creator: { '@type': 'Organization', name: 'SettleMap Victoria', url: `${site}/` } } });
 }

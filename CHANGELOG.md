@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Suburb and records pages: their search-engine data now names each source as a work with a licence link, so Google stops flagging missing descriptions and licences.
+- Wildlife: switching language keeps the panel in the new language.
+
 ## 1.2.0 (2026-12-17)
 
 - The site moves to https://settlemap.github.io, matching its name. The old address keeps working and sends every link to the same page here.
