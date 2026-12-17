@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New page /updates/: what changed in each version and notes from the person who makes the site; the newest note shows once on the home page, in a small card you can close.
+- Suburb pages: health and council facts are separate tiles with their notes folded; the fire card no longer leaves a tall gap for quiet years; the map's layer card folds to one line on wide screens; on phones one finger scrolls past the map and two fingers move it; an empty "What's nearby" card is hidden.
+- Travel pages: places to see and eat as photo cards (Wikimedia Commons, credited on each), eight per kind with the rest one tap away; monthly weather says it is a typical day and, where fetched, the hottest day on record and days of 35° or more.
+- Smoother: pages fade into each other, links start loading when you point at them, and a few scroll handlers do less work.
+- Compare and other plain pages: blocks have space between them again.
 - Fixed: school details mixed up schools that share a number across government, Catholic and independent sectors (wrong address or enrolment); names like St Mary’s now show the apostrophe properly.
 - Hospital and school pages: shorter banner; long “nearest hospital for” suburb lists fold.
 - Driving page: Victoria first, readable header, rules in balanced columns. Help page centred.

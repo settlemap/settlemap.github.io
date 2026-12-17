@@ -3151,7 +3151,7 @@ function renderAbout() {
       <label>${A.fEmail}<input type="email" name="email" maxlength="200" autocomplete="email"></label>
       <p class="ab-fine">${A.fPrivacy}</p>
       <div class="ab-ways"><button class="btn" type="submit">${A.formBtn}</button>${issue || ''}<a class="ab-alt" href="${contactUrl()}" target="_blank" rel="noopener">${A.fOpen}</a></div>
-      <p class="ab-sent" role="status" hidden></p></form>`;
+      <p class="ab-sent" role="status" hidden></p></form><p class="ab-fine ab-upd"><a href="${lang === 'zh-Hans' ? '/zh' : ''}/updates/">${A.updLink} →</a></p>`;
   // Floating cards around the title: real items from the site right now (a story, a warning, an area, a road).
   const card = (dot, label, text, sub) => `<span class="abf-l"><i style="background:${dot}"></i>${label}</span><b>${esc(text)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}`;
   const n0 = media.items.find((x) => x.place && x.lang === 'en' && !x.video);
@@ -3485,7 +3485,8 @@ $('body').addEventListener('mouseover', (e) => {
     if (i !== hoverSchool) { hoverSchool = i; map.setFilter('school-sel', ['==', ['get', 'i'], i]); } // only when the row changes
   }
 });
-$('body').addEventListener('scroll', drawLink, { passive: true });
+let linkQ = false; const drawLinkSoon = () => { if (!linkQ) { linkQ = true; requestAnimationFrame(() => { linkQ = false; drawLink(); }); } };
+$('body').addEventListener('scroll', drawLinkSoon, { passive: true });
 $('near').onclick = () => {
   if (here) { here = null; render(); return; }
   navigator.geolocation?.getCurrentPosition(
@@ -3494,7 +3495,7 @@ $('near').onclick = () => {
 };
 addEventListener('resize', drawLink);
 addEventListener('resize', () => { const qw = $('q').clientWidth; $('q').placeholder = qw < 130 ? t().searchTiny : qw < 230 ? t().searchShort : t().search; }, { passive: true });
-addEventListener('scroll', drawLink, { passive: true });
+addEventListener('scroll', drawLinkSoon, { passive: true });
 
 // ---------- shareable address ----------
 // Filters and the map view live in the query string (?cat=fire&st=VIC&map=-33.87,151.21,11), so a link

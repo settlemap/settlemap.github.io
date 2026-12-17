@@ -91,6 +91,16 @@ createServer(async (req, res) => {
     const { travelList } = await import(`./scripts/travel.mjs?t=${Date.now()}`);
     res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify(travelList()));
   }
+  const um = url.match(/^(\/zh)?\/updates\/?$/);
+  if (um) {
+    const { updatesPage } = await import(`./scripts/updates-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(updatesPage(um[1] ? 'zh' : 'en'));
+  }
+  if (url === '/updates.json') {
+    const { readUpdates } = await import(`./scripts/updates-page.mjs?t=${Date.now()}`);
+    const u = readUpdates(); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    return res.end(JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '' }));
+  }
   const hm = url.match(/^(\/zh)?\/help\/?$/);
   if (hm) {
     const { helpPage } = await import(`./scripts/help.mjs?t=${Date.now()}`);

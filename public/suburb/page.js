@@ -522,7 +522,6 @@ function weather() {
   return sec('suburb', 'wx', T('wxEyebrow'), T(clCard ? 'wxTitle' : 'wxTitle2'), '', `<div class="lv-one">${fireCard}</div>${clCard ? `<div class="lv-one lv-gap">${clCard}</div>` : ''}${hsCard ? `<div class="lv-one lv-gap">${hsCard}</div>` : ''}`);
 }
 document.addEventListener('tl', (e) => { const c = e.target.closest?.('.wx-fire'); if (!c) return;
-  // Every year's list sits in one grid cell, so the card keeps the height of the longest and never jumps.
   c.querySelectorAll('[data-fy]').forEach((u) => { const off = u.dataset.fy !== String(e.detail); u.toggleAttribute('inert', off); u.setAttribute('aria-hidden', String(off)); }); });
 // Three things about health that the state publishes by place: liquor licences in the suburb, poker machine
 // losses in its council, and EPA priority sites (polluted land under notice) within 2 km.
@@ -535,13 +534,13 @@ async function healthFill() {
   // can span postcodes, so the name alone counts every licence in it.
   const nm = rec.name.toUpperCase(), twin = rec.postcode && rec.id.endsWith(`-${rec.postcode}`), q = lq?.suburbs?.[twin ? `${nm}|${rec.postcode}` : nm];
   if (lq) {
-    rows.push(`<li><b>${esc(H.lqH)}</b><span>${esc(q ? fill2(H.lq, { b: q.bottle, v: q.venue, l: q.late, f: q.food }) : H.lqNone)}</span><small>${esc(fill2(H.lqSrc, { d: lq.asOf ? new Date(`${lq.asOf}T12:00:00`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) : '' }))}</small></li>`);
+    rows.push(`<li><b>${esc(H.lqH)}</b><span>${esc(q ? fill2(H.lq, { b: q.bottle, v: q.venue, l: q.late, f: q.food }) : H.lqNone)}</span><p class="src">${esc(fill2(H.lqSrc, { d: lq.asOf ? new Date(`${lq.asOf}T12:00:00`).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) : '' }))} Liquor Control Victoria.</p></li>`);
     src.push('Liquor Control Victoria');
   }
   const c = pk?.councils?.[councilKey(rec.civic?.council)];
   if (c) {
     const money = (v) => `$${num(v)}`;
-    rows.push(`<li><b>${esc(fill2(H.pkH, { c: rec.civic.council }))}</b><span>${esc(c.exp ? fill2(H.pk, { a: money(c.perAdult), s: money(pk.state.perAdult), m: c.per1000, r: c.rank, n: pk.ranked }) : H.pkNone)}</span><small>${esc(fill2(H.pkSrc, { y: pk.fy }))}</small></li>`);
+    rows.push(`<li><b>${esc(fill2(H.pkH, { c: rec.civic.council }))}</b><span>${esc(c.exp ? fill2(H.pk, { a: money(c.perAdult), s: money(pk.state.perAdult), m: c.per1000, r: c.rank, n: pk.ranked }) : H.pkNone)}</span><p class="src">${esc(fill2(H.pkSrc, { y: pk.fy }))} VGCCC.</p></li>`);
     src.push('VGCCC');
   }
   let near = null;
@@ -550,12 +549,12 @@ async function healthFill() {
     near = ps.sites.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km);
     rows.push(`<li><b>${esc(H.psH)}</b><span>${esc(near.length ? fill2(near.length === 1 ? H.ps1 : H.psN, { n: near.length }) : H.ps0)}</span>`
       + (near.length ? `<ul class="hl-ps">${near.slice(0, 5).map((x, i) => `<li><i class="hl-n">${i + 1}</i>${esc(x.what)} · ${esc(H.need[x.need])} · <span lang="en">${esc(x.addr)}</span> · ${esc(fill2(H.km, { km: num(x.km, 1) }))}</li>`).join('')}</ul>` : '')
-      + `<small>${esc(H.psSrc)}</small></li>`);
+      + `<p class="src">${esc(H.psSrc)} EPA Victoria.</p></li>`);
     src.push('EPA Victoria');
   }
   if (!rows.length) return;
   const ml = window.maplibregl, showMap = ml && rec.centre && (rec.outline || near?.length);
-  host.insertAdjacentHTML('beforeend', `<div class="card hl"><h3>${esc(H.title)}</h3>${showMap ? `<div class="hl-map" id="hl-map" role="img" aria-label="${esc(H.mapNote)}"></div><p class="src">${esc(H.mapNote)}</p>` : ''}<ul class="hl-l">${rows.join('')}</ul><p class="src">${esc(fill2(H.src, { s: src.join(', ') }))}</p></div>`);
+  host.insertAdjacentHTML('beforeend', `<div class="card hl"><h3>${esc(H.title)}</h3>${showMap ? `<div class="hl-map" id="hl-map" role="img" aria-label="${esc(H.mapNote)}"></div><p class="hl-cap">${esc(H.mapNote)}</p>` : ''}<ul class="hl-l">${rows.join('')}</ul></div>`);
   if (showMap) healthMap(ml, near || []);
 }
 // A still map for the health card: the suburb outline (licences are counted inside it), the 2 km circle and
@@ -597,20 +596,20 @@ async function councilFill() {
     rows.push(`<li><b>${esc(S.bins)}</b>`
       + (v.rows.length ? `<table class="cs-often"><tbody>${v.rows.map(([k, o]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(o)}</td></tr>`).join('')}</tbody></table>` : '')
       + `<div class="cs-dayh"><b>${esc(W.dayH)}</b>${day}</div>`
-      + v.lines.map((l) => `<small>${esc(l)}</small>`).join('') + '</li>');
+      + v.lines.map((l) => `<span class="hl-sub">${esc(l)}</span>`).join('') + `<p class="src">${esc([w ? 'EPA Victoria' : '', zones ? 'City of Casey' : '', slug === 'ballarat' ? 'City of Ballarat' : ''].filter(Boolean).join(', '))}</p></li>`);
     if (w) src.push('EPA Victoria');
     if (zones) src.push('City of Casey');
     if (slug === 'ballarat') src.push('City of Ballarat');
   }
   const r = rl?.councils?.[key];
   const af = affLines(rl?.affordable?.councils?.[key], rl?.affordable, W, zhP);
-  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span>${af ? `<span>${esc(af[0])}</span><small>${esc(af[1])}</small>` : ''}<small>${esc(fill(W.rentSrc, { p: zhP(rl.period || '') }))}</small></li>`); src.push('Homes Victoria'); }
+  if (r?.all) { rows.push(`<li><b>${esc(S.rentH)}</b><span>${esc(fill(W.rent, { a: money(r.all.now), s: rl.state?.all ? money(rl.state.all.now) : '—', g: r.all.ago ? money(r.all.ago) : '—' }))}</span>${af ? `<span class="hl-sub">${esc(af[0])}</span>` : ''}<p class="src">${af ? `${esc(af[1])} ` : ''}${esc(fill(W.rentSrc, { p: zhP(rl.period || '') }))}</p></li>`); src.push('Homes Victoria'); }
   const p = pl?.[slug];
   if (p && rec.centre) {
     const R = 6371, rad = (x) => (x * Math.PI) / 180, km = (b) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b[0] - rec.centre[0]) / 2) ** 2 + Math.cos(rad(rec.centre[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - rec.centre[1]) / 2) ** 2));
     const near = Object.entries(p).map(([k, v]) => [k, v.map((x) => ({ ...x, km: km(x.at) })).filter((x) => x.km <= 2).sort((a, b) => a.km - b.km)]).filter(([, v]) => v.length);
     if (near.length) {
-      rows.push(`<li><b>${esc(S.placesH)}</b>${near.map(([k, v]) => `<span>${esc(W.pl[k] || k)}${esc(W.sep || ': ')}${v.slice(0, 4).map((x) => `<span lang="en">${esc(x.name)}</span> (${esc(num(x.km, 1))} km)`).join(', ')}${v.length > 4 ? ` +${v.length - 4}` : ''}</span>`).join('')}<small>${esc(W.plSrc[slug] || '')}</small></li>`);
+      rows.push(`<li><b>${esc(S.placesH)}</b>${near.map(([k, v]) => `<span>${esc(W.pl[k] || k)}${esc(W.sep || ': ')}${v.slice(0, 4).map((x) => `<span lang="en">${esc(x.name)}</span> (${esc(num(x.km, 1))} km)`).join(', ')}${v.length > 4 ? ` +${v.length - 4}` : ''}</span>`).join('')}<p class="src">${esc(W.plSrc[slug] || '')}</p></li>`);
       src.push(slug === 'casey' ? 'City of Casey' : 'City of Ballarat');
     }
   }
@@ -621,7 +620,7 @@ async function councilFill() {
   }
   if (!rows.length) return;
   host.insertAdjacentHTML('beforeend', `<div class="card hl cs"><h3>${esc(fill(S.title, { c: name }))}</h3><ul class="hl-l">${rows.join('')}</ul>`
-    + `<p><a href="${base}/vic/council/${slug}/">${esc(S.more)} →</a></p><p class="src">${esc(fill(S.src, { s: [...new Set(src)].join(', ') }))}</p></div>`);
+    + `<p class="hl-more"><a href="${base}/vic/council/${slug}/">${esc(S.more)} →</a></p></div>`);
   mountBinLookup(host.querySelector('[data-bin-here]'), W, loc);
 }
 // PM2.5 at the nearest EPA air site within 15 km, against the 1-day standard, and how many days were over it
@@ -977,7 +976,7 @@ function know() {
     + `${routesRow(tp)}<p class="src"><a href="https://www.ptv.vic.gov.au/journey" target="_blank" rel="noopener">${esc(T('tpPlan'))} ↗</a> · ${esc(T('tpNote'))}</p></div>` : '';
   const groups = [['shops', 'nearMalls'], ['libraries', 'nearLib'], ['pools', 'nearPools'], ['parks', 'nearParks'], ['playgrounds', 'nearPlay'], ['police', 'nearPolice'], ['fire', 'nearFire'], ['ambulance', 'nearAmb'], ['hospitals', 'nearHosp'], ['stations', 'nearStations']];
   const nbSrc = typeof nb?.source === 'string' ? { name: 'Vicmap Features of Interest', licence: 'CC BY 4.0' } : nb?.source;
-  const near = nb ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3><div class="nr-rows">`
+  const near = nb && groups.some(([k]) => nb[k]?.length) ? `<div class="card kn-near"><h3 class="has-act">${esc(T('nearTitle'))}${onMap('places')}</h3><div class="nr-rows">`
     + groups.filter(([k]) => nb[k]?.length).map(([k, l]) => `<div class="nr-r"><span>${esc(T(l))}</span><ul>${nb[k].slice(0, 3).map((x) => `<li>${esc(x.name)}${x.km != null ? `<em>${num(x.km, 1)} km</em>` : ''}</li>`).join('')}</ul></div>`).join('')
     + `</div><p class="src">${esc(T('nearNote'))} ${esc(nbSrc?.name || '')}${nbSrc?.licence ? ` (${esc(nbSrc.licence)})` : ''}</p></div>` : '';
   const tip = tips.length ? `<div class="card know-c know-tips"><h3>${esc(T('tipsTitle'))}</h3><ul>${tips.map((x) => `<li><span class="tip-k ${x.kind === 'fact' ? 'fact' : 'local'}">${esc(T(x.kind === 'fact' ? 'tipFact' : 'tipLocal'))}</span>${esc(lang === 'zh-Hans' ? x.text_zh || x.text_en : x.text_en)}${x.source?.url ? ` ${link(x.source.url, x.source.name || '')}` : ''}</li>`).join('')}</ul></div>` : '';
@@ -1083,7 +1082,15 @@ function setLayer(id, on) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-layer]'); if (b) { setLayer(b.dataset.layer, b.getAttribute('aria-pressed') !== 'true'); return; }
   if (e.target.closest('[data-fit]')) mapApi?.fitOutline();
+  const t = e.target.closest('[data-ly-tog]');
+  if (t) {
+    const min = t.closest('.layers').classList.toggle('ly-min');
+    t.setAttribute('aria-expanded', String(!min));
+    try { localStorage.setItem('ly-min', min ? '1' : '0'); } catch {}
+  }
 });
+// On wide screens the layer card sits over the map, so it starts folded to its title until opened; the choice is kept.
+function lyMin() { try { return localStorage.getItem('ly-min') !== '0'; } catch { return true; } }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-on-map]'); if (b) showLayer(b.dataset.onMap); });
 // One hue per kind, none shared with the crash (red), bushfire (orange) or flood (blue) layers.
 const PT_COLOR = { food: '#a16207', schools: '#7c5cbf', hosp: '#db2777', trains: '#334155', trams: '#5f9e1c', buses: '#0891b2', places: '#1f6f68' };
@@ -1098,7 +1105,7 @@ function mapSection() {
   const PS = pointSets(), inOut = (x) => (x?.status === 'in' ? T('lyIn') : x?.status === 'out' ? T('lyOut') : T('lyNoData'));
   return `<section id="map-sec" data-scene="map" aria-labelledby="map-h"><div class="wrap">`
     + `<div class="sec-head"><div><p class="eyebrow">${esc(T('mapEyebrow'))}</p><h2 id="map-h">${esc(T('mapTitle'))}</h2></div></div><br>`
-    + `<div class="layers" role="group" aria-label="${esc(T('layers'))}"><div class="ly-head"><b>${esc(T('layers'))}</b><button type="button" class="ly-fit" data-fit>${esc(T('lyFit'))}</button></div><div class="ly-row">`
+    + `<div class="layers${lyMin() ? ' ly-min' : ''}" role="group" aria-label="${esc(T('layers'))}"><div class="ly-head"><button type="button" class="ly-tog" data-ly-tog aria-expanded="${!lyMin()}"><b>${esc(T('layers'))}</b></button><button type="button" class="ly-fit" data-fit>${esc(T('lyFit'))}</button></div><div class="ly-row">`
     + box('crash', BAND[5], T('layerCrash'), true, a.crashes?.points?.length ? num(a.crashes.points.length) : T('lyNone'), !a.crashes?.points?.length)
     + box('bpa', BAND[4], T('layerFire'), true, inOut(a.bushfire)) + box('flood', FLOOD_COLOR, T('layerFlood'), true, inOut(a.flood))
     + Object.entries(PS).map(([k, v]) => box(`pt-${k}`, PT_COLOR[k], T(`layerPt_${k}`), false, v.length ? T(k === 'trams' || k === 'buses' ? (rec.outline ? 'lyStops' : 'lyStops1k') : 'lyNear', { n: num(v.length) }) : T('lyNone'), !v.length)).join('')
@@ -1223,7 +1230,9 @@ function maps() {
   let cam = null;
   try { cam = JSON.parse(sessionStorage.getItem('cam') || 'null'); sessionStorage.removeItem('cam'); } catch {}
   if (!cam || Date.now() - cam.at > 30000) cam = null;
-  const big = new ml.Map({ container: 'bg', style, center: cam ? cam.c : [ln, la], zoom: cam ? cam.z : 14.4, attributionControl: { compact: true }, scrollZoom: false, dragPan: false, doubleClickZoom: false, touchZoomRotate: false });
+  const big = new ml.Map({ container: 'bg', style, center: cam ? cam.c : [ln, la], zoom: cam ? cam.z : 14.4, attributionControl: { compact: true }, scrollZoom: false, dragPan: false, doubleClickZoom: false, touchZoomRotate: false, locale: { 'CooperativeGesturesHandler.MobileHelpText': T('mapTwoFinger'), 'CooperativeGesturesHandler.WindowsHelpText': T('mapTwoFinger'), 'CooperativeGesturesHandler.MacHelpText': T('mapTwoFinger') } });
+  // Phones: one finger keeps scrolling the page past the map; two fingers move it, so the page never gets stuck.
+  const touch = matchMedia('(pointer: coarse)').matches;
   window.__map = big; // /lib/theme.js darkens the base map in dark mode
   // MapLibre opens the compact attribution once on load; keep it folded to its (i) button so it never covers the page.
   big.on('load', () => document.querySelector('#bg .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
@@ -1279,6 +1288,7 @@ function maps() {
       // Only while the map fills the screen does it take the pointer; elsewhere the page scrolls over it.
       $('#bg').style.pointerEvents = on ? 'auto' : 'none';
       big.dragPan[on ? 'enable' : 'disable'](); big.touchZoomRotate[on ? 'enable' : 'disable']();
+      if (touch) big.cooperativeGestures[on ? 'enable' : 'disable']();
     }
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(track); } }, { passive: true });

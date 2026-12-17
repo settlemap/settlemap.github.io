@@ -1723,7 +1723,6 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 #area > *, #stats > * { animation: settle .38s cubic-bezier(.2,.7,.2,1) both; }
 #area > :nth-child(2) { animation-delay: .04s; } #area > :nth-child(3) { animation-delay: .08s; }
 ::view-transition-group(suburb-hero), ::view-transition-group(suburb-name) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 @media (prefers-reduced-motion: reduce) { #area > *, #stats > * { animation: none; } }
 /* Map card for a Victorian suburb: photo, crime level, three numbers, and the way to the full page. */
 .vpop-wrap .maplibregl-popup-content { width: 268px; }
@@ -2001,7 +2000,7 @@ body.sp-open #tabs button.on em { background: rgb(var(--tint) / .06); color: var
 .tl-track{position:relative;height:4px;border-radius:99px;background:rgba(22,48,44,.12)}
 .tl-track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--at,0%);border-radius:99px;background:#1f6f68;transition:width .25s}
 .tl-dot{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center}
-.tl-dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fffbf6;border:3px solid rgba(22,48,44,.35);transform:scale(var(--s,1));transition:all .25s}
+.tl-dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fffbf6;border:3px solid rgba(22,48,44,.35);transform:scale(var(--s,1));transition:transform .25s,background-color .25s,border-color .25s}
 .tl-dot b{position:absolute;top:18px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted,#5d6b68)}
 .tl-dot small{position:absolute;bottom:18px;font-size:11px;color:var(--muted,#5d6b68)}
 .tl-dot.on i{background:#1f6f68;border-color:#1f6f68;transform:scale(calc(var(--s,1) * 1.25));box-shadow:0 0 0 6px rgba(31,111,104,.15)}
@@ -2211,3 +2210,10 @@ body[data-mode="travel"] .tv-sumact .btn { background: var(--mode); border-color
 .src-d summary::-webkit-details-marker { display: none; }
 .src-d summary::after { content: "›"; transition: transform .15s; } .src-d[open] summary::after { transform: rotate(90deg); }
 .src-d .src { margin-top: 6px; }
+
+/* Page to page: a short fade with a slight rise instead of a hard cut; nothing moves for reduced motion. */
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+::view-transition-old(root){animation:vt-out .18s ease-in both}
+::view-transition-new(root){animation:vt-in .32s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}}

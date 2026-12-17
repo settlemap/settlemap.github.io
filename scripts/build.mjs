@@ -17,6 +17,7 @@ import { keepOutlets } from './lib/outlets.mjs';
 import { holidaysIcs, STATE_EN, binNightIcs, BIN_DAYS } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
+import { updatesPage, readUpdates } from './updates-page.mjs';
 import { correctionsPage } from './corrections.mjs';
 import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
 import { loadCouncils } from './council-data.mjs';
@@ -185,6 +186,9 @@ const CASEY_BINS = 'https://www.casey.vic.gov.au/find-your-bin-collection-day';
 }
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}updates/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), updatesPage(zh ? 'zh' : 'en', { site: SITE })); }
+// The newest note and version for the one-time notice on the home page (public/lib/theme.js).
+{ const u = readUpdates(); writeFileSync(new URL('updates.json', dist), JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '' })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}corrections/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), correctionsPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
@@ -256,7 +260,7 @@ if (SITE) {
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
-    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
+    .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/driving/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/updates/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/help/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/corrections/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/compare/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${SITE}${z}/commute/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))
     .concat(['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/vic/records/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`))
     .concat(['', '/zh'].flatMap((z) => ['', ...COUNCILS.map((c) => `${c}/`)].map((c) => `  <url><loc>${SITE}${z}/vic/council/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`)))
     .concat(kit ? suburbPaths(kit).map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq></url>`) : []).join('\n')}\n</urlset>\n`);
@@ -277,6 +281,7 @@ if (SITE) {
     `- Schools: one page per Victorian school (${(() => { try { return readdirSync(new URL('school/', dist)).length.toLocaleString('en-AU'); } catch { return 'over 2,000'; } })()}) with students, address, zoned suburbs and nearby schools, e.g. ${SITE}/school/aberfeldie-primary-school-4220/`,
     `- Places to visit: ${SPOTS.length} Victorian places with what they are, where, and the official site, e.g. ${SITE}/see/mcg/`,
     `- [Driving in Australia](${SITE}/driving/): overseas licences, phones, speed and tolls, state by state, each rule linked to its official page.`,
+    `- [Updates](${SITE}/updates/): what changed in each version, and notes from the person who makes the site.`,
     `- [Who to call, and first steps for newcomers](${SITE}/help/): emergency and help lines, and what to sort out when you arrive.`,
     `- [Corrections](${SITE}/corrections/): each time something on the site was wrong and when it was fixed.`, '',
     '## Our own records', '', `- [Records we keep](${SITE}/vic/records/): PTV train notices (hours without trains), VicTraffic flooded roads, fallen trees and landslips, daily PM2.5 at EPA sites, on-time counts and council headlines, saved every 15 minutes because the official feeds keep no past. Daily copies: https://github.com/safemapaustralia/safemapaustralia.github.io/tree/data-archive`, '',

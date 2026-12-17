@@ -14,7 +14,7 @@ export function comparePage(lang, { site = '' } = {}) {
         <div class="cpg-add"><input type="search" id="cpg-q" placeholder="${esc(W.search)}" aria-label="${esc(W.search)}" autocomplete="off" aria-controls="cpg-sug"><ul class="cpg-sug" id="cpg-sug" role="listbox"></ul></div>
         <p class="mut fine" id="cpg-msg" aria-live="polite"></p></section>
       <section class="tv-box cpg-out" id="cpg-out" aria-live="polite"><p class="mut">${esc(W.empty)}</p></section>
-      <p class="mut fine cpg-src">${esc(W.src)}</p>
+      <p class="src cpg-src">${esc(W.src)}</p>
     </div>`;
   return shell({ lang, title: `${W.title} · ${L.title}`, desc: W.intro, path: '/compare/', site, nav: 'safety', script: '/compare.js',
     jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: W.title, inLanguage: zh ? 'zh-Hans' : 'en' }, body });

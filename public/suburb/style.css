@@ -309,7 +309,7 @@ main section[id]{scroll-margin-top:84px}
   .toc ol{list-style:none;margin:0;padding:0 0 0 14px;position:relative}
   .toc ol::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:2px;border-radius:2px;background:rgba(22,48,44,.12)}
   .toc li a{position:relative;display:block;padding:6px 8px;border-radius:10px;font-size:13.5px;color:var(--ink,#16302c);text-decoration:none;opacity:.7}
-  .toc li a::before{content:"";position:absolute;left:-14px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface,#fffbf6);border:2px solid rgba(22,48,44,.25);transition:all .25s}
+  .toc li a::before{content:"";position:absolute;left:-14px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface,#fffbf6);border:2px solid rgba(22,48,44,.25);transition:transform .25s,background-color .25s,border-color .25s}
   .toc li a:hover{opacity:1;background:rgba(31,111,104,.07)}
   .toc li a.on{opacity:1;font-weight:700}
   .toc li a.on::before{background:#1f6f68;border-color:#1f6f68;transform:scale(1.15)}
@@ -412,7 +412,7 @@ main section:not(#map-sec){position:relative;isolation:isolate}
 .tl-track{position:relative;height:4px;border-radius:99px;background:rgba(22,48,44,.12)}
 .tl-track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--at,0%);border-radius:99px;background:#1f6f68;transition:width .25s}
 .tl-dot{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center}
-.tl-dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fffbf6;border:3px solid rgba(22,48,44,.35);transform:scale(var(--s,1));transition:all .25s}
+.tl-dot i{display:block;width:14px;height:14px;border-radius:50%;background:#fffbf6;border:3px solid rgba(22,48,44,.35);transform:scale(var(--s,1));transition:transform .25s,background-color .25s,border-color .25s}
 .tl-dot b{position:absolute;top:18px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted,#5d6b68)}
 .tl-dot small{position:absolute;bottom:18px;font-size:11px;color:var(--muted,#5d6b68)}
 .tl-dot.on i{background:#1f6f68;border-color:#1f6f68;transform:scale(calc(var(--s,1) * 1.25));box-shadow:0 0 0 6px rgba(31,111,104,.15)}
@@ -472,7 +472,7 @@ ol.rq-list .rq-row.ok::before{background:#1f6f68;border-color:#1f6f68}
 .lv-rules summary{cursor:pointer;font-weight:600}
 .lv-rules ul{margin:8px 0;padding-left:18px}
 .lv-rules li{margin:4px 0}
-.wx-list li.big b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:#c2410c;vertical-align:middle}
+.wx-list li.big b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#c2410c;vertical-align:middle}
 .hist .tr-kinds .seg{margin-bottom:10px}
 .ppl-tags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 .ppl-tags .src{flex-basis:100%;margin:2px 0 0}
@@ -665,10 +665,10 @@ body.mapmode main{pointer-events:none}
 @media (min-width:1280px){.chips{display:none}}
 @media (prefers-reduced-motion:reduce){.chips{transition:none}}
 
-/* Fire lists: all years stacked in one cell, only the chosen one shown, so the card height stays put. */
-.fy-stack{display:grid}
-.fy-stack>.wx-list{grid-area:1/1;margin:0}
-.fy-stack>.wx-list[aria-hidden=true]{visibility:hidden}
+/* Fire lists: only the chosen year is shown. A busy year scrolls inside a short box, so a quiet year never leaves
+   a tall empty gap and a busy one never makes the card huge. */
+.fy-stack>.wx-list{margin:0;max-height:300px;overflow:auto;overscroll-behavior:contain}
+.fy-stack>.wx-list[aria-hidden=true]{display:none}
 .tl-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Timeline labels clear of the enlarged selected dot; a count never wraps under its year. */
 .tl{padding:34px 0 44px;display:inline-block;width:100%}
@@ -1102,3 +1102,39 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 .src-d .src { margin-top: 6px; }
 /* Each check names its source in the print copy; on screen the sources sit once in the folded note. */
 .rk li > small { display: none; }
+
+/* Layer card folds to a single "Layers ›" line on wide screens so it stops covering the map. Phones keep the chip row. */
+.ly-tog{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;gap:6px;font:inherit}
+.ly-tog::after{content:"›";font-size:18px;line-height:1;color:var(--muted);transition:transform .15s;transform:rotate(90deg)}
+.ly-min .ly-tog::after{transform:none}
+.ly-tog:focus-visible{outline:2px solid #1f6f68;outline-offset:2px}
+@media (min-width:901px){
+  #map-sec .layers.ly-min{width:auto;display:inline-flex;padding:10px 14px}
+  #map-sec .ly-min .ly-head{margin:0;gap:16px}
+  #map-sec .ly-min > :not(.ly-head){display:none}
+}
+@media (max-width:900px){.ly-tog{pointer-events:none}.ly-tog::after{display:none}}
+#map-sec .ly-list:empty{display:none}
+
+/* Page to page: a short fade with a slight rise instead of a hard cut; nothing moves for reduced motion. */
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(8px)}}
+::view-transition-old(root){animation:vt-out .18s ease-in both}
+::view-transition-new(root){animation:vt-in .32s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}}
+.gallery[data-gal]{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.gallery[data-gal] img{will-change:auto}
+/* Timeline end labels stay inside the card on phones. */
+@media (max-width:600px){.tl{margin-left:18px;margin-right:18px;width:calc(100% - 36px)}}
+
+/* Health and council services: one tile per topic (name, the answer, then its notes folded), in balanced columns. */
+.hl-l{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+.hl-l>li{gap:6px;padding:14px 16px;border-radius:14px;background:rgba(22,48,44,.04);border:1px solid rgba(22,48,44,.06)}
+.hl-l>li>b{font-size:13px;font-weight:650;letter-spacing:.01em;color:var(--muted,#5d6b68)}
+.hl-l>li>span{font-size:15px;line-height:1.5;color:var(--ink,#16302c)}
+.hl-l>li>.hl-sub{font-size:14px;color:var(--text)}
+.hl-l>li .src-d{margin-top:2px}
+.hl-l .cs-often{width:100%;margin:2px 0}
+.hl-cap{margin:2px 0 10px;font-size:12px;color:var(--muted,#5d6b68)}
+.hl-more{margin:14px 0 0;font-weight:600}
+:root[data-theme=dark] .hl-l>li{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06)}

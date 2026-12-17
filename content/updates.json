@@ -1,0 +1,91 @@
+{
+  "releases": [
+    {
+      "version": "1.1.0",
+      "date": null,
+      "points": [
+        {
+          "en": "Simpler pages: sources and notes fold behind one tap, and health and council facts sit in their own small cards.",
+          "zh": "页面更简洁：来源和说明收起来，点一下才看；健康和 council 的信息分成一张张小卡片。"
+        },
+        {
+          "en": "My place opens with today in one row: weather, roads, trains, fire danger and holidays.",
+          "zh": "“我家”最上面一排就是今天：天气、路况、火车、火险和假期。"
+        },
+        {
+          "en": "Add Victorian public and school holidays, and Casey bin night, to your phone calendar.",
+          "zh": "维州公众假期、学校假期和 Casey 倒垃圾提醒，可以加进手机日历。"
+        },
+        {
+          "en": "Install the site to your home screen and open it like an app.",
+          "zh": "可以把网站装到手机主屏幕，像 app 一样打开。"
+        },
+        {
+          "en": "Travel pages show places to see and eat as photo cards, and each month's weather says it is a typical day.",
+          "zh": "旅游页的“附近玩什么、吃什么”换成了带照片的卡片，每月天气写明是平均每天的温度。"
+        },
+        {
+          "en": "On phones, one finger scrolls past the suburb map and two fingers move it, so the page no longer gets stuck.",
+          "zh": "手机上滑到区页面的地图时，一根手指继续往下看，两根手指才移动地图，不会再卡住。"
+        },
+        {
+          "en": "This page: what changed in each version, and notes from the person who makes the site.",
+          "zh": "新增这个页面：每个版本改了什么，还有作者写给大家的话。"
+        }
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-15",
+      "points": [
+        {
+          "en": "Trains and trams: a status strip lists disrupted lines first; night-only works no longer show as on now during the day.",
+          "zh": "火车电车：最上面一条先列出有状况的线路；只在晚上施工的不会白天就显示“正在影响”。"
+        },
+        {
+          "en": "All times are in Melbourne time, whatever your device's time zone.",
+          "zh": "所有时间都按墨尔本时间显示，不管你的手机设在哪个时区。"
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "points": [
+        {
+          "en": "First full release for Victoria.",
+          "zh": "维州第一个正式版本。"
+        },
+        {
+          "en": "New: Trains and trams, every PTV disruption in plain words, and How on time, our own count of how often each line runs on time.",
+          "zh": "新页面：火车电车（PTV 发布的每条停运和施工，用大白话说清楚），以及准点率（我们自己统计每条线有多准时）。"
+        },
+        {
+          "en": "Phones get a bottom bar for My place, Trains, Commute and Compare.",
+          "zh": "手机底部加了一排按钮：我家、火车电车、通勤、对比。"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "date": "2026-12-17",
+      "title": {
+        "en": "Version 1.1.0: easier to read",
+        "zh": "1.1.0：更好读了"
+      },
+      "body": {
+        "en": [
+          "Thanks for using SettleMap. A lot of you open a suburb page to check one thing, so this version is about getting you there faster.",
+          "Sources now fold away, facts sit in their own cards, and My place shows today in one row. You can add holidays and bin night to your calendar, and install the site to your home screen.",
+          "If something looks wrong or you'd like something added, the About page says how to reach us. I read every message."
+        ],
+        "zh": [
+          "谢谢你在用维州安居地图。很多人打开一个区的页面只是想查一件事，所以这个版本主要是让你更快找到它。",
+          "来源和说明收起来了，每类信息有自己的卡片，“我家”最上面一排就是今天的情况。假期和倒垃圾的日子可以加进日历，网站也能装到手机主屏幕。",
+          "看到哪里不对，或者想要什么新功能，“关于”页面里有联系方式，每一条我都会看。"
+        ]
+      }
+    }
+  ]
+}

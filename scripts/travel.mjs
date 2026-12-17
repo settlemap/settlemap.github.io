@@ -27,7 +27,7 @@ const L = {
     h1: (n) => `When to visit ${n}`, allPlaces: 'All destinations', cue: 'See month by month', site: 'SettleMap Victoria', map: 'Open the map',
     now: (m) => `${m} at a glance`, year: 'Month by month', pick: 'Pick a month', live: 'Recent warnings near here', liveNote: 'Emergencies and road incidents within 60 km, from the official feeds SettleMap Victoria collects.',
     parksLinkH: 'Park alerts and closures', parksLinkNote: 'Closures change often: check the park agency’s page before you go.', rulesH: 'Good to know before you go', rulesNote: 'Passes and the rules visitors most often get fined for. Rules change: check the linked page.', wx: 'Weather now and this week', wxNote: 'Forecast, UV, air and sea from Open-Meteo, read by your browser when you open the page (kept for an hour).', wxCredit: 'Weather data by', wxCams: 'air quality from the Copernicus Atmosphere Monitoring Service (CAMS)',
-    spotsH: 'Places to see and eat nearby', spotK: { landmark: 'Landmarks', attraction: 'Things to do', restaurant: 'Places to eat', cafe: 'Coffee' },
+    spotsH: 'Places to see and eat nearby', spotAll: (n) => `Show all ${n}`, spotK: { landmark: 'Landmarks', attraction: 'Things to do', restaurant: 'Places to eat', cafe: 'Coffee' },
     liveOpen: 'See them on the map', loading: 'Loading…', liveNone: 'No warnings or road incidents within 60 km in the latest update.',
     verdict: { best: 'Best time', good: 'Good', wet: 'Wet season', hot: 'Hot', cool: 'Cool' },
     why: 'Best time = highs of 20–32°, under 80 mm of rain, and no stinger or cyclone season. Wet season = over 200 mm of rain in the month. Hot = highs of 35° or more. Cool = highs under 16°.',
@@ -39,7 +39,7 @@ const L = {
     cmFail: 'It didn’t send. Please try again later.', cmFine: 'Notes are checked before they appear. No account needed; please don’t include personal details.',
     sources: 'Sources', climate: (y) => `Climate: averages for ${y} from the Open-Meteo historical weather API (ERA5 reanalysis, CC BY 4.0). Modelled for the area, so they can differ by a degree or two from the airport station. Contains modified Copernicus Climate Change Service information.`,
     photo: 'Photo', resized: 'resized', date: (d) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }),
-    sum: (c, m) => `Highs around ${Math.round(c.hi[m])}°, lows ${Math.round(c.lo[m])}°, ${c.rain[m]} mm of rain over ${c.wet[m]} days.`,
+    sum: (c, m) => `Typical day: high ${Math.round(c.hi[m])}°, low ${Math.round(c.lo[m])}°. ${c.rain[m]} mm of rain over ${c.wet[m]} days.${c.max ? ` Hottest day on record ${Math.round(c.max[m])}°${c.hot?.[m] ? `, about ${c.hot[m]} day${c.hot[m] === 1 ? '' : 's'} of 35° or more a year` : ''} (${c.years}).` : ''}`,
   },
   zh: {
     title: (n) => `${n}什么时候去最好？每月天气、水母季和人流`,
@@ -47,7 +47,7 @@ const L = {
     h1: (n) => `什么时候去${n}`, allPlaces: '全部目的地', cue: '往下看每个月的情况', site: '维州安居地图', map: '打开地图',
     now: (m) => `${m}概况`, year: '每月一览', pick: '选一个月份', live: '附近最近的警告', liveNote: '方圆 60 公里内的应急事件和道路事故，来自维州安居地图汇总的官方数据。',
     parksLinkH: '公园警报和关闭', parksLinkNote: '关闭情况经常变，出发前请看一下公园管理机构的页面。', rulesH: '出发前须知', rulesNote: '门票，以及游客最常被罚款的规定。规定会变，请以链接里的官方页面为准。', wx: '现在的天气和未来一周', wxNote: '天气预报、紫外线、空气和海水数据来自 Open-Meteo，打开页面时由你的浏览器读取（保留一小时）。', wxCredit: '天气数据：', wxCams: '空气质量来自哥白尼大气监测服务（CAMS）',
-    spotsH: '附近玩什么、吃什么', spotK: { landmark: '地标', attraction: '景点', restaurant: '餐厅', cafe: '咖啡' },
+    spotsH: '附近玩什么、吃什么', spotAll: (n) => `显示全部 ${n} 个`, spotK: { landmark: '地标', attraction: '景点', restaurant: '餐厅', cafe: '咖啡' },
     liveOpen: '在地图上看', loading: '加载中…', liveNone: '最近一次更新时，方圆 60 公里内没有警告或道路事故。',
     verdict: { best: '最佳', good: '适合', wet: '雨季', hot: '炎热', cool: '偏冷' },
     why: '最佳 = 最高气温 20–32°、降雨少于 80 毫米，而且不在水母季或旋风季。雨季 = 当月降雨超过 200 毫米。炎热 = 最高气温 35° 以上。偏冷 = 最高气温低于 16°。',
@@ -59,7 +59,7 @@ const L = {
     cmFail: '没发送成功，请稍后再试。', cmFine: '留言审核后才会显示。不用注册账号；请不要写个人信息。',
     sources: '资料来源', climate: (y) => `天气：${y} 年的平均值，来自 Open-Meteo 历史天气数据（ERA5 再分析，CC BY 4.0）。这是按区域模拟的数据，和机场气象站可能相差一两度。包含经过处理的哥白尼气候变化服务（C3S）数据。`,
     photo: '图片', resized: '已缩放', date: (d) => `${d.getMonth() + 1}月${d.getDate()}日`,
-    sum: (c, m) => `最高约 ${Math.round(c.hi[m])}°，最低 ${Math.round(c.lo[m])}°，降雨 ${c.rain[m]} 毫米，共 ${c.wet[m]} 天。`,
+    sum: (c, m) => `平均每天最高 ${Math.round(c.hi[m])}°，最低 ${Math.round(c.lo[m])}°；降雨 ${c.rain[m]} 毫米，共 ${c.wet[m]} 天。${c.max ? `记录里最热的一天 ${Math.round(c.max[m])}°${c.hot?.[m] ? `，每年约 ${c.hot[m]} 天达到 35° 以上` : ''}（${c.years}）。` : ''}`,
   },
 };
 
@@ -99,7 +99,7 @@ function place(slug) {
   d.highlights = HL.filter((x) => x.kind === 'highlight');
   // Landmarks, attractions and restaurants with their own page: listed under the place, or pinned within 40 km of it.
   d.spots = Object.entries(read('highlights.json')).filter(([id, h]) => spotPageOf(id, h) && (h.places?.includes(slug) || (!h.places?.length && h.at && d.at && km(h.at, d.at) <= 40)))
-    .map(([id, h]) => ({ ...h, page: spotPageOf(id, h) })); // events, landmarks and restaurants live in the map's travel mode (travel.json)
+    .map(([id, h]) => ({ ...h, id, page: spotPageOf(id, h) })); // events, landmarks and restaurants live in the map's travel mode (travel.json)
   // Rules visitors get fined for (drones, fruit at state borders, beach driving) and park passes; general ones last.
   const order = (k) => (k.startsWith('national-park-fees') ? 0 : k.startsWith('beach') ? 1 : k.startsWith('biosecurity') ? 2 : k === 'drones-casa' ? 4 : 3);
   // Park alerts: no park agency publishes them under terms that let us copy them, so each place links to its
@@ -180,7 +180,8 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
       <section class="tv-box tv-year" id="year"><h2>${t.year}</h2><nav class="tv-ribbon" aria-label="${t.pick}">${ribbon}</nav>${legend}<p class="mut fine">${d.bestWhy ? `${esc(d.bestWhy[lang])} ` : ''}${t.why}</p>
         <div class="tv-months">${months}</div></section>
       ${rules}
-      ${d.spots.length ? `<section class="tv-box tv-spotlist"><h2>${t.spotsH}</h2>${['landmark', 'attraction', 'restaurant', 'cafe'].filter((k) => d.spots.some((x) => x.kind === k)).map((k) => `<h3>${t.spotK[k]}</h3><ul class="tv-list">${d.spots.filter((x) => x.kind === k).map((x) => `<li><a href="${base}/see/${x.page}/"><b>${esc(x.name[lang])}</b></a> ${esc(x.text[lang])}</li>`).join('')}</ul>`).join('')}</section>` : ''}
+      ${d.spots.length ? `<section class="tv-box tv-spotlist"><h2>${t.spotsH}</h2>${['landmark', 'attraction', 'restaurant', 'cafe'].filter((k) => d.spots.some((x) => x.kind === k)).map((k) => ((all) => `<h3>${t.spotK[k]} · ${all.length}</h3><ul class="tv-spots">${all.slice(0, 8).map((x) => spotCard(x, lang, base)).join('')}</ul>`
+          + (all.length > 8 ? `<details class="tv-sp-more"><summary>${t.spotAll(all.length)}</summary><ul class="tv-spots">${all.slice(8).map((x) => spotCard(x, lang, base)).join('')}</ul></details>` : ''))(d.spots.filter((x) => x.kind === k))).join('')}</section>` : ''}
       </div>
       <div class="tv-side">
       ${nowCard}
@@ -201,6 +202,13 @@ export function travelPage(slug, lang, { site = '', now = new Date() } = {}) {
 // Commons photos for spots, from scripts/spot-photos.mjs; credit and licence travel with them.
 const spotPhoto = (id) => { const x = read('spot-photos.json')?.[id]; return x ? { photo: { src: x.thumb, credit: x.author, licence: x.licence, licenceUrl: x.licenceUrl, page: x.page, title: x.title } } : {}; };
 // Landmarks, attractions and restaurants have their own page (scripts/spots.mjs): /see/<page>/.
+// A spot as a card: its Commons photo when there is one (a smaller copy, credited on the card), name and a
+// short line, the whole card linking to the spot's own page.
+const spotCard = (x, lang, base) => {
+  const ph = read('spot-photos.json')?.[x.page] || read('spot-photos.json')?.[x.id];
+  const img = ph ? `<span class="tv-sp-img"><img src="${esc(ph.thumb.replace(/\/\d+px-/, '/500px-'))}" alt="" loading="lazy" decoding="async" width="500" height="313"><small>${esc(ph.author || '')} · ${esc(ph.licence || '')}</small></span>` : `<span class="tv-sp-img tv-sp-none tv-sp-${x.kind}"></span>`;
+  return `<li><a href="${base}/see/${x.page}/">${img}<b>${esc(x.name[lang])}</b><span class="tv-sp-t">${esc(x.text[lang])}</span></a></li>`;
+};
 const spotPageOf = (id, h) => (['landmark', 'attraction', 'restaurant', 'cafe'].includes(h.kind) && h.text ? id.replace(/^(see|eat)-/, '') : null);
 const seeItem = (id, h) => ({ id, ...(spotPageOf(id, h) ? { page: spotPageOf(id, h) } : {}), ...spotPhoto(id), kind: h.kind, months: h.months, name: h.name, ...(h.text ? { text: h.text } : {}), ...(h.basis ? { basis: h.basis } : {}), ...(h.at ? { at: h.at } : {}), ...(h.approx ? { approx: true } : {}), src: h.source?.url || null });
 

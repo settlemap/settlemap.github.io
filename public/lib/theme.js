@@ -212,3 +212,57 @@
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+// Pages open faster when the next one is already fetched: a link is prefetched once the pointer rests on it or a
+// finger touches it, so the view transition plays without a wait. Same-site pages only, never on data saver.
+(() => {
+  if (navigator.connection?.saveData) return;
+  const done = new Set();
+  const want = (a) => {
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    let u; try { u = new URL(a.href, location.href); } catch { return; }
+    if (u.origin !== location.origin || u.hash && u.pathname === location.pathname || /\.\w+$/.test(u.pathname) && !u.pathname.endsWith('.html')) return;
+    const key = u.origin + u.pathname; if (done.has(key) || key === location.origin + location.pathname) return;
+    done.add(key);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = key; document.head.append(l);
+  };
+  let timer;
+  document.addEventListener('pointerover', (e) => { const a = e.target.closest?.('a[href]'); clearTimeout(timer); if (a) timer = setTimeout(() => want(a), 70); }, { passive: true });
+  document.addEventListener('touchstart', (e) => want(e.target.closest?.('a[href]')), { passive: true });
+  document.addEventListener('focusin', (e) => want(e.target.closest?.('a[href]')));
+})();
+
+// A note from the maker, once: a small card at the corner of the home page a moment after it opens, until it
+// is closed or opened. No overlay; the page stays usable. A new note (new date or title) shows again.
+(() => {
+  const zh = location.pathname.startsWith('/zh');
+  if (!/^\/(zh\/?)?$/.test(location.pathname)) return;
+  const KEY = 'sm-note-seen';
+  const go = async () => {
+    const u = await fetch('/updates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const n = u?.note; if (!n) return;
+    const stamp = `${n.date}:${n.title.en}`;
+    try { if (localStorage.getItem(KEY) === stamp) return; } catch { return; }
+    const L = zh ? 'zh' : 'en', esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+    const box = document.createElement('aside');
+    box.className = 'sm-note'; box.setAttribute('role', 'status');
+    box.innerHTML = `<button type="button" class="sm-note-x" aria-label="${zh ? '关闭' : 'Close'}">✕</button>`
+      + `<small>${zh ? '作者的话' : 'From the maker'}</small><b>${esc(n.title[L])}</b><p>${esc(n.body[L][0] || '')}</p>`
+      + `<a href="${zh ? '/zh' : ''}/updates/">${zh ? '看全部更新' : 'See what’s new'} →</a>`;
+    const done = () => { try { localStorage.setItem(KEY, stamp); } catch {} box.classList.remove('on'); setTimeout(() => box.remove(), 300); };
+    box.querySelector('.sm-note-x').onclick = done;
+    box.querySelector('a').addEventListener('click', () => { try { localStorage.setItem(KEY, stamp); } catch {} });
+    const css = document.createElement('style');
+    css.textContent = `.sm-note{position:fixed;z-index:60;left:18px;top:86px;width:min(340px,calc(100vw - 24px));padding:16px 18px 14px;border-radius:18px;background:rgba(255,251,246,.97);color:#16302c;box-shadow:0 18px 48px -16px rgba(15,23,32,.45);font:14px/1.55 system-ui,sans-serif;opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
+.sm-note.on{opacity:1;transform:none}.sm-note small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5d6b68}
+.sm-note b{display:block;margin:2px 26px 6px 0;font-size:16px}.sm-note p{margin:0 0 8px;color:#33413e;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sm-note a{font-weight:650;color:#1f6f68}.sm-note-x{position:absolute;right:10px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:none;color:#5d6b68;cursor:pointer}
+.sm-note-x:hover{background:rgba(0,0,0,.06)}.sm-note-x:focus-visible,.sm-note a:focus-visible{outline:2px solid #1f6f68;outline-offset:2px}
+@media (max-width:860px){.sm-note{top:auto;left:12px;bottom:calc(84px + env(safe-area-inset-bottom))}}
+:root[data-theme=dark] .sm-note{background:rgba(23,29,43,.97);color:#e8eef0}:root[data-theme=dark] .sm-note p{color:#c9d3d6}
+@media (prefers-reduced-motion:reduce){.sm-note{transition:none}}`;
+    document.head.append(css); document.body.append(box);
+    requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
+  };
+  addEventListener('load', () => setTimeout(go, 1200));
+})();
