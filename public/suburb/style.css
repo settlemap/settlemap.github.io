@@ -56,7 +56,7 @@ h2{font:760 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.025em;color
 .hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#24303c}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,22,.55) 0%,rgba(10,15,22,0) 28%,rgba(10,15,22,.15) 50%,rgba(10,15,22,.88) 100%)}
-.hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:40px}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-bottom:40px;padding-top:96px}
 .hero .where{font-size:15px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.45);margin:0 0 6px}
 .hero h1{font:820 clamp(56px,11vw,148px)/.88 var(--display);letter-spacing:-.045em;margin:0 0 22px}
 .hero .lede{font-size:clamp(18px,1.8vw,22px);line-height:1.45;max-width:40ch;margin:0 0 26px}

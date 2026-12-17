@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home: with a home saved, the My place card (today’s weather there) comes first, as a daily app opens on your own place.
+- Fixed: on phones the suburb name and postcode line sat under the top bar on suburb pages.
 - Calendars: “Add to my calendar” for Victorian public and school holidays on My place, and a weekly bin-night reminder (7 pm the evening before) on Casey suburb and council pages.
 - App: every page can now be installed to the home screen (not only the home page), with shortcuts to My place, disruptions, compare and the suburb list; My place offers “Add to home screen” once a home is saved.
 - My place: “Today at home” counts road incidents within 5 km instead of warnings, which Victoria has no feed for.

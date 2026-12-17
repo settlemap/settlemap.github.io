@@ -1422,11 +1422,13 @@ async function meToday() {
 function startHtml() {
   const W = t().home;
   const ex = ['Box Hill', 'Richmond', 'Geelong', 'Footscray'];
-  return `<div class="start">
+  // Someone with a home saved comes back for it, as in a daily app: their card goes first.
+  let saved = false; try { saved = !!JSON.parse(localStorage.getItem('cm-home'))?.at; } catch { /* none */ }
+  const tools = `<div class="start-tools"><a class="tool tool-me" href="${urlFor('me')}"><b>${esc(W.toolMe)} →</b><span id="tool-me-sub">${esc(W.toolMeSub)}</span></a><a class="tool tool-cm" href="${urlFor('commute')}"><b>${esc(W.toolCm)} →</b><span>${esc(W.toolCmSub)}</span></a><a class="tool tool-cp" href="${urlFor('compare')}"><b>${esc(W.toolCp)} →</b><span>${esc(W.toolCpSub)}</span></a></div>`;
+  return `<div class="start">${saved ? tools : ''}
     <h3>${t().tagline}</h3>
     <div class="start-ex"><small>${W.try}</small>${ex.map((n) => `<button class="chip" data-n="${n}" data-st="VIC">${n}</button>`).join('')}</div>
-    <div class="start-tools"><a class="tool tool-me" href="${urlFor('me')}"><b>${esc(W.toolMe)} →</b><span id="tool-me-sub">${esc(W.toolMeSub)}</span></a><a class="tool tool-cm" href="${urlFor('commute')}"><b>${esc(W.toolCm)} →</b><span>${esc(W.toolCmSub)}</span></a><a class="tool tool-cp" href="${urlFor('compare')}"><b>${esc(W.toolCp)} →</b><span>${esc(W.toolCpSub)}</span></a></div>
-  </div>`;
+  ${saved ? '' : tools}</div>`;
 }
 function renderArea() {
   $('stats').hidden = !!(areaName && areaState === 'VIC'); // a Victorian preview stands alone; its page has the rest
