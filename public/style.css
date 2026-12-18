@@ -2349,3 +2349,7 @@ body[data-mode="wild"] .vbar button { color: var(--mode); }
 .tv-sec-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:16px;font-weight:700;color:var(--ink)}
 .tv-sec-h span{font-size:12px;font-weight:600;color:var(--muted);background:var(--chip, #f0ede6);border-radius:999px;padding:1px 8px}
 .tv-seeall .tv-sec-h{margin-bottom:10px}
+.pl-in .pl-zn { color: #6a4cc2; font-size: 12px; line-height: 1.4; }
+.qsug .qs-uni { background: #b5651d; }
+.mc-unis { margin: -2px 0 8px; flex-wrap: wrap; gap: 6px; }
+.fbar .chips.mc-unis { flex-wrap: wrap; overflow: visible; }

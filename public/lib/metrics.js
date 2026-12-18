@@ -1,6 +1,8 @@
 // Colouring and ranking suburbs by one figure (house price, rent, trip to the city...): the figures come from
 // stats.json (m: one array per suburb, positions as in scripts/lib/metrics.mjs).
-export const METRIC_KEYS = ['house', 'unit', 'rent', 'cbd', 'train', 'ed', 'edWait', 'green', 'road', 'income', 'age', 'rented'];
+// The six universities people commute to (content/commute-destinations.json): minutes by public transport.
+export const UNI_KEYS = ['unimelb', 'monash', 'rmit', 'deakin', 'latrobe', 'swinburne'];
+export const METRIC_KEYS = ['house', 'unit', 'rent', 'cbd', 'train', 'ed', 'edWait', 'green', 'road', 'income', 'age', 'rented', ...UNI_KEYS];
 
 // Suburbs with almost nobody living there are left out of colours and rankings: with a handful of residents the
 // Census figures are noise and one sale is "the median", so they would top every list.
@@ -18,7 +20,7 @@ export function bandsFor(rows, key) {
 }
 
 // Ranked list: lowest first for prices, trips and distances (what people look for), highest first otherwise.
-export const LOW_IS_GOOD = new Set(['house', 'unit', 'rent', 'cbd', 'train', 'ed', 'edWait', 'road']);
+export const LOW_IS_GOOD = new Set(['house', 'unit', 'rent', 'cbd', 'train', 'ed', 'edWait', 'road', ...UNI_KEYS]);
 export function rankBy(rows, key) {
   const dir = LOW_IS_GOOD.has(key) ? 1 : -1;
   return rows.filter((r) => metricOf(r, key) != null).sort((a, b) => dir * (metricOf(a, key) - metricOf(b, key)));
@@ -32,7 +34,7 @@ export function fmtMetric(key, v, zh) {
     case 'house': case 'unit': return money(v);
     case 'rent': return zh ? `每周 $${v}` : `$${v}/wk`;
     case 'income': return zh ? `每周 $${v.toLocaleString('en-AU')}` : `$${v.toLocaleString('en-AU')}/wk`;
-    case 'cbd': return zh ? `${v} 分钟` : `${v} min`;
+    case 'cbd': case 'unimelb': case 'monash': case 'rmit': case 'deakin': case 'latrobe': case 'swinburne': return zh ? `${v} 分钟` : `${v} min`;
     case 'edWait': return zh ? `${Math.floor(v / 60)} 小时 ${v % 60} 分` : `${Math.floor(v / 60)} h ${v % 60} min`;
     case 'train': case 'ed': return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${zh ? '公里' : 'km'}`;
     case 'age': return zh ? `${v} 岁` : `${v}`;

@@ -14,7 +14,7 @@ import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
-import { METRIC_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
+import { METRIC_KEYS, UNI_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -149,7 +149,8 @@ let news = { items: [], live: [], sources: [], status: [] };
 let stats = null, statsLoading = null, areaName = null, areaState = null;
 // colourBy: '' colours suburbs by crime; a metric key (house, rent, cbd...) by that figure instead.
 let colourBy = METRIC_KEYS.includes(new URLSearchParams(location.search).get('c')) ? new URLSearchParams(location.search).get('c') : '';
-const MC_KEYS = ['', 'house', 'unit', 'rent', 'cbd', 'train', 'income', 'green', 'road', 'ed', 'edWait', 'age', 'rented'];
+const MC_KEYS = ['', 'house', 'unit', 'rent', 'cbd', 'uni', 'train', 'income', 'green', 'road', 'ed', 'edWait', 'age', 'rented'];
+let lastUni = UNI_KEYS.includes(colourBy) ? colourBy : 'unimelb';
 let rankState = 'VIC', rankType = ''; // Victoria first: it is the state with full suburb pages ('' = all of Australia)
 // Recent incidents (reported cases from police and media, kept 90 days) shown in Area safety.
 let inc = null, incDays = 30, incSub = '', incMore = 0;
@@ -1433,9 +1434,12 @@ function showSuggestions() {
   // Schools and emergency departments by name (places-vic.json, loaded when the box is first used).
   if (finds && ql.length >= 2) {
     const words = ql.split(/\s+/).filter(Boolean);
-    const hits = finds.filter((r) => { const n = r[1].toLowerCase(); return words.every((w) => n.includes(w)); })
-      .sort((a, b) => (a[1].toLowerCase().startsWith(ql) ? 0 : 1) - (b[1].toLowerCase().startsWith(ql) ? 0 : 1) || (b[7] || 0) - (a[7] || 0)).slice(0, 6);
-    sugRows.push(...hits.map((r) => ({ place: r })));
+    const nm = (r) => `${r[1]} ${r[0] === 'uni' ? r[5] || '' : ''}`.toLowerCase();
+    const hits = finds.filter((r) => words.every((w) => nm(r).includes(w)))
+      .sort((a, b) => (a[0] === 'uni' ? 0 : 1) - (b[0] === 'uni' ? 0 : 1) || (a[1].toLowerCase().startsWith(ql) ? 0 : 1) - (b[1].toLowerCase().startsWith(ql) ? 0 : 1) || (b[7] || 0) - (a[7] || 0)).slice(0, 6);
+    // A school, hospital or university that matches what was typed beats a suburb only guessed from a typo.
+    const firstTypo = sugRows.findIndex((x) => x.kind === 'typo');
+    sugRows.splice(firstTypo < 0 ? sugRows.length : firstTypo, 0, ...hits.map((r) => ({ place: r })));
   }
   sugIdx = sugRows.length ? 0 : -1;
   if (!sugRows.length) { box.innerHTML = `<p class="qs-none">${esc(t().qNone.replace('{q}', $('q').value.trim()))}</p>`; box.hidden = false; return; }
@@ -1443,8 +1447,8 @@ function showSuggestions() {
   const hl = (n) => { const [typed, pred] = splitPrediction(n, $('q').value) || [n, '']; return typed && pred ? `${esc(typed)}<mark>${esc(pred)}</mark>` : esc(n); };
   const P = t().pl;
   box.innerHTML = sugRows.map((x, i) => x.place ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
-    <i class="qs-pl qs-${x.place[0]}"></i><span class="qs-n">${esc(x.place[1])}<small>${esc(placeSub(x.place))}</small></span>
-    <span class="qs-b">${esc(x.place[0] === 'ed' ? P.ed : P.school)}</span></li>` : x.spot ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
+    <i class="qs-pl qs-${x.place[0]}"></i><span class="qs-n">${esc(placeName(x.place))}<small>${esc(placeSub(x.place))}</small></span>
+    <span class="qs-b">${esc(P[x.place[0]] || P.school)}</span></li>` : x.spot ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
     <i style="background:${SPOT_HEX[x.spot.kind] || SPOT_HEX.attraction}"></i><span class="qs-n">${esc(SZ ? x.spot.name.zh : x.spot.name.en)}<small>${esc(x.spot.placeName || '')}</small></span>
     <span class="qs-b">${esc(x.spot.kind === 'restaurant' ? t().tv.kindEat : x.spot.kind === 'cafe' ? t().tv.kindCafe : x.spot.kind === 'landmark' ? t().tv.kindLandmark : t().tv.kindSee)}</span></li>` : `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
     <i style="background:var(${BAND_VARS[(x.band || 3) - 1]})${x.band ? '' : ';opacity:.3'}"></i>
@@ -1461,20 +1465,59 @@ function sugBox() {
 }
 let finds = null, findsLoading = null;
 const loadFinds = () => (findsLoading ??= getData('/places-vic.json', ['places']).then((d) => { finds = d?.places || []; if ($('q').value) showSuggestions(); }));
+const placeName = (r) => (r[0] === 'uni' && lang === 'zh-Hans' && r[5]) || r[1];
 function placeSub(r) {
   const P = t().pl;
   if (r[0] === 'ed') return P.edSub;
+  if (r[0] === 'uni') return P.uniSub;
   return [P.sector[r[5]] || '', P.type[r[6]] || '', r[7] ? P.students.replace('{n}', num(r[7])) : ''].filter(Boolean).join(' · ');
 }
 // A school or emergency department picked in the search box: fly there and say what it is, with its page.
 let placePop = null;
 function showPlace(r) {
+  if (r[0] === 'uni') return showUni(r);
   if (!map) { location.href = `${lang === 'zh-Hans' ? '/zh' : ''}/${r[0] === 'ed' ? 'hospital' : 'school'}/${r[2]}/`; return; }
   const P = t().pl, href = `${lang === 'zh-Hans' ? '/zh' : ''}/${r[0] === 'ed' ? 'hospital' : 'school'}/${r[2]}/`;
   map.flyTo({ center: [r[4], r[3]], zoom: Math.max(map.getZoom(), 14), duration: 900 });
   placePop?.remove();
   placePop = new maplibregl.Popup({ offset: 10, className: 'pl-pop', maxWidth: '280px' }).setLngLat([r[4], r[3]])
-    .setHTML(`<div class="pl-in"><small>${esc(r[0] === 'ed' ? P.ed : P.school)}</small><b>${esc(r[1])}</b><span>${esc(placeSub(r))}</span><a href="${href}">${esc(r[0] === 'ed' ? P.openEd : P.openSchool)} →</a></div>`).addTo(map);
+    .setHTML(`<div class="pl-in"><small>${esc(r[0] === 'ed' ? P.ed : P.school)}</small><b>${esc(r[1])}</b><span>${esc(placeSub(r))}</span>${r[8]?.length ? `<span class="pl-zn">${esc(P.zone)}</span>` : ''}<a href="${href}">${esc(r[0] === 'ed' ? P.openEd : P.openSchool)} →</a></div>`).addTo(map);
+  showPlaceZone(r[8]);
+}
+// A government school's zone, drawn while its card is open: the outline from /zones/<i>.json (one file each).
+let zoneTok = 0;
+async function showPlaceZone(ids) {
+  const tok = ++zoneTok;
+  if (!map) return;
+  if (!map.getSource('pl-zone')) {
+    map.addSource('pl-zone', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'pl-zone-fill', type: 'fill', source: 'pl-zone', paint: { 'fill-color': '#6a4cc2', 'fill-opacity': 0.12 } });
+    map.addLayer({ id: 'pl-zone-line', type: 'line', source: 'pl-zone', paint: { 'line-color': '#6a4cc2', 'line-width': 2 } });
+  }
+  const src = map.getSource('pl-zone'), empty = { type: 'FeatureCollection', features: [] };
+  src.setData(empty);
+  if (!ids?.length) return;
+  const rings = (await Promise.all(ids.map((i) => fetch(`/zones/${i}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)))).filter(Boolean);
+  // Another place was picked, or this card was closed, while the outline loaded: drop it.
+  if (tok !== zoneTok || !placePop?.isOpen()) return;
+  const features = rings.map((g) => ({ type: 'Feature', properties: {}, geometry: Array.isArray(g[0]?.[0]?.[0]) ? { type: 'MultiPolygon', coordinates: g } : { type: 'Polygon', coordinates: g } }));
+  src.setData({ type: 'FeatureCollection', features });
+  placePop?.once('close', () => src.setData(empty));
+  // Fit the whole zone, keeping the school in view.
+  const pts = features.flatMap((f) => (f.geometry.type === 'Polygon' ? f.geometry.coordinates[0] : f.geometry.coordinates.flatMap((p) => p[0])));
+  if (pts.length) { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, duration: 900, maxZoom: 15 }); }
+}
+// A university: colour the suburbs by the trip there, and mark the campus.
+function showUni(r) {
+  const P = t().pl;
+  if (tab !== 'safety') { const f = document.createElement('button'); f.dataset.tab = 'safety'; $('tabs').onclick({ target: f }); }
+  if (rankState !== 'VIC') { rankState = 'VIC'; const sel = $('state'); if (sel) sel.value = 'VIC'; }
+  colourBy = r[2]; lastUni = r[2]; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl();
+  if (!map) return;
+  map.flyTo({ center: [r[4], r[3]], zoom: Math.min(Math.max(map.getZoom(), 9), 10.5), duration: 900 });
+  placePop?.remove(); showPlaceZone(null);
+  placePop = new maplibregl.Popup({ offset: 10, className: 'pl-pop', maxWidth: '280px' }).setLngLat([r[4], r[3]])
+    .setHTML(`<div class="pl-in"><small>${esc(P.uni)}</small><b>${esc(placeName(r))}</b><span>${esc(P.uniNow)}</span></div>`).addTo(map);
 }
 function pickSug(i) { const x = sugRows[i]; if (!x) return; sugBox().hidden = true; $('q').value = ''; if (x.place) return showPlace(x.place); if (x.spot) return showSpot(x.spot); pickPlace(x.name, x.state); }
 $('q').addEventListener('input', () => { loadStats().then(showSuggestions); });
@@ -2127,12 +2170,15 @@ function renderStats() {
   const quick = [...watched.map((w) => ({ n: w.n, st: w.st, star: true })), ...pop.filter(([n, st]) => !watched.some((w) => w.n === n && w.st === st)).map(([n, st]) => ({ n, st }))];
 
   const W = t().mc, zh = lang === 'zh-Hans';
-  const mcRow = rankState === 'VIC' ? `<div class="mc-row"><span class="chips-lab">${esc(W.lab)}</span><div class="chips scroll mc-chips" role="radiogroup" aria-label="${esc(W.lab)}">${MC_KEYS.map((k) => `<button type="button" class="chip${colourBy === k ? ' on' : ''}" role="radio" aria-checked="${colourBy === k}" data-mc="${k}">${esc(W.k[k || 'crime'])}</button>`).join('')}</div></div>` : '';
-  if (colourBy && rankState === 'VIC') { $('stats').innerHTML = `<div class="fbar">${mcRow}</div>` + metricPanel(colourBy); rankThumbs(); applyInc(); return; }
+  const mcRow = rankState === 'VIC' ? `<div class="mc-row"><span class="chips-lab">${esc(W.lab)}</span><div class="chips scroll mc-chips" role="radiogroup" aria-label="${esc(W.lab)}">${MC_KEYS.map((k) => { const on = k === 'uni' ? UNI_KEYS.includes(colourBy) : colourBy === k; return `<button type="button" class="chip${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-mc="${k === 'uni' ? lastUni : k}">${esc(W.k[k || 'crime'])}</button>`; }).join('')}</div></div>`
+    + (UNI_KEYS.includes(colourBy) ? `<div class="chips mc-unis" role="radiogroup" aria-label="${esc(W.k.uni)}">${UNI_KEYS.map((u) => `<button type="button" class="chip${colourBy === u ? ' on' : ''}" role="radio" aria-checked="${colourBy === u}" data-mc="${u}">${esc(W.k[u])}</button>`).join('')}</div>` : '') : '';
+  // Fire and flood areas sit on top of any colouring, so their switches stay whatever the map is coloured by.
+  const hzBtns = ['fire', 'flood'].map((k) => `<button class="pill-btn ${hz[k] ? 'on' : ''}${HZ_STATES[k].includes(rankState) ? '' : ' nodata'}" data-hz="${k}" title="${HZ_STATES[k].map(stName).join(t().listSep)}">${icon(k, 13)} ${t()[{ fire: 'hzFire', flood: 'hzFlood', school: 'hzSchool' }[k]]}</button>`).join('');
+  if (colourBy && rankState === 'VIC') { $('stats').innerHTML = `<div class="fbar">${mcRow}<div class="pills">${hzBtns}</div>${['fire', 'flood'].some((k) => hz[k]) ? `<p class="hz-cover">${t().hzCover.replace('{fire}', HZ_STATES.fire.map(stName).join(t().listSep)).replace('{school}', HZ_STATES.school.map(stName).join(t().listSep))}</p>` : ''}</div>` + metricPanel(colourBy); rankThumbs(); applyInc(); return; }
   void zh;
   const fbar = `<div class="fbar">${mcRow}
     <div class="pills">${pill('rtype', rankType, types.map((g) => [g, g ? t().groups[g] : t().rankAll]), '', t().pCrime)}
-      ${['fire', 'flood'].map((k) => `<button class="pill-btn ${hz[k] ? 'on' : ''}${HZ_STATES[k].includes(rankState) ? '' : ' nodata'}" data-hz="${k}" title="${HZ_STATES[k].map(stName).join(t().listSep)}">${icon(k, 13)} ${t()[{ fire: 'hzFire', flood: 'hzFlood', school: 'hzSchool' }[k]]}</button>`).join('')}</div>
+      ${hzBtns}</div>
     ${['fire', 'flood', 'school'].some((k) => hz[k]) ? `<p class="hz-cover">${t().hzCover.replace('{fire}', HZ_STATES.fire.map(stName).join(t().listSep)).replace('{school}', HZ_STATES.school.map(stName).join(t().listSep))}</p>` : ''}
   </div>`;
   const summary = `<div class="ssum">
@@ -2629,7 +2675,7 @@ function applyLayers() {
   if (fillKey !== lastFillKey) { lastFillKey = fillKey; map.setPaintProperty('areas-fill', 'fill-color', ['match', fillKey, 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), 11, css('--m1'), 12, css('--m2'), 13, css('--m3'), 14, css('--m4'), 15, css('--m5'), '#d9dde4']); }
   const on = focusSt ? ['==', ['get', 'st'], focusSt] : true;
   // Finder on: suburbs that fail it fade right back, so the matches stand out on the map.
-  const miss = fqMatch && tab === 'safety' && !areaName ? ['!', ['in', ['get', 'n'], ['literal', fqMatch]]] : false;
+  const miss = fqMatch && !colourBy && tab === 'safety' && !areaName ? ['!', ['in', ['get', 'n'], ['literal', fqMatch]]] : false;
   map.setPaintProperty('areas-fill', 'fill-opacity', ['interpolate', ['linear'], ['zoom'], 4, ['case', miss, 0.05, on, 0.62, 0.12], 10, ['case', miss, 0.04, on, 0.42, 0.1], 14, ['case', miss, 0.03, on, 0.25, 0.06]]);
   const key = tab === 'safety' && !areaName && !scope ? rankState : '';
   if (key && key !== lastFit) fitState(key);
@@ -3617,7 +3663,7 @@ addEventListener('keydown', (e) => {
 });
 $('stats').onclick = (e) => {
   const mc = e.target.closest('[data-mc]');
-  if (mc) { colourBy = mc.dataset.mc; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl?.(); return; }
+  if (mc) { colourBy = mc.dataset.mc; if (UNI_KEYS.includes(colourBy)) lastUni = colourBy; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl?.(); return; }
   const c = e.target.closest('[data-st]');
   const g = e.target.closest('[data-g]');
   if (g) { rankType = g.dataset.g; renderStats(); applyLayers(); renderLegend(); return; }

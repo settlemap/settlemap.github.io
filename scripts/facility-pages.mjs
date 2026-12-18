@@ -7,6 +7,7 @@ import { shell } from './travel.mjs';
 import { km } from '../public/lib/labels.js';
 import { schoolSlug } from './lib/schools-near.mjs';
 import { hospitalSlug } from './lib/suburbs.mjs';
+import { UNI_KEYS } from './lib/metrics.mjs';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const D = (f) => new URL(`../data/${f}`, import.meta.url);
@@ -111,11 +112,17 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
 }
 
 // What the map's search box finds besides suburbs: every Victorian school and emergency department with a page.
-// Rows: [kind, name, slug, lat, lon, sector, type, students] (sector/type/students for schools only).
+// Rows: [kind, name, slug, lat, lon, sector, type, students, zones] (the rest for schools only); zones are the
+// school's zone outlines (/zones/<i>.json), matched by name, primary and secondary for a P–12 school.
 export function placeIndex() {
   const { schools, eds } = load(), r5 = (v) => Math.round(v * 1e5) / 1e5;
+  const zoneIds = new Map();
+  (json('zones.json')?.zones || []).forEach((z, i) => { if (z[0] !== 'VIC') return; const k = z[2].toLowerCase(); zoneIds.set(k, [...(zoneIds.get(k) || []), i]); });
   return [
-    ...[...schools].map(([slug, x]) => ['school', x[1], slug, r5(x[4]), r5(x[5]), x[2], x[3], x[6] ?? null]),
+    ...[...schools].map(([slug, x]) => { const z = zoneIds.get(x[1].toLowerCase()); return ['school', x[1], slug, r5(x[4]), r5(x[5]), x[2], x[3], x[6] ?? null, ...(z ? [z] : [])]; }),
     ...[...eds].map(([slug, x]) => ['ed', x.n.replace(/\s*\[.*\]$/, ''), slug, r5(x.at[0]), r5(x.at[1])]),
+    // Universities with commute times from every suburb: [kind, name, id, lat, lon, zhName].
+    ...(JSON.parse(readFileSync(new URL('../content/commute-destinations.json', import.meta.url), 'utf8')).dests || [])
+      .filter((d) => UNI_KEYS.includes(d.id)).map((d) => ['uni', d.en, d.id, d.at[0], d.at[1], d.zh]),
   ];
 }

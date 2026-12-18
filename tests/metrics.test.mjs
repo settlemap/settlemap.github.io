@@ -3,7 +3,7 @@ import { suburbMetrics, METRIC_KEYS as K1 } from '../scripts/lib/metrics.mjs';
 import { METRIC_KEYS as K2, metricOf, bandsFor, rankBy, fmtMetric } from '../public/lib/metrics.js';
 
 const rec = { sales: { house: { median: 1699000 }, unit: { median: 640000 } }, renting: { median: 630 },
-  commute: { to: [{ id: 'uni', min: 50 }, { id: 'cbd', min: 35 }] }, transport: { train: [{ km: 1.4 }, { km: 0.2 }] },
+  commute: { to: [{ id: 'monash', min: 50 }, { id: 'cbd', min: 35 }] }, transport: { train: [{ km: 1.4 }, { km: 0.2 }] },
   health: { nearestEd: { km: 0.8, medianStayMin: 314 } }, green: { openSpaceShare: 0.1213 }, noise: { mainRoadShare: 0.6, freewayShare: 0.5 },
   people: { weeklyIncome: 1267, medianAge: 33, rentedShare: 0.579 } };
 
@@ -11,7 +11,7 @@ describe('suburb metrics', () => {
   it('keeps both key lists in step', () => expect(K1).toEqual(K2));
   it('picks each figure', () => {
     const m = suburbMetrics(rec);
-    expect(m).toEqual([1699000, 640000, 630, 35, 0.2, 0.8, 314, 0.12, 1, 1267, 33, 0.58]);
+    expect(m).toEqual([1699000, 640000, 630, 35, 0.2, 0.8, 314, 0.12, 1, 1267, 33, 0.58, null, 50, null, null, null, null]);
   });
   it('drops impossible shares', () => {
     const m = suburbMetrics({ people: { rentedShare: 1.33 }, green: { openSpaceShare: -0.1 } });

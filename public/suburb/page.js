@@ -1159,6 +1159,7 @@ function showLayer(ids) {
   const all = ids.split(',').filter((x) => document.querySelector(`[data-layer="${x}"]`)), id = all[0];
   if (!id) return;
   all.slice(1).forEach((x) => setLayer(x, true));
+  if (tabNow !== tabOf('map-sec')) setTab(tabOf('map-sec'), { scroll: false });
   document.getElementById('map-sec')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   setLayer(id, true);
   if (!mapReady) { pendingLayer = id; return; }
@@ -1303,8 +1304,11 @@ async function main() {
 
 // Sections like #wl are added after load, so the browser's own jump to the hash found nothing: do it now.
 function jumpToHash() {
-  const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (TABS.some(([k]) => k === id)) { const bar = document.querySelector('.stabs'); if (bar) bar.scrollIntoView({ block: 'start' }); return; }
+  const el = location.hash.length > 1 && document.getElementById(id);
   if (!el) return;
+  if (el.closest('main > section') && tabOf(el.closest('main > section').id) !== tabNow) setTab(tabOf(el.closest('main > section').id), { scroll: false, hash: false });
   el.classList.remove('pending');
   // Photos and maps above keep loading and push it down, so hold the spot for a moment unless the reader moves.
   let moved = false; const stop = () => { moved = true; };
@@ -1566,44 +1570,65 @@ for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const
 // Desktop section menu: a fixed list in the left margin naming every section on the page, the one being read
 // highlighted as you scroll, a click scrolls to it. Phones skip it (CSS hides it under 1280px).
 // The section being read: the last one whose top has passed 40% of the screen.
-function current(secs) {
-  let id = secs[0]?.id || '';
-  for (const s of secs) { if (s.getBoundingClientRect().top <= innerHeight * 0.4) id = s.id; else break; }
-  return id;
+// The page in six tabs: each section belongs to one group; the side list and the scroll spy follow the open tab.
+// Everything stays in the HTML (search engines and print read the whole page); a tab only hides the others.
+const TABS = [['overview', ['checks', 'nearnow', 'map-sec']], ['safety', ['hist', 'wx']], ['living', ['live', 'ppl', 'know', 'eat']],
+  ['schools', ['svc', 'go']], ['around', ['wl', 'gal', 'nb']], ['residents', ['res']]];
+const tabOf = (id) => (TABS.find(([, ids]) => ids.includes(id)) || TABS[0])[0];
+let tabNow = 'overview';
+function tagSections() { document.querySelectorAll('main > section[id]').forEach((s) => { s.dataset.tab = tabOf(s.id); s.hidden = s.dataset.tab !== tabNow; }); }
+const tabButtons = () => TABS.filter(([, ids]) => ids.some((id) => document.getElementById(id))).map(([k]) => `<button type="button" data-stab="${k}" aria-pressed="${k === tabNow}"${k === tabNow ? ' class="on"' : ''}>${esc(T('tabs')[k])}</button>`).join('');
+function setTab(t, { scroll = true, hash = true } = {}) {
+  const have = [...document.querySelectorAll('.stabs [data-stab]')].map((b) => b.dataset.stab);
+  if (!TABS.some(([k]) => k === t) || (have.length && !have.includes(t))) t = 'overview';
+  tabNow = t; tagSections();
+  document.querySelectorAll('.stabs [data-stab]').forEach((b) => { const on = b.dataset.stab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('main > section.pending:not([hidden])').forEach((x) => x.classList.remove('pending'));
+  if (hash) window.history.replaceState(null, '', t === 'overview' ? location.pathname + location.search : `#${t}`);
+  const bar = document.querySelector('.stabs');
+  if (scroll && bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
+  dispatchEvent(new Event('scroll'));
+  // A map drawn while its tab was hidden has no size: let it measure again now that it shows.
+  requestAnimationFrame(() => dispatchEvent(new Event('resize')));
 }
+// Any link to a place on this page (#wl, #checks...) opens that section's tab first, then goes there.
+function goTo(id, smooth = true) {
+  const el = document.getElementById(id); if (!el) return false;
+  const sec = el.closest('main > section');
+  if (sec && sec.hidden) setTab(tabOf(sec.id), { scroll: false });
+  requestAnimationFrame(() => el.scrollIntoView({ behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto', block: 'start' }));
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1));
+  if (TABS.some(([k]) => k === id)) { e.preventDefault(); setTab(id); return; }
+  if (id && document.getElementById(id) && goTo(id)) e.preventDefault();
+});
+addEventListener('hashchange', () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (TABS.some(([k]) => k === id)) { if (id !== tabNow) setTab(id, { hash: false }); } else if (id) goTo(id, false);
+});
+function tabs() {
+  const hero = document.querySelector('main > .hero'); if (!hero || document.querySelector('.stabs')) return;
+  const bar = document.createElement('nav'); bar.className = 'stabs'; bar.setAttribute('aria-label', T('tocTitle'));
+  bar.innerHTML = `<div class="wrap">${tabButtons()}</div>`;
+  hero.after(bar);
+  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
+  place(); addEventListener('resize', place, { passive: true });
+  // Solid once it reaches the header (a sticky element can't tell by itself).
+  const stuck = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= parseFloat(bar.style.top) + 1);
+  stuck(); addEventListener('scroll', stuck, { passive: true });
+  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-stab]'); if (b) { setTab(b.dataset.stab); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } });
+  // Sections filled in later (wildlife, photos) join their tab as they arrive.
+  new MutationObserver(() => { tagSections(); const row = bar.firstElementChild, html = tabButtons(); if (row.children.length !== (html.match(/<button/g) || []).length) row.innerHTML = html; }).observe(document.querySelector('main'), { childList: true });
+}
+// With tabs at the top there is no side list any more: the content column uses the full width.
 function toc() {
-  const secs = [...document.querySelectorAll('main section[id]')].filter((s) => s.querySelector('h2'));
-  if (secs.length < 3) return;
-  const label = (s) => s.id === 'gal' ? T('tocPhotos') : (s.querySelector('.eyebrow')?.textContent || s.querySelector('h2').textContent).trim();
-  const nav = document.createElement('nav'); nav.className = 'toc'; nav.setAttribute('aria-label', T('tocTitle'));
-  nav.innerHTML = `<p>${esc(T('tocTitle'))}</p><ol>${secs.map((s) => `<li><a href="#${s.id}" data-toc="${s.id}">${esc(label(s))}</a></li>`).join('')}</ol>`
-    + `<a class="toc-top" href="#top">↑ ${esc(T('tocTop'))}</a>`;
-  document.body.append(nav);
-  nav.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault();
-    const el = a.dataset.toc ? document.getElementById(a.dataset.toc) : document.body;
-    (a.dataset.toc ? el : document.documentElement).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
-  const on = (id) => nav.querySelectorAll('[data-toc]').forEach((a) => a.classList.toggle('on', a.dataset.toc === id));
-  let secNow = '';
-  const sync = () => { nav.classList.toggle('shown', scrollY > innerHeight * .6); const id = current(secs); on(id);
-    if (id !== secNow) secNow = id; };
-  sync(); addEventListener('scroll', sync, { passive: true });
-  chips(secs, label);
+  tabs();
+  const h = decodeURIComponent(location.hash.slice(1));
+  setTab(TABS.some(([k]) => k === h) ? h : document.getElementById(h) ? tabOf(h) : 'overview', { scroll: false, hash: false });
 }
 
 // Phones and tablets (under 1280px, where the side menu is hidden): the same sections as a row of chips that
 // sticks under the header once the hero is past. Nothing is hidden; a chip only scrolls to its section.
-function chips(secs, label) {
-  const bar = document.createElement('nav'); bar.className = 'chips'; bar.setAttribute('aria-label', T('tocTitle'));
-  bar.innerHTML = `<div>${secs.map((s) => `<a href="#${s.id}" data-chip="${s.id}">${esc(label(s))}</a>`).join('')}</div>`;
-  document.body.append(bar);
-  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head ? head.getBoundingClientRect().bottom + 8 : 0}px`;
-  place(); addEventListener('resize', place, { passive: true });
-  const row = bar.firstElementChild;
-  bar.addEventListener('click', (e) => { const a = e.target.closest('[data-chip]'); if (!a) return; e.preventDefault();
-    document.getElementById(a.dataset.chip)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
-  let cur = '';
-  const on = (id) => { if (id === cur) return; cur = id;
-    bar.querySelectorAll('[data-chip]').forEach((a) => { const me = a.dataset.chip === id; a.classList.toggle('on', me); if (me) { a.setAttribute('aria-current', 'true'); row.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); } else a.removeAttribute('aria-current'); }); };
-  const show = () => { bar.classList.toggle('shown', scrollY > innerHeight * .6); on(current(secs)); };
-  show(); addEventListener('scroll', show, { passive: true });
-}
