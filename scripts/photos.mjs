@@ -20,6 +20,10 @@ async function near([lat, lon], r) {
 
 const idx = JSON.parse(await readFile(D('suburbs/vic/index.json'), 'utf8')).suburbs;
 const cache = JSON.parse(await readFile(D('photos-vic.json'), 'utf8').catch(() => '{}'));
+// The cache restarted empty when the site moved domains. content/photos-seed-vic.json (a laptop copy)
+// fills suburbs the cache doesn't have yet, so pages get their photos back without a full re-query.
+const seed = JSON.parse(await readFile(new URL('../content/photos-seed-vic.json', import.meta.url), 'utf8').catch(() => '{}'));
+for (const [id, v] of Object.entries(seed)) if (!cache[id] || cache[id].at < v.at) cache[id] = v;
 const only = process.argv[2];
 const todo = idx.filter(([id, name]) => (!only || name.toLowerCase() === only.toLowerCase()) && (only || !cache[id] || Date.now() - cache[id].at > MONTH))
   .slice(0, +(process.env.PHOTO_BATCH || 600));

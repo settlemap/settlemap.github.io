@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: about 370 suburb pages had lost their header photo after the move to settlemap.github.io. A saved copy of the Commons photo list now fills the gaps.
 - Universities: the search box finds the six universities with commute times; picking one, or "To a university" on the home map, colours every suburb by the weekday public transport trip there.
 - Suburb pages are split into six tabs (Overview, Safety, Living, Schools and transport, Around, Residents say) shown on the hero photo and kept at the top while reading; the side list is gone so content uses the full width. Links to a section (from the map or within the page) open its tab.
 - Picking a government school in the search box draws its 2027 school zone on the map.
