@@ -2,8 +2,20 @@
 
 ## Unreleased
 
+- Suburb wildlife: each animal row has a small photo, the first ten show with a "show all" button, and an opened animal lays out photo beside its intro, months and links. Links from the home map land on the wildlife section with the chosen group or animal already open.
+
 - Suburb and records pages: their search-engine data now names each source as a work with a licence link, so Google stops flagging missing descriptions and licences.
 - Wildlife: switching language keeps the panel in the new language.
+- Wildlife map: search for one animal (English or Chinese name). The map then shows only where it was recorded, and its card shows the months it is seen most across Victoria and the suburbs with the most records. A month row filters the map to one month, for all animals or the one picked; tapping a month in the card does the same. The link keeps the animal and month (`?sp=`, `?wm=`).
+- Wildlife map on phones: the whole-state view now shows the hexagons too.
+- Wildlife: each animal shows a photo and a two-sentence introduction where an openly licensed one exists (Wikimedia Commons and Wikipedia), with the author, licence and source under each.
+- Wildlife map: the list of suburbs now follows the chosen group (most records of that group first) and month (most records that month first).
+- Home: a card under Suburbs opens the A–Z list of every suburb.
+- Suburb pages: the map's layer panel starts open.
+- Wildlife data: records of sea-only animals far from the coast are left out. They are filing errors upstream, such as about 80,000 records of a tropical sea snail in alpine forest.
+- Suburbs A–Z (/vic/): same header and look as the rest of the site, with a filter by name or postcode and letter jumps.
+- Every content page sits closer under the header. The train and tram pages, on-time page and wildlife panels have shorter notes, with the method details in the folded section. The official-page links on Driving and Who to call are quieter.
+- Suburb pages, Wildlife: search the list by name, and tap an animal to see which months it is seen around that suburb, with a link to its map.
 
 ## 1.2.0 (2026-12-17)
 

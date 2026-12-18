@@ -40,8 +40,9 @@ export function wildlifeIndex(all) {
   const split = splitWildlife(all);
   return Object.entries(split).filter(([id]) => all.suburbs[id]?.c).map(([id, d]) => {
     const s = all.suburbs[id], top = [...d.a].sort((a, b) => b[4] - a[4]).slice(0, 3);
-    const g = {}; for (const r of d.a) g[r[3]] = (g[r[3]] || 0) + r[4];
-    return [id, s.name, s.c[0], s.c[1], d.a.length, d.n, top.map((r) => [r[1] || r[0], r[2] || r[1] || r[0]]), g];
+    const g = {}, gk = {}; for (const r of d.a) { g[r[3]] = (g[r[3]] || 0) + r[4]; gk[r[3]] = (gk[r[3]] || 0) + 1; }
+    // [8] records by month (all animals), [9] kinds by group: so the home list can follow the group and month picked.
+    return [id, s.name, s.c[0], s.c[1], d.a.length, d.n, top.map((r) => [r[1] || r[0], r[2] || r[1] || r[0]]), g, d.m || [], gk];
   }).sort((a, b) => b[4] - a[4] || b[5] - a[5]);
 }
 
@@ -79,3 +80,70 @@ export const DATASETS = {
   'beed1b50-8c73-11dc-aaed-b8a03c50a862': 'Australian National Insect Collection',
 };
 export const DATASET_KEYS = Object.keys(DATASETS);
+
+// One row per species for the home map's species search and card:
+// [gbifKey, sci, en, zh, group, vicRecords, months12 | 0, [[suburbId, records] x up to 5]].
+// vicRecords and months come from the statewide count when there is one (wildlife-months-vic.json), otherwise
+// from the suburb lists, which overlap, so that fallback is a rough guide only. Most-recorded first.
+// Neighbouring suburbs share most of their 3 km circles, so the top few would all be one town: keep a suburb only
+// when its centre is at least gapKm from every one already kept.
+function spread(rows, suburbs, n, gapKm = 8) {
+  const kept = [];
+  const far = (a, b) => { if (!a || !b) return true; const dy = (a[0] - b[0]) * 110.57, dx = (a[1] - b[1]) * 111.32 * Math.cos((a[0] * Math.PI) / 180); return Math.hypot(dx, dy) >= gapKm; };
+  for (const r of rows) { if (kept.length >= n) break; if (kept.every((k) => far(suburbs[k[0]]?.c, suburbs[r[0]]?.c))) kept.push(r); }
+  return kept;
+}
+export function speciesIndex(all, months = {}) {
+  const tops = new Map();
+  for (const [id, s] of Object.entries(all.suburbs || {})) {
+    for (const [k, n] of [...(s.v || []), ...(s.o || [])]) {
+      if (!all.species[k]) continue;
+      if (!tops.has(k)) tops.set(k, []);
+      tops.get(k).push([id, n]);
+    }
+  }
+  const rows = Object.entries(all.species).map(([k, [sci, en, zh, group]]) => {
+    const t = (tops.get(+k) || tops.get(k) || []).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    const mo = months[k];
+    const total = mo ? mo[0] : t.reduce((a, [, n]) => a + n, 0);
+    return [+k, sci, en, zh && zh !== sci ? zh : '', group, total, mo && mo[0] ? mo[1] : 0, spread(t, all.suburbs, 5)];
+  });
+  return rows.sort((a, b) => b[5] - a[5] || a[0] - b[0]);
+}
+
+// Victoria's coastline as points: the state outline south of 37.45°S. North of that the outline is the Murray
+// and the straight borders with NSW and SA, which are inland.
+export function vicCoast(states) {
+  const vic = states?.features?.find((f) => f.properties?.st === 'VIC');
+  if (!vic) return [];
+  const polys = vic.geometry.type === 'Polygon' ? [vic.geometry.coordinates] : vic.geometry.coordinates;
+  return polys.flatMap((p) => p[0]).filter(([, lat]) => lat < -37.45).map(([lon, lat]) => [lat, lon]);
+}
+const kmBetween = (a, b) => Math.hypot((a[0] - b[0]) * 110.57, (a[1] - b[1]) * 111.32 * Math.cos((a[0] * Math.PI) / 180));
+export const coastKm = (pt, coast) => (coast.length ? Math.min(...coast.map((c) => kmBetween(pt, c))) : Infinity);
+
+// Species that live only in the sea (GBIF species profiles) cannot be recorded far inland: such records are
+// errors upstream (a misfiled code, say). Drop them from suburbs whose centre is more than maxKm from the coast,
+// and drop the statewide month count for those species, since it would include the same errors.
+export function dropInlandMarine(all, months, marine, coast, maxKm = 10) {
+  const sea = new Set((marine || []).map(String));
+  if (!sea.size || !coast.length) return { all, months };
+  const suburbs = {};
+  for (const [id, s] of Object.entries(all.suburbs || {})) {
+    const inland = s.c && coastKm(s.c, coast) > maxKm;
+    const keep = ([k]) => !(inland && sea.has(String(k)));
+    suburbs[id] = { ...s, v: (s.v || []).filter(keep), o: (s.o || []).filter(keep) };
+  }
+  const mo = { ...months };
+  for (const k of sea) delete mo[k];
+  return { all: { ...all, suburbs }, months: mo };
+}
+
+// Photo licences the site can show: public domain, CC0, CC BY and CC BY-SA. Never NC or ND.
+export function okLicence(s) {
+  const t = String(s || '').toLowerCase();
+  if (!t || /\bnc\b|non-?commercial|\bnd\b|no-?deriv/.test(t)) return false;
+  return /^(public domain|pd\b|cc0|cc[- ]by(-sa)?[- ]\d)/.test(t) || t === 'cc by' || t === 'cc by-sa';
+}
+// Commons metadata comes as HTML: keep the words.
+export const plainText = (h) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();

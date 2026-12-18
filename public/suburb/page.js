@@ -19,6 +19,7 @@ import { zhKind, zhStatus, zhPeriod } from '../lib/labels.js';
 import { lineNotices } from '../lib/disrupt-view.js';
 import { ready } from '../lib/ontime-ready.js';
 import { riskRows } from '../lib/risk-list.js';
+import { monthUrl, monthsFrom, peakMonths, nameMatch, mediaHtml } from '../lib/wildlife-q.js';
 import { lifeItems, noiseLine } from '../lib/res-summary.js';
 import { beachRating, daysAgo } from '../lib/beach-rating.js';
 import { councilKey } from '../lib/council-key.js';
@@ -659,26 +660,96 @@ async function beachFill() {
 }
 // Animals people recorded within 3 km since 2021 (GBIF: Victorian Biodiversity Atlas, iNaturalist CC0/CC BY,
 // museums, Reef Life Survey). Threatened species are left out on purpose. One tab per group, busiest first.
+// Animals seen around here: group tabs and a name search over the list; tapping a species opens its months
+// around this suburb, asked of GBIF once (same filters as the list) and kept for the visit.
 async function wildFill() {
   const d = await fetch(`/wildlife/${rec.id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!d?.a?.length) return;
-  const W = T('wl'), zh = lang === 'zh-Hans';
+  const W = T('wl'), zh = lang === 'zh-Hans', loc = zh ? 'zh-CN' : 'en-AU';
   const groups = [...new Set(d.a.map((r) => r[3]))];
-  const name = (r) => (zh && r[2]) || r[1] || r[0];
-  const sub = (r) => [zh && r[2] && r[1] ? r[1] : '', r[0]].filter(Boolean);
-  const top = Math.max(...d.m), mon = (i) => new Date(2026, i, 1).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { month: zh ? 'numeric' : 'narrow' }).replace('月', '');
-  const busy = d.m.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => new Date(2026, i, 1).toLocaleDateString(zh ? 'zh-CN' : 'en-AU', { month: 'long' }));
-  const list = (g) => d.a.filter((r) => r[3] === g).map((r) => `<li><a href="https://www.gbif.org/species/${r[5]}" target="_blank" rel="noopener"><b>${esc(name(r))}</b><span>${sub(r).map((x, i) => i === sub(r).length - 1 ? `<i>${esc(x)}</i>` : esc(x)).join(' · ')}</span></a><em>${esc(fill2(W.rec, { n: num(r[4]) }))}</em></li>`).join('');
-  const body = `<div class="card wl"><div class="wl-tabs" role="tablist">${groups.map((g, i) => `<button role="tab" aria-selected="${i === 0}" data-wl="${g}">${esc(W.g[g])} <small>${d.a.filter((r) => r[3] === g).length}</small></button>`).join('')}</div>`
-    + groups.map((g, i) => `<ul class="wl-list" data-wl-p="${g}"${i ? ' hidden' : ''}>${list(g)}</ul>`).join('')
-    + `<div class="wl-m"><p>${esc(fill2(W.busy, { m: busy.join(zh ? '、' : ', ') }))}</p><ol>${d.m.map((v, i) => `<li title="${esc(fill2(W.rec, { n: num(v) }))}"><i style="height:${top ? Math.max(4, Math.round((v / top) * 100)) : 0}%"></i><span>${esc(mon(i))}</span></li>`).join('')}</ol></div>`
+  const en = (r) => (/^[A-Z]{2,6}$/.test(r[1] || '') ? '' : r[1]);
+  const name = (r) => (zh && r[2]) || en(r) || r[0];
+  const sub = (r) => [zh && r[2] && en(r) ? en(r) : '', r[0]].filter(Boolean);
+  const mon = (i) => new Date(2026, i, 1).toLocaleDateString(loc, { month: zh ? 'numeric' : 'narrow' }).replace('月', '');
+  const monLong = (i) => new Date(2026, i, 1).toLocaleDateString(loc, { month: 'long' });
+  const bars = (m) => { const top = Math.max(...m), pk = peakMonths(m); return `<ol>${m.map((v, i) => `<li class="${pk.includes(i) ? 'pk' : ''}" title="${esc(monLong(i))}: ${esc(fill2(W.rec, { n: num(v) }))}"><i style="height:${top && v ? Math.max(4, Math.round((v / top) * 100)) : 0}%"></i><span>${esc(mon(i))}</span></li>`).join('')}</ol>`; };
+  const busy = peakMonths(d.m).sort((a, b) => a - b).map(monLong);
+  const row = (r) => `<li data-wl-k="${r[5]}"><button type="button" class="wl-r" aria-expanded="false"><span class="wl-th" aria-hidden="true"></span><span class="wl-n"><b>${esc(name(r))}</b><span>${sub(r).map((x, i, all) => i === all.length - 1 ? `<i>${esc(x)}</i>` : esc(x)).join(' · ')}</span></span><em>${esc(fill2(W.rec, { n: num(r[4]) }))}</em><s aria-hidden="true"></s></button><div class="wl-d" hidden></div></li>`;
+  const many = d.a.length > 12;
+  const body = `<div class="card wl">${many ? `<label class="wl-q"><span class="vh">${esc(W.find)}</span><input type="search" placeholder="${esc(W.find)}" autocomplete="off" enterkeyhint="search"></label>` : ''}<div class="wl-tabs" role="tablist">${groups.map((g, i) => `<button role="tab" aria-selected="${i === 0}" data-wl="${g}">${esc(W.g[g])} <small>${d.a.filter((r) => r[3] === g).length}</small></button>`).join('')}</div><p class="wl-tip">${esc(W.tap)}</p>`
+    + groups.map((g, i) => { const rs = d.a.filter((r) => r[3] === g); return `<div data-wl-p="${g}"${i ? ' hidden' : ''}><ul class="wl-list${rs.length > 10 ? ' is-cut' : ''}">${rs.map(row).join('')}</ul>${rs.length > 10 ? `<button type="button" class="wl-more">${esc(fill2(W.more, { n: rs.length }))}</button>` : ''}</div>`; }).join('')
+    + '<p class="wl-none" hidden></p>'
+    + `<div class="wl-m"><p>${esc(busy.length ? fill2(W.busy, { m: busy.join(zh ? '、' : ', ') }) : '')}</p>${bars(d.m)}</div>`
     + `<p class="src">${esc(fill2(W.how, { km: d.radiusKm, n: num(d.n) }))}${SP}<a href="${base}/wildlife/">${esc(W.map)} →</a> ${esc(W.src)}</p></div>`;
   const html = sec('around', 'wl', W.eyebrow, fill2(W.title, { name: rec.name }), W.note, body);
   const gal = $('#gal'); if (gal) gal.insertAdjacentHTML('beforebegin', html); else $('main').insertAdjacentHTML('beforeend', html);
-  const card = $('#wl .wl');
-  card.addEventListener('click', (e) => { const b = e.target.closest('[data-wl]'); if (!b) return;
-    card.querySelectorAll('[data-wl]').forEach((x) => x.setAttribute('aria-selected', x === b));
-    card.querySelectorAll('[data-wl-p]').forEach((u) => { u.hidden = u.dataset.wlP !== b.dataset.wl; }); });
+  const card = $('#wl .wl'), byKey = new Map(d.a.map((r) => [String(r[5]), r]));
+  const centre = rec.checks?.centre || rec.centre;
+  let tab = groups[0];
+  const show = (g) => { tab = g; card.querySelectorAll('[data-wl]').forEach((x) => x.setAttribute('aria-selected', x.dataset.wl === g)); card.querySelectorAll('[data-wl-p]').forEach((u) => { u.hidden = u.dataset.wlP !== g; }); thumbs(card.querySelector(`[data-wl-p="${g}"]`)); };
+  // Search: hide rows that don't match, recount each tab, and move to the first group with a match.
+  const search = (q) => {
+    const hits = {};
+    for (const li of card.querySelectorAll('[data-wl-k]')) { const r = byKey.get(li.dataset.wlK), ok = nameMatch([r[0], r[1], r[2]], q); li.hidden = !ok; if (ok) hits[r[3]] = (hits[r[3]] || 0) + 1; }
+    for (const b of card.querySelectorAll('[data-wl]')) { const n = hits[b.dataset.wl] || 0; b.querySelector('small').textContent = n; b.disabled = !n; }
+    const none = card.querySelector('.wl-none'), any = Object.keys(hits).length;
+    none.hidden = !!any; none.textContent = any ? '' : fill2(W.noMatch, { q: q.trim() });
+    card.querySelectorAll('[data-wl-p]').forEach((u) => { if (!any) u.hidden = true; });
+    if (any) show(hits[tab] ? tab : groups.find((g) => hits[g]));
+  };
+  let ds = null;
+  const datasets = async () => (ds ||= fetch('/wildlife/datasets.json').then((r) => (r.ok ? r.json() : { keys: [] })).then((x) => x.keys || []).catch(() => []));
+  const months = async (k) => {
+    const key = `wlm:${rec.id}:${k}`;
+    try { const c = JSON.parse(sessionStorage.getItem(key) || 'null'); if (c) return c; } catch {}
+    const res = await fetch(monthUrl({ taxonKey: k, lat: centre[0], lon: centre[1], km: d.radiusKm || 3, datasets: await datasets() }), { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(String(res.status));
+    const m = monthsFrom(await res.json());
+    try { sessionStorage.setItem(key, JSON.stringify(m)); } catch {}
+    return m;
+  };
+  const mediaCache = new Map();
+  const media = (k) => { if (!mediaCache.has(k)) mediaCache.set(k, fetch(`/wildlife/sp/${k}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null)); return mediaCache.get(k); };
+  // Small photos on the rows people can see; credit is in the title and in full when the row opens.
+  const thumbs = (scope) => scope.querySelectorAll('li:not([hidden]) .wl-th:empty').forEach((el) => {
+    if (el.closest('.is-cut') && [...el.closest('ul').children].indexOf(el.closest('li')) >= 10) return;
+    media(el.closest('[data-wl-k]').dataset.wlK).then((m) => { if (m?.img && !el.childElementCount) el.innerHTML = `<img src="${esc(m.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" title="${esc(`${W.photo}: ${String(m.by || '').replace(/\s*\(?\s*https?:\S*\s*\)?/g, '')} · ${m.lic}`)}">`; });
+  });
+  const detail = async (li) => {
+    const k = li.dataset.wlK, r = byKey.get(k), box = li.querySelector('.wl-d');
+    const links = `<p class="wl-links"><a href="${base}/wildlife/?sp=${k}">${esc(W.onMap)} →</a><a href="https://www.gbif.org/species/${k}" target="_blank" rel="noopener">${esc(W.gbif)} ↗</a></p>`;
+    box.innerHTML = `<div class="wl-dc"><div class="wl-media"></div><div class="wl-dr"><div class="wl-m wl-m-sp is-loading"><p>${esc(W.loadingM)}</p>${bars(Array(12).fill(0))}</div>${links}</div></div>`;
+    media(k).then((m) => {
+      const h = mediaHtml(m, { zh, name: name(r), size: 'small' }); if (!h) return;
+      const t = document.createElement('div'); t.innerHTML = h;
+      box.querySelector('.wl-media').append(...t.querySelectorAll('.wm-fig'));
+      const intro = t.querySelector('.wm-intro'); if (intro) box.querySelector('.wl-dr').prepend(intro);
+    });
+    if (!centre) { box.querySelector('.wl-m').remove(); return; }
+    try {
+      const m = await months(k), total = m.reduce((a, b) => a + b, 0), pk = peakMonths(m).sort((a, b) => a - b).map(monLong);
+      const head = !total ? W.noMonths : fill2(W.spBusy, { name: rec.name, m: pk.join(zh ? '、' : ', ') });
+      box.querySelector('.wl-m').outerHTML = `<div class="wl-m wl-m-sp"><p>${esc(head)}</p>${bars(m)}${total && total < 6 ? `<small>${esc(W.few)}</small>` : ''}</div>`;
+    } catch {
+      box.querySelector('.wl-m').outerHTML = `<div class="wl-m wl-m-sp"><p class="mut">${esc(W.failM)} <button type="button" class="wl-retry">${esc(W.retry)}</button></p></div>`;
+    }
+    void r;
+  };
+  card.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-wl]'); if (t) { show(t.dataset.wl); return; }
+    const mo = e.target.closest('.wl-more'); if (mo) { mo.previousElementSibling.classList.remove('is-cut'); thumbs(mo.parentElement); mo.remove(); return; }
+    if (e.target.closest('.wl-retry')) { detail(e.target.closest('[data-wl-k]')); return; }
+    const b = e.target.closest('.wl-r'); if (!b) return;
+    const li = b.closest('[data-wl-k]'), open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open); li.classList.toggle('open', open); li.querySelector('.wl-d').hidden = !open;
+    if (open && !li.querySelector('.wl-d').childElementCount) detail(li);
+  });
+  card.querySelector('.wl-q input')?.addEventListener('input', (e) => { card.querySelectorAll('.is-cut').forEach((u) => u.classList.remove('is-cut')); card.querySelectorAll('.wl-more').forEach((b) => b.remove()); search(e.target.value); thumbs(card); });
+  // Coming from the map with a group or a species chosen: open that tab, or that animal's row.
+  const qs = new URLSearchParams(location.search), wg = qs.get('wg'), wsp = qs.get('wsp');
+  if (wg && groups.includes(wg)) show(wg); else show(tab);
+  const li = wsp && card.querySelector(`[data-wl-k="${CSS.escape(wsp)}"]`);
+  if (li) { show(byKey.get(wsp)[3]); li.closest('.is-cut')?.classList.remove('is-cut'); li.closest('[data-wl-p]').querySelector('.wl-more')?.remove(); li.querySelector('.wl-r').click(); }
 }
 // Right now nearby: the site's live feeds within 5 km of the centre (updated every 15 minutes on the server).
 function liveShell() {
@@ -1112,8 +1183,8 @@ document.addEventListener('click', (e) => {
     try { localStorage.setItem('ly-min', min ? '1' : '0'); } catch {}
   }
 });
-// On wide screens the layer card sits over the map, so it starts folded to its title until opened; the choice is kept.
-function lyMin() { try { return localStorage.getItem('ly-min') !== '0'; } catch { return true; } }
+// The layer panel starts open; once someone folds it, it stays folded on their device.
+function lyMin() { try { return localStorage.getItem('ly-min') === '1'; } catch { return false; } }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-on-map]'); if (b) showLayer(b.dataset.onMap); });
 // One hue per kind, none shared with the crash (red), bushfire (orange) or flood (blue) layers.
 const PT_COLOR = { food: '#a16207', schools: '#7c5cbf', hosp: '#db2777', trains: '#334155', trams: '#5f9e1c', buses: '#0891b2', places: '#1f6f68' };
@@ -1224,10 +1295,22 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await Promise.all([spotsNear(), wildFill()]); toc();
+  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await Promise.all([spotsNear(), wildFill()]); toc(); jumpToHash();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));
+}
+
+// Sections like #wl are added after load, so the browser's own jump to the hash found nothing: do it now.
+function jumpToHash() {
+  const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!el) return;
+  el.classList.remove('pending');
+  // Photos and maps above keep loading and push it down, so hold the spot for a moment unless the reader moves.
+  let moved = false; const stop = () => { moved = true; };
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, stop, { once: true, passive: true }));
+  const go = () => { if (!moved) el.scrollIntoView({ block: 'start' }); };
+  go(); [250, 800, 1600, 3000].forEach((ms) => setTimeout(go, ms));
 }
 
 // Maps: a small one in the crash tile, and the fixed background that follows the section being read.

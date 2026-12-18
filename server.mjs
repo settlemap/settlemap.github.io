@@ -4,7 +4,15 @@ import { gzipSync, brotliCompressSync, constants as zc } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { extname, join, normalize } from 'node:path';
-import { splitWildlife, wildlifeIndex, DATASET_KEYS } from './scripts/lib/wildlife.mjs';
+import { splitWildlife, wildlifeIndex, speciesIndex, DATASET_KEYS, dropInlandMarine, vicCoast } from './scripts/lib/wildlife.mjs';
+// Wildlife as build.mjs publishes it: sea-only records far inland dropped, statewide months alongside.
+async function wildData() {
+  const all = await readFile(join(root, 'data', 'wildlife-vic.json'), 'utf8').then(JSON.parse, () => null);
+  if (!all) return { all: null, months: {} };
+  const mo = await readFile(join(root, 'data', 'wildlife-months-vic.json'), 'utf8').then(JSON.parse, () => ({}));
+  const states = await readFile(join(root, 'public', 'states.geojson'), 'utf8').then(JSON.parse, () => null);
+  return dropInlandMarine(all, mo.species || {}, mo.marine, vicCoast(states));
+}
 
 const PORT = Number(process.env.PORT) || 4400;
 const root = new URL('.', import.meta.url).pathname;
@@ -171,15 +179,19 @@ createServer(async (req, res) => {
   // Generated data lives in data/; a few fixed files (state outlines) ship in public/.
   // Wildlife per suburb, split from data/wildlife-vic.json the way build.mjs does.
   if (url === '/wildlife/datasets.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ keys: DATASET_KEYS })); }
-  if (url === '/wildlife/index.json') {
-    const all = await readFile(join(root, 'data', 'wildlife-vic.json'), 'utf8').then(JSON.parse, () => null);
-    res.writeHead(all ? 200 : 404, { 'content-type': 'application/json' }); return res.end(all ? JSON.stringify({ updated: all.updated, suburbs: wildlifeIndex(all) }) : '{}');
+  const sp = url.match(/^\/wildlife\/sp\/(\d+)\.json$/);
+  if (sp) {
+    const md = await readFile(join(root, 'data', 'wildlife-media-vic.json'), 'utf8').then(JSON.parse, () => null);
+    const one = md?.species?.[sp[1]];
+    res.writeHead(one ? 200 : 404, { 'content-type': 'application/json' }); return res.end(JSON.stringify(one || {}));
   }
-  const wl = url.match(/^\/wildlife\/(vic\/[\w-]+)\.json$/);
-  if (wl) {
-    const all = await readFile(join(root, 'data', 'wildlife-vic.json'), 'utf8').then(JSON.parse, () => null);
-    const one = all && splitWildlife(all)[wl[1]];
-    res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(one || { a: [] })); // as build.mjs: an empty list, not a 404
+  if (url === '/wildlife/index.json' || url === '/wildlife/species.json' || /^\/wildlife\/vic\/[\w-]+\.json$/.test(url)) {
+    const { all, months } = await wildData();
+    if (!all) { res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{}'); }
+    const out = url === '/wildlife/index.json' ? { updated: all.updated, suburbs: wildlifeIndex(all) }
+      : url === '/wildlife/species.json' ? { updated: all.updated, species: speciesIndex(all, months) }
+      : splitWildlife(all)[url.slice(10, -5)] || { a: [] }; // as build.mjs: an empty list, not a 404
+    res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(out));
   }
   // Suburb page records (data/suburbs/**), served the way build.mjs copies them.
   const inData = /^\/(suburbs\/[\w/-]+|commute-at(?:-\w+)?\/(?:\d+|index)|[\w-]+)\.(geo)?json$/.test(url) && (await stat(join(root, 'data', url)).then(() => true, () => false));

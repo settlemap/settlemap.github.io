@@ -3,6 +3,7 @@
 // <!--HEAD-->, <!--SSR--> and <!--REC--> placeholders, and render.js, which runs here and in the browser, so the
 // summary sentence crawlers and AI assistants read is the same one people see.
 import { readFileSync, existsSync } from 'node:fs';
+import { shell } from './travel.mjs';
 
 // Schema.org wants a licence as a URL: the common open licences by name, anything else left out.
 const LICENCE_URLS = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0 AU': 'https://creativecommons.org/licenses/by/3.0/au/', 'CC BY 2.5 AU': 'https://creativecommons.org/licenses/by/2.5/au/', CC0: 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
@@ -63,19 +64,26 @@ export function suburbPage(rec, lang, kit, site = '') {
     .replace('<!--REC-->', () => JSON.stringify(rec).replace(/</g, '\\u003c'));
 }
 
-/** The A–Z list of every suburb, plain HTML that works without the template's script. */
+/** The A–Z list of every suburb, in the site's own frame: a filter box and letter jumps on top, plain links below
+ *  that work without any script. */
 export function suburbIndex(kit, lang, site = '') {
-  const zh = lang !== 'en';
-  const title = zh ? '维州各区：安全、房租、交通和学校 · SettleMap' : 'Every Victorian suburb: safety, rent, transport and schools · SettleMap';
+  const zh = lang !== 'en', base = zh ? '/zh' : '';
   const rows = [...kit.index].sort((a, b) => a[1].localeCompare(b[1]));
   const groups = Object.entries(Object.groupBy(rows, (r) => r[1][0].toUpperCase()));
-  return `<!DOCTYPE html><html lang="${lang}" data-lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; script-src 'self'; object-src 'none'; base-uri 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
-<title>${esc(title)}</title><meta name="description" content="${esc(zh ? `维州 ${rows.length} 个区，每个区一页：犯罪、房租、火车电车班次、学校、山火和洪水，数据都来自政府公开数据。` : `${rows.length} Victorian suburbs, one page each: crime, rent, train and tram services, schools, bushfire and flood, all from government open data.`)}">
-${site ? `<link rel="canonical" href="${site}${zh ? '/zh' : ''}/vic/"><link rel="alternate" hreflang="en" href="${site}/vic/"><link rel="alternate" hreflang="zh-Hans" href="${site}/zh/vic/"><link rel="alternate" hreflang="x-default" href="${site}/vic/">` : ''}<link rel="stylesheet" href="/suburb/style.css"></head>
-<body class="az"><header class="az-top"><a href="${zh ? '/zh/' : '/'}">SettleMap</a> <a href="${zh ? '/vic/' : '/zh/vic/'}" hreflang="${zh ? 'en' : 'zh-Hans'}">${zh ? 'English' : '中文'}</a></header><main><h1>${esc(zh ? '维州各区' : 'Victorian suburbs')}</h1>
-${groups.map(([k, list]) => `<section><h2>${k}</h2><ul>${list.map(([id, name, pc]) => `<li><a href="${zh ? '/zh' : ''}/${id}/">${esc(name)}</a>${pc ? ` <small>${pc}</small>` : ''}</li>`).join('')}</ul></section>`).join('\n')}
-</main></body></html>`;
+  const W = zh
+    ? { title: '维州各区：安全、房租、交通和学校', h1: '维州各区', intro: `${rows.length.toLocaleString()} 个区，每个区一页：安全、房租、交通、学校，还有附近的动物。`, find: '按区名或邮编找', none: '没有对得上的区。', jump: '按字母跳转' }
+    : { title: 'Every Victorian suburb: safety, rent, transport and schools', h1: 'Victorian suburbs', intro: `${rows.length.toLocaleString()} suburbs, one page each: safety, rent, transport, schools and the animals around.`, find: 'Filter by name or postcode', none: 'No suburb matches.', jump: 'Jump to a letter' };
+  const body = `
+    <div class="tv-wrap dr az">
+      <header class="dr-head"><h1>${esc(W.h1)}</h1><p>${esc(W.intro)}</p>
+        <input type="search" id="az-q" class="az-q" placeholder="${esc(W.find)}" aria-label="${esc(W.find)}" autocomplete="off" enterkeyhint="search">
+        <nav class="az-jump" aria-label="${esc(W.jump)}">${groups.map(([k]) => `<a href="#az-${k}">${k}</a>`).join('')}</nav></header>
+      <section class="tv-box az-box"><p class="mut az-none" id="az-none" hidden>${esc(W.none)}</p>
+${groups.map(([k, list]) => `<div class="az-g" id="az-${k}"><h2>${k}</h2><ul>${list.map(([id, name, pc]) => `<li data-q="${esc((name + ' ' + (pc || '')).toLowerCase())}"><a href="${base}/${id}/">${esc(name)}</a>${pc ? ` <small>${pc}</small>` : ''}</li>`).join('')}</ul></div>`).join('\n')}
+      </section>
+    </div>`;
+  return shell({ lang: zh ? 'zh' : 'en', title: `${W.title} · SettleMap`, desc: W.intro, path: '/vic/', site, nav: 'safety', script: '/az.js',
+    jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: W.h1, inLanguage: zh ? 'zh-Hans' : 'en' }, body });
 }
 
 /** Every page path (both languages), for the sitemap. */

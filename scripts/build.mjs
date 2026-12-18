@@ -24,7 +24,7 @@ import { loadCouncils } from './council-data.mjs';
 import { councilPage, councilIndex } from './council-pages.mjs';
 import { recordsPage, loadRecords } from './records-page.mjs';
 import { councilFeed } from './lib/council-feed.mjs';
-import { splitWildlife, wildlifeIndex, DATASET_KEYS } from './lib/wildlife.mjs';
+import { splitWildlife, wildlifeIndex, speciesIndex, DATASET_KEYS, dropInlandMarine, vicCoast } from './lib/wildlife.mjs';
 
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const dist = new URL('../dist/', import.meta.url), pub = new URL('../public/', import.meta.url), data = new URL('../data/', import.meta.url);
@@ -55,10 +55,23 @@ if (existsSync(new URL('suburbs/', data))) cpSync(new URL('suburbs/', data), new
 // Wildlife: one small file per suburb (/wildlife/vic/<slug>.json) instead of the whole state on every page.
 const subIdx2 = new URL('suburbs/vic/index.json', data);
 if (existsSync(new URL('wildlife-vic.json', dist))) {
-  const wAll = JSON.parse(readFileSync(new URL('wildlife-vic.json', dist), 'utf8'));
+  // Statewide months and sea-only species (scripts/wildlife-months.mjs); sea-only records far inland are dropped.
+  const moFile = new URL('wildlife-months-vic.json', dist), moAll = existsSync(moFile) ? JSON.parse(readFileSync(moFile, 'utf8')) : {};
+  const coast = vicCoast(JSON.parse(readFileSync(new URL('../public/states.geojson', import.meta.url), 'utf8')));
+  const { all: wAll, months: mo } = dropInlandMarine(JSON.parse(readFileSync(new URL('wildlife-vic.json', dist), 'utf8')), moAll.species || {}, moAll.marine, coast);
   mkdirSync(new URL('wildlife/', dist), { recursive: true });
   writeFileSync(new URL('wildlife/datasets.json', dist), JSON.stringify({ keys: DATASET_KEYS }));
   writeFileSync(new URL('wildlife/index.json', dist), JSON.stringify({ updated: wAll.updated, suburbs: wildlifeIndex(wAll) }));
+  // Species search and card on the home map: names, statewide months (scripts/wildlife-months.mjs), top suburbs.
+  writeFileSync(new URL('wildlife/species.json', dist), JSON.stringify({ updated: wAll.updated, species: speciesIndex(wAll, mo) }));
+  if (existsSync(moFile)) rmSync(moFile);
+  // Photo and short introduction per species (scripts/wildlife-media.mjs): one small file each, read when opened.
+  const mdFile = new URL('wildlife-media-vic.json', dist);
+  if (existsSync(mdFile)) {
+    mkdirSync(new URL('wildlife/sp/', dist), { recursive: true });
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(mdFile, 'utf8')).species)) writeFileSync(new URL(`wildlife/sp/${k}.json`, dist), JSON.stringify(v));
+    rmSync(mdFile);
+  }
   // Suburbs with no records get an empty list, so their page asks once and quietly shows nothing.
   const allIds = existsSync(subIdx2) ? JSON.parse(readFileSync(subIdx2, 'utf8')).suburbs.map(([id]) => id) : [];
   const split = splitWildlife(wAll);

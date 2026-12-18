@@ -6,6 +6,7 @@ import { t as vicT } from './suburb/i18n.js';
 import { cover as vicCover } from './suburb/cover.js';
 import { searchSuburbs, splitPrediction } from './lib/suburb-search.js';
 import { timeline } from './lib/timeline.js';
+import { peakMonths, nameMatch, mediaHtml } from './lib/wildlife-q.js';
 import { weekendDates, weekendPicks } from './lib/weekend.js';
 import { countPage, optOutToggle } from './lib/analytics.js';
 import { forecast, pm25 } from './lib/me-wx.js';
@@ -1208,16 +1209,29 @@ const WILD_TAXA = { all: [1], birds: [212], mammals: [359], reptiles: [11592253,
 // Counter-clockwise, as GBIF wants.
 const WILD_AREA = 'POLYGON((140.96 -33.98,140.96 -39.0,144.0 -39.35,146.4 -39.6,150.3 -39.3,150.3 -37.6,149.98 -37.505,148.2 -36.8,147.8 -36.0,147.0 -36.1,146.4 -36.0,145.6 -35.95,144.8 -36.1,144.0 -35.8,143.3 -35.3,142.4 -34.7,141.6 -34.2,140.96 -33.98))';
 let wildIdx = null, wildLoading = null, wildGroup = 'all', wildPick = null, wildDs = null; // wildPick: { row, d }
+// One species picked from the search (a row of /wildlife/species.json): the map shows only it, the panel its card.
+let wildMonth = (() => { const m = Number(new URLSearchParams(location.search).get('wm')); return Number.isInteger(m) && m >= 1 && m <= 12 ? m : 0; })(); // 0 = all year, else 1–12: the map shows only records from that month
+let wildSp = null, wildSpKey = new URLSearchParams(location.search).get('sp'), wildSpecies = null, wildSpLoading = null;
+function loadSpecies() {
+  wildSpLoading ??= getData('/wildlife/species.json', ['species']).then((d) => {
+    if (!d) { wildSpLoading = null; return; }
+    wildSpecies = d.species;
+    if (wildSpKey && !wildSp) { wildSp = wildSpecies.find((r) => String(r[0]) === wildSpKey) || null; wildSpKey = null; applyWildLayer(); renderWild(); writeUrl(); }
+  });
+  return wildSpLoading;
+}
 function loadWild() {
   wildLoading ??= Promise.all([getData('/wildlife/index.json', ['suburbs']), getData('/wildlife/datasets.json', ['keys'])]).then(([d, k]) => {
     if (!d || !k) { wildLoading = null; return; }
     wildIdx = d.suburbs; wildDs = k.keys; applyWildLayer(); renderWild();
   });
+  if (wildSpKey) loadSpecies();
 }
 function wildTiles() {
   const q = new URLSearchParams({ srs: 'EPSG:3857', year: '2021,2026', bin: 'hex', hexPerTile: '18', style: 'green2.poly', geometry: WILD_AREA });
-  for (const k of WILD_TAXA[wildGroup]) q.append('taxonKey', k);
+  for (const k of wildSp ? [wildSp[0]] : WILD_TAXA[wildGroup]) q.append('taxonKey', k);
   for (const l of ['CC0_1_0', 'CC_BY_4_0']) q.append('license', l);
+  if (wildMonth) q.set('month', String(wildMonth));
   for (const d of wildDs) q.append('datasetKey', d);
   return `https://api.gbif.org/v2/map/occurrence/adhoc/{z}/{x}/{y}@1x.png?${q}`;
 }
@@ -1228,19 +1242,84 @@ function applyWildLayer() {
   map.setLayoutProperty('wl-pick', 'visibility', on ? 'visible' : 'none');
   if (key === wildTileKey) return;
   wildTileKey = key;
-  if (map.getLayer('wl')) map.removeLayer('wl');
-  if (map.getSource('wl')) map.removeSource('wl');
+  for (const id of ['wl', 'wl-lo']) { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); }
   if (!on) return;
-  map.addSource('wl', { type: 'raster', tiles: [key], tileSize: 256, minzoom: 7, maxzoom: 14, bounds: [140.9, -39.7, 150.4, -33.9], attribution: '<a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a>' });
-  map.addLayer({ id: 'wl', type: 'raster', source: 'wl', paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 120 } }, map.getLayer('state-veil') ? 'state-veil' : undefined);
+  const attribution = '<a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a>', bounds = [140.9, -39.7, 150.4, -33.9], below = map.getLayer('state-veil') ? 'state-veil' : undefined;
+  // Zoomed out (the whole state on a phone), the same zoom-7 tiles drawn smaller, so the map is never empty.
+  map.addSource('wl-lo', { type: 'raster', tiles: [key], tileSize: 128, minzoom: 7, maxzoom: 7, bounds, attribution });
+  map.addLayer({ id: 'wl-lo', type: 'raster', source: 'wl-lo', maxzoom: 6, paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 120 } }, below);
+  map.addSource('wl', { type: 'raster', tiles: [key], tileSize: 256, minzoom: 7, maxzoom: 14, bounds, attribution });
+  map.addLayer({ id: 'wl', type: 'raster', source: 'wl', minzoom: 6, paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 120 } }, below);
 }
-const wildHref = (id) => `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/#wl`;
+// Into a suburb's wildlife section, keeping what was chosen on the map: a group opens that tab, a species its row.
+const wildHref = (id, q = {}) => { const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v)).toString(); return `${lang === 'zh-Hans' ? '/zh' : ''}/${id}/${p ? `?${p}` : ''}#wl`; };
 const wildTop = (r) => r[6].map((n) => esc(lang === 'zh-Hans' ? n[1] : n[0])).join(' · ');
+const spName = (r) => (lang === 'zh-Hans' && r[3]) || r[2] || r[1];
+function wildShell() {
+  const box = $('wild'), W = t().wlh;
+  if (box.dataset.lang !== lang) {
+    box.dataset.lang = lang;
+    box.innerHTML = `<div class="wl-find" role="search"><label class="sr-only" for="wl-q">${esc(W.find)}</label><input id="wl-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(W.find)}" role="combobox" aria-expanded="false" aria-controls="wl-sug" aria-autocomplete="list"><ul id="wl-sug" role="listbox" hidden></ul></div><div id="wild-body"></div>`;
+  }
+  return $('wild-body');
+}
+function wildSuggest() {
+  const inp = $('wl-q'), ul = $('wl-sug'), q = inp.value, W = t().wlh;
+  if (!q.trim()) { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
+  if (!wildSpecies) { ul.innerHTML = `<li class="wl-sug-m">${esc(W.loading)}</li>`; ul.hidden = false; loadSpecies().then(() => { if ($('wl-q').value === q) wildSuggest(); }); return; }
+  const hits = wildSpecies.filter((r) => nameMatch([r[1], r[2], r[3]], q)).slice(0, 8);
+  ul.innerHTML = hits.length ? hits.map((r, i) => `<li role="option" id="wl-o${i}" data-wlsp="${r[0]}" aria-selected="${i === 0}"><b>${esc(spName(r))}</b><span>${esc(W.g[r[4]] || '')} · ${esc(fill(W.vic, { n: r[5].toLocaleString() }))}</span></li>`).join('') : `<li class="wl-sug-m">${esc(fill(W.noSp, { q: q.trim() }))}</li>`;
+  ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+}
+function wildChoose(key) {
+  wildSp = wildSpecies?.find((r) => String(r[0]) === String(key)) || null;
+  const inp = $('wl-q'); if (inp) { inp.value = ''; inp.setAttribute('aria-expanded', 'false'); }
+  $('wl-sug') && ($('wl-sug').hidden = true);
+  writeUrl();
+  applyWildLayer(); renderWild(); $('body').scrollTop = 0;
+}
+// One animal: the answer first (when, where, how many), then the months as a chart that also filters the map,
+// then the suburbs with the most records. Peak months are drawn darker.
+function spCard(r) {
+  const W = t().wlh, zh = lang === 'zh-Hans', loc = zh ? 'zh-CN' : 'en-AU', sep = zh ? '、' : ', ';
+  const ml = (i) => new Date(2026, i, 1).toLocaleDateString(loc, { month: 'long' }), ms = (i) => new Date(2026, i, 1).toLocaleDateString(loc, { month: zh ? 'numeric' : 'narrow' }).replace('月', '');
+  const sub = [zh && r[3] && r[2] ? r[2] : '', r[1]].filter(Boolean);
+  const name = (id) => wildIdx?.find((x) => x[0] === id)?.[1] || id.split('/').pop();
+  const pk = r[6] ? peakMonths(r[6]) : [];
+  const facts = [pk.length ? [W.fBest, [...pk].sort((a, b) => a - b).map(ml).join(sep)] : null, r[7].length ? [W.fWhere, r[7].slice(0, 2).map(([id]) => name(id)).join(sep)] : null, [W.fRecs, r[5].toLocaleString()]].filter(Boolean);
+  let months = '';
+  if (r[6]) { const top = Math.max(...r[6]);
+    months = `<h5>${esc(W.byMonth)}</h5><ol class="wl-bars">${r[6].map((v, i) => `<li><button type="button" class="${pk.includes(i) ? 'pk' : ''}" data-wlm="${wildMonth === i + 1 ? 0 : i + 1}" aria-pressed="${wildMonth === i + 1}" aria-label="${esc(ml(i))}: ${esc(fill(W.recs, { n: v.toLocaleString() }))}"><i style="height:${top && v ? Math.max(4, Math.round((v / top) * 100)) : 0}%"></i><span>${esc(ms(i))}</span></button></li>`).join('')}</ol>`
+      + `<p class="wl-bars-n">${esc(wildMonth ? fill(W.monthOn, { m: ml(wildMonth - 1) }) : W.tapMonth)}${wildMonth ? ` <button type="button" class="wl-link" data-wlm="0">${esc(W.allYear)}</button>` : ''}</p>`
+      + (r[5] < 6 ? `<p class="wl-bars-n">${esc(W.few)}</p>` : ''); }
+  const tops = r[7].length ? `<h5>${esc(W.spTop)}</h5><ol class="wl-sptop">${r[7].map(([id, n]) => `<li><a href="${wildHref(id, { wsp: r[0] })}" data-wlrow="${esc(id)}"><b>${esc(name(id))}</b><em>${esc(fill(W.recs, { n: n.toLocaleString() }))}</em></a></li>`).join('')}</ol>` : '';
+  return `<div class="box wl-sp"><button type="button" class="wl-x" data-wlspx aria-label="${esc(W.back)}">×</button><span class="wl-sp-g">${esc(W.g[r[4]] || '')}</span><h4>${esc(spName(r))}</h4><p class="wl-sp-s">${sub.map((x, i) => i === sub.length - 1 ? `<i>${esc(x)}</i>` : esc(x)).join(' · ')}</p>`
+    + `<div class="wl-media" data-wlmedia="${r[0]}"></div><dl class="wl-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${months}${tops}`
+    + `<p class="wl-sp-l"><button type="button" class="wl-link" data-wlspx>${esc(W.backAll)}</button><a href="https://www.gbif.org/species/${r[0]}" target="_blank" rel="noopener">${esc(W.gbif)} ↗</a></p></div>`;
+}
+// All animals: one compact row of months that fits the panel, no sideways scrolling.
+// Photo and introduction, read once per species and kept for the visit.
+const wildMedia = new Map();
+async function fillWildMedia() {
+  const box = document.querySelector('#wild [data-wlmedia]'); if (!box) return;
+  const k = box.dataset.wlmedia;
+  if (!wildMedia.has(k)) wildMedia.set(k, fetch(`/wildlife/sp/${k}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  const m = await wildMedia.get(k), now = document.querySelector('#wild [data-wlmedia]');
+  if (now?.dataset.wlmedia === k && wildSp) now.innerHTML = mediaHtml(m, { zh: lang === 'zh-Hans', name: spName(wildSp) });
+}
+function wildMonths() {
+  const W = t().wlh, zh = lang === 'zh-Hans', loc = zh ? 'zh-CN' : 'en-AU';
+  const lab = (m) => (zh ? `${m}月` : new Date(2026, m - 1, 1).toLocaleDateString(loc, { month: 'narrow' }));
+  const long = (m) => new Date(2026, m - 1, 1).toLocaleDateString(loc, { month: 'long' });
+  return `<div class="wl-mf" role="group" aria-label="${esc(W.month)}">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((m) => `<button type="button" data-wlm="${m}" aria-pressed="${m === wildMonth}"${m ? ` aria-label="${esc(long(m))}" title="${esc(long(m))}"` : ''}>${esc(m ? lab(m) : W.allYear)}</button>`).join('')}</div>`
+    + (wildMonth ? `<p class="note wl-mnote">${esc(fill(W.monthOn, { m: long(wildMonth) }))}</p>` : '');
+}
 function renderWild() {
   if (tab !== 'wild' || !$('wild')) return;
+  const body = wildShell();
   const W = t().wlh, zh = lang === 'zh-Hans';
   const chips = `<div class="wl-chips" role="group">${Object.entries(W.g).map(([k, v]) => `<button type="button" data-wlg="${k}" aria-pressed="${k === wildGroup}">${esc(v)}</button>`).join('')}</div>`;
-  if (!wildIdx) { $('wild').innerHTML = chips + skeleton(6); return; }
+  if (!wildIdx) { body.innerHTML = chips + skeleton(6); return; }
   let pick = '';
   if (wildPick) {
     const { row, d } = wildPick, g = wildGroup === 'all' ? null : wildGroup;
@@ -1250,11 +1329,21 @@ function renderWild() {
       + `<a class="btn wl-go" href="${wildHref(row[0])}">${esc(fill(W.open, { name: row[1] }))} →</a></div>`;
   }
   const inView = (r) => !view || view.contains([r[3], r[2]]);
-  const list = wildIdx.filter(inView).slice(0, 40);
-  $('wild').innerHTML = chips + `<p class="note wl-tap">${esc(W.tap)}</p>` + pick
-    + `<h4 class="wl-h">${esc(W.list)}</h4>`
-    + (list.length ? `<ol class="wl-rows">${list.map((r) => `<li><a href="${wildHref(r[0])}" data-wlrow="${esc(r[0])}"><b>${esc(r[1])}</b><em>${esc(fill(W.kinds, { n: r[4] }))}</em><span>${wildTop(r)}</span></a></li>`).join('')}</ol>` : `<p class="s2">${esc(W.none)}</p>`)
+  // The list follows the filters: a group ranks suburbs by that group's records, a month (with all animals) by
+  // that month's records. Suburb-by-group-by-month counts don't exist, so with both the month only filters the map.
+  const g = wildGroup === 'all' ? null : wildGroup, mo = !g && wildMonth ? wildMonth : 0, loc = zh ? 'zh-CN' : 'en-AU';
+  const score = g ? (r) => r[7]?.[g] || 0 : mo ? (r) => r[8]?.[mo - 1] || 0 : null;
+  let list = wildSp ? [] : wildIdx.filter(inView);
+  if (score) list = list.filter((r) => score(r) > 0).sort((x, y) => score(y) - score(x) || y[4] - x[4]);
+  list = list.slice(0, 40);
+  const monthName = (m) => new Date(2026, m - 1, 1).toLocaleDateString(loc, { month: 'long' });
+  const head = g ? fill(W.listG, { g: W.g[g] }) : mo ? fill(W.listM, { m: monthName(mo) }) : W.list;
+  const meta = (r) => g ? fill(W.kindsRecs, { k: r[9]?.[g] || 0, n: (r[7]?.[g] || 0).toLocaleString() }) : mo ? fill(W.recs, { n: score(r).toLocaleString() }) : fill(W.kinds, { n: r[4] });
+  body.innerHTML = (wildSp ? spCard(wildSp) : chips + wildMonths() + `<p class="note wl-tap">${esc(W.tap)}</p>`) + pick
+    + (wildSp ? '' : `<h4 class="wl-h">${esc(head)}</h4>` + (g && wildMonth ? `<p class="note wl-mnote">${esc(W.listGM)}</p>` : '')
+    + (list.length ? `<ol class="wl-rows">${list.map((r) => `<li><a href="${wildHref(r[0], { wg: g })}" data-wlrow="${esc(r[0])}"><b>${esc(r[1])}</b><em>${esc(meta(r))}</em>${g || mo ? '' : `<span>${wildTop(r)}</span>`}</a></li>`).join('')}</ol>` : `<p class="s2">${esc(W.none)}</p>`))
     + `<p class="note">${esc(W.note)}</p><p class="src">${esc(W.src)}</p>`;
+  if (wildSp) fillWildMedia();
 }
 const fill = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 async function wildAt(lat, lon) {
@@ -1269,8 +1358,23 @@ async function wildAt(lat, lon) {
 $('wild').addEventListener('click', (e) => {
   const g = e.target.closest('[data-wlg]');
   if (g) { wildGroup = g.dataset.wlg; applyWildLayer(); renderWild(); return; }
+  const mb = e.target.closest('[data-wlm]'); if (mb) { wildMonth = +mb.dataset.wlm; writeUrl(); applyWildLayer(); renderWild(); return; }
+  const o = e.target.closest('[data-wlsp]'); if (o) { wildChoose(o.dataset.wlsp); return; }
+  if (e.target.closest('[data-wlspx]')) { wildChoose(null); return; }
   if (e.target.closest('[data-wlx]')) { wildPick = null; map?.getSource('wl-pick')?.setData({ type: 'FeatureCollection', features: [] }); renderWild(); }
 });
+$('wild').addEventListener('input', (e) => { if (e.target.id === 'wl-q') wildSuggest(); });
+$('wild').addEventListener('focusin', (e) => { if (e.target.id === 'wl-q') loadSpecies(); });
+$('wild').addEventListener('keydown', (e) => {
+  if (e.target.id !== 'wl-q') return;
+  const opts = [...document.querySelectorAll('#wl-sug [data-wlsp]')], cur = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+  if (e.key === 'Escape') { e.target.value = ''; wildSuggest(); return; }
+  if (!opts.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = (cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+    opts.forEach((o, i) => o.setAttribute('aria-selected', i === n)); e.target.setAttribute('aria-activedescendant', opts[n].id); opts[n].scrollIntoView({ block: 'nearest' }); }
+  if (e.key === 'Enter') { e.preventDefault(); wildChoose(opts[Math.max(0, cur)].dataset.wlsp); }
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.wl-find') && $('wl-sug')) { $('wl-sug').hidden = true; $('wl-q')?.setAttribute('aria-expanded', 'false'); } });
 $('wild').addEventListener('mouseover', (e) => {
   const a = e.target.closest('[data-wlrow]'); if (!a || !map) return;
   const r = wildIdx?.find((x) => x[0] === a.dataset.wlrow);
@@ -2987,6 +3091,7 @@ function renderAll() {
   document.querySelectorAll('[data-tm]').forEach((el) => { el.textContent = t().mnav[el.dataset.tm]; });
   document.querySelectorAll('[data-href]').forEach((el) => { el.href = urlFor(el.dataset.href); });
   $('drivingLink').href = lang === 'zh-Hans' ? '/zh/driving/' : '/driving/'; // the card text comes from data-t
+  $('azLink').href = lang === 'zh-Hans' ? '/zh/vic/' : '/vic/';
   $('helpLink').href = lang === 'zh-Hans' ? '/zh/help/' : '/help/';
   if ($('esq')) $('esq').placeholder = t().esFind;
   if ($('eatsafe')?.open) renderEatSafe();
@@ -3148,6 +3253,7 @@ const VSRC = [
   ['living', 'ballarat-bins', 'City of Ballarat: waste collection days', { en: 'Next bin dates for a Ballarat address, looked up live', zh: '按 Ballarat 地址实时查询下一次收垃圾日期' }, 'CC BY 3.0', 'https://data.ballarat.vic.gov.au/explore/dataset/waste-collection-days/'],
   ['hazards', 'epa-psr', 'EPA Victoria Priority Sites Register', { en: 'Polluted land where EPA has issued a notice to manage or clean it up', zh: 'EPA 因污染发出管理或清理通知的地块' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/epa-victoria-priority-sites-register-psr-location-points'],
   ['hazards', 'gbif-wildlife', 'GBIF occurrence records (incl. Victorian Biodiversity Atlas, DEECA)', { en: 'Animals recorded within 3 km of each suburb since 2021, and the wildlife map; CC0 and CC BY records only, no eBird, threatened species not listed', zh: '2021 年以来每个区 3 公里内记录到的动物，以及野生动物地图；只用 CC0 和 CC BY 记录，不含 eBird，不列受威胁物种' }, 'CC0 / CC BY 4.0', 'https://www.gbif.org/'],
+  ['hazards', 'wiki-wildlife', 'Wikimedia Commons, Wikipedia and Wikidata', { en: 'Animal photos (author and licence shown on each; public domain, CC0, CC BY or CC BY-SA only) and the two-sentence introductions, linked to each article', zh: '动物照片（每张标明作者和授权，只用公有领域、CC0、CC BY、CC BY-SA）和两句话的介绍，每段都链接到原文' }, 'CC BY-SA 4.0 (text); per photo', 'https://commons.wikimedia.org/'],
   ['hazards', 'epa-beach', 'EPA Victoria Beach Report sample results', { en: 'Enterococci at 36 Port Phillip Bay beaches, sampled about weekly September to May, against the swimming standard', zh: '墨尔本湾 36 个海滩的肠球菌检测，每年 9 月到 5 月约每周一次，对照游泳标准' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/beach-report-enterococci-data'],
   ['hazards', 'vic-bpa', 'Designated Bushfire Prone Areas (Vicmap)', { en: 'Whether the suburb centre is in a bushfire prone area', zh: '区中心是否在山火易发区' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/designated-bushfire-prone-area-bpa'],
   ['hazards', 'vicmap-planning', 'Vicmap Planning: overlays and zones', { en: 'Flood, aircraft noise, landslip, heritage and bushfire management overlays', zh: '洪水、机场噪音、滑坡、遗产保护和山火管理管控' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/vicmap-planning-planning-scheme-overlay-polygon'],
@@ -3666,6 +3772,8 @@ function writeUrl() {
     if (tab === 'live') { if (liveLevel) p.set('lv', liveLevel); if (liveType) p.set('lt', liveType); }
     if (roadTab() && roadFilter) p.set('rt', roadFilter);
     if (kws[tab]) p.set('q', kws[tab]);
+    if (tab === 'wild' && (wildSp || wildSpKey)) p.set('sp', wildSp ? wildSp[0] : wildSpKey);
+    if (tab === 'wild' && wildMonth) p.set('wm', wildMonth);
     if (tab === 'safety' && areaName) { p.set('area', areaName); p.set('ast', areaState || ''); }
     if (tab === 'safety' && !areaName && fqOn()) p.set('fq', finderToParam(fq));
     // A searched place travels with the link; the reader's own position ("Near me") never does.

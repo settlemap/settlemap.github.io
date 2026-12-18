@@ -2256,3 +2256,68 @@ body[data-mode="wild"] .vbar button { color: var(--mode); }
 .ab-sub .ab-note h3 { margin-top: 0; }
 /* The Victoria outline behind the About section: large and centred */
 #aboutpage::after { width: min(130vw, 2000px) !important; inset: auto auto -14vh 50% !important; transform: translateX(-50%); opacity: .16 !important; }
+/* Wildlife: search one animal, and its card. Same surfaces, radii and type sizes as the travel panel. */
+.wl-find { position: relative; margin: 0 0 10px; }
+.wl-find input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--glass-edge); background: var(--surface, #fff); color: var(--ink); }
+.wl-find input::placeholder { color: var(--muted); }
+.wl-find input:focus { outline: none; border-color: var(--mode); box-shadow: 0 0 0 3px var(--mode-soft); }
+#wl-sug { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: var(--surface, #fff); border: 1px solid var(--glass-edge); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,32,.14); max-height: 320px; overflow-y: auto; }
+#wl-sug li { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+#wl-sug li[aria-selected="true"], #wl-sug li[data-wlsp]:hover { background: var(--mode-soft); }
+#wl-sug b { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+#wl-sug span { font-size: 12.5px; color: var(--muted); }
+#wl-sug .wl-sug-m { cursor: default; color: var(--muted); font-size: 14px; }
+/* month row for all animals: thirteen equal cells, always one line */
+.wl-mf { display: grid; grid-template-columns: 1.9fr repeat(12, 1fr); gap: 2px; margin: 0 0 8px; padding: 3px; border-radius: 12px; background: var(--mode-soft); }
+.wl-mf button { font: inherit; font-size: 12px; min-height: 30px; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.wl-mf button:hover { background: rgba(255,255,255,.6); }
+.wl-mf button[aria-pressed="true"] { background: var(--surface, #fff); color: var(--mode); font-weight: 700; box-shadow: 0 1px 3px rgba(15,23,32,.12); }
+.wl-mnote { margin: 0 0 8px; }
+/* the card */
+.wl-sp { position: relative; margin: 0 0 12px; }
+.wl-sp-g { display: inline-block; font-size: 12px; font-weight: 600; color: var(--mode); background: var(--mode-soft); border-radius: 999px; padding: 2px 10px; }
+.wl-sp h4 { margin: 6px 36px 0 0; font-size: 20px; line-height: 1.25; }
+.wl-sp-s { margin: 2px 0 12px; font-size: 13px; color: var(--muted); }
+.wl-facts { display: grid; grid-template-columns: max-content 1fr; column-gap: 16px; margin: 0 0 14px; border-top: 1px solid var(--glass-edge); }
+.wl-facts div { display: contents; }
+.wl-facts dt, .wl-facts dd { padding: 7px 0; border-bottom: 1px solid var(--glass-edge); }
+.wl-facts dt { font-size: 13px; color: var(--muted); }
+.wl-facts dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.wl-sp h5 { margin: 16px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.wl-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 76px; align-items: end; }
+.wl-bars li { height: 100%; min-width: 0; }
+.wl-bars button { all: unset; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; width: 100%; cursor: pointer; border-radius: 4px; }
+.wl-bars i { display: block; background: var(--mode); opacity: .35; border-radius: 3px 3px 0 0; transition: opacity .15s; }
+.wl-bars .pk i { opacity: .9; }
+.wl-bars span { font-size: 11px; color: var(--muted); margin-top: 3px; text-align: center; }
+.wl-bars button:hover i { opacity: 1; }
+.wl-bars button:focus-visible { outline: 2px solid var(--mode); outline-offset: 2px; }
+.wl-bars button[aria-pressed="true"] i { opacity: 1; background: var(--ink); }
+.wl-bars button[aria-pressed="true"] span { color: var(--ink); font-weight: 700; }
+.wl-bars-n { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.wl-sptop { list-style: none; margin: 0; padding: 0; }
+.wl-sptop a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--glass-edge); text-decoration: none; color: var(--ink); border-radius: 6px; }
+.wl-sptop a:hover { background: var(--mode-soft); }
+.wl-sptop b { font-weight: 600; font-size: 14.5px; }
+.wl-sptop em { font-style: normal; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.wl-sp-l { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin: 12px 0 0; font-size: 14px; }
+.wl-sp-l a { font-weight: 600; }
+.wl-link { font: inherit; font-weight: 600; color: var(--mode); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+
+.wl-facts + h5 { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .wl-bars i { transition: none; } }
+@media (max-width: 640px) { .wl-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-right: -16px; padding-right: 16px; } .wl-chips::-webkit-scrollbar { display: none; } .wl-chips button { flex: none; } }
+.az-link { display: grid; gap: 3px; margin: 14px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--glass-edge); text-decoration: none; color: var(--text); box-shadow: var(--shadow); }
+.az-link b { color: var(--ink); font-size: 15.5px; }
+.az-link b::after { content: ' →'; color: var(--brand); }
+.az-link span { font-size: 13px; color: var(--muted); }
+.az-link:hover { border-color: var(--mode); }
+/* Wildlife photo and short introduction (credits under the photo, as iNaturalist and Merlin do) */
+.wl-media:empty { display: none; }
+.wl-media { margin: 0 0 12px; }
+.wm-fig { margin: 0 0 10px; }
+.wm-fig img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; background: var(--mode-soft); }
+.wm-fig figcaption { margin-top: 4px; font-size: 11px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.wm-fig figcaption a, .wm-src a { color: inherit; }
+.wm-intro { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text); }
+.wm-src { white-space: nowrap; font-size: 11.5px; color: var(--muted); }
