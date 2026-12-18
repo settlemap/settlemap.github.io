@@ -109,3 +109,13 @@ export function hospitalPage(slug, lang, { site = '' } = {}) {
     // Median time in the ED: under 3 h green, to 4 h amber, longer orange; longer waits, denser lines.
     bg: x.med != null ? { tone: x.med < 180 ? 'wait1' : x.med < 240 ? 'wait2' : 'wait3', density: Math.min(1, x.med / 360) } : {} });
 }
+
+// What the map's search box finds besides suburbs: every Victorian school and emergency department with a page.
+// Rows: [kind, name, slug, lat, lon, sector, type, students] (sector/type/students for schools only).
+export function placeIndex() {
+  const { schools, eds } = load(), r5 = (v) => Math.round(v * 1e5) / 1e5;
+  return [
+    ...[...schools].map(([slug, x]) => ['school', x[1], slug, r5(x[4]), r5(x[5]), x[2], x[3], x[6] ?? null]),
+    ...[...eds].map(([slug, x]) => ['ed', x.n.replace(/\s*\[.*\]$/, ''), slug, r5(x.at[0]), r5(x.at[1])]),
+  ];
+}

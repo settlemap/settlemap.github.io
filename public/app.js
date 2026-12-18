@@ -14,6 +14,7 @@ import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
+import { METRIC_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
 import { km, zhKind, zhStatus, zhImpact, zhYears, zhPeriod, yearTo, nswLevel, LANG_NAMES } from './lib/labels.js';
@@ -146,6 +147,9 @@ const inScope = (at) => (scope ? !!at && km(scope.at, at) <= scope.r : !view || 
 let range = 0, cat = '', here = null, selected = null; // selected = { kind: 'news'|'live', i }
 let news = { items: [], live: [], sources: [], status: [] };
 let stats = null, statsLoading = null, areaName = null, areaState = null;
+// colourBy: '' colours suburbs by crime; a metric key (house, rent, cbd...) by that figure instead.
+let colourBy = METRIC_KEYS.includes(new URLSearchParams(location.search).get('c')) ? new URLSearchParams(location.search).get('c') : '';
+const MC_KEYS = ['', 'house', 'unit', 'rent', 'cbd', 'train', 'income', 'green', 'road', 'ed', 'edWait', 'age', 'rented'];
 let rankState = 'VIC', rankType = ''; // Victoria first: it is the state with full suburb pages ('' = all of Australia)
 // Recent incidents (reported cases from police and media, kept 90 days) shown in Area safety.
 let inc = null, incDays = 30, incSub = '', incMore = 0;
@@ -1135,7 +1139,7 @@ function renderTravelList() {
   tvFlown = null;
   const spots = (travel.spots || []).filter((x) => x.kind === 'event' && x.months.includes(tvMonth + 1));
   const always = (travel.spots || []).filter((x) => x.kind === 'landmark' && inScope(x.at)); // follow the map like the destinations do
-  const alwaysHtml = always.length ? `<details class="tv-spots tv-always"><summary>${esc(W.always)} · ${always.length}</summary><ul>${always.map((x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX.landmark}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span><b class="tv-pg">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</b>${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></details>` : '';
+  const alwaysHtml = always.length ? `<section class="tv-spots tv-always tv-sec"><h3 class="tv-sec-h">${esc(W.always)}<span>${always.length}</span></h3><ul>${always.map((x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX.landmark}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy" title="${esc([x.photo.credit, x.photo.licence].filter(Boolean).join(' · '))}">` : '<i class="k-landmark"></i>'}<span><b class="tv-pg">${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</b>${x.text ? `<small class="tv-intro">${esc(lang === 'zh-Hans' ? x.text.zh : x.text.en)}</small>` : ''}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.site)} ↗</a>` : ''}</li>`).join('')}</ul></section>` : '';
   const spotHtml = spots.length ? `<div class="tv-spots"><h4>${esc(W.spots)}</h4><ul>${spots.map((x) => `<li><i class="k-${esc(x.kind)}"></i><span>${esc(lang === 'zh-Hans' ? x.name.zh : x.name.en)}</span>${x.src ? `<a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(W.dates)} ↗</a>` : ''}</li>`).join('')}</ul></div>` : '';
   // Attractions and restaurants, grouped by destination; each name opens its own page.
   const pageAll = allSpots().filter((x) => x.page && x.kind !== 'landmark' && inScope(x.at)), Z = lang === 'zh-Hans';
@@ -1144,7 +1148,7 @@ function renderTravelList() {
   const kindBar = `<div class="tv-kinds" role="group">${kinds.map(([k, l, n]) => `<button type="button" data-tvk="${k}" aria-pressed="${tvKind === k}">${k === 'all' ? '' : `<i class="k-dot k-${k === 'eat' ? 'restaurant' : k === 'cafe' ? 'cafe' : 'attraction'}"></i>`}${esc(l)} <small>${n}</small></button>`).join('')}</div>`;
   const groups = [...new Map(withPage.map((x) => [x.placeName || W.elsewhere, []])).keys()].sort((a2, b2) => (a2 === W.elsewhere) - (b2 === W.elsewhere)).map((g) => [g, withPage.filter((x) => (x.placeName || W.elsewhere) === g)]);
   const pageRow = (x) => `<li class="tv-row" tabindex="0" data-spot="${esc(x.id)}"${x.at ? ` data-pin="${x.at.join(',')}" data-c="${SPOT_HEX[x.kind] || SPOT_HEX.attraction}"` : ''}>${x.photo ? `<img class="tv-ph" src="${esc(thumb(x.photo.src))}" alt="" loading="lazy">` : `<i class="tv-ph tv-tile k-${esc(x.kind)}" aria-hidden="true"></i>`}<span><b class="tv-pg">${esc(Z ? x.name.zh : x.name.en)}</b><small class="tv-intro">${esc(x.kind === 'restaurant' ? W.kindEat : x.kind === 'cafe' ? W.kindCafe : W.kindSee)}</small></span></li>`;
-  const seeHtml = pageAll.length ? `<details class="tv-spots tv-always tv-seeall"${tvKind !== 'all' || tvSeeOpen ? ' open' : ''}><summary>${esc(W.seeAll)} · ${pageAll.length}</summary>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</details>` : '';
+  const seeHtml = pageAll.length ? `<section class="tv-spots tv-always tv-seeall tv-sec"><h3 class="tv-sec-h">${esc(W.seeAll)}<span>${pageAll.length}</span></h3>${kindBar}${groups.map(([g, v]) => `<h4>${esc(g)}</h4><ul>${[...v].sort((a2, b2) => (a2.kind === 'restaurant') - (b2.kind === 'restaurant')).map(pageRow).join('')}</ul>`).join('')}</section>` : '';
   // The month's ranked destinations come first; the long spot lists follow, folded.
   const monthName = lang === 'zh-Hans' ? `${tvMonth + 1}月` : new Date(2000, tvMonth, 1).toLocaleString('en-AU', { month: 'long' });
   $('travel').innerHTML = weekendHtml(list) + spotHtml + `<p class="meta">${(list.length === 1 ? W.places1 : W.places).replace('{n}', num(list.length)).replace('{m}', monthName)}</p>`
@@ -1426,11 +1430,21 @@ function showSuggestions() {
   // Attractions, restaurants and cafés by English or Chinese name: picking one opens its summary on the travel map.
   const ql = $('q').value.trim().toLowerCase(), SZ = lang === 'zh-Hans';
   if (travel && ql.length >= 2) sugRows.push(...allSpots().filter((x) => x.page && x.at && (x.name.en.toLowerCase().includes(ql) || x.name.zh.includes(ql))).slice(0, 6).map((x) => ({ spot: x })));
+  // Schools and emergency departments by name (places-vic.json, loaded when the box is first used).
+  if (finds && ql.length >= 2) {
+    const words = ql.split(/\s+/).filter(Boolean);
+    const hits = finds.filter((r) => { const n = r[1].toLowerCase(); return words.every((w) => n.includes(w)); })
+      .sort((a, b) => (a[1].toLowerCase().startsWith(ql) ? 0 : 1) - (b[1].toLowerCase().startsWith(ql) ? 0 : 1) || (b[7] || 0) - (a[7] || 0)).slice(0, 6);
+    sugRows.push(...hits.map((r) => ({ place: r })));
+  }
   sugIdx = sugRows.length ? 0 : -1;
   if (!sugRows.length) { box.innerHTML = `<p class="qs-none">${esc(t().qNone.replace('{q}', $('q').value.trim()))}</p>`; box.hidden = false; return; }
   // Bold the predicted part (what the reader hasn't typed yet), as search boxes people know do.
   const hl = (n) => { const [typed, pred] = splitPrediction(n, $('q').value) || [n, '']; return typed && pred ? `${esc(typed)}<mark>${esc(pred)}</mark>` : esc(n); };
-  box.innerHTML = sugRows.map((x, i) => x.spot ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
+  const P = t().pl;
+  box.innerHTML = sugRows.map((x, i) => x.place ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
+    <i class="qs-pl qs-${x.place[0]}"></i><span class="qs-n">${esc(x.place[1])}<small>${esc(placeSub(x.place))}</small></span>
+    <span class="qs-b">${esc(x.place[0] === 'ed' ? P.ed : P.school)}</span></li>` : x.spot ? `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
     <i style="background:${SPOT_HEX[x.spot.kind] || SPOT_HEX.attraction}"></i><span class="qs-n">${esc(SZ ? x.spot.name.zh : x.spot.name.en)}<small>${esc(x.spot.placeName || '')}</small></span>
     <span class="qs-b">${esc(x.spot.kind === 'restaurant' ? t().tv.kindEat : x.spot.kind === 'cafe' ? t().tv.kindCafe : x.spot.kind === 'landmark' ? t().tv.kindLandmark : t().tv.kindSee)}</span></li>` : `<li role="option" id="qs-${i}" aria-selected="${i === sugIdx}" data-qs="${i}">
     <i style="background:var(${BAND_VARS[(x.band || 3) - 1]})${x.band ? '' : ';opacity:.3'}"></i>
@@ -1445,9 +1459,26 @@ function sugBox() {
     b.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-qs]'); if (!li) return; e.preventDefault(); pickSug(+li.dataset.qs); }); }
   return b;
 }
-function pickSug(i) { const x = sugRows[i]; if (!x) return; sugBox().hidden = true; $('q').value = ''; if (x.spot) return showSpot(x.spot); pickPlace(x.name, x.state); }
+let finds = null, findsLoading = null;
+const loadFinds = () => (findsLoading ??= getData('/places-vic.json', ['places']).then((d) => { finds = d?.places || []; if ($('q').value) showSuggestions(); }));
+function placeSub(r) {
+  const P = t().pl;
+  if (r[0] === 'ed') return P.edSub;
+  return [P.sector[r[5]] || '', P.type[r[6]] || '', r[7] ? P.students.replace('{n}', num(r[7])) : ''].filter(Boolean).join(' · ');
+}
+// A school or emergency department picked in the search box: fly there and say what it is, with its page.
+let placePop = null;
+function showPlace(r) {
+  if (!map) { location.href = `${lang === 'zh-Hans' ? '/zh' : ''}/${r[0] === 'ed' ? 'hospital' : 'school'}/${r[2]}/`; return; }
+  const P = t().pl, href = `${lang === 'zh-Hans' ? '/zh' : ''}/${r[0] === 'ed' ? 'hospital' : 'school'}/${r[2]}/`;
+  map.flyTo({ center: [r[4], r[3]], zoom: Math.max(map.getZoom(), 14), duration: 900 });
+  placePop?.remove();
+  placePop = new maplibregl.Popup({ offset: 10, className: 'pl-pop', maxWidth: '280px' }).setLngLat([r[4], r[3]])
+    .setHTML(`<div class="pl-in"><small>${esc(r[0] === 'ed' ? P.ed : P.school)}</small><b>${esc(r[1])}</b><span>${esc(placeSub(r))}</span><a href="${href}">${esc(r[0] === 'ed' ? P.openEd : P.openSchool)} →</a></div>`).addTo(map);
+}
+function pickSug(i) { const x = sugRows[i]; if (!x) return; sugBox().hidden = true; $('q').value = ''; if (x.place) return showPlace(x.place); if (x.spot) return showSpot(x.spot); pickPlace(x.name, x.state); }
 $('q').addEventListener('input', () => { loadStats().then(showSuggestions); });
-$('q').addEventListener('focus', () => loadTravel()?.then?.(() => $('q').value && showSuggestions()));
+$('q').addEventListener('focus', () => { loadFinds(); loadTravel()?.then?.(() => $('q').value && showSuggestions()); });
 $('q').addEventListener('blur', () => setTimeout(() => { sugBox().hidden = true; }, 120));
 $('q').addEventListener('keydown', (e) => {
   const b = sugBox(); if (b.hidden || !sugRows.length) return;
@@ -2095,7 +2126,11 @@ function renderStats() {
   const watched = watch.filter((w) => stats.suburbs.some((x) => x.name === w.n && x.state === w.st));
   const quick = [...watched.map((w) => ({ n: w.n, st: w.st, star: true })), ...pop.filter(([n, st]) => !watched.some((w) => w.n === n && w.st === st)).map(([n, st]) => ({ n, st }))];
 
-  const fbar = `<div class="fbar">
+  const W = t().mc, zh = lang === 'zh-Hans';
+  const mcRow = rankState === 'VIC' ? `<div class="mc-row"><span class="chips-lab">${esc(W.lab)}</span><div class="chips scroll mc-chips" role="radiogroup" aria-label="${esc(W.lab)}">${MC_KEYS.map((k) => `<button type="button" class="chip${colourBy === k ? ' on' : ''}" role="radio" aria-checked="${colourBy === k}" data-mc="${k}">${esc(W.k[k || 'crime'])}</button>`).join('')}</div></div>` : '';
+  if (colourBy && rankState === 'VIC') { $('stats').innerHTML = `<div class="fbar">${mcRow}</div>` + metricPanel(colourBy); rankThumbs(); applyInc(); return; }
+  void zh;
+  const fbar = `<div class="fbar">${mcRow}
     <div class="pills">${pill('rtype', rankType, types.map((g) => [g, g ? t().groups[g] : t().rankAll]), '', t().pCrime)}
       ${['fire', 'flood'].map((k) => `<button class="pill-btn ${hz[k] ? 'on' : ''}${HZ_STATES[k].includes(rankState) ? '' : ' nodata'}" data-hz="${k}" title="${HZ_STATES[k].map(stName).join(t().listSep)}">${icon(k, 13)} ${t()[{ fire: 'hzFire', flood: 'hzFlood', school: 'hzSchool' }[k]]}</button>`).join('')}</div>
     ${['fire', 'flood', 'school'].some((k) => hz[k]) ? `<p class="hz-cover">${t().hzCover.replace('{fire}', HZ_STATES.fire.map(stName).join(t().listSep)).replace('{school}', HZ_STATES.school.map(stName).join(t().listSep))}</p>` : ''}
@@ -2142,6 +2177,37 @@ function renderStats() {
   }
   $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary; rankThumbs();
   applyInc();
+}
+// Colour by one figure: what it means, the middle and range across Victoria, then suburbs ranked by it
+// (cheapest, quickest or nearest first; highest first for income, green space and age), following the map view.
+function metricPanel(key) {
+  const W = t().mc, zh = lang === 'zh-Hans';
+  const vic = stats.suburbs.filter((x) => x.state === 'VIC' && x.m);
+  const { band } = bandsFor(vic, key);
+  const vals = vic.map((x) => metricOf(x, key)).filter((v) => v != null).sort((a, b) => a - b);
+  const mid = vals[Math.floor(vals.length / 2)];
+  const inView = vic.filter((x) => inScope(areaCentre(x)));
+  const ranked = rankBy(inView, key), rev = rankDir === 'high' ? ranked : [...ranked].reverse();
+  const asc = LOW_IS_GOOD.has(key);
+  const rows = (rankDir === 'high' ? ranked : rev).slice(0, 20);
+  const mx = Math.max(...rows.map((x) => metricOf(x, key)), 1);
+  const sum = `<div class="ssum mc-sum"><p class="mc-what">${esc(W.what[key])}</p>
+    <div class="mc-figs"><div><small>${esc(W.mid)}</small><b>${esc(fmtMetric(key, mid, zh))}</b></div><div><small>${esc(W.range)}</small><b>${esc(fmtMetric(key, vals[0], zh))} – ${esc(fmtMetric(key, vals[vals.length - 1], zh))}</b></div><div><small>${esc(W.have)}</small><b>${num(vals.length)}</b></div></div></div>`;
+  const head = `<div class="rank-head"><h4 class="day">${esc(scope ? t().rankScope.replace('{p}', scopeLabel()).replace('{r}', scope.r) : W.listH.replace('{m}', W.k[key]))}</h4>
+    <div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${esc(asc ? W.lowFirst[key] || W.low : W.highFirst)}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${esc(asc ? W.highFirst : W.low)}</button></div></div>`;
+  const list = !rows.length ? `<div class="empty scoped"><p>${esc(W.none)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`
+    : `<div class="rank">${rows.map((x, i) => { const v = metricOf(x, key); return `<button class="rk" data-n="${esc(x.name)}" data-st="${x.state}"><span class="ri">${i + 1}</span><span class="rk-th" aria-hidden="true"></span>
+      <span class="rn">${esc(x.name)}<small>${esc(mcSub(x, key))}</small></span>
+      <span class="rb"><i style="width:${Math.max(3, (v / mx) * 100)}%;background:var(--m4)"></i></span>
+      <b>${esc(fmtMetric(key, v, zh))}</b></button>`; }).join('')}</div>`;
+  return sum + head + list + `<p class="note">${esc(W.note[key] || '')} ${esc(W.noteAll)}</p>`;
+}
+// The other figures people weigh next to the one picked: price, rent, crime, trip to the city.
+function mcSub(x, key) {
+  const zh = lang === 'zh-Hans', W = t().mc, out = [];
+  for (const k of ['house', 'rent', 'cbd']) if (k !== key && metricOf(x, k) != null && out.length < 2) out.push(`${W.short[k]} ${fmtMetric(k, metricOf(x, k), zh)}`);
+  if (x.rate != null && out.length < 3) out.push(`${W.short.crime} ${x.rate}${t().perKShort}`);
+  return out.join(' · ');
 }
 // The finder's controls: one line until opened. Active filters show as chips that remove themselves.
 const fdLabel = (k) => { const W = t().fd; return k === 'safer' ? (fq.safer === 75 ? W.quarter : W.half) : k === 'rent' ? `${W.bed[fq.bed]} ≤ $${fq.rent}` : k === 'noFire' ? W.noFire : k === 'noFlood' ? W.noFlood : k === 'school' ? W.schoolIn.replace('{n}', fq.school) : W.edIn.replace('{n}', fq.ed); };
@@ -2497,7 +2563,10 @@ function initMap() {
       map.getCanvas().style.cursor = 'pointer';
       // No hover label while the card is open, or over the suburb already open: one thing at a time.
       if (pop.isOpen() || (p.n === areaName && p.st === areaState)) { tip.remove(); return; }
-      tip.setLngLat(e.lngLat).setHTML(`<div class="tip"><b>${esc(p.n)}</b> <span>${p.st}</span><br>${t().band[p.b]} · ${p.r} ${t().perK}</div>`).addTo(map);
+      const sx = stats?.suburbs.find((x) => x.name === p.n && x.state === p.st), zh = lang === 'zh-Hans', W = t().mc;
+      const lead = colourBy ? `<b class="tip-v">${esc(W.k[colourBy])}: ${esc(fmtMetric(colourBy, metricOf(sx, colourBy), zh) || t().noData)}</b><br>` : '';
+      const more = sx?.m ? ['house', 'rent', 'cbd'].filter((k) => k !== colourBy && metricOf(sx, k) != null).map((k) => `${W.short[k]} ${fmtMetric(k, metricOf(sx, k), zh)}`).join(' · ') : '';
+      tip.setLngLat(e.lngLat).setHTML(`<div class="tip"><b>${esc(p.n)}</b> <span>${p.st}</span><br>${lead}${t().band[p.b]} · ${p.r} ${t().perK}${more ? `<br><small>${esc(more)}</small>` : ''}</div>`).addTo(map);
     });
     map.on('mouseleave', 'areas-fill', () => { map.getCanvas().style.cursor = ''; tip.remove(); });
     map.on('click', 'areas-fill', (e) => {
@@ -2547,12 +2616,17 @@ function applyLayers() {
   const focusSt = areaName ? areaState : rankState;
   // Colour by the picked crime type (its own band per suburb), or by all crime.
   let fillKey = ['get', 'b'];
-  if (rankType && stats) {
+  if (colourBy && stats) {
+    const vic = stats.suburbs.filter((x) => x.state === 'VIC' && x.m), { band } = bandsFor(vic, colourBy);
+    const m = ['match', ['concat', ['get', 'n'], '|', ['get', 'st']]];
+    for (const x of vic) { const b = band(metricOf(x, colourBy)); if (b) m.push(`${x.name}|${x.state}`, b + 10); }
+    fillKey = m.length > 2 ? [...m, 0] : 0;
+  } else if (rankType && stats) {
     const m = ['match', ['concat', ['get', 'n'], '|', ['get', 'st']]];
     for (const x of stats.suburbs) if (x.typeBand?.[rankType]) m.push(`${x.name}|${x.state}`, x.typeBand[rankType]);
     fillKey = m.length > 2 ? [...m, 0] : 0;
   }
-  if (fillKey !== lastFillKey) { lastFillKey = fillKey; map.setPaintProperty('areas-fill', 'fill-color', ['match', fillKey, 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), '#d9dde4']); }
+  if (fillKey !== lastFillKey) { lastFillKey = fillKey; map.setPaintProperty('areas-fill', 'fill-color', ['match', fillKey, 1, css('--b1'), 2, css('--b2'), 3, css('--b3'), 4, css('--b4'), 5, css('--b5'), 11, css('--m1'), 12, css('--m2'), 13, css('--m3'), 14, css('--m4'), 15, css('--m5'), '#d9dde4']); }
   const on = focusSt ? ['==', ['get', 'st'], focusSt] : true;
   // Finder on: suburbs that fail it fade right back, so the matches stand out on the map.
   const miss = fqMatch && tab === 'safety' && !areaName ? ['!', ['in', ['get', 'n'], ['literal', fqMatch]]] : false;
@@ -2811,6 +2885,12 @@ async function openArea(name, state, fly = true, push = true) {
 
 // ---------- shell ----------
 function renderLegend() {
+  if (colourBy && stats) {
+    const W = t().mc, zh = lang === 'zh-Hans', { cuts, min, max } = bandsFor(stats.suburbs.filter((x) => x.state === 'VIC' && x.m), colourBy);
+    $('legend').innerHTML = `<h5>${esc(W.legend.replace('{m}', W.k[colourBy]))}</h5><div class="row">${[1, 2, 3, 4, 5].map((i) => `<span style="background:var(--m${i})"></span>`).join('')}</div>
+      <div class="lab"><span>${esc(fmtMetric(colourBy, min, zh))}</span><span>${esc(fmtMetric(colourBy, cuts[2], zh))}</span><span>${esc(fmtMetric(colourBy, max, zh))}</span></div><p class="nodata"><span></span>${t().noData}</p>`;
+    return;
+  }
   $('legend').innerHTML = `<h5>${rankType ? t().legendType.replace('{type}', t().groups[rankType]) : t().legendTitle}</h5>
     <div class="row">${BAND_VARS.map((v) => `<span style="background:var(${v})"></span>`).join('')}</div>
     <div class="lab"><span>${t().band[1]}</span><span>${t().band[3]}</span><span>${t().band[5]}</span></div>
@@ -3349,12 +3429,11 @@ let abSub = 'about', upd = null, updLoading = null;
 function renderAboutSub() {
   const z = lang === 'zh-Hans', L = z ? 'zh' : 'en';
   if (!upd) updLoading ??= fetch('/updates.json').then((r) => r.json()).then((d) => { upd = d; if (page === 'about') renderAbout(); }).catch(() => { updLoading = null; });
-  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(z ? 'zh-CN' : 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
   const notes = abSub === 'notes';
   const head = notes ? [z ? '作者的话' : 'From the maker', z ? '做这个网站的人写给大家的话。' : 'Notes from the person who makes the site.'] : [z ? '更新记录' : 'Updates', z ? '网站每个版本改了什么。' : 'What changed in each version of the site.'];
   const body = !upd ? skeleton(4) : notes
-    ? (upd.notes || []).map((n) => `<aside class="ab-note"><p class="ab-date">${esc(day(n.date))}</p><h3>${esc(n.title[L])}</h3>${n.body[L].map((x) => `<p>${esc(x)}</p>`).join('')}</aside>`).join('')
-    : (upd.releases || []).map((r) => `<section class="ab-why"><h3>${esc(z ? `版本 ${r.version}` : `Version ${r.version}`)} <span class="beta">${esc(day(r.date))}</span></h3><ul class="ab-rel">${r.points.map((x) => `<li>${esc(x[L])}</li>`).join('')}</ul></section>`).join('');
+    ? (upd.notes || []).map((n) => `<aside class="ab-note"><h3>${esc(n.title[L])}</h3>${n.body[L].map((x) => `<p>${esc(x)}</p>`).join('')}</aside>`).join('')
+    : (upd.releases || []).map((r) => `<section class="ab-why"><h3>${esc(z ? `版本 ${r.version}` : `Version ${r.version}`)}</h3><ul class="ab-rel">${r.points.map((x) => `<li>${esc(x[L])}</li>`).join('')}</ul></section>`).join('');
   $('aboutpage').innerHTML = `<div class="sp-in ab-in vp-page ab-sub">
     <button class="sp-close icon-btn" data-ab-close aria-label="${t().close}">✕</button>
     ${aboutTabs(abSub)}
@@ -3537,6 +3616,8 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); $('detail').querySelector(`[data-step="${e.key === 'ArrowDown' ? 1 : -1}"]`)?.click(); }
 });
 $('stats').onclick = (e) => {
+  const mc = e.target.closest('[data-mc]');
+  if (mc) { colourBy = mc.dataset.mc; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl?.(); return; }
   const c = e.target.closest('[data-st]');
   const g = e.target.closest('[data-g]');
   if (g) { rankType = g.dataset.g; renderStats(); applyLayers(); renderLegend(); return; }
@@ -3768,6 +3849,7 @@ function writeUrl() {
     const p = new URLSearchParams();
     const st = $('state').value || pendingSt;
     if (st) p.set('st', st);
+    if (tab === 'safety' && colourBy) p.set('c', colourBy);
     if (tab === 'news') { if (cat) p.set('cat', cat); if (range) p.set('range', range); if (src) p.set('src', src); if (mediaLang) p.set('ml', mediaLang); }
     if (tab === 'live') { if (liveLevel) p.set('lv', liveLevel); if (liveType) p.set('lt', liveType); }
     if (roadTab() && roadFilter) p.set('rt', roadFilter);

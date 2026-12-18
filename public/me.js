@@ -11,6 +11,7 @@ import { markNew, weekWeather, airDays, weekend } from './lib/me-week.js';
 import { forecast, pm25 } from './lib/me-wx.js';
 import { chipStyle } from './lib/line-colour.js';
 import { liveTransit, lineNow } from './lib/live-transit.js';
+import { nearRoutes } from './lib/me-routes.js';
 import { busyAhead, busyDate, schoolNow, longWeekend } from './lib/busy.js';
 import { spotUrl, spotAnswers, nearest } from './lib/spot.js';
 import { t as vt } from './suburb/i18n.js';
@@ -256,12 +257,20 @@ async function transit(sub) {
     return `<div class="me-live">${word ? `<span class="me-live-w ${now.state}">${esc(word)}</span>` : ''}`
       + al.map((a) => `<a href="${esc(a.link)}" target="_blank" rel="noopener">⚠ ${esc(a.title)}</a>`).join('') + '</div>';
   };
-  const to = (x) => (x?.name || '').replace(/ via .*$/i, '').replace(/ - /g, ' → ');
+  // "Epping - Northland via ..." reads as Epping → Northland; a loop keeps its "via" and direction, or two loops
+  // from the same place would both read just "Thomastown".
+  const to = (x) => { const n = x?.name || '';
+    if (/ - /.test(n)) return n.replace(/ via .*$/i, '').replace(/ - /g, ' → ');
+    return n.replace(/\s*\((anti[- ]?)?clockwise loop\)/i, (m, a) => (zh ? (a ? '（逆时针环线）' : '（顺时针环线）') : (a ? ' (anticlockwise loop)' : ' (clockwise loop)'))); };
   const st = tp.train?.[0];
   for (const ln of (st?.lines || []).slice(0, 2)) add('train', ln, st.name, tp.routes?.[`train:${ln}`]?.[0], `train:${ln}`);
-  for (const kind of ['tram', 'bus']) {
-    const r = tp[kind]?.nearest?.routes?.[0], key = r && Object.keys(tp.routes || {}).find((k) => k.startsWith(`${kind}:${r}|`));
-    if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
+  // Every tram and bus route the home can walk to (up to three trams, four buses), not only the nearest one.
+  for (const [kind, n] of [['tram', 3], ['bus', 4]]) {
+    const near = tp[kind]?.all?.length ? nearRoutes(tp[kind].all, home?.at, { n }) : (tp[kind]?.nearest?.routes || []).slice(0, 1).map((id) => ({ id }));
+    for (const { id: r } of near) {
+      const key = Object.keys(tp.routes || {}).find((k) => k.startsWith(`${kind}:${r}|`));
+      if (key) add(kind, r, to(tp.routes[key][0]), tp.routes[key][0], kind === 'tram' ? `tram:${r}` : null);
+    }
   }
   wkLines = lines; weekendBox();
   // The week on the home train lines, from our record of PTV's notices: how many of the last 7 days had no trains.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Home map: colour suburbs by house price, unit price, rent, trip to the city, distance to a station or ED, ED wait, income, green space, main roads, age or renters, not only crime. The list, legend and hover label follow the choice; the hover label also shows price, rent and trip.
+- The search box finds every Victorian school and emergency department: the map flies there with its type, students and a link to its page.
+- My place lists every tram and bus route within walking distance of the home (up to three and four), not only the nearest; loop routes say which way they go.
+- Where to go: the Melbourne landmarks and all places sections are always open, each under its own heading.
+- Updates and notes no longer show dates.
+
 - Suburb wildlife: each animal row has a small photo, the first ten show with a "show all" button, and an opened animal lays out photo beside its intro, months and links. Links from the home map land on the wildlife section with the chosen group or animal already open.
 
 - Suburb and records pages: their search-engine data now names each source as a work with a licence link, so Google stops flagging missing descriptions and licences.

@@ -185,6 +185,10 @@ createServer(async (req, res) => {
     const one = md?.species?.[sp[1]];
     res.writeHead(one ? 200 : 404, { 'content-type': 'application/json' }); return res.end(JSON.stringify(one || {}));
   }
+  if (url === '/places-vic.json') {
+    const { placeIndex } = await import('./scripts/facility-pages.mjs');
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); res.end(JSON.stringify({ places: placeIndex() })); return;
+  }
   if (url === '/wildlife/index.json' || url === '/wildlife/species.json' || /^\/wildlife\/vic\/[\w-]+\.json$/.test(url)) {
     const { all, months } = await wildData();
     if (!all) { res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{}'); }

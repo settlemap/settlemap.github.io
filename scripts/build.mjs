@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, rmSync, readdirSync, readFileSync, writeFileSync, ex
 import { T } from '../public/i18n.js';
 import { travelPage, travelList, travelSlugs } from './travel.mjs';
 import { spotPage, spotSlugs } from './spots.mjs';
-import { schoolPage, schoolSlugs, hospitalPage, hospitalSlugs } from './facility-pages.mjs';
+import { schoolPage, schoolSlugs, hospitalPage, hospitalSlugs, placeIndex } from './facility-pages.mjs';
 import { comparePage } from './compare-page.mjs';
 import { mePage } from './me-page.mjs';
 import { ontimePage } from './ontime-page.mjs';
@@ -18,6 +18,7 @@ import { holidaysIcs, STATE_EN, binNightIcs, BIN_DAYS } from './lib/ics.mjs';
 import { drivingPage } from './driving.mjs';
 import { helpPage } from './help.mjs';
 import { readUpdates } from './updates-page.mjs';
+import { suburbMetrics } from './lib/metrics.mjs';
 import { correctionsPage } from './corrections.mjs';
 import { loadSuburbKit, suburbPage, suburbIndex, suburbPaths } from './suburb-pages.mjs';
 import { loadCouncils } from './council-data.mjs';
@@ -46,6 +47,12 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
   // The suburb page each VIC area links to (/vic/<slug>/), so the map needs no extra lookup file.
   const subIdx = new URL('suburbs/vic/index.json', data);
   if (existsSync(subIdx)) { const ids = new Map(JSON.parse(readFileSync(subIdx, 'utf8')).suburbs.map(([id, name]) => [name, id])); for (const x of stats.suburbs) if (x.state === 'VIC' && ids.has(x.name)) x.id = ids.get(x.name); }
+  // Every comparable figure from each VIC suburb page (m), so the map can colour and rank by price, rent, trip...
+  for (const x of stats.suburbs) {
+    if (!x.id) continue;
+    const f = new URL(`${x.id.replace(/^vic\//, 'suburbs/vic/')}.json`, data);
+    if (existsSync(f)) { const m = suburbMetrics(JSON.parse(readFileSync(f, 'utf8'))); if (m?.some((v) => v != null)) x.m = m; }
+  }
   writeFileSync(new URL('stats.json', data), JSON.stringify(stats));
 }
 if (existsSync(data)) for (const f of readdirSync(data)) if (/\.(geo)?json$/.test(f)) cpSync(new URL(f, data), new URL(f, dist));
@@ -223,7 +230,8 @@ const CASEY_BINS = 'https://www.casey.vic.gov.au/find-your-bin-collection-day';
 // Driving rules by state (scripts/driving.mjs), English and Chinese.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}driving/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), drivingPage(zh ? 'zh' : 'en', { site: SITE })); }
 // The newest note and version for the one-time notice on the home page (public/lib/theme.js).
-{ const u = readUpdates(); writeFileSync(new URL('updates.json', dist), JSON.stringify({ note: u.notes[0] || null, version: u.releases[0]?.version || '', releases: u.releases, notes: u.notes })); }
+// Dates stay in content/updates.json for us; the published copy leaves them out.
+{ const u = readUpdates(), nd = ({ date, ...x }) => x; const notes = u.notes.map(nd); writeFileSync(new URL('updates.json', dist), JSON.stringify({ note: notes[0] || null, version: u.releases[0]?.version || '', releases: u.releases.map(nd), notes })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}help/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), helpPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}corrections/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), correctionsPage(zh ? 'zh' : 'en', { site: SITE })); }
 // Travel pages: one plain HTML page per destination and language (scripts/travel.mjs).
@@ -244,6 +252,7 @@ for (const slug of SPOTS) for (const zh of [false, true]) {
 console.log(`spot pages: ${SPOTS.length * 2}`);
 // School and emergency department pages (scripts/facility-pages.mjs), in both languages.
 const FAC = [['school', schoolSlugs(), schoolPage], ['hospital', hospitalSlugs(), hospitalPage]];
+writeFileSync(new URL('places-vic.json', dist), JSON.stringify({ places: placeIndex() }));
 for (const [dir, slugs, page] of FAC) for (const slug of slugs) for (const zh of [false, true]) {
   const d = new URL(`${zh ? 'zh/' : ''}${dir}/${slug}/`, dist);
   mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), page(slug, zh ? 'zh' : 'en', { site: SITE }));

@@ -233,7 +233,7 @@
 })();
 
 // A note from the maker, once: a small card at the corner of the home page a moment after it opens, until it
-// is closed or opened. No overlay; the page stays usable. A new note (new date or title) shows again.
+// is closed or opened. No overlay; the page stays usable. A new note (new title) shows again.
 (() => {
   const zh = location.pathname.startsWith('/zh');
   if (!/^\/(zh\/?)?$/.test(location.pathname)) return;
@@ -241,7 +241,7 @@
   const go = async () => {
     const u = await fetch('/updates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const n = u?.note; if (!n) return;
-    const stamp = `${n.date}:${n.title.en}`;
+    const stamp = n.title.en;
     try { if (localStorage.getItem(KEY) === stamp) return; } catch { return; }
     const L = zh ? 'zh' : 'en', esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
     const box = document.createElement('aside');
