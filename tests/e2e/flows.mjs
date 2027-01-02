@@ -133,23 +133,26 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'tabs'); await close();
 }
 // Made-up stations, so the flow does not depend on today's prices or on the API key being set.
-const fuelSt = [['a', 'Alpha', 'X', 0, 190.9], ['b', 'Bravo', 'X', 0.02, 180.9], ['c', 'Charlie', 'Y', 0.01, 185.9], ['d', 'Delta', 'X', 0.3, 170.9]]
-  .map(([id, n, b, dx, U91]) => ({ id, n, b, a: '1 Test St', at: [-37.8198, 145.1245 + dx], p: { U91, ...(id === 'c' ? { DSL: 199.9 } : {}) }, u: {} }));
+const fuelSt = [['a', 'Alpha', 'X', 0, 190.9], ['b', 'Bravo', 'X', 0.02, 180.9], ['c', 'Charlie', 'Y', 0.01, 185.9], ['d', 'Delta', 'X', 0.3, 170.9], ['e', 'Costco Echo', 'Costco', 0.015, null]]
+  .map(([id, n, b, dx, U91]) => ({ id, n, b, a: '1 Test St', at: [-37.8198, 145.1245 + dx], p: { ...(U91 ? { U91 } : {}), ...(id === 'c' ? { DSL: 199.9 } : {}) }, u: {} }));
 const fuelRoute = { '**/fuel-vic.json': (r) => r.fulfill({ json: { updated: new Date().toISOString(), stations: fuelSt } }), '**/fuel-history-vic.json': (r) => r.fulfill({ json: { since: '2027-01-01', days: {} } }) };
 for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   console.log(`Fuel prices (${dev})`);
   const { page, errors, close } = await open('/fuel/', { width: w, height: h, routes: fuelRoute });
-  const names = () => page.locator('.fu-s .fu-name').allInnerTexts().then((x) => x.join(','));
+  const names = () => page.locator('#fu-list > ol .fu-name').allInnerTexts().then((x) => x.join(','));
   ok(await names() === 'Delta,Bravo,Charlie,Alpha', 'the whole state, cheapest first');
   ok(await page.locator('#fu-within-l').isHidden(), 'no distance filter without a place');
   await page.click('[data-fu-type="DSL"]'); ok(await names() === 'Charlie', 'diesel lists only stations selling it');
   await page.click('[data-fu-type="U91"]'); await page.selectOption('#fu-brand', 'Y'); ok(await names() === 'Charlie', 'brand filter');
-  await page.selectOption('#fu-brand', ''); await page.click('[data-fu-view="br"]'); ok(await names() === 'X', 'brand ranking keeps brands with three stations');
+  await page.selectOption('#fu-brand', 'Costco'); ok(await names() === '' && (await page.innerText('.fu-none')).includes('Costco Echo'), 'a station without a price is still listed, marked as such');
+  await page.waitForTimeout(1500); await page.click('.fu-none .fu-name'); ok(/No price/.test(await page.locator('.maplibregl-popup').innerText()), 'and shown on the map');
+  await page.selectOption('#fu-brand', ''); await page.click('#fu-list > ol .fu-name'); ok((await page.locator('.maplibregl-popup').innerText()).includes('170.9'), 'a station name shows it on the map');
+  await page.click('[data-fu-view="br"]'); ok(await names() === 'X', 'brand ranking keeps brands with three stations');
   ok((await page.locator('.fu-legal').innerText()).includes('© State of Victoria accessed via the Victorian Government Service Victoria Platform'), 'the required notice is on the page');
   ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'fuel');
   await close();
   const s = await open('/zh/fuel/?s=box-hill', { width: w, height: h, routes: fuelRoute });
-  const zn = () => s.page.locator('.fu-s .fu-name').allInnerTexts().then((x) => x.join(','));
+  const zn = () => s.page.locator('#fu-list > ol .fu-name').allInnerTexts().then((x) => x.join(','));
   ok(await zn() === 'Bravo,Charlie,Alpha' && (await s.page.innerText('#fu-place')) === 'Box Hill', 'a suburb link lists stations within 5 km of it');
   await s.page.selectOption('#fu-sort', 'km'); ok(await zn() === 'Alpha,Charlie,Bravo', 'nearest first');
   await s.page.fill('#fu-q', '3128'); await s.page.waitForTimeout(1200);
@@ -172,7 +175,7 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   await page.click('[data-vfollow="0"]').catch(() => {}); await page.waitForTimeout(500);
   await page.selectOption('#fuBrand', 'X'); await page.waitForTimeout(500);
   ok(await page.locator('.rk-fu').count() === 3 && !(await page.innerText('#stats .rank')).includes('Charlie'), 'the brand filter lists only that brand');
-  await page.selectOption('#fuBrand', ''); await page.waitForTimeout(300); ok(await page.locator('.rk-fu').count() === 4, 'all brands again');
+  await page.selectOption('#fuBrand', ''); await page.waitForTimeout(300); ok(await page.locator('#stats > .rank .rk-fu').count() === 4 && (await page.locator('.fu-none').textContent()).includes('Costco Echo'), 'all brands again, with the unpriced station apart');
   await seg('safety'); await page.waitForTimeout(800);
   ok(await on() === 'safety' && await page.locator('[data-mc=""].on').count() === 1 && await page.locator('.maplibregl-popup').count() === 0, 'Suburbs brings the colours back');
   await page.goBack(); await page.waitForTimeout(800); ok(await on() === 'fuel', 'Back returns to petrol');

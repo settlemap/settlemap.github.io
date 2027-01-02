@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { stations, record } from '../scripts/lib/fuel.mjs';
-import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, where } from '../public/lib/fuel.js';
+import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, unpriced, where } from '../public/lib/fuel.js';
 
 const st = (id, lat, lng, fuelPrices, brandId = 'b1') => ({ fuelStation: { id, name: ` S ${id} `, brandId, address: '1  Main St', location: { latitude: lat, longitude: lng } }, fuelPrices, updatedAt: '2027-01-01T00:00:00Z' });
 const f = (fuelType, price, isAvailable = true) => ({ fuelType, price, isAvailable, updatedAt: '2027-01-01T01:00:00Z' });
@@ -14,13 +14,13 @@ describe('reading the feed', () => {
     st('a', -37.81, 144.96, [f('U91', 1)]),
   ] };
   const list = stations(api, { brands: [{ id: 'b1', name: 'Ampol' }] });
-  it('keeps prices as published, drops missing, unavailable and placeholder ones', () => {
-    expect(list.map((s) => s.n)).toEqual(['S a', 'S b', 'S d']);
-    expect(new Set(list.map((s) => s.id)).size).toBe(3);
+  it('keeps prices as published, drops missing, unavailable and placeholder ones but not the station', () => {
+    expect(list.map((s) => s.n)).toEqual(['S a', 'S b', 'S c', 'S d']);
+    expect(new Set(list.map((s) => s.id)).size).toBe(4); expect(list[2].p).toEqual({});
     expect(list[0]).toMatchObject({ n: 'S a', b: 'Ampol', a: '1 Main St', at: [-37.81, 144.96], p: { U91: 185.9, P98: 210.5 } });
-    expect(list[2].p).toEqual({ DSL: 199.9 });
+    expect(list[3].p).toEqual({ DSL: 199.9 });
   });
-  it('leaves the map point out when it is missing or outside Victoria', () => { expect(list[1].at).toBe(null); expect(list[2].at).toBe(null); expect(list[1].b).toBe(''); });
+  it('leaves the map point out when it is missing or outside Victoria', () => { expect(list[1].at).toBe(null); expect(list[3].at).toBe(null); expect(list[1].b).toBe(''); });
   it('gives nothing for an empty or odd reply', () => { expect(stations({}, {})).toEqual([]); expect(stations(null, null)).toEqual([]); });
   it('records one row a day, replacing a same-day run and keeping the limit', () => {
     let h = record(null, list, '2027-01-02'); h = record(h, list.slice(0, 1), '2027-01-02');
@@ -50,6 +50,10 @@ describe('ranking stations', () => {
   it('ranks brands with enough stations', () => expect(brands(rank(S), 3)).toEqual([{ name: 'X', n: 3, mid: 190, low: 180 }]));
   it('nearby widens until it has some', () => {
     expect(nearby(S, at, 'U91', 4)).toMatchObject({ within: 40 }); expect(nearby(S, at, 'U91').within).toBe(5);
+  });
+  it('lists stations without any price on their own, never in the ranking', () => {
+    const all = [...S, { id: 'e', n: 'e', b: 'Costco', a: '', at: [-37.8, 145.02], p: {}, u: {} }];
+    expect(ids(rank(all))).toBe('bcad'); expect(ids(unpriced(all))).toBe('e'); expect(ids(unpriced(all, { brand: 'X' }))).toBe(''); expect(unpriced(all, { at, within: 1 })).toEqual([]); expect(ids(unpriced(all, { at, within: 5, brand: 'Costco' }))).toBe('e');
   });
   it('shortens brands for the map tags', () => expect(['BP', 'Reddy Express', 'Apco Service Stations', 'Endeavour Energy Fuels', 'Shell Bowser Bean', 'Independent', ''].map(tagBrand)).toEqual(['BP', 'Reddy Express', 'Apco', 'Endeavour', 'Shell', '', '']));
   it('names the brand beside the address only when the station name does not', () => {

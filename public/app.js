@@ -14,7 +14,7 @@ import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
-import { rank as rankFuel, summary as fuelSum, thirds, typesIn, where as fuelWhere } from './lib/fuel.js';
+import { rank as rankFuel, summary as fuelSum, thirds, typesIn, unpriced, where as fuelWhere } from './lib/fuel.js';
 import { addFuelLayers, features as fuelGeo, COLOURS as FUEL_COL, LAYERS as FUEL_LAYERS } from './lib/fuel-map.js';
 import { METRIC_KEYS, UNI_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
@@ -2254,13 +2254,13 @@ function fuelLayer() {
   if (!on) { fuelPop?.remove(); return; }
   // Colours always compare with every station in Victoria, also when one brand is shown.
   const key = `${fuelType}|${fuelBrand}`;
-  if (fuelDrawn !== key) { fuelDrawn = key; map.getSource('fu').setData(fuelGeo(rankFuel(fuelSt, { type: fuelType, brand: fuelBrand }), thirds(rankFuel(fuelSt, { type: fuelType })))); }
+  if (fuelDrawn !== key) { fuelDrawn = key; map.getSource('fu').setData(fuelGeo(rankFuel(fuelSt, { type: fuelType, brand: fuelBrand }), thirds(rankFuel(fuelSt, { type: fuelType })), unpriced(fuelSt, { brand: fuelBrand }))); }
 }
 function pickFuel(id, moving = false) {
   const r = fuelSt.find((x) => x.id === id), F = t().fu; if (!r) return;
   map.setFilter('fu-sel', ['==', ['get', 'id'], id]); fuelPop?.remove();
   fuelPop = new maplibregl.Popup({ offset: 12, ...(!moving && map.project([r.at[1], r.at[0]]).y < 330 ? { anchor: 'top' } : {}), className: 'pl-pop', maxWidth: '270px' }).setLngLat([r.at[1], r.at[0]])
-    .setHTML(`<b>${esc(r.n)}</b><p class="fu-ps">${typesIn([r]).map((k) => `<span${k === fuelType ? ' class="on"' : ''}>${esc(F.types[k])} <b>${r.p[k].toFixed(1)}</b></span>`).join('')}</p><small>${esc(fuelWhere(r))}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}" target="_blank" rel="noopener">${esc(F.go)} ↗</a>`).addTo(map);
+    .setHTML(`<b>${esc(r.n)}</b><p class="fu-ps">${typesIn([r]).map((k) => `<span${k === fuelType ? ' class="on"' : ''}>${esc(F.types[k])} <b>${r.p[k].toFixed(1)}</b></span>`).join('') || esc(F.noPr)}</p><small>${esc(fuelWhere(r))}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}" target="_blank" rel="noopener">${esc(F.go)} ↗</a>`).addTo(map);
   fuelPop.on('close', () => map.getLayer('fu-sel') && map.setFilter('fu-sel', ['==', ['get', 'id'], '']));
 }
 function fuelPanel() {
@@ -2269,14 +2269,16 @@ function fuelPanel() {
   if (!fuelSt.length) return `<div class="empty"><p>${esc(F.fail)}</p></div>`;
   const all = rankFuel(fuelSt, { type: fuelType }), band = thirds(all), inV = all.filter((r) => r.at && (!fuelBrand || r.b === fuelBrand) && inScope(r.at)), s = fuelSum(inV);
   // Brands with one or two stations are only in the full page's list, to keep this one short.
-  const nB = {}; for (const r of all) if (r.b) nB[r.b] = (nB[r.b] || 0) + 1;
+  const nB = {}; for (const r of [...all, ...unpriced(fuelSt)]) if (r.b) nB[r.b] = (nB[r.b] || 0) + 1;
   const bs = Object.keys(nB).filter((b) => nB[b] > 2 || b === fuelBrand).sort((a, b) => a.localeCompare(b)); if (fuelBrand && !nB[fuelBrand]) bs.unshift(fuelBrand);
+  const none = unpriced(fuelSt, { brand: fuelBrand }).filter((r) => r.at && inScope(r.at));
   const rows = (rankDir === 'high' ? inV : [...inV].reverse()).slice(0, 20);
   return `<div class="chips scroll fu-h" role="radiogroup" aria-label="${esc(F.typeLab)}">${typesIn(fuelSt).map((k) => `<button type="button" class="chip${k === fuelType ? ' on' : ''}" role="radio" aria-checked="${k === fuelType}" data-fut="${k}">${esc(F.types[k])}</button>`).join('')}</div>`
     + `<label class="fu-br${fuelBrand ? ' on' : ''}"><span>${esc(F.brandLab)}</span><select id="fuBrand"><option value="">${esc(F.allBrands)}</option>${bs.map((b) => `<option value="${esc(b)}"${b === fuelBrand ? ' selected' : ''}>${esc(b)} (${nB[b] || 0})</option>`).join('')}</select></label>`
     + (s ? `<div class="ssum mc-sum"><p class="mc-what">${esc(F.intro)}</p><div class="mc-figs">${[['low', s.low], ['mid', s.mid], ['high', s.high]].map(([k, v]) => `<div><small>${esc(F[k])}</small><b>${v.toFixed(1)}</b></div>`).join('')}</div></div>` : '')
-    + `<div class="rank-head"><h4 class="day">${esc(F.inView)}${s ? ` · ${num(s.n)}` : ''}</h4><div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${esc(W.lowFirst.house)}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${esc(W.highFirst)}</button></div></div>`
-    + (rows.length ? `<div class="rank">${rows.map((r, i) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri">${i + 1}</span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[band(r.price)]}">${r.price.toFixed(1)}</b></button>`).join('')}</div>` : `<div class="empty scoped"><p>${esc(F.noView)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`)
+    + (none.length && !rows.length ? '' : `<div class="rank-head"><h4 class="day">${esc(F.inView)}${s ? ` · ${num(s.n)}` : ''}</h4><div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${esc(W.lowFirst.house)}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${esc(W.highFirst)}</button></div></div>`)
+    + (rows.length ? `<div class="rank">${rows.map((r, i) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri">${i + 1}</span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[band(r.price)]}">${r.price.toFixed(1)}</b></button>`).join('')}</div>` : none.length ? '' : `<div class="empty scoped"><p>${esc(F.noView)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`)
+    + (none.length ? `<details class="fu-none"${fuelBrand || !rows.length ? ' open' : ''}><summary>${esc(F.noPrH.replace('{n}', none.length))}</summary><p class="note">${esc(F.noPr)}</p><div class="rank">${none.map((r) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri"></span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[0]}">–</b></button>`).join('')}</div></details>` : '')
     + `<p class="note"><a href="${base}/fuel/">${esc(F.allNear)} →</a></p><p class="note">${esc(F.notice)}</p>`;
 }
 // Colour by one figure: what it means, the middle and range across Victoria, then suburbs ranked by it

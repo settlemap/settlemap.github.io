@@ -25,10 +25,11 @@ async function get(path) {
 }
 const prices = await get('/fuel/prices'), brands = await get('/fuel/reference-data/brands');
 const list = stations(prices, brands);
-atLeast('fuel stations', list.length, 700);
+const priced = list.filter((s) => Object.keys(s.p).length).length;
+atLeast('fuel stations', priced, 700);
 const histUrl = new URL('../data/fuel-history-vic.json', import.meta.url);
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
 const hist = record(await readFile(histUrl, 'utf8').then(JSON.parse, () => null), list, day);
 await writeFile(histUrl, JSON.stringify(hist));
 await writeFile(new URL('../data/fuel-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), stations: list }));
-console.log(`fuel-vic: ${list.length} stations, ${list.filter((s) => s.at).length} on the map, ${Object.keys(hist.days).length} days kept`);
+console.log(`fuel-vic: ${list.length} stations, ${priced} with a price, ${list.filter((s) => s.at).length} on the map, ${Object.keys(hist.days).length} days kept`);

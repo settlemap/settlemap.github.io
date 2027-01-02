@@ -19,7 +19,7 @@ export function stations(prices, brands) {
       if (!TYPES.includes(f.fuelType) || f.isAvailable === false || !real(f.price)) continue;
       p[f.fuelType] = f.price; u[f.fuelType] = f.updatedAt || d.updatedAt || null;
     }
-    if (!Object.keys(p).length) continue;
+    // A station with no price at all stays, with an empty p (Costco on days it reports none): the pages say so.
     seen.add(s.id);
     out.push({ id: short(s.id), n: (s.name || '').trim(), b: names.get(String(s.brandId)) || '', a: (s.address || '').replace(/\s+/g, ' ').trim(),
       at: typeof la === 'number' && typeof lo === 'number' && inVic(la, lo) ? [Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5] : null, p, u });

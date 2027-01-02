@@ -1,6 +1,6 @@
 // /fuel/: every Victorian station's price, ranked, beside a map. Filters: fuel, place and distance, brand, order.
 import { T } from './i18n.js';
-import { rank, summary, thirds, brands, typesIn, where } from './lib/fuel.js';
+import { rank, summary, thirds, brands, typesIn, unpriced, where } from './lib/fuel.js';
 import { searchSuburbs } from './lib/suburb-search.js';
 import { addFuelLayers, features } from './lib/fuel-map.js';
 import { geocode } from './lib/commute-at.js';
@@ -16,18 +16,19 @@ const q = new URLSearchParams(location.search), PAGE = 20;
 const money = (v) => v.toFixed(1), kms = (v) => fill(W.kmAway, { km: v < 10 ? v.toFixed(1) : Math.round(v) });
 const dt = (iso, o) => new Date(iso).toLocaleString(loc, { timeZone: 'Australia/Melbourne', ...o });
 
-let all = [], rows = [], type = 'U91', place = null, view = 'st', shown = PAGE, sel = '', map = null, ready = false, mark = null;
+let all = [], rows = [], none = [], type = 'U91', place = null, view = 'st', shown = PAGE, sel = '', map = null, ready = false, mark = null;
 
 function compute() {
   const at = place?.at || null, within = at && !place.box ? +$('#fu-within').value : 0;
   rows = rank(all, { type, at, within, box: place?.box, brand: $('#fu-brand').value, sort: at ? $('#fu-sort').value : 'price' });
+  none = unpriced(all, { at, within, box: place?.box, brand: $('#fu-brand').value });
 }
 function stationRow(r, i, band) {
   const go = r.at ? `https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}` : '';
-  return `<li class="fu-s${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="fu-n">${i + 1}</span>
+  return `<li class="fu-s${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="fu-n">${band ? i + 1 : ''}</span>
     <div class="fu-b"><button type="button" class="fu-name" data-fu-go="${esc(r.id)}"${r.at ? '' : ' disabled'}>${esc(r.n)}</button><small>${esc([r.km != null ? kms(r.km) : r.at ? '' : W.noKm, where(r)].filter(Boolean).join(' · '))}</small>
       <small>${r.u[type] ? esc(fill(W.set, { t: dt(r.u[type], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })) : ''}${go ? `${r.u[type] ? ' · ' : ''}<a href="${go}" target="_blank" rel="noopener">${esc(W.go)} ↗</a>` : ''}</small></div>
-    <span class="fu-p b${band(r.price)}"><b>${money(r.price)}</b><small>${esc(W.unit)}</small></span></li>`;
+    ${band ? `<span class="fu-p b${band(r.price)}"><b>${money(r.price)}</b><small>${esc(W.unit)}</small></span>` : '<span class="fu-p"><b>–</b></span>'}</li>`;
 }
 function draw() {
   compute();
@@ -37,13 +38,14 @@ function draw() {
   document.querySelectorAll('[data-fu-type]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fuType === type)));
   document.querySelectorAll('[data-fu-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fuView === view)));
   $('#fu-sum').innerHTML = s ? `<div class="fu-figs">${[['low', s.low, 1], ['mid', s.mid, 2], ['high', s.high, 3]].map(([k, v, b]) => `<div><small>${esc(W[k])}</small><b class="b${b}">${money(v)}</b></div>`).join('')}</div><p class="mut">${esc(fill(W.count, { n: s.n.toLocaleString(loc) }))}${s.save >= 0.5 ? `${zh ? '。' : '. '}${esc(fill(W.save, { s: s.save.toFixed(2) }))}` : ''}</p>` : '';
-  if (!rows.length) $('#fu-list').innerHTML = `<p class="ot-empty">${esc(W.none)}</p>`;
+  const open = !rows.length || !!$('#fu-brand').value, noneHtml = none.length ? `<details class="fu-none"${open ? ' open' : ''}><summary>${esc(fill(W.noPrH, { n: none.length }))}</summary><p class="mut fine">${esc(W.noPr)}</p><ol class="fu-l">${none.map((r) => stationRow(r)).join('')}</ol></details>` : '';
+  if (!rows.length) $('#fu-list').innerHTML = noneHtml || `<p class="ot-empty">${esc(W.none)}</p>`;
   else if (view === 'br') {
     const b = brands(rows);
     $('#fu-list').innerHTML = b.length ? `<p class="mut fine">${esc(W.brNote)}</p><ol class="fu-l">${b.map((x, i) => `<li class="fu-s"><span class="fu-n">${i + 1}</span><div class="fu-b"><button type="button" class="fu-name" data-fu-brand="${esc(x.name)}">${esc(x.name)}</button><small>${esc(fill(W.brN, { n: x.n }))} · ${esc(fill(W.brLow, { p: money(x.low) }))}</small></div><span class="fu-p"><b>${money(x.mid)}</b><small>${esc(W.unit)}</small></span></li>`).join('')}</ol>` : `<p class="ot-empty">${esc(W.brNone)}</p>`;
   } else {
     const left = rows.length - shown;
-    $('#fu-list').innerHTML = `<ol class="fu-l">${rows.slice(0, shown).map((r, i) => stationRow(r, i, band)).join('')}</ol>${left > 0 ? `<button type="button" class="me-btn ghost fu-more" data-fu-more>${esc(fill(W.more, { n: Math.min(PAGE, left) }))}</button>` : ''}`;
+    $('#fu-list').innerHTML = `<ol class="fu-l">${rows.slice(0, shown).map((r, i) => stationRow(r, i, band)).join('')}</ol>${left > 0 ? `<button type="button" class="me-btn ghost fu-more" data-fu-more>${esc(fill(W.more, { n: Math.min(PAGE, left) }))}</button>` : ''}${noneHtml}`;
   }
   paint(band);
 }
@@ -56,7 +58,7 @@ function url() {
 
 function paint(band = thirds(rows), fit = true) {
   if (!ready) return;
-  const fc = features(rows, band), f = fc.features; map.getSource('fu').setData(fc); pickDot();
+  const fc = features(rows, band, none), f = fc.features; map.getSource('fu').setData(fc); pickDot();
   if (mark) { mark.remove(); mark = null; }
   if (place && !place.box) { const el = document.createElement('div'); el.className = 'cmx-mkbox'; el.innerHTML = '<span class="cmx-mk cmx-mk-from"></span>'; mark = new window.maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([place.at[1], place.at[0]]).addTo(map); }
   $('[data-fu-here]').hidden = true;
@@ -69,16 +71,17 @@ function paint(band = thirds(rows), fit = true) {
 }
 function pickDot() { if (ready) map.setFilter('fu-sel', ['==', ['get', 'id'], sel]); }
 function select(id, from) {
-  const r = rows.find((x) => x.id === id); if (!r) return;
+  const r = [...rows, ...none].find((x) => x.id === id); if (!r) return;
   sel = id;
-  if (from === 'map') {
+  if (from === 'map' && r.price == null) { if (view !== 'st') { view = 'st'; draw(); } document.querySelector('.fu-none')?.setAttribute('open', ''); }
+  else if (from === 'map') {
     const i = rows.indexOf(r); if (view !== 'st' || i >= shown) { view = 'st'; shown = Math.max(shown, Math.ceil((i + 1) / PAGE) * PAGE); draw(); }
   }
   document.querySelectorAll('.fu-s').forEach((el) => el.classList.toggle('sel', el.dataset.id === id));
   pickDot();
   if (!ready) return;
   document.querySelector('#fu-map .maplibregl-popup')?.remove();
-  new window.maplibregl.Popup({ maxWidth: '260px', offset: 12 }).setLngLat([r.at[1], r.at[0]]).setHTML(`<b>${esc(r.n)}</b><p class="fu-pop"><b>${money(r.price)}</b> ${esc(W.unit)}</p><p class="mut">${esc(where(r))}</p>`).addTo(map);
+  new window.maplibregl.Popup({ maxWidth: '260px', offset: 12 }).setLngLat([r.at[1], r.at[0]]).setHTML(`<b>${esc(r.n)}</b>${r.price == null ? `<p>${esc(W.noPr)}</p>` : `<p class="fu-pop"><b>${money(r.price)}</b> ${esc(W.unit)}</p>`}<p class="mut">${esc(where(r))}</p>`).addTo(map);
   if (from === 'map') { if (innerWidth >= 900) document.querySelector('.fu-s.sel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   map.easeTo({ center: [r.at[1], r.at[0]], zoom: Math.max(map.getZoom(), 14) });
   if (innerWidth < 900) $('#fu-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -163,8 +166,8 @@ document.addEventListener('click', async (e) => {
   else if ((b = g('hit'))) { const h = hits[+b.dataset.fuHit]; if (h.addr) lookUp(h.addr); else go(h); }
   else if (g('me')) navigator.geolocation?.getCurrentPosition((p) => go({ at: [p.coords.latitude, p.coords.longitude], name: W.mePlace }), () => say(W.meFail), { timeout: 10e3, maximumAge: 300e3 });
   else if (g('here')) { const m = map.getBounds(), c = map.getCenter(); place = { at: [c.lat, c.lng], name: W.hereName, box: [m.getWest(), m.getSouth(), m.getEast(), m.getNorth()] }; again(); }
-  else if (!e.target.closest('#fu-find')) closeHits();
   else if ((b = g('go'))) select(b.dataset.fuGo, 'list');
+  else if (!e.target.closest('#fu-find')) closeHits();
 });
 for (const id of ['#fu-within', '#fu-brand', '#fu-sort']) $(id).addEventListener('change', again);
 

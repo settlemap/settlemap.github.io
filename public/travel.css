@@ -1112,3 +1112,5 @@ details.tv-src[open] > summary { margin-bottom: 10px; }
 @media (max-width: 640px) { .fu .dz-map { height: 300px; } .fu .ot-head h1 { font-size: 27px; } .fu-find .me-btn { padding: 0 12px; font-size: 14.5px; } .fu-find input { padding: 0 12px; } }
 @media (max-width: 640px) { .fu-where .fu-place { flex: 1 1 auto; max-width: 60%; } .fu-where .fu-link { flex: none; padding: 4px 0; } }
 .fu-tools { grid-template-columns: minmax(0, 1fr); }
+.fu-none { margin: 16px 0 0; }
+.fu-none summary { cursor: pointer; padding: 8px 6px; font-weight: 600; }

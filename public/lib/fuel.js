@@ -14,16 +14,24 @@ export const median = (vals) => {
   return !v.length ? null : v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) * 5) / 10;
 };
 
+// box: [west, south, east, north], the part of the map on screen.
+const fits = (s, d, { at, within, box, brand }) => !(brand && s.b !== brand) && !(at && within && (d == null || d > within))
+  && !(box && !(s.at && s.at[1] >= box[0] && s.at[1] <= box[2] && s.at[0] >= box[1] && s.at[0] <= box[3]));
+
+/** Stations that report no price for any fuel, under the same filters; nearer first, then by name. */
+export function unpriced(stations, { at = null, within = 0, box = null, brand = '' } = {}) {
+  return stations.filter((s) => !Object.keys(s.p).length).map((s) => ({ ...s, km: at && s.at ? km(at, s.at) : null }))
+    .filter((s) => fits(s, s.km, { at, within, box, brand })).sort((a, b) => (a.km ?? 0) - (b.km ?? 0) || a.n.localeCompare(b.n));
+}
+
 /** Stations selling `type`, each with price and km from `at`, filtered by distance and brand. Same price: nearer first. */
 export function rank(stations, { type = 'U91', at = null, within = 0, box = null, brand = '', sort = 'price' } = {}) {
   const out = [];
   for (const s of stations) {
     const price = s.p[type];
-    if (price == null || (brand && s.b !== brand)) continue;
-    // box: [west, south, east, north], the part of the map on screen.
-    if (box && !(s.at && s.at[1] >= box[0] && s.at[1] <= box[2] && s.at[0] >= box[1] && s.at[0] <= box[3])) continue;
+    if (price == null) continue;
     const d = at && s.at ? km(at, s.at) : null;
-    if (at && within && (d == null || d > within)) continue;
+    if (!fits(s, d, { at, within, box, brand })) continue;
     out.push({ ...s, price, km: d });
   }
   const byKm = (a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || 0, byP = (a, b) => a.price - b.price, byN = (a, b) => a.n.localeCompare(b.n);
