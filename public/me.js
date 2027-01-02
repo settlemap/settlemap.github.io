@@ -18,7 +18,7 @@ import { t as vt } from './suburb/i18n.js';
 import { suburbAt, inside } from './lib/commute-map.js';
 import { nearestCell, decode } from './lib/commute-at.js';
 import { pickPlace } from './lib/place-pick.js';
-import { nearby, typesIn, where } from './lib/fuel.js';
+import { nearby, typesIn, where, nameOf } from './lib/fuel.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
 
@@ -311,7 +311,7 @@ async function fuel() {
   const d = await getJ('/fuel-vic.json'), F = L.fu, el = $('#me-fuel');
   el.hidden = !d?.stations?.length; if (el.hidden) return;
   const have = typesIn(d.stations), f = read('fu-type'), type = have.includes(f) ? f : 'U91', { rows, within } = nearby(d.stations, home.at, type);
-  body('me-fuel', (rows.length ? `<p class="mut">${esc(F.types[type])} · ${esc(fill(F.nearNote, { n: within }))}</p><ul class="fu-mini">${rows.slice(0, 3).map((r) => `<li><span>${esc(r.n)}<small>${esc(fill(F.kmAway, { km: Math.round(r.km * 10) / 10 }))} · ${esc(where(r))}</small></span><b>${r.price.toFixed(1)} <small>${esc(F.unit)}</small></b></li>`).join('')}</ul>` : `<p class="mut">${esc(F.nearNone)}</p>`)
+  body('me-fuel', (rows.length ? `<p class="mut">${esc(F.types[type])} · ${esc(fill(F.nearNote, { n: within }))}</p><ul class="fu-mini">${rows.slice(0, 3).map((r) => `<li><span>${esc(nameOf(r, document.documentElement.lang.startsWith('zh')))}<small>${esc(fill(F.kmAway, { km: Math.round(r.km * 10) / 10 }))} · ${esc(where(r))}</small></span><b>${r.price.toFixed(1)} <small>${esc(F.unit)}</small></b></li>`).join('')}</ul>` : `<p class="mut">${esc(F.nearNone)}</p>`)
     + `<p><a href="${base}/fuel/">${esc(F.allNear)} →</a></p><p class="fu-legal">${esc(F.notice)}</p>`);
 }
 

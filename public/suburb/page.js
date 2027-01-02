@@ -6,7 +6,7 @@ import { spotUrl, spotAnswers, nearest, walkMin } from '../lib/spot.js';
 import { liveNear, ago } from '../lib/live-near.js';
 import { nearCounts } from '../lib/road-history.js';
 import { startMosaic, redrawMosaic } from '../lib/mosaic.js';
-import { nearby, typesIn, where } from '../lib/fuel.js';
+import { nearby, typesIn, where, nameOf } from '../lib/fuel.js';
 import { startPreview } from '../lib/preview.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
@@ -321,7 +321,7 @@ function fuelDraw() {
   const F = MAIN[lang].fu, { rows, within } = nearby(fuelData, rec.centre, fuelType), slug = rec.id.split('/').pop();
   const near = typesIn(fuelData.filter((s) => s.at), 20);
   document.getElementById('fuel-near').innerHTML = `<div class="fu-seg" role="group" aria-label="${esc(F.typeLab)}">${near.map((t) => `<button type="button" data-fuel="${t}"${t === fuelType ? ' class="on"' : ''} aria-pressed="${t === fuelType}">${esc(F.types[t])}</button>`).join('')}</div>`
-    + (rows.length ? `<p class="fu-nt">${esc(F.nearNote.replace('{n}', within))}</p><ol class="fu-nl">${rows.slice(0, 5).map((r) => `<li><span><b>${esc(r.n)}</b><small>${esc(F.kmAway.replace('{km}', num(r.km, 1)))} · ${esc(where(r))}</small></span><strong>${r.price.toFixed(1)}<small>${esc(F.unit)}</small></strong></li>`).join('')}</ol>` : `<p class="fu-nt">${esc(F.nearNone)}</p>`)
+    + (rows.length ? `<p class="fu-nt">${esc(F.nearNote.replace('{n}', within))}</p><ol class="fu-nl">${rows.slice(0, 5).map((r) => `<li><span><b>${esc(nameOf(r, document.documentElement.lang.startsWith('zh')))}</b><small>${esc(F.kmAway.replace('{km}', num(r.km, 1)))} · ${esc(where(r))}</small></span><strong>${r.price.toFixed(1)}<small>${esc(F.unit)}</small></strong></li>`).join('')}</ol>` : `<p class="fu-nt">${esc(F.nearNone)}</p>`)
     + `<p class="fu-nt"><a href="${base}/fuel/?s=${esc(slug)}${fuelType === 'U91' ? '' : `&f=${fuelType}`}">${esc(F.allNear)} →</a></p><p class="fu-legal">${esc(F.notice)}</p>`;
 }
 async function spotsNear() {

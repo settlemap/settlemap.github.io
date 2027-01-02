@@ -27,6 +27,18 @@ export function stations(prices, brands) {
   return out;
 }
 
+/** Stations with no price today (closed, or none reported) keep the last one we saw, with its time, for `days` days: l: { p, u }.
+ *  It is shown as an earlier price and never ranked. */
+export function keepLast(list, old, now = Date.now(), days = 7) {
+  const was = new Map((old || []).map((s) => [s.id, s]));
+  return list.map((s) => {
+    if (Object.keys(s.p).length) return s;
+    const o = was.get(s.id), l = o && (Object.keys(o.p).length ? { p: o.p, u: o.u } : o.l);
+    const t = l && Math.max(...Object.values(l.u).map((x) => Date.parse(x) || 0));
+    return t && now - t <= days * 864e5 ? { ...s, l } : s;
+  });
+}
+
 /** Adds one Melbourne day to our record: { since, days: { 'YYYY-MM-DD': { U91: [lowest, middle, stations] } } }. Later runs of the day replace it. */
 export function record(hist, list, day, keep = 400) {
   const h = hist?.days ? hist : { since: day, days: {} }, row = {};

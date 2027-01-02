@@ -3,7 +3,7 @@
 // The feed itself is about 24 hours behind the pump, so a few runs a day is enough. Writes data/fuel-vic.json and our daily record.
 import { readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { stations, record } from './lib/fuel.mjs';
+import { stations, record, keepLast } from './lib/fuel.mjs';
 import { atLeast } from './lib/guard.mjs';
 
 const key = (process.env.FUEL_VIC_KEY || '').trim();
@@ -24,12 +24,13 @@ async function get(path) {
   }
 }
 const prices = await get('/fuel/prices'), brands = await get('/fuel/reference-data/brands');
-const list = stations(prices, brands);
+const fileUrl = new URL('../data/fuel-vic.json', import.meta.url);
+const list = keepLast(stations(prices, brands), await readFile(fileUrl, 'utf8').then((t) => JSON.parse(t).stations, () => null));
 const priced = list.filter((s) => Object.keys(s.p).length).length;
 atLeast('fuel stations', priced, 700);
 const histUrl = new URL('../data/fuel-history-vic.json', import.meta.url);
 const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' });
 const hist = record(await readFile(histUrl, 'utf8').then(JSON.parse, () => null), list, day);
 await writeFile(histUrl, JSON.stringify(hist));
-await writeFile(new URL('../data/fuel-vic.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString(), stations: list }));
+await writeFile(fileUrl, JSON.stringify({ updated: new Date().toISOString(), stations: list }));
 console.log(`fuel-vic: ${list.length} stations, ${priced} with a price, ${list.filter((s) => s.at).length} on the map, ${Object.keys(hist.days).length} days kept`);

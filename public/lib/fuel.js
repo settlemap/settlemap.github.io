@@ -85,3 +85,17 @@ export function podium(rows) {
   const s = [...rows].sort((a, b) => a.price - b.price), max = s.at(-1)?.price;
   return new Map(s.slice(0, 3).filter((r) => s.length === 1 || r.price < max).map((r, i) => [r.id, i + 1]));
 }
+
+/** How the middle price moved against about a week and a month before the newest day: { week, month }, in cents; null while
+ *  our record has no day within two days of that date. */
+export function change(days, type) {
+  const D = 864e5, d = Object.entries(days || {}).filter(([, v]) => v[type]).map(([k, v]) => [Date.parse(k), v[type][1]]).sort((a, b) => a[0] - b[0]), now = d.at(-1);
+  const ago = (n) => {
+    const t = now && now[0] - n * D, best = now && d.reduce((a, x) => (Math.abs(x[0] - t) < Math.abs(a[0] - t) ? x : a));
+    return best && Math.abs(best[0] - t) <= 2 * D ? Math.round((now[1] - best[1]) * 10) / 10 : null;
+  };
+  return { week: ago(7), month: ago(30) };
+}
+
+/** A station's name as shown; the feed's "(Members only)" is translated, since it decides whether you can fill up there. */
+export const nameOf = (r, zh) => (zh ? r.n.replace(/\s*-?\s*\(members? only\)/i, '（仅限会员）') : r.n);

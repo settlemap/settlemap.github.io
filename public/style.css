@@ -2389,3 +2389,14 @@ body[data-mode="fuel"] :is(#area, #azLink, #statsIntro) { display: none; }
 .rank .rk.rk-fu { grid-template-columns: 26px minmax(0, 1fr) auto !important; }
 /* Phones: the prices and medals speak for themselves, and the key would cover stations. */
 @media (max-width: 600px) { body[data-mode="fuel"] .legend { display: none; } }
+.fu-chl { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.fu-chl b { color: var(--ink); } .fu-chl .up { color: #b3261e; } .fu-chl .dn { color: #1a7f4b; }
+:root[data-theme=dark] .fu-chl .up { color: #ff9a8f; } :root[data-theme=dark] .fu-chl .dn { color: #7ed3a4; }
+.fu-lgm { display: flex; align-items: center; gap: 3px; } .fu-lgm :is(i, b) { width: 12px !important; height: 12px !important; flex: none; } .fu-lgm :last-of-type { margin-right: 5px; }
+/* A row lit from the list or from its point on the map. */
+.rk.hov { background: rgb(var(--wash) / .95); box-shadow: inset 3px 0 0 var(--mode, var(--brand)); }
+.rk { transition: background .12s, box-shadow .12s; }
+.mode-seg button:not(.on):hover, .seg button:not(.on):hover { color: var(--ink); }
+.fu-br select { cursor: pointer; transition: border-color .12s; } .fu-br select:hover { border-color: var(--mode); }
+.fu-none summary:hover { color: var(--mode); }
+@media (prefers-reduced-motion: reduce) { .rk, .fu-br select { transition: none; } }

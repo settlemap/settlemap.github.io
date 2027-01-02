@@ -134,7 +134,7 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
 }
 // Made-up stations, so the flow does not depend on today's prices or on the API key being set.
 const fuelSt = [['a', 'Alpha', 'X', 0, 190.9], ['b', 'Bravo', 'X', 0.02, 180.9], ['c', 'Charlie', 'Y', 0.01, 185.9], ['d', 'Delta', 'X', 0.3, 170.9], ['e', 'Costco Echo', 'Costco', 0.015, null]]
-  .map(([id, n, b, dx, U91]) => ({ id, n, b, a: '1 Test St', at: [-37.8198, 145.1245 + dx], p: { ...(U91 ? { U91 } : {}), ...(id === 'c' ? { DSL: 199.9 } : {}) }, u: {} }));
+  .map(([id, n, b, dx, U91]) => ({ id, n, b, a: '1 Test St', at: [-37.8198, 145.1245 + dx], p: { ...(U91 ? { U91 } : {}), ...(id === 'c' ? { DSL: 199.9 } : {}) }, u: {}, ...(id === 'e' ? { l: { p: { U91: 169.9 }, u: { U91: '2026-12-30T00:00:00Z' } } } : {}) }));
 const fuelRoute = { '**/fuel-vic.json': (r) => r.fulfill({ json: { updated: new Date().toISOString(), stations: fuelSt } }), '**/fuel-history-vic.json': (r) => r.fulfill({ json: { since: '2027-01-01', days: {} } }) };
 for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   console.log(`Fuel prices (${dev})`);
@@ -144,11 +144,12 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   ok(await page.locator('#fu-within-l').isHidden(), 'no distance filter without a place');
   await page.click('[data-fu-type="DSL"]'); ok(await names() === 'Charlie', 'diesel lists only stations selling it');
   await page.click('[data-fu-type="U91"]'); await page.selectOption('#fu-brand', 'Y'); ok(await names() === 'Charlie', 'brand filter');
-  await page.selectOption('#fu-brand', 'Costco'); ok(await names() === '' && (await page.innerText('.fu-none')).includes('Costco Echo'), 'a station without a price is still listed, marked as such');
-  await page.waitForTimeout(1500); await page.click('.fu-none .fu-name'); ok(/No price/.test(await page.locator('.maplibregl-popup').innerText()), 'and shown on the map');
+  await page.selectOption('#fu-brand', 'Costco'); ok(await names() === '' && /Costco Echo[\s\S]*Last price 169\.9, 30 Dec/.test(await page.innerText('.fu-none')), 'a station without a price is still listed, marked as such');
+  await page.waitForTimeout(1500); await page.click('.fu-none .fu-name'); ok(/Last price 169\.9/.test(await page.locator('.maplibregl-popup').innerText()), 'and shown on the map');
   await page.selectOption('#fu-brand', ''); await page.click('#fu-list > ol .fu-name'); ok((await page.locator('.maplibregl-popup').innerText()).includes('170.9'), 'a station name shows it on the map');
   if (w > 900) { await page.waitForTimeout(1200); await page.hover('#fu-list > ol .fu-s.sel'); await page.waitForTimeout(300); ok(await page.evaluate(() => document.querySelector('#link')?.classList.contains('on')), 'hovering a row joins it to its station'); }
   await page.click('[data-fu-view="br"]'); ok(await names() === 'X', 'brand ranking keeps brands with three stations');
+  ok(await page.locator('#fu-trend').isHidden(), 'no trend before there are enough days');
   ok((await page.locator('.fu-legal').innerText()).includes('© State of Victoria accessed via the Victorian Government Service Victoria Platform'), 'the required notice is on the page');
   ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'fuel');
   await close();
@@ -173,6 +174,8 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   if (w > 900) {
     const on = () => page.evaluate(() => document.querySelector('#link').classList.contains('on'));
     await page.hover('.rk-fu:nth-child(2)'); await page.waitForTimeout(300); ok(await on(), 'hovering a row joins it to its station');
+    const end = await page.evaluate(() => { const l = document.querySelector('#link line'); return [+l.getAttribute('x1'), +l.getAttribute('y1')]; });
+    await page.mouse.move(end[0] - 12, end[1]); await page.mouse.move(end[0] - 14, end[1]); await page.waitForTimeout(400); ok(await page.locator('.rk-fu.hov').count() === 1 && await on(), 'hovering a station lights its row');
     await page.hover('#modeseg'); await page.waitForTimeout(300); ok(!await on(), 'and the line goes away after');
   }
   ok(await page.locator('#stats .md1, #stats .md2, #stats .md3').count() === 3 && (await page.locator('.rk-fu:has(.md1)').innerText()).includes('Delta'), 'medals for the three cheapest');
@@ -188,6 +191,18 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   await page.goBack(); await page.waitForTimeout(800); ok(await on() === 'fuel', 'Back returns to petrol');
   await seg('travel'); await page.waitForTimeout(600); await seg('safety'); await page.waitForTimeout(800); ok(await on() === 'safety', 'Where to go, then Suburbs');
   ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'petrol view'); await close();
+}
+{
+  console.log('Petrol price trend');
+  const days = Object.fromEntries([...Array(120)].map((_, i) => [new Date(Date.now() - (119 - i) * 864e5).toISOString().slice(0, 10), { U91: [170, 200 - i / 10, 4] }]));
+  const routes = { ...fuelRoute, '**/fuel-history-vic.json': (r) => r.fulfill({ json: { since: Object.keys(days)[0], days } }) };
+  for (const width of [1440, 390]) {
+    const { page, errors, close } = await open('/fuel/', { width, height: 844, routes });
+    ok(/week ago\s*0\.7c cheaper[\s\S]*month ago\s*3\.0c cheaper/.test(await page.innerText('#fu-chg')), 'against a week and a month ago');
+    const pts = () => page.locator('#fu-trend .hit').count(), a = await pts(); await page.click('[data-fu-rng="90"]'); ok(a === 31 && await pts() === 91 && await page.locator('[data-fu-rng]').count() === 3, 'one month first, longer on request');
+    ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'trend'); await close();
+  }
+  const m = await open('/safety/?c=fuel', { routes }); await m.page.waitForSelector('.fu-chl'); ok((await m.page.innerText('.fu-chl')).includes('3.0c cheaper'), 'the map view says it too'); noErrors(m.errors, 'trend on the map'); await m.close();
 }
 {
   const { page, errors, close } = await open('/fuel/', { routes: { '**/fuel-vic.json': (r) => r.fulfill({ status: 404, body: '' }), '**/fuel-history-vic.json': (r) => r.fulfill({ status: 404, body: '' }), __allow404: true } });

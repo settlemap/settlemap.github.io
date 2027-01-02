@@ -26,8 +26,8 @@ export function fuelPage(lang, { site = '' } = {}) {
         <div class="ot-tools fu-views" role="group" aria-label="${esc(W.viewLab)}">${['st', 'br'].map((v, i) => `<button type="button" data-fu-view="${v}" aria-pressed="${i === 0}">${esc(W.views[v])}</button>`).join('')}</div>
         <div id="fu-list"><p class="mut">…</p></div></section></div>
         <section class="tv-box dz-mapbox"><div class="fu-mapw"><div id="fu-map" class="dz-map" role="region" aria-label="${esc(W.mapLab)}"></div><button type="button" class="fu-here" data-fu-here hidden>${esc(W.here)}</button></div>
-        <div class="me-key">${[1, 2, 3].map((k) => `<span><i class="fu-k${k}"></i>${esc(W.key[k])}</span>`).join('')}<span>${esc(W.medalsList)}</span></div></section></div>
-      <section class="tv-box" id="fu-trend" hidden><h2>${esc(W.trendH)}</h2><div id="fu-trend-c"></div><p class="mut fine" id="fu-trend-n"></p></section>
+        <div class="me-key">${[1, 2, 3].map((k) => `<span><i class="fu-k${k}"></i>${esc(W.key[k])}</span>`).join('')}<span class="fu-lgm"><b class="md1"></b><b class="md2"></b><b class="md3"></b>${esc(W.medalsList)}</span></div></section></div>
+      <section class="tv-box" id="fu-trend" hidden><h2>${esc(W.trendH)}</h2><div class="fu-chg" id="fu-chg"></div><div class="ot-tools fu-views fu-rng" id="fu-rng" role="group" aria-label="${esc(W.rngLab)}"></div><div id="fu-trend-c"></div><p class="mut fine" id="fu-trend-n"></p></section>
       <section class="tv-box ot-how"><details class="how-d"><summary><h2>${esc(W.howH)}</h2></summary>${W.how.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}</details>
         <p class="fu-legal">${esc(W.notice)}<br>${esc(W.src)} <a href="${TERMS}" target="_blank" rel="noopener">${esc(W.terms)} ↗</a></p></section>
     </div>`;

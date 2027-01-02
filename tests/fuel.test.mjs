@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { stations, record } from '../scripts/lib/fuel.mjs';
-import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, podium, unpriced, where } from '../public/lib/fuel.js';
+import { stations, record, keepLast } from '../scripts/lib/fuel.mjs';
+import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, podium, change, nameOf, unpriced, where } from '../public/lib/fuel.js';
 
 const st = (id, lat, lng, fuelPrices, brandId = 'b1') => ({ fuelStation: { id, name: ` S ${id} `, brandId, address: '1  Main St', location: { latitude: lat, longitude: lng } }, fuelPrices, updatedAt: '2027-01-01T00:00:00Z' });
 const f = (fuelType, price, isAvailable = true) => ({ fuelType, price, isAvailable, updatedAt: '2027-01-01T01:00:00Z' });
@@ -22,6 +22,12 @@ describe('reading the feed', () => {
   });
   it('leaves the map point out when it is missing or outside Victoria', () => { expect(list[1].at).toBe(null); expect(list[3].at).toBe(null); expect(list[1].b).toBe(''); });
   it('gives nothing for an empty or odd reply', () => { expect(stations({}, {})).toEqual([]); expect(stations(null, null)).toEqual([]); });
+  it('keeps the last price of a station that reports none, for a week, and never as a current one', () => {
+    const now = Date.parse('2027-01-02T00:00:00Z'), u = { U91: '2026-12-31T00:00:00Z' }, none = [{ id: 'x', p: {}, u: {} }], l = { p: { U91: 170.9 }, u };
+    const a = keepLast(none, [{ id: 'x', p: { U91: 170.9 }, u }], now); expect(a).toEqual([{ id: 'x', p: {}, u: {}, l }]);
+    expect(keepLast(none, a, now)[0].l).toEqual(l); expect(keepLast(none, a, now + 7 * 864e5)[0].l).toBe(undefined);
+    expect(keepLast([{ id: 'x', p: { U91: 1 }, u }], a, now)[0].l).toBe(undefined); expect(keepLast(none, null, now)).toEqual(none);
+  });
   it('records one row a day, replacing a same-day run and keeping the limit', () => {
     let h = record(null, list, '2027-01-02'); h = record(h, list.slice(0, 1), '2027-01-02');
     expect(h).toEqual({ since: '2027-01-02', days: { '2027-01-02': { U91: [185.9, 185.9, 1], P98: [210.5, 210.5, 1] } } });
@@ -59,6 +65,12 @@ describe('ranking stations', () => {
     expect([...podium(rank(S, { at, sort: 'km' }))].map(([k, v]) => k + v).sort()).toEqual(['a3', 'b2', 'c1']);
     expect(podium(rank(S.slice(1, 3))).size).toBe(0); expect(podium(rank(S.slice(0, 1))).size).toBe(1); expect(podium([]).size).toBe(0);
   });
+  it('compares the middle price with a week and a month before, only where our record has that day', () => {
+    const days = { '2027-01-02': { U91: [1, 200, 9] }, '2027-01-25': { U91: [1, 190.4, 9] }, '2027-02-01': { U91: [1, 195.5, 9], E10: [1, 180, 9] } };
+    expect(change(days, 'U91')).toEqual({ week: 5.1, month: -4.5 }); expect(change(days, 'E10')).toEqual({ week: null, month: null });
+    expect(change(null, 'U91')).toEqual({ week: null, month: null });
+  });
+  it('translates members only', () => { expect(nameOf({ n: 'Costco Epping (Members only)' }, true)).toBe('Costco Epping（仅限会员）'); expect(nameOf({ n: 'LMCT+ Preston - (Members Only)' }, true)).toBe('LMCT+ Preston（仅限会员）'); expect(nameOf({ n: 'A (Members only)' }, false)).toBe('A (Members only)'); });
   it('shortens brands for the map tags', () => expect(['BP', 'Reddy Express', 'Apco Service Stations', 'Endeavour Energy Fuels', 'Shell Bowser Bean', 'Independent', ''].map(tagBrand)).toEqual(['BP', 'Reddy Express', 'Apco', 'Endeavour', 'Shell', '', '']));
   it('names the brand beside the address only when the station name does not', () => {
     expect(where({ n: 'Timboon Motors', b: 'BP', a: '1 Main St' })).toBe('BP · 1 Main St'); expect(where({ n: '7 Eleven Kew', b: '7-Eleven', a: 'x' })).toBe('x'); expect(where({ n: 'Thornton Servo', b: 'Independent', a: 'x' })).toBe('x');

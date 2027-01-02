@@ -14,8 +14,8 @@ import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
-import { rank as rankFuel, summary as fuelSum, thirds, typesIn, podium, unpriced, where as fuelWhere } from './lib/fuel.js';
-import { addFuelLayers, features as fuelGeo, COLOURS as FUEL_COL, LAYERS as FUEL_LAYERS, showTop, tagEdge } from './lib/fuel-map.js';
+import { rank as rankFuel, summary as fuelSum, thirds, typesIn, podium, change as fuelChange, unpriced, where as fuelWhere, nameOf as fuelName } from './lib/fuel.js';
+import { addFuelLayers, features as fuelGeo, COLOURS as FUEL_COL, LAYERS as FUEL_LAYERS, hoverTag, showTop, tagEdge } from './lib/fuel-map.js';
 import { METRIC_KEYS, UNI_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
@@ -2172,7 +2172,7 @@ function applyInc() {
   for (const id of ['inc-pt']) map.setLayoutProperty(id, 'visibility', mode() === 'safety' && !areaName && safeView === 'inc' ? 'visible' : 'none');
 }
 function renderStats() {
-  if (mode() === 'fuel' && !areaName) { $('stats').innerHTML = fuelPanel(); applyInc(); return; } // needs no suburb figures
+  if (mode() === 'fuel' && !areaName) { $('stats').innerHTML = fuelPanel(); hoverRow(null); applyInc(); return; } // needs no suburb figures
   if (!stats) { $('stats').innerHTML = skeleton(5); return; }
   const states = Object.keys(stats.states);
   const m = stats.states[rankState];
@@ -2242,13 +2242,13 @@ function renderStats() {
   applyInc();
 }
 // Petrol stations on the home map: loaded when first asked for, for the fuel last picked anywhere on the site.
-let fuelSt = null, fuelLoading = null, fuelType = 'U91', fuelDrawn = '', fuelPop = null, fuelBrand = '', fuelTop = null;
+let fuelSt = null, fuelLoading = null, fuelType = 'U91', fuelDrawn = '', fuelPop = null, fuelBrand = '', fuelTop = null, fuelHist = null;
 try { fuelType = JSON.parse(localStorage.getItem('fu-type')) || 'U91'; } catch { /* private mode */ }
 const fuelOn = () => mode() === 'fuel' && !page;
-function loadFuel() { fuelLoading ??= getData('/fuel-vic.json', ['stations']).then((d) => { fuelSt = d?.stations || []; if (!typesIn(fuelSt).includes(fuelType)) fuelType = 'U91'; if (!areaName) renderStats(); applyLayers(); }); }
+function loadFuel() { fuelLoading ??= Promise.all([getData('/fuel-vic.json', ['stations']), getData('/fuel-history-vic.json')]).then(([d, h]) => { fuelSt = d?.stations || []; fuelHist = h?.days; if (!typesIn(fuelSt).includes(fuelType)) fuelType = 'U91'; if (!areaName) renderStats(); applyLayers(); }); }
 function fuelLayer() {
   const on = fuelOn(); if (on && !fuelSt) loadFuel();
-  if (on && fuelSt && !map.getSource('fu')) addFuelLayers(map, pickFuel);
+  if (on && fuelSt && !map.getSource('fu')) addFuelLayers(map, (id) => pickFuel(id), (id) => hoverRow(id ? document.querySelector(`.rk-fu[data-fus="${id}"]`) : null, id));
   if (!map.getSource('fu')) return;
   for (const id of FUEL_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   if (!on) { fuelPop?.remove(); return; }
@@ -2257,12 +2257,13 @@ function fuelLayer() {
   if (fuelDrawn !== key) { fuelDrawn = key; map.getSource('fu').setData(fuelGeo(rankFuel(fuelSt, { type: fuelType, brand: fuelBrand }), thirds(rankFuel(fuelSt, { type: fuelType })), unpriced(fuelSt, { brand: fuelBrand }))); }
   if (fuelTop) showTop(map, ...fuelTop);
 }
+const fuelLast = (r) => (r.l?.p[fuelType] != null ? t().fu.last.replace('{p}', r.l.p[fuelType].toFixed(1)).replace('{d}', new Date(r.l.u[fuelType]).toLocaleDateString(lang === 'zh-Hans' ? 'zh-CN' : 'en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short' })) : '');
 function pickFuel(id, moving = false) {
   const r = fuelSt.find((x) => x.id === id), F = t().fu; if (!r) return;
   map.setFilter('fu-sel', ['==', ['get', 'id'], id]); fuelPop?.remove();
   fuelPop = new maplibregl.Popup({ offset: 12, ...(!moving && map.project([r.at[1], r.at[0]]).y < 330 ? { anchor: 'top' } : {}), className: 'pl-pop', maxWidth: '270px' }).setLngLat([r.at[1], r.at[0]])
-    .setHTML(`<b>${esc(r.n)}</b><p class="fu-ps">${typesIn([r]).map((k) => `<span${k === fuelType ? ' class="on"' : ''}>${esc(F.types[k])} <b>${r.p[k].toFixed(1)}</b></span>`).join('') || esc(F.noPr)}</p><small>${esc(fuelWhere(r))}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}" target="_blank" rel="noopener">${esc(F.go)} ↗</a>`).addTo(map);
-  fuelPop.fuId = id; fuelPop.on('close', () => ringFuel());
+    .setHTML(`<b>${esc(fuelName(r, lang === 'zh-Hans'))}</b><p class="fu-ps">${typesIn([r]).map((k) => `<span${k === fuelType ? ' class="on"' : ''}>${esc(F.types[k])} <b>${r.p[k].toFixed(1)}</b></span>`).join('') || esc(fuelLast(r) || F.noPr)}</p><small>${esc(fuelWhere(r))}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}" target="_blank" rel="noopener">${esc(F.go)} ↗</a>`).addTo(map);
+  fuelPop.on('close', () => map.getLayer('fu-sel') && map.setFilter('fu-sel', ['==', ['get', 'id'], '']));
 }
 function fuelPanel() {
   const F = t().fu, W = t().mc, base = lang === 'zh-Hans' ? '/zh' : '';
@@ -2274,13 +2275,15 @@ function fuelPanel() {
   const bs = Object.keys(nB).filter((b) => nB[b] > 2 || b === fuelBrand).sort((a, b) => a.localeCompare(b)); if (fuelBrand && !nB[fuelBrand]) bs.unshift(fuelBrand);
   const none = unpriced(fuelSt, { brand: fuelBrand }).filter((r) => r.at && inScope(r.at));
   const rows = (rankDir === 'high' ? inV : [...inV].reverse()).slice(0, 20), top = podium(inV);
+  const ch = fuelChange(fuelHist, fuelType), chT = ['week', 'month'].filter((k) => ch[k] != null).map((k) => `${F.chg[k]} <b class="${ch[k] > 0 ? 'up' : ch[k] < 0 ? 'dn' : ''}">${esc(ch[k] ? F.chg[ch[k] > 0 ? 'up' : 'down'].replace('{n}', Math.abs(ch[k]).toFixed(1)) : F.chg.same)}</b>`);
+  const chg = chT.length ? `<p class="fu-chl">${esc(F.chg.all)}${lang === 'zh-Hans' ? '：' : ': '}${chT.join(' · ')}</p>` : '';
   fuelTop = [inV, top, band]; if (map?.getSource('fu-top')) showTop(map, ...fuelTop);
   return `<div class="chips scroll fu-h" role="radiogroup" aria-label="${esc(F.typeLab)}">${typesIn(fuelSt).map((k) => `<button type="button" class="chip${k === fuelType ? ' on' : ''}" role="radio" aria-checked="${k === fuelType}" data-fut="${k}">${esc(F.types[k])}</button>`).join('')}</div>`
     + `<label class="fu-br${fuelBrand ? ' on' : ''}"><span>${esc(F.brandLab)}</span><select id="fuBrand"><option value="">${esc(F.allBrands)}</option>${bs.map((b) => `<option value="${esc(b)}"${b === fuelBrand ? ' selected' : ''}>${esc(b)} (${nB[b] || 0})</option>`).join('')}</select></label>`
-    + (s ? `<div class="ssum mc-sum"><p class="mc-what">${esc(F.intro)}</p><div class="mc-figs">${[['low', s.low], ['mid', s.mid], ['high', s.high]].map(([k, v]) => `<div><small>${esc(F[k])}</small><b>${v.toFixed(1)}</b></div>`).join('')}</div></div>` : '')
+    + (s ? `<div class="ssum mc-sum"><p class="mc-what">${esc(F.intro)}</p><div class="mc-figs">${[['low', s.low], ['mid', s.mid], ['high', s.high]].map(([k, v]) => `<div><small>${esc(F[k])}</small><b>${v.toFixed(1)}</b></div>`).join('')}</div>${chg}</div>` : '')
     + (none.length && !rows.length ? '' : `<div class="rank-head"><h4 class="day">${esc(F.inView)}${s ? ` · ${num(s.n)}` : ''}</h4><div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${esc(W.lowFirst.house)}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${esc(W.highFirst)}</button></div></div>`)
-    + (rows.length ? `<div class="rank">${rows.map((r, i) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri${top.has(r.id) ? ` md${top.get(r.id)}` : ''}">${rankDir === 'high' ? i + 1 : inV.length - i}</span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[band(r.price)]}">${r.price.toFixed(1)}</b></button>`).join('')}</div>` : none.length ? '' : `<div class="empty scoped"><p>${esc(F.noView)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`)
-    + (none.length ? `<details class="fu-none"${fuelBrand || !rows.length ? ' open' : ''}><summary>${esc(F.noPrH.replace('{n}', none.length))}</summary><p class="note">${esc(F.noPr)}</p><div class="rank">${none.map((r) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri"></span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[0]}">–</b></button>`).join('')}</div></details>` : '')
+    + (rows.length ? `<div class="rank">${rows.map((r, i) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri${top.has(r.id) ? ` md${top.get(r.id)}` : ''}">${rankDir === 'high' ? i + 1 : inV.length - i}</span><span class="rn">${esc(fuelName(r, lang === 'zh-Hans'))}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[band(r.price)]}">${r.price.toFixed(1)}</b></button>`).join('')}</div>` : none.length ? '' : `<div class="empty scoped"><p>${esc(F.noView)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`)
+    + (none.length ? `<details class="fu-none"${fuelBrand || !rows.length ? ' open' : ''}><summary>${esc(F.noPrH.replace('{n}', none.length))}</summary><p class="note">${esc(F.noPr)}</p><div class="rank">${none.map((r) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri"></span><span class="rn">${esc(fuelName(r, lang === 'zh-Hans'))}<small>${esc(fuelWhere(r))}</small>${fuelLast(r) ? `<small>${esc(fuelLast(r))}</small>` : ''}</span><b style="--c:${FUEL_COL[0]}">–</b></button>`).join('')}</div></details>` : '')
     + `<p class="note"><a href="${base}/fuel/">${esc(F.allNear)} →</a></p><p class="note">${esc(F.notice)}</p>`;
 }
 // Colour by one figure: what it means, the middle and range across Victoria, then suburbs ranked by it
@@ -2667,6 +2670,7 @@ function initMap() {
     map.on('mousemove', 'areas-fill', (e) => {
       const p = e.features[0].properties;
       map.getCanvas().style.cursor = 'pointer';
+      if (tab === 'safety' && !areaName) hoverRow([...document.querySelectorAll('#stats .rk[data-n]')].find((r) => r.dataset.n === p.n && r.dataset.st === p.st) || null);
       // No hover label while the card is open, or over the suburb already open: one thing at a time.
       if (pop.isOpen() || (p.n === areaName && p.st === areaState)) { tip.remove(); return; }
       const sx = stats?.suburbs.find((x) => x.name === p.n && x.state === p.st), zh = lang === 'zh-Hans', W = t().mc;
@@ -2674,7 +2678,7 @@ function initMap() {
       const more = sx?.m ? ['house', 'rent', 'cbd'].filter((k) => k !== colourBy && metricOf(sx, k) != null).map((k) => `${W.short[k]} ${fmtMetric(k, metricOf(sx, k), zh)}`).join(' · ') : '';
       tip.setLngLat(e.lngLat).setHTML(`<div class="tip"><b>${esc(p.n)}</b> <span>${p.st}</span><br>${lead}${t().band[p.b]} · ${p.r} ${t().perK}${more ? `<br><small>${esc(more)}</small>` : ''}</div>`).addTo(map);
     });
-    map.on('mouseleave', 'areas-fill', () => { map.getCanvas().style.cursor = ''; tip.remove(); });
+    map.on('mouseleave', 'areas-fill', () => { map.getCanvas().style.cursor = ''; tip.remove(); hoverRow(null); });
     map.on('click', 'areas-fill', (e) => {
       if (e.originalEvent.target.closest?.('.pin')) return;
       const p = e.features[0].properties;
@@ -2912,9 +2916,20 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.
 document.addEventListener('mouseover', (e) => { const r = e.target.closest('[data-pin]'); if (r && r !== pinRow && innerWidth > 900) rowPin(r, false); });
 
 let hoverRk = null;
-document.addEventListener('mouseover', (e) => { const r = e.target.closest('.rk[data-n], .rk-fu, [data-wlrow]'); if (r !== hoverRk) { hoverRk = r; ringFuel(); drawLink(); } });
-// The hovered station gets the ring of a picked one; afterwards the ring goes back to the station whose prices are open.
-function ringFuel() { if (map?.getLayer('fu-sel')) map.setFilter('fu-sel', ['==', ['get', 'id'], hoverRk?.dataset.fus || (fuelPop?.isOpen() ? fuelPop.fuId : '')]); }
+document.addEventListener('mouseover', (e) => { if (!e.target.closest('#map')) hoverRow(e.target.closest('.rk[data-n], .rk-fu, [data-wlrow]')); });
+document.addEventListener('focusin', (e) => { const r = e.target.closest('.rk-fu, .rk[data-n]'); if (r?.matches(':focus-visible')) hoverRow(r); });
+// One row and its point light up together, from either side: pointing at the row, or at the point on the map (id).
+let hoverFu = '';
+function hoverRow(r, id = r?.dataset.fus || '') {
+  if (r === hoverRk && id === hoverFu) return;
+  hoverRk?.classList.remove('hov'); hoverRk = r; hoverFu = id; r?.classList.add('hov');
+  hoverFuel(); drawLink();
+}
+function hoverFuel() {
+  if (!map?.getSource?.('fu-hov')) return;
+  const s = hoverFu && fuelOn() && fuelTop && matchMedia('(hover: hover)').matches ? fuelSt.find((x) => x.id === hoverFu) : null, p = s?.p[fuelType];
+  hoverTag(map, s, p == null ? 0 : fuelTop?.[2](p), fuelTop?.[1].get(hoverFu) || 0, p ?? null);
+}
 // A hovered petrol station or wildlife spot: its row, its point and its colour.
 function hoverSpot() {
   if (!hoverRk?.isConnected || !map) return null;
@@ -2945,7 +2960,7 @@ function drawLink() {
   const inPanel = c.bottom > bodyR.top + 10 && c.top < bodyR.bottom - 10;
   if (!inMap || !inPanel) { svg.classList.remove('on'); return; }
   const x2 = c.left > x1 ? c.left : c.right, y2 = Math.min(Math.max(y1, c.top + 18, bodyR.top + 10), c.bottom - 18, bodyR.bottom - 10);
-  const line = svg.querySelector('line'), dot = svg.querySelector('circle'), e1 = spot?.fuel ? tagEdge(map, spot.fuel, x2, y2) : { x: x1, y: y1 };
+  const line = svg.querySelector('line'), dot = svg.querySelector('circle'), e1 = spot?.fuel ? tagEdge(map, spot.fuel, x2, y2, fuelTop?.[1].get(spot.fuel.id)) : { x: x1, y: y1 };
   line.setAttribute('x1', e1.x); line.setAttribute('y1', e1.y); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
   dot.setAttribute('cx', x2); dot.setAttribute('cy', y2);
   svg.style.setProperty('--c', colour || m.getElement().style.getPropertyValue('--c'));
@@ -3006,7 +3021,7 @@ function renderLegend() {
   document.querySelector('.mapnote')?.toggleAttribute('hidden', tab === 'safety' || tab === 'schools' || tab === 'travel');
   if (colourBy === 'fuel') {
     const F = t().fu;
-    $('legend').innerHTML = `<h5>${esc(F.types[fuelType])}, ${esc(F.unit)}</h5>${[1, 2, 3].map((k) => `<div class="hzl"><span style="background:${FUEL_COL[k]}"></span>${esc(F.mapKey[k])}</div>`).join('')}<p class="lg-note">${esc(F.medals)}</p>`;
+    $('legend').innerHTML = `<h5>${esc(F.types[fuelType])}, ${esc(F.unit)}</h5>${[1, 2, 3].map((k) => `<div class="hzl"><span style="background:${FUEL_COL[k]}"></span>${esc(F.mapKey[k])}</div>`).join('')}<p class="lg-note fu-lgm"><i class="md1"></i><i class="md2"></i><i class="md3"></i>${esc(F.medals)}</p>`;
     return;
   }
   if (colourBy && stats) {
