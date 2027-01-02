@@ -1,8 +1,8 @@
 // /fuel/: every Victorian station's price, ranked, beside a map. Filters: fuel, place and distance, brand, order.
 import { T } from './i18n.js';
-import { rank, summary, thirds, brands, typesIn, unpriced, where } from './lib/fuel.js';
+import { rank, summary, thirds, brands, typesIn, podium, unpriced, where } from './lib/fuel.js';
 import { searchSuburbs } from './lib/suburb-search.js';
-import { addFuelLayers, features } from './lib/fuel-map.js';
+import { addFuelLayers, features, showTop, tagEdge, COLOURS } from './lib/fuel-map.js';
 import { geocode } from './lib/commute-at.js';
 
 const zh = location.pathname.startsWith('/zh/'), L = T[zh ? 'zh-Hans' : 'en'], W = L.fu, loc = zh ? 'zh-CN' : 'en-AU';
@@ -16,16 +16,17 @@ const q = new URLSearchParams(location.search), PAGE = 20;
 const money = (v) => v.toFixed(1), kms = (v) => fill(W.kmAway, { km: v < 10 ? v.toFixed(1) : Math.round(v) });
 const dt = (iso, o) => new Date(iso).toLocaleString(loc, { timeZone: 'Australia/Melbourne', ...o });
 
-let all = [], rows = [], none = [], type = 'U91', place = null, view = 'st', shown = PAGE, sel = '', map = null, ready = false, mark = null;
+let all = [], rows = [], none = [], top = new Map(), type = 'U91', place = null, view = 'st', shown = PAGE, sel = '', map = null, ready = false, mark = null;
 
 function compute() {
   const at = place?.at || null, within = at && !place.box ? +$('#fu-within').value : 0;
   rows = rank(all, { type, at, within, box: place?.box, brand: $('#fu-brand').value, sort: at ? $('#fu-sort').value : 'price' });
+  top = podium(rows);
   none = unpriced(all, { at, within, box: place?.box, brand: $('#fu-brand').value });
 }
 function stationRow(r, i, band) {
   const go = r.at ? `https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}` : '';
-  return `<li class="fu-s${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="fu-n">${band ? i + 1 : ''}</span>
+  return `<li class="fu-s${r.id === sel ? ' sel' : ''}" data-id="${esc(r.id)}"><span class="fu-n${top.has(r.id) ? ` md${top.get(r.id)}` : ''}">${band ? i + 1 : ''}</span>
     <div class="fu-b"><button type="button" class="fu-name" data-fu-go="${esc(r.id)}"${r.at ? '' : ' disabled'}>${esc(r.n)}</button><small>${esc([r.km != null ? kms(r.km) : r.at ? '' : W.noKm, where(r)].filter(Boolean).join(' · '))}</small>
       <small>${r.u[type] ? esc(fill(W.set, { t: dt(r.u[type], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })) : ''}${go ? `${r.u[type] ? ' · ' : ''}<a href="${go}" target="_blank" rel="noopener">${esc(W.go)} ↗</a>` : ''}</small></div>
     ${band ? `<span class="fu-p b${band(r.price)}"><b>${money(r.price)}</b><small>${esc(W.unit)}</small></span>` : '<span class="fu-p"><b>–</b></span>'}</li>`;
@@ -58,7 +59,7 @@ function url() {
 
 function paint(band = thirds(rows), fit = true) {
   if (!ready) return;
-  const fc = features(rows, band, none), f = fc.features; map.getSource('fu').setData(fc); pickDot();
+  const fc = features(rows, band, none), f = fc.features; map.getSource('fu').setData(fc); showTop(map, rows, top, band); pickDot();
   if (mark) { mark.remove(); mark = null; }
   if (place && !place.box) { const el = document.createElement('div'); el.className = 'cmx-mkbox'; el.innerHTML = '<span class="cmx-mk cmx-mk-from"></span>'; mark = new window.maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([place.at[1], place.at[0]]).addTo(map); }
   $('[data-fu-here]').hidden = true;
@@ -69,7 +70,21 @@ function paint(band = thirds(rows), fit = true) {
   const b = pts.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [180, 90, -180, -90]);
   map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 30, maxZoom: 14, duration: 0 });
 }
-function pickDot() { if (ready) map.setFilter('fu-sel', ['==', ['get', 'id'], sel]); }
+function pickDot() { if (ready) map.setFilter('fu-sel', ['==', ['get', 'id'], hover?.dataset.id || sel]); }
+// Side by side with the map: a line joins the row under the pointer to its station.
+let hover = null, svg = null;
+function link() {
+  const r = hover?.isConnected && ready && innerWidth >= 900 ? [...rows, ...none].find((x) => x.id === hover.dataset.id) : null;
+  if (!r?.at) { svg?.classList.remove('on'); return; }
+  if (!svg) { document.body.insertAdjacentHTML('beforeend', '<svg id="link" aria-hidden="true"><line/><circle r="4.5"/></svg>'); svg = $('#link'); }
+  const c = hover.getBoundingClientRect(), x2 = c.right, top = document.querySelector('header').getBoundingClientRect().bottom;
+  const mid = Math.min(c.bottom - 18, Math.max(c.top + 18, map.getContainer().getBoundingClientRect().top + map.project([r.at[1], r.at[0]]).y)), e = tagEdge(map, r, x2, mid);
+  svg.classList.toggle('on', e.in && e.y > top && mid > top);
+  for (const [n, a] of [['line', { x1: e.x, y1: e.y, x2, y2: mid }], ['circle', { cx: x2, cy: mid }]]) for (const k in a) svg.querySelector(n).setAttribute(k, a[k]);
+  svg.style.setProperty('--c', COLOURS[r.price == null ? 0 : thirds(rows)(r.price)]);
+}
+document.addEventListener('mouseover', (e) => { const s = e.target.closest('.fu-s'); if (s !== hover) { hover = s; pickDot(); link(); } });
+addEventListener('scroll', link, { passive: true }); addEventListener('resize', link);
 function select(id, from) {
   const r = [...rows, ...none].find((x) => x.id === id); if (!r) return;
   sel = id;
@@ -95,6 +110,7 @@ function initMap() {
   map.on('load', () => {
     addFuelLayers(map, (id) => select(id, 'map'));
     document.querySelector('#fu-map .maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    map.on('render', link);
     ready = true; if (all.length) paint();
   });
 }

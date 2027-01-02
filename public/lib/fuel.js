@@ -79,3 +79,9 @@ export function where(r) {
   const k = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, ''), b = tagBrand(r.b);
   return b && !k(r.n).includes(k(b)) ? `${b} · ${r.a}` : r.a;
 }
+
+/** The three cheapest of a ranked list, for the medals: Map id -> 1, 2, 3. None where every station costs the same. */
+export function podium(rows) {
+  const s = [...rows].sort((a, b) => a.price - b.price), max = s.at(-1)?.price;
+  return new Map(s.slice(0, 3).filter((r) => s.length === 1 || r.price < max).map((r, i) => [r.id, i + 1]));
+}

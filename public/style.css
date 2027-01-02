@@ -2383,3 +2383,9 @@ body[data-mode="fuel"] :is(#area, #azLink, #statsIntro) { display: none; }
 @media (max-width: 600px) { .fu-br select { font-size: 16px; } }
 .fu-none { margin: 14px 0 6px; }
 .fu-none summary { cursor: pointer; padding: 8px 0; font-weight: 600; font-size: 14px; color: var(--ink); }
+/* Cheapest three: gold, silver, bronze. */
+:is(.md1, .md2, .md3) { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 13px; color: #2b2410 !important; box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / .18); }
+.md1 { background: linear-gradient(#fff0a8, #e0a100); } .md2 { background: linear-gradient(#fff, #a9b3bc); } .md3 { background: linear-gradient(#f3c199, #c07a3f); }
+.rank .rk.rk-fu { grid-template-columns: 26px minmax(0, 1fr) auto !important; }
+/* Phones: the prices and medals speak for themselves, and the key would cover stations. */
+@media (max-width: 600px) { body[data-mode="fuel"] .legend { display: none; } }

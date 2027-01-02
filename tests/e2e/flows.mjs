@@ -147,6 +147,7 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   await page.selectOption('#fu-brand', 'Costco'); ok(await names() === '' && (await page.innerText('.fu-none')).includes('Costco Echo'), 'a station without a price is still listed, marked as such');
   await page.waitForTimeout(1500); await page.click('.fu-none .fu-name'); ok(/No price/.test(await page.locator('.maplibregl-popup').innerText()), 'and shown on the map');
   await page.selectOption('#fu-brand', ''); await page.click('#fu-list > ol .fu-name'); ok((await page.locator('.maplibregl-popup').innerText()).includes('170.9'), 'a station name shows it on the map');
+  if (w > 900) { await page.waitForTimeout(1200); await page.hover('#fu-list > ol .fu-s.sel'); await page.waitForTimeout(300); ok(await page.evaluate(() => document.querySelector('#link')?.classList.contains('on')), 'hovering a row joins it to its station'); }
   await page.click('[data-fu-view="br"]'); ok(await names() === 'X', 'brand ranking keeps brands with three stations');
   ok((await page.locator('.fu-legal').innerText()).includes('© State of Victoria accessed via the Victorian Government Service Victoria Platform'), 'the required notice is on the page');
   ok(await noOverflow(page), 'no sideways scroll'); noErrors(errors, 'fuel');
@@ -169,6 +170,12 @@ for (const [w, h, dev] of [[1440, 900, 'desktop'], [390, 844, 'phone']]) {
   await page.waitForTimeout(1500); await seg('fuel'); await page.waitForSelector('.rk-fu');
   ok((await page.locator('.rk-fu').first().innerText()).replace(/\s+/g, ' ').includes('Delta') && page.url().includes('c=fuel'), 'stations listed, cheapest first');
   ok(await page.locator('[data-mc]').count() === 0 && await page.locator('#azLink').isHidden(), 'no suburb controls in this view');
+  if (w > 900) {
+    const on = () => page.evaluate(() => document.querySelector('#link').classList.contains('on'));
+    await page.hover('.rk-fu:nth-child(2)'); await page.waitForTimeout(300); ok(await on(), 'hovering a row joins it to its station');
+    await page.hover('#modeseg'); await page.waitForTimeout(300); ok(!await on(), 'and the line goes away after');
+  }
+  ok(await page.locator('#stats .md1, #stats .md2, #stats .md3').count() === 3 && (await page.locator('.rk-fu:has(.md1)').innerText()).includes('Delta'), 'medals for the three cheapest');
   await page.click('.rk-fu'); await page.waitForTimeout(1800);
   ok((await page.locator('.maplibregl-popup').innerText()).includes('170.9'), 'a row shows the station on the map');
   ok(await page.evaluate(() => document.querySelector('.maplibregl-popup-content').getBoundingClientRect().top >= document.querySelector('header').getBoundingClientRect().bottom), 'the header does not cover it');

@@ -198,7 +198,7 @@
 (() => {
   const label = () => (document.documentElement.lang.startsWith('zh') ? '来源和说明' : 'Sources and notes');
   const fold = (root) => {
-    for (const p of root.querySelectorAll?.('p.src') || []) {
+    for (const p of root?.querySelectorAll?.('p.src') || []) {
       if (p.closest('details.src-d') || !p.textContent.trim()) continue;
       const d = document.createElement('details'); d.className = 'src-d';
       const s = document.createElement('summary'); s.textContent = label();

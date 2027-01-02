@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { stations, record } from '../scripts/lib/fuel.mjs';
-import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, unpriced, where } from '../public/lib/fuel.js';
+import { rank, summary, thirds, brands, nearby, median, typesIn, tagBrand, podium, unpriced, where } from '../public/lib/fuel.js';
 
 const st = (id, lat, lng, fuelPrices, brandId = 'b1') => ({ fuelStation: { id, name: ` S ${id} `, brandId, address: '1  Main St', location: { latitude: lat, longitude: lng } }, fuelPrices, updatedAt: '2027-01-01T00:00:00Z' });
 const f = (fuelType, price, isAvailable = true) => ({ fuelType, price, isAvailable, updatedAt: '2027-01-01T01:00:00Z' });
@@ -54,6 +54,10 @@ describe('ranking stations', () => {
   it('lists stations without any price on their own, never in the ranking', () => {
     const all = [...S, { id: 'e', n: 'e', b: 'Costco', a: '', at: [-37.8, 145.02], p: {}, u: {} }];
     expect(ids(rank(all))).toBe('bcad'); expect(ids(unpriced(all))).toBe('e'); expect(ids(unpriced(all, { brand: 'X' }))).toBe(''); expect(unpriced(all, { at, within: 1 })).toEqual([]); expect(ids(unpriced(all, { at, within: 5, brand: 'Costco' }))).toBe('e');
+  });
+  it('gives medals to the three cheapest, none when all cost the same', () => {
+    expect([...podium(rank(S, { at, sort: 'km' }))].map(([k, v]) => k + v).sort()).toEqual(['a3', 'b2', 'c1']);
+    expect(podium(rank(S.slice(1, 3))).size).toBe(0); expect(podium(rank(S.slice(0, 1))).size).toBe(1); expect(podium([]).size).toBe(0);
   });
   it('shortens brands for the map tags', () => expect(['BP', 'Reddy Express', 'Apco Service Stations', 'Endeavour Energy Fuels', 'Shell Bowser Bean', 'Independent', ''].map(tagBrand)).toEqual(['BP', 'Reddy Express', 'Apco', 'Endeavour', 'Shell', '', '']));
   it('names the brand beside the address only when the station name does not', () => {
