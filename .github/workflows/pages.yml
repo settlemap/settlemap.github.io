@@ -56,6 +56,7 @@ jobs:
           TFNSW_KEY: ${{ secrets.TFNSW_KEY }}
           TRANSPORT_VIC_KEY: ${{ secrets.TRANSPORT_VIC_KEY }}
           EPA_VIC_KEY: ${{ secrets.EPA_VIC_KEY }}
+          FUEL_VIC_KEY: ${{ secrets.FUEL_VIC_KEY }}
           AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
           AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
           DEEPL_KEY: ${{ secrets.DEEPL_KEY }}

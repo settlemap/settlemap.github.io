@@ -557,7 +557,7 @@ dialog.pp::backdrop { background: rgb(10 20 18 / .45); }
 :root[data-theme=dark] dialog.pp { background: #17211f; }
 
 /* Commute map and compare in the top bar on wide screens; phones reach them from the page itself. */
-@media (max-width: 1100px) { .toplink.tl-tool { display: none; } }
+@media (max-width: 1240px) { .toplink.tl-tool { display: none; } }
 /* Commute map: the suburb under the pointer, in the list and on the map. */
 .cmx .cmp-list li.hot a { border-color: var(--brand, #1f6f68); box-shadow: 0 0 0 2px var(--brand, #1f6f68); }
 .cmx-tip .maplibregl-popup-content { padding: 6px 10px; border-radius: 10px; font-size: 14px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
@@ -742,7 +742,7 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 
 /* Phones and tablets: the tool links the top bar hides, as one row under it. */
 .mnav { display: none; }
-@media (max-width: 1100px) { .mnav { display: flex; justify-content: space-around; gap: 4px; position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 900; padding: 6px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(15, 23, 42, .14); } body { padding-bottom: 72px; } .mnav::-webkit-scrollbar { display: none; }
+@media (max-width: 1240px) { .mnav { display: flex; justify-content: space-around; gap: 4px; position: fixed; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 900; padding: 6px; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 24px rgba(15, 23, 42, .14); } body { padding-bottom: 72px; } .mnav::-webkit-scrollbar { display: none; }
   .mnav a { flex: 1 1 0; text-align: center; white-space: nowrap; padding: 9px 6px; border-radius: 999px; background: none; border: 1px solid transparent; font-weight: 600; font-size: 14px; color: var(--ink); text-decoration: none; }
   .mnav a[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); } .mnav a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; } }
 /* Boxes on the transport pages stand apart, as on My place. */
@@ -790,7 +790,7 @@ a.me-on { text-decoration: none; } a.me-on:hover { text-decoration: underline; }
 /* My place: the line's PTV notice, linking to the disruptions page. */
 .me-dz { grid-column: 1 / -1; display: block; margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 14px; text-decoration: none; background: #fdf0d8; color: #6b4300; }
 .me-dz.now { background: #fbe4e1; color: #7a160f; } .me-dz:hover { text-decoration: underline; }
-@media (max-width: 1100px) { body > main { padding-bottom: 96px; } }
+@media (max-width: 1240px) { body > main { padding-bottom: 96px; } }
 /* My place: today in one line, each verdict as a small pill. */
 .me-today { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .me-today > b { font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -1062,3 +1062,53 @@ details.tv-src[open] > summary { margin-bottom: 10px; }
 .az-g li a:hover { color: var(--accent, #1f6f68); text-decoration: underline; }
 .az-g small { color: var(--muted); font-size: 12px; }
 @media (max-width: 600px) { .az-g { grid-template-columns: 30px 1fr; gap: 8px; } .az-g h2 { font-size: 20px; } .az-g ul { columns: 2 120px; column-gap: 14px; } }
+
+/* Fuel prices (/fuel/): filters, then a ranked list beside the map. */
+.fu-tools { display: grid; gap: 12px; } .fu-tools .ot-tools, .fu-rank .ot-tools { margin: 0; }
+.fu [hidden] { display: none !important; }
+.fu-where { padding-top: 12px; border-top: 1px solid var(--line); gap: 8px 14px !important; }
+.fu-place { display: inline-flex; flex-direction: column; line-height: 1.25; max-width: 320px; } .fu-place small { color: var(--muted); font-size: 13px; }
+.fu-place b { color: var(--ink); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ot-tools .fu-link { border: 0; background: none; padding: 8px 4px; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.fu .ot-sort select { background: var(--card, #fff); color: var(--text); max-width: 190px; }
+.fu-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .fu-figs small { display: block; color: var(--muted); font-size: 13px; }
+.fu-figs b { font: 700 28px/1.15 var(--display); font-variant-numeric: tabular-nums; } .fu-sum p { margin: 8px 0 14px; font-size: 14px; }
+.fu .b1 { color: #14683d; } .fu .b2 { color: #805400; } .fu .b3 { color: #a8231a; }
+.fu-l { list-style: none; margin: 8px 0 0; padding: 0; }
+.fu-s { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 12px 6px; border-bottom: 1px solid var(--line); border-radius: 8px; }
+.fu-s.sel { background: var(--brand-soft, rgb(25 92 86 / .1)); }
+.fu-n { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; padding-top: 2px; text-align: right; }
+.fu-b small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.fu-name { border: 0; background: none; padding: 0; font-family: inherit; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ink); text-align: left; cursor: pointer; } .fu-name:hover:not(:disabled) { text-decoration: underline; } .fu-name:disabled { cursor: default; }
+.fu-p { text-align: right; } .fu-p b { display: block; font: 700 21px/1.2 var(--display); font-variant-numeric: tabular-nums; } .fu-p small { color: var(--muted); font-size: 12px; }
+.fu-p:not([class*=" b"]) b { color: var(--ink); }
+.fu-more { margin-top: 14px; }
+.fu-k1 { background: #1a7f4b; } .fu-k2 { background: #b07400; } .fu-k3 { background: #c0261b; }
+.fu .maplibregl-popup-content { font: 14px/1.45 Figtree, system-ui, sans-serif; color: #33405a; padding: 12px 16px; } .fu .maplibregl-popup-content p { margin: 2px 0 0; color: inherit; }
+.fu .ot-head h1 { margin: 0; } .fu-legal { margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.fu-pop { margin: 2px 0; } .fu-pop b { font-size: 20px; }
+#fu-trend svg { width: 100%; max-width: 760px; height: auto; display: block; } #fu-trend text { font-size: 12px; fill: var(--muted); } #fu-trend .now { fill: var(--ink); font-weight: 700; font-size: 14px; }
+#fu-trend polyline { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; } #fu-trend circle { fill: var(--brand); } #fu-trend .hit { fill: transparent; } #fu-trend .g { stroke: var(--line); }
+
+:root[data-theme=dark] .fu .b1 { color: #6fd39d; } :root[data-theme=dark] .fu .b2 { color: #e7b65a; } :root[data-theme=dark] .fu .b3 { color: #f39a90; }
+@media (max-width: 640px) { .fu-types { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px !important; padding-inline: 16px; scrollbar-width: none; } .fu-types button { flex: none; }
+  .fu-figs b { font-size: 24px; } .fu-where .ot-sort { flex: 1 1 130px; } .fu-where .ot-sort span { display: block; } .fu-where .ot-sort select { width: 100%; max-width: none; } .fu-place { flex: 1 1 100%; } }
+/* My place: the cheapest few near home. */
+.fu-mini { list-style: none; margin: 0 0 10px; padding: 0; } .fu-mini li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); } .fu-mini small { display: block; color: var(--muted); } .fu-mini li > b small { display: inline; font-size: 13px; font-weight: 400; } .fu-mini li > b { font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Dark theme: the bar and controls get a dark ground, and a picked one (pale there) dark words. */
+:root[data-theme=dark] { --card: #171d2b; }
+:root[data-theme=dark] :is(.mnav a[aria-current="page"], .ot-tools button[aria-pressed="true"], .dz-tabs a[aria-current="page"]) { color: #16302c; }
+@media (min-width: 1241px) and (max-width: 1800px) { .top .top-right { gap: 2px; } }
+@media (min-width: 760px) and (max-width: 1240px) { .mnav { max-width: 640px; margin-inline: auto; } }
+/* Fuel: one card for title, search and filters, so prices start high on the page. */
+.fu-tools .ot-head { margin: 0; } .fu-tools .me-intro { margin: 4px 0 0; } #fu-stamp { white-space: nowrap; }
+.fu-find { display: flex; gap: 10px; position: relative; max-width: 620px; margin: 0; }
+.fu-find input { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 16px; border: 1.5px solid var(--muted); border-radius: 12px; background: var(--card, #fff); color: var(--ink); font: inherit; font-size: 16px; }
+.fu-find .me-btn { flex: none; white-space: nowrap; }
+.fu-hits { position: absolute; z-index: 30; top: 52px; left: 0; right: 0; margin: 0; padding: 6px; list-style: none; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgb(15 27 51 / .18); }
+.fu-hits li.mut { padding: 10px 12px; } .fu-hits button { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; } .fu-hits button:hover, .fu-hits button:focus-visible { background: rgb(var(--tint) / .07); } .fu-hits small { color: var(--muted); }
+.fu-place { display: inline-block; } .fu-place small { margin-right: 4px; }
+.fu-mapw { position: relative; } .fu-here { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 9px 16px; border: 0; border-radius: 999px; background: #16302c; color: #fff; font: inherit; font-weight: 600; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .25); cursor: pointer; }
+@media (max-width: 640px) { .fu .dz-map { height: 300px; } .fu .ot-head h1 { font-size: 27px; } .fu-find .me-btn { padding: 0 12px; font-size: 14.5px; } .fu-find input { padding: 0 12px; } }
+@media (max-width: 640px) { .fu-where .fu-place { flex: 1 1 auto; max-width: 60%; } .fu-where .fu-link { flex: none; padding: 4px 0; } }
+.fu-tools { grid-template-columns: minmax(0, 1fr); }

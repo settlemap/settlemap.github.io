@@ -35,6 +35,7 @@ The scripts in `scripts/` each write one file to `data/`:
 | `transport.mjs` | `transport-vic.json`, `lines-vic.json` | PTV GTFS timetable: stops, routes, lines in station order |
 | `beaches-vic.mjs` | `beaches-vic.json` | EPA Victoria beach water samples against the swimming standard |
 | `air-epa.mjs` | `air-epa-vic.json`, `air-history-vic.json` | EPA Victoria live PM2.5, and our own daily record of it |
+| `fuel-vic.mjs` | `fuel-vic.json`, `fuel-history-vic.json` | Service Victoria's Servo Saver fuel prices, and our own daily record of the lowest and middle price |
 | `liquor-vic.mjs`, `pokies-vic.mjs`, `psr-vic.mjs` | `liquor-vic.json`, `pokies-vic.json`, `psr-vic.json` | Liquor Control Victoria licences, VGCCC poker machine losses, EPA Priority Sites Register |
 | `bins-casey.mjs` | `bins-casey.json` | City of Casey bin collection areas |
 | `council-open.mjs` | `rents-lga-vic.json`, `waste-vic.json`, `places-council.json` | Homes Victoria rents and affordable leases by council, EPA local government waste data, Casey and Ballarat places |

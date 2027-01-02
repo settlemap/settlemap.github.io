@@ -18,6 +18,7 @@ import { t as vt } from './suburb/i18n.js';
 import { suburbAt, inside } from './lib/commute-map.js';
 import { nearestCell, decode } from './lib/commute-at.js';
 import { pickPlace } from './lib/place-pick.js';
+import { nearby, typesIn, where } from './lib/fuel.js';
 import { startMosaic, redrawMosaic } from './lib/mosaic.js';
 import { startPreview } from './lib/preview.js';
 
@@ -62,7 +63,7 @@ async function render() {
     + `<button type="button" class="me-btn ghost" data-me-set>${esc(W.change)}</button>`
     + `<div class="me-today"><b>${esc(W.tdH)}</b><ul id="me-today"></ul></div>`;
   wkDays = wkLines = null; mapRec = mapLive = null;
-  near(); weather(); trip(sub); transit(sub); calendar(); fire();
+  near(); weather(); trip(sub); transit(sub); calendar(); fire(); fuel();
 }
 
 // "Today at home" in one line at the top: each box adds its own short verdict as it loads.
@@ -303,6 +304,15 @@ async function plot(rec) {
     + row(V('spHeritage'), yn(a.heritage, 'spYes'))
     + (edLine ? row(W.edH, esc(edLine)) : '')
     + `</div><p class="src">${esc(W.plotSrc)}</p>`);
+}
+
+// The three cheapest stations near home for the fuel last picked on /fuel/. No data yet: the box is not shown.
+async function fuel() {
+  const d = await getJ('/fuel-vic.json'), F = L.fu, el = $('#me-fuel');
+  el.hidden = !d?.stations?.length; if (el.hidden) return;
+  const have = typesIn(d.stations), f = read('fu-type'), type = have.includes(f) ? f : 'U91', { rows, within } = nearby(d.stations, home.at, type);
+  body('me-fuel', (rows.length ? `<p class="mut">${esc(F.types[type])} · ${esc(fill(F.nearNote, { n: within }))}</p><ul class="fu-mini">${rows.slice(0, 3).map((r) => `<li><span>${esc(r.n)}<small>${esc(fill(F.kmAway, { km: Math.round(r.km * 10) / 10 }))} · ${esc(where(r))}</small></span><b>${r.price.toFixed(1)} <small>${esc(F.unit)}</small></b></li>`).join('')}</ul>` : `<p class="mut">${esc(F.nearNone)}</p>`)
+    + `<p><a href="${base}/fuel/">${esc(F.allNear)} →</a></p><p class="fu-legal">${esc(F.notice)}</p>`);
 }
 
 function points() {

@@ -10,6 +10,7 @@ import { comparePage } from './compare-page.mjs';
 import { mePage } from './me-page.mjs';
 import { ontimePage } from './ontime-page.mjs';
 import { disruptionsPage } from './disruptions-page.mjs';
+import { fuelPage } from './fuel-page.mjs';
 import { dzFeed } from './lib/dz-feed.mjs';
 import { commutePage } from './commute-page.mjs';
 import { FEEDS } from './media-feeds.mjs';
@@ -48,6 +49,7 @@ if (existsSync(new URL('stats.json', data)) && existsSync(new URL('areas.geojson
   const subIdx = new URL('suburbs/vic/index.json', data);
   if (existsSync(subIdx)) { const ids = new Map(JSON.parse(readFileSync(subIdx, 'utf8')).suburbs.map(([id, name]) => [name, id])); for (const x of stats.suburbs) if (x.state === 'VIC' && ids.has(x.name)) x.id = ids.get(x.name); }
   // Every comparable figure from each VIC suburb page (m), so the map can colour and rank by price, rent, trip...
+  // Tells the home map whether to offer petrol prices, without loading them.
   for (const x of stats.suburbs) {
     if (!x.id) continue;
     const f = new URL(`${x.id.replace(/^vic\//, 'suburbs/vic/')}.json`, data);
@@ -261,6 +263,7 @@ console.log(`facility pages: ${FAC.reduce((n, f) => n + f[1].length * 2, 0)}`);
 // The compare page (scripts/compare-page.mjs), in both languages.
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}commute/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), commutePage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}me/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), mePage(zh ? 'zh' : 'en', { site: SITE })); }
+for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}fuel/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), fuelPage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}ontime/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), ontimePage(zh ? 'zh' : 'en', { site: SITE })); }
 for (const zh of [false, true]) { const d = new URL(`${zh ? 'zh/' : ''}disruptions/`, dist); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), disruptionsPage(zh ? 'zh' : 'en', { site: SITE })); }
 { const u = new URL('disruptions-vic.json', data), dz = existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : null;
@@ -300,7 +303,7 @@ if (SITE) {
   writeFileSync(new URL('robots.txt', dist), `${TRAINING.map((b) => `User-agent: ${b}`).join('\n')}\nDisallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[false, true].flatMap((zh) => ['', ...SECTIONS.filter((k) => LISTED.has(k))].map((k) => [k, zh])).map(([k, zh]) => `  <url><loc>${SITE}${pathOf(k, zh)}</loc><lastmod>${today}</lastmod><changefreq>${['sources', 'about'].includes(k) ? 'weekly' : 'hourly'}</changefreq></url>`)
-    .concat(['', '/zh'].flatMap((z) => ['disruptions', 'ontime'].map((p) => [z, p])).map(([z, p]) => `  <url><loc>${SITE}${z}/${p}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`))
+    .concat(['', '/zh'].flatMap((z) => ['disruptions', 'ontime', 'fuel'].map((p) => [z, p])).map(([z, p]) => `  <url><loc>${SITE}${z}/${p}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`))
     .concat(TRAVEL.filter(() => LISTED.has('travel')).map((slug) => `${slug}/`).flatMap((p) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/travel/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq></url>`)))
     .concat(FAC.flatMap(([dir, slugs]) => slugs.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/${dir}/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`))))
     .concat(SPOTS.flatMap((slug) => ['', '/zh'].map((z) => `  <url><loc>${SITE}${z}/see/${slug}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq></url>`)))
@@ -322,6 +325,7 @@ if (SITE) {
     `- [Commute map](${SITE}/commute/): how long it takes from each suburb to work or school by train, tram and bus, by car or by bike.`,
     `- [How on time are trains, trams and buses](${SITE}/ontime/): our own count every 15 minutes of every Melbourne metro train, tram and bus, from Transport Victoria's live data, with downloadable numbers.`,
     `- [Train and tram disruptions](${SITE}/disruptions/): every PTV disruption on now or in the next 2 days, with the stations it covers.`,
+    `- [Petrol prices](${SITE}/fuel/): petrol, diesel and LPG prices at every Victorian service station, about 24 hours old, from the Victorian Government's Servo Saver data; rank stations by price or distance, compare brands.`,
     `- Emergency departments: one page per Victorian public hospital with how long patients wait and which suburbs it is nearest to, e.g. ${SITE}/hospital/box-hill-hospital/`,
     `- Schools: one page per Victorian school (${(() => { try { return readdirSync(new URL('school/', dist)).length.toLocaleString('en-AU'); } catch { return 'over 2,000'; } })()}) with students, address, zoned suburbs and nearby schools, e.g. ${SITE}/school/aberfeldie-primary-school-4220/`,
     `- Places to visit: ${SPOTS.length} Victorian places with what they are, where, and the official site, e.g. ${SITE}/see/mcg/`,

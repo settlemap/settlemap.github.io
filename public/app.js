@@ -14,6 +14,8 @@ import { weekWeather, airDays } from './lib/me-week.js';
 import { CONTACT, contactUrl, sendContact } from './lib/contact.js';
 import { runFinder, finderRows, FINDER_DEFAULT, BEDS, STEPS, activeKeys, finderToParam, finderFromParam } from './lib/finder.js';
 import { busyAhead, busyDate, BUSY_SOURCES } from './lib/busy.js';
+import { rank as rankFuel, summary as fuelSum, thirds, typesIn, where as fuelWhere } from './lib/fuel.js';
+import { addFuelLayers, features as fuelGeo, COLOURS as FUEL_COL, LAYERS as FUEL_LAYERS } from './lib/fuel-map.js';
 import { METRIC_KEYS, UNI_KEYS, metricOf, bandsFor, rankBy, fmtMetric, LOW_IS_GOOD } from './lib/metrics.js';
 import { isHub, HUBS, HUB_SOURCE, HUB_SOURCE_REGIONAL } from './lib/hubs.js';
 // Map boundaries carry names, not ids: 'vic/box-hill' -> 'Box Hill'.
@@ -148,7 +150,8 @@ let range = 0, cat = '', here = null, selected = null; // selected = { kind: 'ne
 let news = { items: [], live: [], sources: [], status: [] };
 let stats = null, statsLoading = null, areaName = null, areaState = null;
 // colourBy: '' colours suburbs by crime; a metric key (house, rent, cbd...) by that figure instead.
-let colourBy = METRIC_KEYS.includes(new URLSearchParams(location.search).get('c')) ? new URLSearchParams(location.search).get('c') : '';
+// 'fuel' is the petrol view: every station with its price, and no suburb colours.
+let colourBy = [...METRIC_KEYS, 'fuel'].includes(new URLSearchParams(location.search).get('c')) ? new URLSearchParams(location.search).get('c') : '';
 const MC_KEYS = ['', 'house', 'unit', 'rent', 'cbd', 'uni', 'train', 'income', 'green', 'road', 'ed', 'edWait', 'age', 'rented'];
 let lastUni = UNI_KEYS.includes(colourBy) ? colourBy : 'unimelb';
 let rankState = 'VIC', rankType = ''; // Victoria first: it is the state with full suburb pages ('' = all of Australia)
@@ -1200,8 +1203,19 @@ $('travelf').addEventListener('click', (e) => { const b = e.target.closest('[dat
 // Dragging the month line re-sorts the list and recolours the pins; the line itself is not re-rendered while dragging.
 $('travelf').addEventListener('tl', (e) => { tvMonth = +e.detail; renderTravelList(); applyTravelLayer(); });
 // Safety / where to go: the two things the VIC map does, as one switch at the top of the panel.
-$('modeseg').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === tab) return;
-  if (areaName) closeArea?.(); const f = document.createElement('button'); f.dataset.tab = b.dataset.mode; $('tabs').onclick({ target: f }); });
+// The four map views. Petrol shares the suburbs tab's address (?c=fuel): /fuel/ is the full page with every filter.
+const mode = () => (tab === 'safety' && colourBy === 'fuel' ? 'fuel' : tab);
+function setMode(m, push = true) {
+  if (m === mode()) return;
+  if (areaName) closeArea?.();
+  colourBy = m === 'fuel' ? 'fuel' : colourBy === 'fuel' ? '' : colourBy;
+  const to = m === 'fuel' ? 'safety' : m;
+  if (m === 'fuel') { rankState = 'VIC'; $('state').value = 'VIC'; rankDir = 'high'; }
+  if (to !== tab) { const f = document.createElement('button'); f.dataset.tab = to; $('tabs').onclick({ target: f }); if (m === 'fuel') writeUrl(); return; }
+  if (push) pushUrl(`${urlFor('safety')}${m === 'fuel' ? '?c=fuel' : ''}`);
+  render(); $('body').scrollTop = 0;
+}
+$('modeseg').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
 $('travel').addEventListener('mouseover', (e) => { const c = e.target.closest('.tvrow'); if (c && c.dataset.tv !== tvSel) tvPick(c.dataset.tv, false); });
 
 // ---------- wildlife ----------
@@ -1512,7 +1526,7 @@ function showUni(r) {
   const P = t().pl;
   if (tab !== 'safety') { const f = document.createElement('button'); f.dataset.tab = 'safety'; $('tabs').onclick({ target: f }); }
   if (rankState !== 'VIC') { rankState = 'VIC'; const sel = $('state'); if (sel) sel.value = 'VIC'; }
-  colourBy = r[2]; lastUni = r[2]; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl();
+  colourBy = r[2]; lastUni = r[2]; rankDir = 'high'; render(); writeUrl();
   if (!map) return;
   map.flyTo({ center: [r[4], r[3]], zoom: Math.min(Math.max(map.getZoom(), 9), 10.5), duration: 900 });
   placePop?.remove(); showPlaceZone(null);
@@ -1579,6 +1593,8 @@ function vicMore(rec) {
 }
 // Ranked-list thumbnails: the suburb's photo, or its small generated cover. Records load as rows appear.
 function rankThumbs() {
+  // The picked colour's chip may sit past the edge of its row: bring it into view.
+  const on = document.querySelector('.mc-chips .on'); if (on) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 40;
   document.querySelectorAll('.rk .rk-th:empty').forEach((el) => {
     const b = el.closest('.rk'), s = { name: b.dataset.n, state: b.dataset.st }; if (s.state !== 'VIC') return;
     loadVic(s, false).then(() => { const id = vicId(s), r = id && vicRecs.get(id); if (!r || el.childElementCount) return;
@@ -2153,9 +2169,10 @@ function applyInc() {
   if (!map?.getSource('inc')) return;
   const pts = incFiltered().filter(({ x }) => x.at && !x.approx);
   map.getSource('inc').setData({ type: 'FeatureCollection', features: pts.map(({ x, i }) => ({ type: 'Feature', properties: { i, c: x.category }, geometry: { type: 'Point', coordinates: [x.at[1], x.at[0]] } })) });
-  for (const id of ['inc-pt']) map.setLayoutProperty(id, 'visibility', tab === 'safety' && !areaName && safeView === 'inc' ? 'visible' : 'none');
+  for (const id of ['inc-pt']) map.setLayoutProperty(id, 'visibility', mode() === 'safety' && !areaName && safeView === 'inc' ? 'visible' : 'none');
 }
 function renderStats() {
+  if (mode() === 'fuel' && !areaName) { $('stats').innerHTML = fuelPanel(); applyInc(); return; } // needs no suburb figures
   if (!stats) { $('stats').innerHTML = skeleton(5); return; }
   const states = Object.keys(stats.states);
   const m = stats.states[rankState];
@@ -2223,6 +2240,44 @@ function renderStats() {
   }
   $('stats').innerHTML = fbar + gapNote('safety') + summary + list; void quickHtml; void vicPills; void vicSummary; rankThumbs();
   applyInc();
+}
+// Petrol stations on the home map: loaded when first asked for, for the fuel last picked anywhere on the site.
+let fuelSt = null, fuelLoading = null, fuelType = 'U91', fuelDrawn = '', fuelPop = null, fuelBrand = '';
+try { fuelType = JSON.parse(localStorage.getItem('fu-type')) || 'U91'; } catch { /* private mode */ }
+const fuelOn = () => mode() === 'fuel' && !page;
+function loadFuel() { fuelLoading ??= getData('/fuel-vic.json', ['stations']).then((d) => { fuelSt = d?.stations || []; if (!typesIn(fuelSt).includes(fuelType)) fuelType = 'U91'; if (!areaName) renderStats(); applyLayers(); }); }
+function fuelLayer() {
+  const on = fuelOn(); if (on && !fuelSt) loadFuel();
+  if (on && fuelSt && !map.getSource('fu')) addFuelLayers(map, pickFuel);
+  if (!map.getSource('fu')) return;
+  for (const id of FUEL_LAYERS) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  if (!on) { fuelPop?.remove(); return; }
+  // Colours always compare with every station in Victoria, also when one brand is shown.
+  const key = `${fuelType}|${fuelBrand}`;
+  if (fuelDrawn !== key) { fuelDrawn = key; map.getSource('fu').setData(fuelGeo(rankFuel(fuelSt, { type: fuelType, brand: fuelBrand }), thirds(rankFuel(fuelSt, { type: fuelType })))); }
+}
+function pickFuel(id, moving = false) {
+  const r = fuelSt.find((x) => x.id === id), F = t().fu; if (!r) return;
+  map.setFilter('fu-sel', ['==', ['get', 'id'], id]); fuelPop?.remove();
+  fuelPop = new maplibregl.Popup({ offset: 12, ...(!moving && map.project([r.at[1], r.at[0]]).y < 330 ? { anchor: 'top' } : {}), className: 'pl-pop', maxWidth: '270px' }).setLngLat([r.at[1], r.at[0]])
+    .setHTML(`<b>${esc(r.n)}</b><p class="fu-ps">${typesIn([r]).map((k) => `<span${k === fuelType ? ' class="on"' : ''}>${esc(F.types[k])} <b>${r.p[k].toFixed(1)}</b></span>`).join('')}</p><small>${esc(fuelWhere(r))}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${r.at[0]},${r.at[1]}" target="_blank" rel="noopener">${esc(F.go)} ↗</a>`).addTo(map);
+  fuelPop.on('close', () => map.getLayer('fu-sel') && map.setFilter('fu-sel', ['==', ['get', 'id'], '']));
+}
+function fuelPanel() {
+  const F = t().fu, W = t().mc, base = lang === 'zh-Hans' ? '/zh' : '';
+  if (!fuelSt) { loadFuel(); return '<p class="note">…</p>'; }
+  if (!fuelSt.length) return `<div class="empty"><p>${esc(F.fail)}</p></div>`;
+  const all = rankFuel(fuelSt, { type: fuelType }), band = thirds(all), inV = all.filter((r) => r.at && (!fuelBrand || r.b === fuelBrand) && inScope(r.at)), s = fuelSum(inV);
+  // Brands with one or two stations are only in the full page's list, to keep this one short.
+  const nB = {}; for (const r of all) if (r.b) nB[r.b] = (nB[r.b] || 0) + 1;
+  const bs = Object.keys(nB).filter((b) => nB[b] > 2 || b === fuelBrand).sort((a, b) => a.localeCompare(b)); if (fuelBrand && !nB[fuelBrand]) bs.unshift(fuelBrand);
+  const rows = (rankDir === 'high' ? inV : [...inV].reverse()).slice(0, 20);
+  return `<div class="chips scroll fu-h" role="radiogroup" aria-label="${esc(F.typeLab)}">${typesIn(fuelSt).map((k) => `<button type="button" class="chip${k === fuelType ? ' on' : ''}" role="radio" aria-checked="${k === fuelType}" data-fut="${k}">${esc(F.types[k])}</button>`).join('')}</div>`
+    + `<label class="fu-br${fuelBrand ? ' on' : ''}"><span>${esc(F.brandLab)}</span><select id="fuBrand"><option value="">${esc(F.allBrands)}</option>${bs.map((b) => `<option value="${esc(b)}"${b === fuelBrand ? ' selected' : ''}>${esc(b)} (${nB[b] || 0})</option>`).join('')}</select></label>`
+    + (s ? `<div class="ssum mc-sum"><p class="mc-what">${esc(F.intro)}</p><div class="mc-figs">${[['low', s.low], ['mid', s.mid], ['high', s.high]].map(([k, v]) => `<div><small>${esc(F[k])}</small><b>${v.toFixed(1)}</b></div>`).join('')}</div></div>` : '')
+    + `<div class="rank-head"><h4 class="day">${esc(F.inView)}${s ? ` · ${num(s.n)}` : ''}</h4><div class="seg"><button class="${rankDir === 'high' ? 'on' : ''}" data-dir="high">${esc(W.lowFirst.house)}</button><button class="${rankDir === 'low' ? 'on' : ''}" data-dir="low">${esc(W.highFirst)}</button></div></div>`
+    + (rows.length ? `<div class="rank">${rows.map((r, i) => `<button type="button" class="rk rk-fu" data-fus="${esc(r.id)}"><span class="ri">${i + 1}</span><span class="rn">${esc(r.n)}<small>${esc(fuelWhere(r))}</small></span><b style="--c:${FUEL_COL[band(r.price)]}">${r.price.toFixed(1)}</b></button>`).join('')}</div>` : `<div class="empty scoped"><p>${esc(F.noView)}</p>${view && follow ? `<button class="btn" data-vfollow="0">${t().vAll}</button>` : ''}</div>`)
+    + `<p class="note"><a href="${base}/fuel/">${esc(F.allNear)} →</a></p><p class="note">${esc(F.notice)}</p>`;
 }
 // Colour by one figure: what it means, the middle and range across Victoria, then suburbs ranked by it
 // (cheapest, quickest or nearest first; highest first for income, green space and age), following the map view.
@@ -2294,6 +2349,7 @@ function renderStatsAll(states) {
     <p class="note">${t().allNote}</p>`}`;
   applyInc();
 }
+$('stats').addEventListener('change', (e) => { if (e.target.id !== 'fuBrand') return; fuelBrand = e.target.value; fuelPop?.remove(); renderStats(); applyLayers(); $('fuBrand')?.focus(); });
 $('stats').addEventListener('toggle', (e) => { if (e.target.classList?.contains('finder')) fqOpen = e.target.open; }, true);
 $('stats').addEventListener('click', (e) => {
   const d = e.target.closest('[data-dir]'); if (d) { rankDir = d.dataset.dir; renderStats(); }
@@ -2369,13 +2425,13 @@ const HZ_MINZOOM = { 'hz-fire-nsw': 11, 'hz-flood-nsw': 13 };
 const HZ_STATES = { fire: ['NSW', 'VIC', 'WA'], flood: ['NSW', 'VIC'], school: ['NSW', 'VIC', 'QLD'] };
 function applyHazards() {
   if (!map?.getLayer('hz-fire-nsw')) return;
-  for (const id of Object.keys(HAZARDS)) map.setLayoutProperty(id, 'visibility', tab === 'safety' && hz[id.split('-')[1]] ? 'visible' : 'none');
+  for (const id of Object.keys(HAZARDS)) map.setLayoutProperty(id, 'visibility', mode() === 'safety' && hz[id.split('-')[1]] ? 'visible' : 'none');
   // Hazard colours and crime colours would mix; show one at a time.
-  const vis = (on) => (tab === 'safety' && on ? 'visible' : 'none');
+  const vis = (on) => (mode() === 'safety' && on ? 'visible' : 'none');
     for (const id of ['crash-heat', 'crash-pt']) map.setLayoutProperty(id, 'visibility', tab === 'roads' && lay.crash ? 'visible' : 'none');
   // School pins belong to the Schools tab (applySchoolLayer); here only the old safety overlay is handled.
-  for (const id of ['school-pt', 'school-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', tab === 'schools' || (tab === 'safety' && hz.school) ? 'visible' : 'none');
-  const overlay = hz.fire || hz.flood;
+  for (const id of ['school-pt', 'school-lb']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', tab === 'schools' || (mode() === 'safety' && hz.school) ? 'visible' : 'none');
+  const overlay = mode() === 'safety' && (hz.fire || hz.flood);
   map.setLayoutProperty('areas-fill', 'visibility', vis(!overlay));
   $('legend').hidden = tab !== 'safety';
   if (overlay) $('legend').innerHTML = hz.fire
@@ -2610,7 +2666,7 @@ function initMap() {
       // No hover label while the card is open, or over the suburb already open: one thing at a time.
       if (pop.isOpen() || (p.n === areaName && p.st === areaState)) { tip.remove(); return; }
       const sx = stats?.suburbs.find((x) => x.name === p.n && x.state === p.st), zh = lang === 'zh-Hans', W = t().mc;
-      const lead = colourBy ? `<b class="tip-v">${esc(W.k[colourBy])}: ${esc(fmtMetric(colourBy, metricOf(sx, colourBy), zh) || t().noData)}</b><br>` : '';
+      const lead = colourBy && colourBy !== 'fuel' ? `<b class="tip-v">${esc(W.k[colourBy])}: ${esc(fmtMetric(colourBy, metricOf(sx, colourBy), zh) || t().noData)}</b><br>` : '';
       const more = sx?.m ? ['house', 'rent', 'cbd'].filter((k) => k !== colourBy && metricOf(sx, k) != null).map((k) => `${W.short[k]} ${fmtMetric(k, metricOf(sx, k), zh)}`).join(' · ') : '';
       tip.setLngLat(e.lngLat).setHTML(`<div class="tip"><b>${esc(p.n)}</b> <span>${p.st}</span><br>${lead}${t().band[p.b]} · ${p.r} ${t().perK}${more ? `<br><small>${esc(more)}</small>` : ''}</div>`).addTo(map);
     });
@@ -2662,7 +2718,9 @@ function applyLayers() {
   const focusSt = areaName ? areaState : rankState;
   // Colour by the picked crime type (its own band per suburb), or by all crime.
   let fillKey = ['get', 'b'];
-  if (colourBy && stats) {
+  fuelLayer();
+  if (fuelOn()) { map.setLayoutProperty('areas-fill', 'visibility', 'none'); fillKey = lastFillKey ?? fillKey; }
+  else if (colourBy && colourBy !== 'fuel' && stats) {
     const vic = stats.suburbs.filter((x) => x.state === 'VIC' && x.m), { band } = bandsFor(vic, colourBy);
     const m = ['match', ['concat', ['get', 'n'], '|', ['get', 'st']]];
     for (const x of vic) { const b = band(metricOf(x, colourBy)); if (b) m.push(`${x.name}|${x.state}`, b + 10); }
@@ -2898,7 +2956,7 @@ async function openArea(name, state, fly = true, push = true) {
   const same = areaName === name && areaState === state && tab === 'safety';
   if (scope) { scope = null; drawScope(); } // the suburb page replaces any "around a place" filter
   if (state && $('state').value !== state) { $('state').value = state; if (COVER.safety.includes(state)) rankState = state; }
-  areaName = name; areaState = state; tab = 'safety';
+  areaName = name; areaState = state; tab = 'safety'; if (colourBy === 'fuel') colourBy = '';
   // Each suburb is its own history step (the address names it at once, so Back can find it again).
   if (push && !same) pushUrl(`${urlFor('safety')}?${new URLSearchParams({ area: name, ast: state || '' })}`); else if (!push) history.replaceState(null, '', urlFor('safety') + location.search);
   await Promise.all([loadStats(), ensureAreas()]);
@@ -2931,6 +2989,12 @@ async function openArea(name, state, fly = true, push = true) {
 
 // ---------- shell ----------
 function renderLegend() {
+  document.querySelector('.mapnote')?.toggleAttribute('hidden', tab === 'safety' || tab === 'schools' || tab === 'travel');
+  if (colourBy === 'fuel') {
+    const F = t().fu;
+    $('legend').innerHTML = `<h5>${esc(F.types[fuelType])}, ${esc(F.unit)}</h5>${[1, 2, 3].map((k) => `<div class="hzl"><span style="background:${FUEL_COL[k]}"></span>${esc(F.mapKey[k])}</div>`).join('')}`;
+    return;
+  }
   if (colourBy && stats) {
     const W = t().mc, zh = lang === 'zh-Hans', { cuts, min, max } = bandsFor(stats.suburbs.filter((x) => x.state === 'VIC' && x.m), colourBy);
     $('legend').innerHTML = `<h5>${esc(W.legend.replace('{m}', W.k[colourBy]))}</h5><div class="row">${[1, 2, 3, 4, 5].map((i) => `<span style="background:var(--m${i})"></span>`).join('')}</div>
@@ -2941,7 +3005,6 @@ function renderLegend() {
     <div class="row">${BAND_VARS.map((v) => `<span style="background:var(${v})"></span>`).join('')}</div>
     <div class="lab"><span>${t().band[1]}</span><span>${t().band[3]}</span><span>${t().band[5]}</span></div>
     <p class="nodata"><span></span>${t().noData}</p><p class="lg-note">${t().mapNote}</p>`;
-  document.querySelector('.mapnote')?.toggleAttribute('hidden', tab === 'safety' || tab === 'schools' || tab === 'travel');
 }
 
 // Section counts follow the picked state and searched place, like the lists they lead to.
@@ -3205,8 +3268,8 @@ function render() {
 }
 function renderAll() {
   kw = kws[tab] || '';
-  document.body.dataset.mode = tab === 'travel' || tab === 'wild' ? tab : 'safety';
-  document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.body.dataset.mode = ['travel', 'wild', 'fuel'].includes(mode()) ? mode() : 'safety';
+  document.querySelectorAll('#modeseg [data-mode]').forEach((b) => { const on = b.dataset.mode === mode(); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const root = document.documentElement;
   root.lang = lang;
   setMeta();
@@ -3369,6 +3432,7 @@ const VSRC = [
   ['safety', 'vic-crash', 'Victoria Road Crash Data (Department of Transport and Planning)', { en: 'Crashes where someone was killed or seriously injured, with location and year', zh: '有人死亡或重伤的车祸，含位置和年份' }, 'CC BY 4.0', 'https://opendata.transport.vic.gov.au/dataset/bb77800e-1857-4edc-bf9e-e188437a1c8e'],
   ['living', 'lcv-liquor', 'Liquor Control Victoria: current licences by location', { en: 'Bottle shops, pubs, bars, clubs, late-night and restaurant licences per suburb, monthly', zh: '各区酒铺、酒吧、俱乐部、深夜营业和餐厅酒牌，每月更新' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/victorian-liquor-licences-by-location'],
   ['living', 'vgccc-density', 'VGCCC poker machine density and expenditure by council', { en: 'Money lost per adult and machines per 1,000 adults in each council, yearly', zh: '各 council 成年人人均老虎机亏损和每千人机器数，每年更新' }, 'CC BY 4.0', 'https://www.vgccc.vic.gov.au/for-community/gambling-victoria/gambling-data'],
+  ['living', 'servo-saver', 'Service Victoria: Servo Saver (Fair Fuel Open Data API)', { en: 'Petrol, diesel and LPG prices at every Victorian service station, about 24 hours old (Fuel prices, home map, My place, suburb pages). © State of Victoria accessed via the Victorian Government Service Victoria Platform', zh: '维州每个加油站的汽油、柴油和 LPG 价格，大约是 24 小时前的（油价、主页地图、我家、各区页面）。© State of Victoria accessed via the Victorian Government Service Victoria Platform' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/servo-saver-public-api'],
   ['living', 'hv-rents-lga', 'Homes Victoria Rental Report: quarterly median rents by council', { en: 'Median weekly rent on new leases in each council, by home type', zh: '各 council 按房型的新签租约每周租金中位数' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-quarterly-median-rents-by-lga'],
   ['living', 'hv-affordable-lga', 'Homes Victoria Rental Report: affordable lettings by council', { en: 'Share of new leases a lower-income household could afford, by council', zh: '各 council 低收入家庭租得起的新租约比例' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/rental-report-quarterly-affordable-rental-dwellings-by-lga'],
   ['living', 'epa-waste-lga', 'EPA Victoria local government waste data', { en: 'Bin services and how much kerbside waste each council recycles', zh: '各 council 的垃圾桶服务和路边垃圾回收比例' }, 'CC BY 4.0', 'https://discover.data.vic.gov.au/dataset/victorian-local-government-waste-data-dashboard'],
@@ -3662,6 +3726,10 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); $('detail').querySelector(`[data-step="${e.key === 'ArrowDown' ? 1 : -1}"]`)?.click(); }
 });
 $('stats').onclick = (e) => {
+  const ft = e.target.closest('[data-fut]');
+  if (ft) { fuelType = ft.dataset.fut; try { localStorage.setItem('fu-type', JSON.stringify(fuelType)); } catch { /* private mode */ } fuelPop?.remove(); renderStats(); applyLayers(); renderLegend(); return; }
+  const fs = e.target.closest('[data-fus]');
+  if (fs) { const r = fuelSt.find((x) => x.id === fs.dataset.fus); map.easeTo({ center: [r.at[1], r.at[0]], zoom: Math.max(map.getZoom(), 13), offset: [0, narrow() ? 90 : 60] }); pickFuel(r.id, true); return; }
   const mc = e.target.closest('[data-mc]');
   if (mc) { colourBy = mc.dataset.mc; if (UNI_KEYS.includes(colourBy)) lastUni = colourBy; rankDir = 'high'; renderStats(); applyLayers(); renderLegend(); writeUrl?.(); return; }
   const c = e.target.closest('[data-st]');
@@ -3779,6 +3847,10 @@ const dropKeyboard = () => { if (matchMedia('(pointer: coarse)').matches && docu
 async function pickPlace(name, state) {
   dropKeyboard();
   const s = stats?.suburbs.find((x) => x.name === name && x.state === state) || (await loadStats(), stats?.suburbs.find((x) => x.name === name && x.state === state));
+  if (mode() === 'fuel') { // petrol view: go to the place and list its stations
+    let c = s && areaCentre(s); if (!c) { await loadLocalities(); const r = findLocality(name, state); if (r) c = [r[2], r[3]]; }
+    if (c) { follow = true; fuelPop?.remove(); map.easeTo({ center: [c[1], c[0]], zoom: 12.5 }); return; }
+  }
   if (tab === 'safety' && s) return openArea(name, state);
   if (tab === 'safety') { await loadLocalities(); const r = findLocality(name, state); if (r) return openArea(r[0], r[1]); } // no figures: a place page
   // A police region (Darwin covers half the Top End) is placed at its town, not the middle of its outline.
@@ -3980,6 +4052,7 @@ const onUrl = () => {
     const q = new URLSearchParams(location.search), a = q.get('area')?.slice(0, 60) || null, st = (q.get('ast') || '').slice(0, 3);
     if (a && (a !== areaName || st !== (areaState || ''))) openArea(a, st, true, false);
     else if (!a && areaName) closeArea();
+    if (!a) setMode(q.get('c') === 'fuel' ? 'fuel' : 'safety', false);
   } else {
     const [n, st, rr] = (new URLSearchParams(location.search).get('near') || '').split('|');
     if (n && (!scope || scope.me || scope.name !== n)) pickPlace(n.slice(0, 60), (st || '').slice(0, 3)).then(() => { if (scope && RADII.includes(+rr) && +rr !== scope.r) setScope({ ...scope, r: +rr }); });

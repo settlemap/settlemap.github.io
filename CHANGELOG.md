@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fuel prices (/fuel/): petrol, diesel and LPG prices at every Victorian service station from the government's Servo Saver data, about 24 hours old. Filter by fuel, place, distance and brand; rank stations by price or distance, and brands by middle price; see them on a map. Suburb pages and My place list the cheapest stations nearby, and the home map has a Fuel view beside Suburbs, Where to go and Wildlife: every station with its price, with the stations in view ranked beside it and a brand filter. Searching a suburb there goes to its stations. Close up, each price tag names the brand.
+- Suburb pages: the six topics are now a white card of labelled buttons on the first screen. Picking one scrolls to it, a slim bar stays at the top while reading, and each topic ends with a button to the next.
+- The header no longer runs off the screen on small laptops and tablets: under 1240px the tools move to the bottom bar, as on phones. The bar is readable in the dark theme, and no longer covers the suburb page tabs or the map key.
 - Fixed: about 370 suburb pages had lost their header photo after the move to settlemap.github.io. A saved copy of the Commons photo list now fills the gaps.
 - Universities: the search box finds the six universities with commute times; picking one, or "To a university" on the home map, colours every suburb by the weekday public transport trip there.
 - Suburb pages are split into six tabs (Overview, Safety, Living, Schools and transport, Around, Residents say) shown on the hero photo and kept at the top while reading; the side list is gone so content uses the full width. Links to a section (from the map or within the page) open its tab.

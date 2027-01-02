@@ -131,6 +131,11 @@ createServer(async (req, res) => {
     const dz = JSON.parse(await readFile(new URL('./data/disruptions-vic.json', import.meta.url), 'utf8').catch(() => 'null'));
     res.writeHead(200, { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(dzFeed(dz, { lang: dzf[1] ? 'zh' : 'en' }));
   }
+  const fum = url.match(/^(\/zh)?\/fuel\/?$/);
+  if (fum) {
+    const { fuelPage } = await import(`./scripts/fuel-page.mjs?t=${Date.now()}`);
+    res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache' }); return res.end(fuelPage(fum[1] ? 'zh' : 'en'));
+  }
   const otm = url.match(/^(\/zh)?\/ontime\/?$/);
   if (otm) {
     const { ontimePage } = await import(`./scripts/ontime-page.mjs?t=${Date.now()}`);

@@ -3,7 +3,7 @@
 const H = 3600e3, D = 24 * H;
 export const LIMITS = {
   'news.json': 3 * H, 'roads.json': 3 * H, 'disruptions-vic.json': 3 * H, 'punctuality-lines-vic.json': 3 * H,
-  'quakes.json': 6 * H, 'hotspots.json': 6 * H, 'air.json': 8 * H, 'firedanger-vic.json': 8 * H, 'air-epa-vic.json': 8 * H,
+  'quakes.json': 6 * H, 'hotspots.json': 6 * H, 'air.json': 8 * H, 'firedanger-vic.json': 8 * H, 'air-epa-vic.json': 8 * H, 'fuel-vic.json': 24 * H,
   'cool-vic.json': 3 * D, 'photos-vic.json': 0, 'stats.json': 21 * D, 'rents.json': 21 * D, 'suburbs/vic/index.json': 0,
   'hospitals.json': 70 * D, 'schools-vic.json': 70 * D, 'transport-vic.json': 70 * D, 'lines-vic.json': 70 * D, 'area-vic.json': 70 * D,
 };

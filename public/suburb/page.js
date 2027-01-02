@@ -6,6 +6,7 @@ import { spotUrl, spotAnswers, nearest, walkMin } from '../lib/spot.js';
 import { liveNear, ago } from '../lib/live-near.js';
 import { nearCounts } from '../lib/road-history.js';
 import { startMosaic, redrawMosaic } from '../lib/mosaic.js';
+import { nearby, typesIn, where } from '../lib/fuel.js';
 import { startPreview } from '../lib/preview.js';
 import { timeline, setTimeline } from '../lib/timeline.js';
 import { t } from './i18n.js';
@@ -57,9 +58,9 @@ const M0 = (k) => MAIN[lang]?.[k] || MAIN.en[k] || '';
 $('#brand').href = `${base}/`; $('#brand-t').textContent = M0('title'); $('#brand-s').textContent = M0('tagline');
 $('#secnav').innerHTML = `<a href="${base}/" class="on" aria-current="page">${esc(M0('modeSafe'))}</a><a href="${base}/travel/">${esc(M0('tvGo'))}</a>`;
 $('#nav').innerHTML = `<a class="toplink" href="${base}/safety/?area=${encodeURIComponent(rec.name)}&amp;ast=VIC">${esc(T('navMap'))}</a><button type="button" class="toplink nav-share" data-share>${esc(T('navShare'))}</button>`
-  + `<a class="toplink tl-tool" href="${base}/me/">${esc(M0('navMe'))}</a><a class="toplink tl-tool" href="${base}/disruptions/">${esc(M0('navPt'))}</a><a class="toplink tl-tool" href="${base}/commute/">${esc(M0('navCommute'))}</a><a class="toplink tl-tool" href="${base}/compare/">${esc(M0('navCompare'))}</a><a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
+  + `<a class="toplink tl-tool" href="${base}/me/">${esc(M0('navMe'))}</a><a class="toplink tl-tool" href="${base}/disruptions/">${esc(M0('navPt'))}</a><a class="toplink tl-tool" href="${base}/commute/">${esc(M0('navCommute'))}</a><a class="toplink tl-tool" href="${base}/compare/">${esc(M0('navCompare'))}</a><a class="toplink tl-tool" href="${base}/fuel/">${esc(M0('navFu'))}</a><a class="toplink" href="${base}/sources/">${esc(M0('navSources'))}</a><a class="toplink" href="${base}/about/">${esc(M0('navAbout'))}</a>`
   + `<div class="lang" id="lang"><a href="/${rec.id}/" hreflang="en"${lang === 'en' ? ' class="on" aria-current="true"' : ''}>EN</a><a href="/zh/${rec.id}/" hreflang="zh-Hans"${lang === 'zh-Hans' ? ' class="on" aria-current="true"' : ''}>中文</a></div>`;
-document.querySelector('header')?.insertAdjacentHTML('afterend', `<nav class="mnav" aria-label="${esc(M0('mnavLab'))}">${[['me', 'me'], ['disruptions', 'pt'], ['commute', 'commute'], ['compare', 'compare']].map(([k, n]) => `<a href="${base}/${k}/">${esc(M0('mnav')[n])}</a>`).join('')}</nav>`);
+document.querySelector('header')?.insertAdjacentHTML('afterend', `<nav class="mnav" aria-label="${esc(M0('mnavLab'))}">${[['me', 'me'], ['disruptions', 'pt'], ['commute', 'commute'], ['compare', 'compare'], ['fuel', 'fuel']].map(([k, n]) => `<a href="${base}/${k}/">${esc(M0('mnav')[n])}</a>`).join('')}</nav>`);
 
 // Back to the map: when we came from it, step back in history so the map returns exactly as it was (zoom,
 // list, open panel) from the browser's page cache, instead of loading again.
@@ -300,6 +301,29 @@ function vicRenterRules() {
 // Known restaurants near the suburb: venues featured by Visit Melbourne or on the Victorian Heritage Register
 // (travel.json spots), within 3 km of the centre. Each says why it is listed. Never ratings or prices.
 // Landmarks, attractions and well-known restaurants within 10 km, from the travel data; each links to its own page.
+// The cheapest stations near the suburb centre. The price file covers the whole state, so it loads only once the
+// section is about to be seen (its tab opened); with no prices yet the section goes away.
+let fuelType = 'U91', fuelData = null;
+function fuelLazy() {
+  const host = document.getElementById('fuel-near'); if (!host) return;
+  if (!rec.centre) { host.closest('section').remove(); return; }
+  const io = new IntersectionObserver(async (es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect(); fuelData = (await getJson('/fuel-vic.json'))?.stations;
+    if (!fuelData?.length) { host.closest('section').remove(); return; }
+    try { const f = JSON.parse(localStorage.getItem('fu-type')); if (typesIn(fuelData).includes(f)) fuelType = f; } catch { /* private mode */ }
+    fuelDraw();
+  }, { rootMargin: '600px' });
+  io.observe(host);
+  host.addEventListener('click', (e) => { const b = e.target.closest('[data-fuel]'); if (!b) return; fuelType = b.dataset.fuel; try { localStorage.setItem('fu-type', JSON.stringify(fuelType)); } catch { /* private mode */ } fuelDraw(); });
+}
+function fuelDraw() {
+  const F = MAIN[lang].fu, { rows, within } = nearby(fuelData, rec.centre, fuelType), slug = rec.id.split('/').pop();
+  const near = typesIn(fuelData.filter((s) => s.at), 20);
+  document.getElementById('fuel-near').innerHTML = `<div class="fu-seg" role="group" aria-label="${esc(F.typeLab)}">${near.map((t) => `<button type="button" data-fuel="${t}"${t === fuelType ? ' class="on"' : ''} aria-pressed="${t === fuelType}">${esc(F.types[t])}</button>`).join('')}</div>`
+    + (rows.length ? `<p class="fu-nt">${esc(F.nearNote.replace('{n}', within))}</p><ol class="fu-nl">${rows.slice(0, 5).map((r) => `<li><span><b>${esc(r.n)}</b><small>${esc(F.kmAway.replace('{km}', num(r.km, 1)))} · ${esc(where(r))}</small></span><strong>${r.price.toFixed(1)}<small>${esc(F.unit)}</small></strong></li>`).join('')}</ol>` : `<p class="fu-nt">${esc(F.nearNone)}</p>`)
+    + `<p class="fu-nt"><a href="${base}/fuel/?s=${esc(slug)}${fuelType === 'U91' ? '' : `&f=${fuelType}`}">${esc(F.allNear)} →</a></p><p class="fu-legal">${esc(F.notice)}</p>`;
+}
 async function spotsNear() {
   const host = document.getElementById('spots-near'); if (!host || !rec.centre) return;
   const d = await getJson('/travel.json'); if (!d) { if (host.closest('section')?.hasAttribute('data-empty')) host.closest('section').remove(); return; }
@@ -1100,7 +1124,8 @@ function know() {
   const rest = [tip].filter(Boolean).join('');
   return {
     trn: trn || rec.commute ? sec('services', 'go', T('tpEyebrow'), T('tpSecTitle', { name: rec.name }), '', commuteCard() + trn) : '',
-    food: sec('services', 'eat', T('fdEyebrow'), T('fdSecTitle'), '', '<div id="spots-near"></div>', 'data-empty'),
+    food: sec('services', 'eat', T('fdEyebrow'), T('fdSecTitle'), '', '<div id="spots-near"></div>', 'data-empty')
+      + sec('services', 'fuel', MAIN[lang].fu.nav, MAIN[lang].fu.nearH, '', '<div id="fuel-near" class="card"><p class="src">…</p></div>', 'data-empty'),
     know: strip || near || env || rest ? sec('services', 'know', T('knowEyebrow'), T(cv?.council ? 'knowTitle' : 'knowTitle2', { name: rec.name }), '', `${strip}${near}${env}${rest ? `<div class="grid3 know">${rest}</div>` : ''}`) : '',
   };
 }
@@ -1296,7 +1321,7 @@ async function main() {
   document.querySelectorAll('main section:not(#checks)').forEach((s) => { if (s.getBoundingClientRect().top > innerHeight) { s.classList.add('pending'); rise.observe(s); } });
   maps();
   document.querySelector('[data-more-s]')?.addEventListener('click', (e) => { e.target.previousElementSibling.querySelectorAll('.more-x').forEach((li) => li.classList.remove('more-x')); e.target.remove(); });
-  pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await Promise.all([spotsNear(), wildFill()]); toc(); jumpToHash();
+  fuelLazy(); pplTags(); resFill(); airFill(); beachFill(); healthFill().then(councilFill); await Promise.all([spotsNear(), wildFill()]); toc(); jumpToHash();
   fillNeighbours();
   slideshow(); liveFill(); dzFill(); onTimeFill();
   if (cmDest() === 'at') cmLoadSpot().then(() => setCm('at'));
@@ -1305,7 +1330,7 @@ async function main() {
 // Sections like #wl are added after load, so the browser's own jump to the hash found nothing: do it now.
 function jumpToHash() {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (TABS.some(([k]) => k === id)) { const bar = document.querySelector('.stabs'); if (bar) bar.scrollIntoView({ block: 'start' }); return; }
+  if (TABS.some(([k]) => k === id)) { toTabTop(false); return; }
   const el = location.hash.length > 1 && document.getElementById(id);
   if (!el) return;
   if (el.closest('main > section') && tabOf(el.closest('main > section').id) !== tabNow) setTab(tabOf(el.closest('main > section').id), { scroll: false, hash: false });
@@ -1572,21 +1597,37 @@ for (const ev of ['pageswap', 'pagereveal']) addEventListener(ev, (e) => { const
 // The section being read: the last one whose top has passed 40% of the screen.
 // The page in six tabs: each section belongs to one group; the side list and the scroll spy follow the open tab.
 // Everything stays in the HTML (search engines and print read the whole page); a tab only hides the others.
-const TABS = [['overview', ['checks', 'nearnow', 'map-sec']], ['safety', ['hist', 'wx']], ['living', ['live', 'ppl', 'know', 'eat']],
+const TABS = [['overview', ['checks', 'nearnow', 'map-sec']], ['safety', ['hist', 'wx']], ['living', ['live', 'fuel', 'ppl', 'know', 'eat']],
   ['schools', ['svc', 'go']], ['around', ['wl', 'gal', 'nb']], ['residents', ['res']]];
 const tabOf = (id) => (TABS.find(([, ids]) => ids.includes(id)) || TABS[0])[0];
 let tabNow = 'overview';
 function tagSections() { document.querySelectorAll('main > section[id]').forEach((s) => { s.dataset.tab = tabOf(s.id); s.hidden = s.dataset.tab !== tabNow; }); }
-const tabButtons = () => TABS.filter(([, ids]) => ids.some((id) => document.getElementById(id))).map(([k]) => `<button type="button" data-stab="${k}" aria-pressed="${k === tabNow}"${k === tabNow ? ' class="on"' : ''}>${esc(T('tabs')[k])}</button>`).join('');
+const tabKeys = () => TABS.filter(([, ids]) => ids.some((id) => document.getElementById(id))).map(([k]) => k);
+// sub: with the line saying what is inside (the card under the photo); without it, the slim bar.
+const tabButtons = (sub) => tabKeys().map((k) => `<button type="button" data-stab="${k}" aria-pressed="${k === tabNow}"${k === tabNow ? ' class="on"' : ''}>${sub ? `<b>${esc(T('tabs')[k])}</b><small>${esc(T('tabsSub')[k])}</small>` : esc(T('tabs')[k])}</button>`).join('');
+// At the end of a tab: on to the next one, so nobody thinks the page is over.
+function nextTab() {
+  const ks = tabKeys(), k = ks[ks.indexOf(tabNow) + 1]; let el = document.querySelector('.snext');
+  if (!el) { el = document.createElement('div'); el.className = 'snext'; }
+  el.innerHTML = k ? `<div class="wrap"><button type="button" data-stab="${k}"><b>${esc(T('tabsNext', { t: T('tabs')[k] }))} →</b><small>${esc(T('tabsSub')[k])}</small></button></div>` : '';
+  const main = document.querySelector('main'); if (main.lastElementChild !== el) main.append(el);
+}
+// The open tab's first section right under the header: the card has just left, so the slim bar is there too and
+// covers only the section's own top padding.
+function toTabTop(smooth) {
+  const first = document.querySelector('main > section[data-tab]:not([hidden])'), head = document.querySelector('header.top'); if (!first) return;
+  scrollTo({ top: first.getBoundingClientRect().top + scrollY - (head ? Math.max(0, head.getBoundingClientRect().bottom) : 0) - 8, behavior: smooth ? 'smooth' : 'auto' });
+}
 function setTab(t, { scroll = true, hash = true } = {}) {
-  const have = [...document.querySelectorAll('.stabs [data-stab]')].map((b) => b.dataset.stab);
+  const have = tabKeys();
   if (!TABS.some(([k]) => k === t) || (have.length && !have.includes(t))) t = 'overview';
-  tabNow = t; tagSections();
-  document.querySelectorAll('.stabs [data-stab]').forEach((b) => { const on = b.dataset.stab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  tabNow = t; tagSections(); nextTab();
+  document.querySelectorAll('.stabs [data-stab], .sgrid [data-stab]').forEach((b) => { const on = b.dataset.stab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('main > section.pending:not([hidden])').forEach((x) => x.classList.remove('pending'));
   if (hash) window.history.replaceState(null, '', t === 'overview' ? location.pathname + location.search : `#${t}`);
-  const bar = document.querySelector('.stabs');
-  if (scroll && bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
+  // Go to the first section of the tab: on the first screen the change would otherwise happen out of sight.
+  if (scroll) toTabTop(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.querySelector(`.stabs [data-stab="${t}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
   dispatchEvent(new Event('scroll'));
   // A map drawn while its tab was hidden has no size: let it measure again now that it shows.
   requestAnimationFrame(() => dispatchEvent(new Event('resize')));
@@ -1609,19 +1650,26 @@ addEventListener('hashchange', () => {
   const id = decodeURIComponent(location.hash.slice(1));
   if (TABS.some(([k]) => k === id)) { if (id !== tabNow) setTab(id, { hash: false }); } else if (id) goTo(id, false);
 });
+// Two forms of the same tabs: a white card of labelled buttons on the lower edge of the photo, and a slim bar that
+// takes over under the header once the card has scrolled away.
 function tabs() {
   const hero = document.querySelector('main > .hero'); if (!hero || document.querySelector('.stabs')) return;
-  const bar = document.createElement('nav'); bar.className = 'stabs'; bar.setAttribute('aria-label', T('tocTitle'));
+  const card = document.createElement('div'); card.className = 'sgrid';
+  card.innerHTML = `<div class="wrap"><nav class="sgrid-c" aria-label="${esc(T('tocTitle'))}"><h2>${esc(T('tabsH', { name: rec.name }))}</h2><div class="sgrid-b">${tabButtons(true)}</div></nav></div>`;
+  hero.after(card);
+  const bar = document.createElement('nav'); bar.className = 'stabs'; bar.setAttribute('aria-label', T('tocTitle')); bar.inert = true;
   bar.innerHTML = `<div class="wrap">${tabButtons()}</div>`;
-  hero.after(bar);
-  const head = document.querySelector('header.top'), place = () => bar.style.top = `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
-  place(); addEventListener('resize', place, { passive: true });
-  // Solid once it reaches the header (a sticky element can't tell by itself).
-  const stuck = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= parseFloat(bar.style.top) + 1);
-  stuck(); addEventListener('scroll', stuck, { passive: true });
-  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-stab]'); if (b) { setTab(b.dataset.stab); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } });
+  card.after(bar);
+  const head = document.querySelector('header.top');
+  const place = () => {
+    const y = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0; bar.style.top = `${y}px`;
+    const on = card.getBoundingClientRect().bottom < y + 20; bar.classList.toggle('stuck', on); bar.inert = !on;
+  };
+  place(); addEventListener('resize', place, { passive: true }); addEventListener('scroll', place, { passive: true });
+  document.querySelector('main').addEventListener('click', (e) => { const b = e.target.closest('[data-stab]'); if (b) setTab(b.dataset.stab); });
   // Sections filled in later (wildlife, photos) join their tab as they arrive.
-  new MutationObserver(() => { tagSections(); const row = bar.firstElementChild, html = tabButtons(); if (row.children.length !== (html.match(/<button/g) || []).length) row.innerHTML = html; }).observe(document.querySelector('main'), { childList: true });
+  let had = tabKeys().join();
+  new MutationObserver(() => { tagSections(); nextTab(); const now = tabKeys().join(); if (now === had) return; had = now; bar.firstElementChild.innerHTML = tabButtons(); card.querySelector('.sgrid-b').innerHTML = tabButtons(true); }).observe(document.querySelector('main'), { childList: true });
 }
 // With tabs at the top there is no side list any more: the content column uses the full width.
 function toc() {
